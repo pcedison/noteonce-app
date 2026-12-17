@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">
+<rect width="390" height="844" fill="#0F1114"/>
+<text x="18" y="70" font-size="30" fill="#EDEEE9" font-weight="800" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">12月17日</text>
+<text x="152" y="70" font-size="15" fill="#9B9EA6" font-weight="600" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">星期四</text>
+<rect x="16" y="92" width="358" height="72" rx="16" fill="#463817"/><rect x="16" y="92" width="5" height="72" rx="2.5" fill="#C99A2E"/>
+<circle cx="46" cy="128" r="12.5" fill="none" stroke="#343943" stroke-width="2"/>
+<text x="72" y="122" font-size="11" fill="#F0C75E" font-weight="800" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">最久順延 · 9 天</text>
+<text x="72" y="148" font-size="17.5" fill="#EDEEE9" font-weight="700" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">寄出外銷開發信</text>
+<rect x="16" y="176" width="358" height="56" rx="16" fill="#1B1E24"/>
+<circle cx="46" cy="204" r="12.5" fill="none" stroke="#343943" stroke-width="2"/>
+<text x="72" y="210" font-size="16" fill="#EDEEE9" font-weight="400" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">買牛奶</text>
+<rect width="390" height="844" fill="rgba(0,0,0,.45)"/>
+<rect x="105" y="430" width="180" height="42" rx="21" fill="rgba(44,48,56,.96)"/>
+<text x="140" y="457" font-size="13.5" fill="#EDEEE9" font-weight="600" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">已刪除</text>
+<text x="232" y="457" font-size="13.5" fill="#7FE3CF" font-weight="800" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">復原</text>
+<path d="M0 844 L0 560 Q0 534 26 534 L364 534 Q390 534 390 560 L390 844 Z" fill="#1B1E24"/>
+<rect x="176" y="546" width="38" height="5" rx="3" fill="#343943"/>
+<text x="195" y="586" font-size="16.5" fill="#EDEEE9" font-weight="700" text-anchor="middle" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">你的資料</text>
+<text x="24" y="622" font-size="13" fill="#9B9EA6" font-weight="400" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">noteonce 沒有帳號、沒有伺服器：記事只存在</text>
+<text x="24" y="644" font-size="13" fill="#9B9EA6" font-weight="400" text-anchor="start" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">這台裝置的瀏覽器裡。換手機前先匯出備份。</text>
+<rect x="18" y="672" width="172" height="48" rx="14" fill="rgba(62,207,178,.14)"/>
+<text x="104" y="702" font-size="15" fill="#3ECFB2" font-weight="600" text-anchor="middle" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">匯出 JSON</text>
+<rect x="200" y="672" width="172" height="48" rx="14" fill="rgba(62,207,178,.14)"/>
+<text x="286" y="702" font-size="15" fill="#3ECFB2" font-weight="600" text-anchor="middle" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">匯入 JSON</text>
+<text x="195" y="824" font-size="11" fill="#9B9EA6" font-weight="400" text-anchor="middle" font-family="-apple-system,'PingFang TC','Noto Sans TC','Noto Sans CJK TC',sans-serif">示意預覽（向量示意圖，非實機截圖）</text>
+</svg>

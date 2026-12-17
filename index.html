@@ -10,7 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>noteonce</title>
+<title>noteonce — 一天一頁，未完成自己跟著你走</title>
+<meta name="description" content="一天一頁，未完成自己跟著你走。資料只存在你的裝置上。">
 <style>
 :root{--spring:cubic-bezier(.32,.72,.28,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -30,6 +31,7 @@ body[data-theme="light"]{
   --shadow:0 1px 2px rgba(35,32,26,.05), 0 8px 24px rgba(35,32,26,.07);
   --backdrop:rgba(30,28,24,.4);
   --toast-bg:rgba(40,44,52,.93); --toast-text:#fff;
+  --roll1:#FFF7E0; --roll2:#FBEEC3; --roll3:#F5DC96; --roll-ink:#7A5510; --roll-edge:#D9A441;
 }
 body[data-theme="dark"]{
   --bg:#0F1114; --surface:#1B1E24; --surface-2:#262A31; --surface-3:#343943;
@@ -39,6 +41,7 @@ body[data-theme="dark"]{
   --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
   --backdrop:rgba(0,0,0,.56);
   --toast-bg:rgba(44,48,56,.96); --toast-text:#EDEEE9;
+  --roll1:#2A2517; --roll2:#352C16; --roll3:#463817; --roll-ink:#F0C75E; --roll-edge:#C99A2E;
 }
 #screen{position:fixed;inset:0;background:var(--bg);color:var(--text);overflow:hidden;transition:background .3s}
 .app{position:absolute;inset:0}
@@ -180,7 +183,22 @@ body[data-theme="dark"] .tbtn .ic-sun{display:block}
 .rb-keep{background:var(--surface-2);color:var(--text-2)}
 .rb-hide{display:none !important}
 .tag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;margin-left:7px;vertical-align:2px}
-.tag.roll{background:var(--accent-soft);color:var(--accent)}
+.tag.roll{background:rgba(217,164,65,.2);color:var(--roll-ink)}
+/* 順延視覺化：越久越黃、墨越重（完成後自動退場，見 rollAgeDays） */
+.note-card.roll-1 .card-inner{background:var(--roll1);box-shadow:inset 3px 0 0 var(--roll-edge),var(--shadow)}
+.note-card.roll-2 .card-inner{background:var(--roll2);box-shadow:inset 4px 0 0 var(--roll-edge),var(--shadow)}
+.note-card.roll-3 .card-inner{background:var(--roll3);box-shadow:inset 5px 0 0 var(--roll-edge),var(--shadow)}
+.note-card.roll-2 .note-text{font-weight:600}
+.note-card.roll-3 .note-text{font-weight:700}
+.note-card.pinned{order:-1}
+.note-card.pinned .card-inner{padding:18px 18px 18px 12px}
+.note-card.pinned .note-text{font-size:17.5px;line-height:1.45}
+.pin-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--roll-ink);margin-bottom:3px}
+.streak-line{font-size:12.5px;color:var(--accent);font-weight:700;margin-top:3px}
+.review-card{order:99;background:var(--accent-soft);border-radius:16px;padding:14px 16px;flex:none}
+.review-card b{display:block;font-size:13px;color:var(--accent);margin-bottom:4px}
+.review-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--text)}
+.data-note{font-size:13px;color:var(--text-2);line-height:1.65;margin:10px 2px}
 .tag.rep{background:var(--surface-2);color:var(--text-2)}
 .tag svg{width:9px;height:9px}
 mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:0 2px}
@@ -220,6 +238,9 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 /* ---------- Toast ---------- */
 .toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translate(-50%,14px);background:var(--toast-bg);color:var(--toast-text);font-size:13.5px;font-weight:600;padding:10px 17px;border-radius:20px;opacity:0;transition:.3s;z-index:70;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{display:flex;gap:14px;align-items:center}
+.toast.has-action{pointer-events:auto}
+.toast button{background:none;border:none;color:#7FE3CF;font-weight:800;font-size:13.5px;padding:2px 0;flex:none}
 </style>
 </head>
 <body data-theme="light">
@@ -236,6 +257,9 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
             </button>
             <span class="spacer"></span>
             <button class="today-chip hidden" id="todayChip">回到今天</button>
+            <button class="tbtn" id="dataBtn" aria-label="匯出與匯入資料">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v8M5 6.5l3 3 3-3"/><path d="M2 11.5v1.6A1.9 1.9 0 0 0 3.9 15h8.2a1.9 1.9 0 0 0 1.9-1.9v-1.6"/></svg>
+            </button>
             <button class="tbtn" id="themeBtn" aria-label="切換深淺色">
               <svg class="ic-moon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.8 9.9A6.1 6.1 0 1 1 6.1 2.2a4.9 4.9 0 0 0 7.7 7.7z"/></svg>
               <svg class="ic-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"/></svg>
@@ -247,6 +271,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
             <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
           </button>
           <div class="d-meta" id="dayMeta"></div>
+          <div class="streak-line hidden" id="streakLine"></div>
         </div>
         <div class="hint" id="dtHint">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7l-4.4 1.4L8 13l-1.6-4.6L2 7l4.4-1.4z"/></svg>
@@ -330,7 +355,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 
   <div class="backdrop" id="backdrop"></div>
   <div class="sheet" id="sheet"></div>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hidden"></button></div>
 </div>
 <script>
 'use strict';
@@ -351,6 +376,111 @@ const SVG_TICK = '<svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none
 const SVG_REP = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7a4.5 4.5 0 0 1 7.8-3M11.5 7a4.5 4.5 0 0 1-7.8 3"/><path d="M10.3 1.6v2.6H7.7M3.7 12.4V9.8h2.6"/></svg>';
 const SVG_L = '<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 1.5L1.5 6l5 4.5"/></svg>';
 const SVG_R = '<svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 4.5-5 4.5"/></svg>';
+
+
+/* __PURE_START__ 純邏輯：不依賴 DOM，Node 測試直接抽取這一段驗證（tests/noteonce-pure.test.mjs） */
+const DAY_MS = 86400000;
+const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function keyToUTC(k) { const p = k.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+function isValidKey(k) {
+  if (typeof k !== 'string' || !KEY_RE.test(k)) return false;
+  const d = new Date(keyToUTC(k));
+  return d.getUTCFullYear() === +k.slice(0, 4) && d.getUTCMonth() === +k.slice(5, 7) - 1 && d.getUTCDate() === +k.slice(8, 10);
+}
+function addDaysKey(k, n) { return new Date(keyToUTC(k) + n * DAY_MS).toISOString().slice(0, 10); }
+function diffDaysKey(a, b) { return Math.round((keyToUTC(a) - keyToUTC(b)) / DAY_MS); }
+/* 順延天數：以 rolledFrom（最初那一天）起算；舊資料只有 rolled 旗標時保守算 1 天；已完成回 0（黃色退場） */
+function rollAgeDays(note, viewKey) {
+  if (!note || note.done) return 0;
+  if (isValidKey(note.rolledFrom)) return Math.max(0, diffDaysKey(viewKey, note.rolledFrom));
+  return note.rolled ? 1 : 0;
+}
+function rollTier(age) { return age >= 7 ? 3 : age >= 3 ? 2 : age >= 1 ? 1 : 0; }
+function longestRolledId(arr, viewKey) {
+  let best = null, bestAge = 0;
+  (arr || []).forEach(n => { const a = rollAgeDays(n, viewKey); if (a > bestAge) { bestAge = a; best = n.id; } });
+  return best;
+}
+/* 連續完成天數：今天還沒完成不算斷，從昨天往回數 */
+function streakDays(store, todayKey) {
+  const hasDone = k => Array.isArray(store[k]) && store[k].some(n => n && n.done);
+  let cur = hasDone(todayKey) ? todayKey : addDaysKey(todayKey, -1);
+  let n = 0;
+  while (hasDone(cur) && n < 3650) { n++; cur = addDaysKey(cur, -1); }
+  return n;
+}
+function payoffCopy(age, allDone) {
+  if (age >= 7) return '跟了你 ' + age + ' 天，今天終於放下了。';
+  if (age >= 3) return '順延 ' + age + ' 天，完成了——這一頁輕了一點。';
+  if (allDone) return '今天這一頁，全部完成了。';
+  return '';
+}
+function buildExport(state, exportedAt) {
+  return { app: 'noteonce', format: 1, exportedAt: exportedAt, uid: state.uid, store: state.store,
+           routines: state.routines, themePref: state.themePref, hintShown: state.hintShown, lastRollAsk: state.lastRollAsk };
+}
+/* 匯入驗證與正規化：只保留已知欄位、重編重複/無效 id；任何不合格式直接丟錯，呼叫端不得部分套用 */
+function validateImportData(obj) {
+  const fail = m => { throw new Error(m); };
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) fail('檔案格式不正確');
+  if (!obj.store || typeof obj.store !== 'object' || Array.isArray(obj.store)) fail('找不到記事資料（store）');
+  const store = {}, seenIds = new Set();
+  let maxId = 0, noteCount = 0;
+  const nextFreeId = () => { let id = maxId + 1; while (seenIds.has(id)) id++; return id; };
+  Object.keys(obj.store).forEach(k => {
+    if (!isValidKey(k)) fail('日期格式不正確：' + k);
+    const arr = obj.store[k];
+    if (!Array.isArray(arr)) fail(k + ' 的記事不是清單');
+    store[k] = arr.map(n => {
+      if (!n || typeof n !== 'object' || typeof n.text !== 'string' || !n.text.trim()) fail(k + ' 有一則記事缺少文字');
+      if (n.text.length > 5000) fail('有一則記事太長');
+      let id = (typeof n.id === 'number' && Number.isFinite(n.id) && n.id > 0) ? Math.floor(n.id) : null;
+      if (id === null || seenIds.has(id)) id = nextFreeId();
+      seenIds.add(id); if (id > maxId) maxId = id;
+      noteCount++;
+      if (noteCount > 20000) fail('記事數量太多');
+      const out = { id: id, text: n.text, done: !!n.done };
+      if (n.rolled) out.rolled = true;
+      if (isValidKey(n.rolledFrom)) { out.rolled = true; out.rolledFrom = n.rolledFrom; }
+      if (typeof n.rid === 'string' && n.rid && n.rid.length <= 64) out.rid = n.rid;
+      return out;
+    });
+  });
+  const routines = [];
+  if (obj.routines !== undefined) {
+    if (!Array.isArray(obj.routines)) fail('routines 格式不正確');
+    const seenR = new Set();
+    obj.routines.forEach(r => {
+      if (!r || typeof r.text !== 'string' || !r.text.trim()) fail('有一則重複記事缺少文字');
+      if (!(r.freq === 'daily' || (Number.isInteger(r.freq) && r.freq >= 0 && r.freq <= 6))) fail('重複頻率不正確');
+      let rid = (typeof r.id === 'string' && r.id) ? r.id.slice(0, 64) : 'r' + (++maxId);
+      if (seenR.has(rid)) rid = rid + '-' + (++maxId);
+      seenR.add(rid);
+      routines.push({ id: rid, text: r.text.slice(0, 5000), freq: r.freq });
+    });
+  }
+  const uid = Math.max(maxId + 1, (typeof obj.uid === 'number' && Number.isFinite(obj.uid)) ? Math.floor(obj.uid) : 1);
+  return { store: store, routines: routines, uid: uid,
+           themePref: (obj.themePref === 'light' || obj.themePref === 'dark') ? obj.themePref : null,
+           hintShown: !!obj.hintShown,
+           lastRollAsk: isValidKey(obj.lastRollAsk) ? obj.lastRollAsk : null,
+           noteCount: noteCount, dayCount: Object.keys(store).length };
+}
+/* 第一天示範種子：昨天一則未完成（觸發順延橫幅，親手點一次就懂）＋今天一則已順延 4 天（示範變黃置頂） */
+function demoSeed(todayKey, startId) {
+  let id = startId || 1;
+  const store = {};
+  store[addDaysKey(todayKey, -1)] = [
+    { id: id++, text: '示範：昨天沒做完的事不會消失——點下方「移到今天」，看它自己跟著你走', done: false }
+  ];
+  store[todayKey] = [
+    { id: id++, text: '歡迎使用 noteonce！長按我可以拖曳排序', done: false },
+    { id: id++, text: '打勾左邊的圓圈，把我標記完成', done: false },
+    { id: id++, text: '示範：跟了你 4 天的記事會變黃、置頂放大——完成它試試（可刪除）', done: false, rolled: true, rolledFrom: addDaysKey(todayKey, -4) }
+  ];
+  return { store: store, uid: id };
+}
+/* __PURE_END__ */
 
 /* ============ 狀態與種子資料 ============ */
 const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -386,10 +516,9 @@ function persist() {
     store = saved.store; uid = saved.uid || 1; routines = saved.routines || [];
     themePref = saved.themePref || null; hintShown = !!saved.hintShown; lastRollAsk = saved.lastRollAsk || null;
   } else {
-    store[dkey(today)] = [
-      { id: uid++, text: '歡迎使用 noteonce！長按我可以拖曳排序', done: false },
-      { id: uid++, text: '打勾左邊的圓圈，把我標記完成', done: false }
-    ];
+    const seed = demoSeed(dkey(today), uid);
+    store = seed.store; uid = seed.uid;
+    persist();
   }
 })();
 
@@ -445,13 +574,43 @@ $('#themeBtn').addEventListener('click', () => {
 });
 
 /* ============ 日視圖渲染 ============ */
-function cardHTML(n) {
-  return '<div class="note-card' + (n.done ? ' done' : '') + '" data-id="' + n.id + '">' +
+function cardHTML(n, pinnedId) {
+  const age = rollAgeDays(n, dkey(current));
+  const tier = rollTier(age);
+  const pinned = pinnedId !== null && pinnedId !== undefined && n.id === pinnedId;
+  return '<div class="note-card' + (n.done ? ' done' : '') + (tier ? ' roll-' + tier : '') + (pinned ? ' pinned' : '') + '" data-id="' + n.id + '">' +
     '<button class="del-btn">刪除</button>' +
     '<div class="card-inner">' +
       '<button class="check" aria-label="完成"><span class="ring">' + SVG_TICK + '</span></button>' +
-      '<div class="note-text">' + esc(n.text) + (n.rid ? '<span class="tag rep">' + SVG_REP + '重複</span>' : '') + (n.rolled ? '<span class="tag roll">順延</span>' : '') + '</div>' +
+      '<div class="note-text">' + (pinned ? '<span class="pin-label">最久順延 · ' + age + ' 天</span>' : '') + esc(n.text) +
+        (n.rid ? '<span class="tag rep">' + SVG_REP + '重複</span>' : '') +
+        (age ? '<span class="tag roll">順延' + (age > 1 ? ' ' + age + ' 天' : '') + '</span>' : '') + '</div>' +
     '</div></div>';
+}
+/* 今日回顧／回憶：只在今天這一頁、且已有完成時出現 */
+function reviewHTML(arr) {
+  if (!sameDay(current, today)) return '';
+  const done = arr.filter(n => n.done).length;
+  if (!done) return '';
+  const undone = arr.length - done;
+  let mem = '';
+  [7, 30].forEach(back => {
+    if (mem) return;
+    const past = (store[addDaysKey(dkey(today), -back)] || []).filter(n => n.done);
+    if (past.length) mem = '<p>' + (back === 7 ? '一週前' : '一個月前') + '的今天，你完成了「' + esc(past[0].text) + '」。</p>';
+  });
+  return '<div class="review-card"><b>今日回顧</b><p>今天完成了 ' + done + ' 則。' +
+    (undone ? '還有 ' + undone + ' 則未完成——沒關係，它們會自己跟著你到明天。' : '今天這一頁，全部完成了。') +
+    '</p>' + mem + '</div>';
+}
+function updateDayMeta() {
+  const arr = peek(current);
+  const done = arr.filter(n => n.done).length;
+  $('#dayMeta').textContent = arr.length ? arr.length + ' 則記事 · 已完成 ' + done : ' ';
+  const streak = sameDay(current, today) ? streakDays(store, dkey(today)) : 0;
+  const sl = $('#streakLine');
+  sl.textContent = streak >= 2 ? '連續完成 ' + streak + ' 天' : (streak === 1 ? '今天有完成，連續紀錄開始了' : '');
+  sl.classList.toggle('hidden', !streak);
 }
 function renderDay(dir) {
   materializeRoutines(current);
@@ -460,13 +619,13 @@ function renderDay(dir) {
   $('#dWeek').textContent = WEEK[current.getDay()];
   $('#todayChip').classList.toggle('hidden', sameDay(current, today));
   const arr = peek(current);
-  const done = arr.filter(n => n.done).length;
-  $('#dayMeta').textContent = arr.length ? arr.length + ' 則記事 · 已完成 ' + done : ' ';
+  updateDayMeta();
   const list = $('#list');
   if (!arr.length) {
     list.innerHTML = '<div class="empty"><div class="eicon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><b>這一天還沒有記事</b><p>用下方輸入列新增第一則，<br>或雙擊空白處挑其他日子。</p></div>';
   } else {
-    list.innerHTML = arr.map(cardHTML).join('');
+    const pinnedId = sameDay(current, today) ? longestRolledId(arr, dkey(today)) : null;
+    list.innerHTML = arr.map(n => cardHTML(n, pinnedId)).join('') + reviewHTML(arr);
   }
   if (dir) {
     $('#dayPage').animate(
@@ -495,19 +654,29 @@ function addNote() {
   if (!t) return;
   notesOf(current).push({ id: uid++, text: t, done: false });
   inp.value = '';
+  try { inp.focus(); } catch (_) {}
   persist();
   renderDay(0);
   const list = $('#list');
   list.scrollTop = list.scrollHeight;
-  const last = list.querySelector('.note-card:last-child .card-inner');
+  const cards = list.querySelectorAll('.note-card .card-inner');
+  const last = cards.length ? cards[cards.length - 1] : null;
   if (last) last.animate([{ transform: 'scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
 }
 function deleteNote(id) {
   const f = findNote(id); if (!f) return;
+  const removed = { k: f.k, i: f.i, note: f.note };
   store[f.k].splice(f.i, 1);
   persist();
   renderDay(0);
-  toast('已刪除');
+  toast('已刪除', { label: '復原', fn: () => {
+    if (findNote(removed.note.id)) return; /* 已存在就不重複放回 */
+    const arr = store[removed.k] || (store[removed.k] = []);
+    arr.splice(Math.min(removed.i, arr.length), 0, removed.note); /* 原物件、原位置 */
+    persist();
+    renderDay(0);
+    toast('已復原');
+  } });
 }
 function moveNote(id, target) {
   const f = findNote(id); if (!f) return;
@@ -520,12 +689,23 @@ function moveNote(id, target) {
 }
 
 /* ============ Toast ============ */
-let toastTimer;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+let toastTimer, toastAction = null;
+function toast(msg, action) {
+  const t = $('#toast'), btn = $('#toastBtn');
+  $('#toastMsg').textContent = msg;
+  toastAction = action || null;
+  btn.textContent = action ? action.label : '';
+  btn.classList.toggle('hidden', !action);
+  t.classList.toggle('has-action', !!action);
+  t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); toastAction = null; }, action ? 5000 : 1600);
 }
+$('#toastBtn').addEventListener('click', () => {
+  const a = toastAction; toastAction = null;
+  $('#toast').classList.remove('show');
+  if (a) a.fn();
+});
 
 /* ============ 底部面板 ============ */
 const sheet = $('#sheet'), backdrop = $('#backdrop');
@@ -698,6 +878,67 @@ function openEditSheet(id) {
   $('#editMove').addEventListener('click', () => { pendingMove = f.note; openDateSheet('move'); });
 }
 
+
+/* ---- 資料：匯出 / 匯入 JSON ---- */
+let pendingImport = null;
+function exportData() {
+  const payload = buildExport({ uid: uid, store: store, routines: routines, themePref: themePref, hintShown: hintShown, lastRollAsk: lastRollAsk }, new Date().toISOString());
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'noteonce-export-' + dkey(today).replace(/-/g, '') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('已匯出 JSON');
+}
+function openDataSheet() {
+  pendingImport = null;
+  openSheet(
+    '<h3>你的資料</h3>' +
+    '<p class="data-note">noteonce 沒有帳號、沒有伺服器：記事只存在這台裝置的瀏覽器裡。換手機或清瀏覽器資料前，先匯出 JSON 備份；匯入會取代目前全部記事。</p>' +
+    '<div class="sheet-actions">' +
+      '<button class="act soft" id="exportBtn">匯出 JSON</button>' +
+      '<button class="act soft" id="importBtn">匯入 JSON</button>' +
+    '</div>'
+  );
+  $('#exportBtn').addEventListener('click', exportData);
+  $('#importBtn').addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.addEventListener('change', () => {
+      const file = inp.files && inp.files[0]; if (!file) return;
+      const read = file.text ? file.text() : new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(file);
+      });
+      read.then(text => {
+        let data;
+        try { data = validateImportData(JSON.parse(text)); }
+        catch (e) { toast('匯入失敗：' + (e && e.message ? e.message : '檔案格式不正確')); return; }
+        pendingImport = data;
+        openSheet(
+          '<h3>確認匯入</h3>' +
+          '<p class="data-note">這個檔案有 ' + data.dayCount + ' 天、共 ' + data.noteCount + ' 則記事。匯入後會<b>取代</b>目前全部記事，無法復原（建議先匯出備份）。</p>' +
+          '<div class="sheet-actions">' +
+            '<button class="act soft" id="importCancel">取消</button>' +
+            '<button class="act danger" id="importGo">取代並匯入</button>' +
+          '</div>'
+        );
+        $('#importCancel').addEventListener('click', () => { pendingImport = null; closeSheet(); });
+        $('#importGo').addEventListener('click', () => {
+          if (!pendingImport) return;
+          store = pendingImport.store; routines = pendingImport.routines; uid = pendingImport.uid;
+          themePref = pendingImport.themePref; hintShown = pendingImport.hintShown; lastRollAsk = pendingImport.lastRollAsk;
+          pendingImport = null;
+          if (themePref) setTheme(themePref);
+          persist(); closeSheet(); renderDay(0); checkRollover();
+          toast('匯入完成');
+        });
+      }).catch(() => toast('匯入失敗：讀不到檔案'));
+    });
+    inp.click();
+  });
+}
+
 /* ---- 搜尋 ---- */
 function fmtKeyLabel(k) {
   const d = parseKey(k);
@@ -795,6 +1036,7 @@ function enterZoom() {
   if (inZoom || sheetOpen) return;
   swallowClickUntil = performance.now() + 350;
   inZoom = true;
+  if (document.activeElement) document.activeElement.blur();
   zCurrent = new Date(current);
   renderCarousel();
   $('#app').classList.add('zoom');
@@ -1001,11 +1243,23 @@ listEl.addEventListener('click', e => {
   const id = +card.dataset.id;
   if (e.target.closest('.check')) {
     const f = findNote(id); if (!f) return;
+    const ageBefore = rollAgeDays(f.note, dkey(current));
     f.note.done = !f.note.done;
     card.classList.toggle('done', f.note.done);
-    const arr = peek(current);
-    $('#dayMeta').textContent = arr.length + ' 則記事 · 已完成 ' + arr.filter(n => n.done).length;
     persist();
+    updateDayMeta();
+    const arr = peek(current);
+    if (f.note.done) {
+      const msg = payoffCopy(ageBefore, arr.length > 0 && arr.every(n => n.done));
+      if (msg) toast(msg);
+    }
+    const rc = listEl.querySelector('.review-card');
+    const rhtml = reviewHTML(arr);
+    if (rc && rhtml) rc.outerHTML = rhtml;
+    else if (rc) rc.remove();
+    else if (rhtml) listEl.insertAdjacentHTML('beforeend', rhtml);
+    /* 順延卡完成／取消完成後，黃色與置頂要重排：等勾選動畫播完再重繪 */
+    if (ageBefore > 0 || (f.note.rolled && !f.note.done)) setTimeout(() => renderDay(0), 280);
     return;
   }
   if (e.target.closest('.del-btn')) { deleteNote(id); return; }
@@ -1157,6 +1411,7 @@ $('#dateChip').addEventListener('click', () => enterMonth('day'));
 $('#todayChip').addEventListener('click', () => gotoDate(today, true));
 $('#inputBar').addEventListener('submit', e => { e.preventDefault(); addNote(); });
 $('#searchBtn').addEventListener('click', openSearchSheet);
+$('#dataBtn').addEventListener('click', openDataSheet);
 $('#rbGo').addEventListener('click', () => {
   const items = pendingRoll();
   items.forEach(i => {
@@ -1164,6 +1419,7 @@ $('#rbGo').addEventListener('click', () => {
     const idx = arr.indexOf(i.n);
     if (idx > -1) arr.splice(idx, 1);
     i.n.rolled = true;
+    if (!isValidKey(i.n.rolledFrom)) i.n.rolledFrom = i.k; /* 記住最初那一天，之後才能算順延天數 */
     notesOf(today).push(i.n);
   });
   hideRollBanner();
@@ -1210,10 +1466,33 @@ window.__proto = {
   inject: (offset, text, done) => { const d = addDays(today, offset); notesOf(d).push({ id: uid++, text: text, done: !!done }); persist(); renderDay(0); },
   reset: () => { try { localStorage.removeItem(LS_KEY); } catch (_) {} location.reload(); },
   gotoOffset: n => gotoDate(addDays(today, n), false),
-  state: () => ({ current: dkey(current), inZoom: inZoom, inMonth: inMonth, sheetOpen: sheetOpen, count: peek(current).length, routines: routines.length, banner: !document.getElementById('rollBanner').classList.contains('hidden') })
+  openDataSheet, deleteNote,
+  pure: { rollAgeDays, rollTier, longestRolledId, streakDays, payoffCopy, buildExport, validateImportData, demoSeed, addDaysKey },
+  state: () => ({ current: dkey(current), inZoom: inZoom, inMonth: inMonth, sheetOpen: sheetOpen, count: peek(current).length, routines: routines.length, banner: !document.getElementById('rollBanner').classList.contains('hidden'), streak: streakDays(store, dkey(today)) })
 };
+
+/* 開啟即輸入：桌機（精確指標）直接聚焦；手機瀏覽器規定鍵盤只能由使用者手勢開啟，
+   程式自動 focus 不會跳鍵盤，所以改為「第一次點空白處」時在手勢內聚焦（點按鈕／卡片不劫持）。 */
+function focusInputOnOpen() {
+  const inp = $('#noteInput');
+  if (window.matchMedia && window.matchMedia('(pointer:fine)').matches) {
+    try { inp.focus({ preventScroll: true }); } catch (_) { try { inp.focus(); } catch (__) {} }
+    return;
+  }
+  let armed = true;
+  const disarm = () => { armed = false; document.removeEventListener('pointerdown', onTap, true); };
+  const onTap = e => {
+    if (!armed) return;
+    if (e.target.closest('button,input,textarea,.note-card,.sheet,.roll-banner,.drop-zones')) return;
+    disarm();
+    try { inp.focus(); } catch (_) {}
+  };
+  document.addEventListener('pointerdown', onTap, true);
+  setTimeout(disarm, 60000);
+}
 renderDay(0);
 checkRollover();
+focusInputOnOpen();
 
 /* ============ PWA：離線快取 ============ */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
