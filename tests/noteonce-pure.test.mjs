@@ -13,9 +13,9 @@ const m = html.match(/\/\* __PURE_START__[\s\S]*?\*\/([\s\S]*?)\/\* __PURE_END__
 assert.ok(m, 'pure block markers present');
 const pure = new Function(m[1] + `
   return { addDaysKey, diffDaysKey, isValidKey, rollAgeDays, rollTier, longestRolledId,
-           streakDays, payoffCopy, buildExport, validateImportData, demoSeed };`)();
+           streakDays, payoffCopy, buildExport, validateImportData, demoSeed, normalizeNoteTheme };`)();
 const { addDaysKey, rollAgeDays, rollTier, longestRolledId, streakDays,
-        payoffCopy, buildExport, validateImportData, demoSeed } = pure;
+        payoffCopy, buildExport, validateImportData, demoSeed, normalizeNoteTheme } = pure;
 
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
@@ -132,6 +132,21 @@ t('service worker cache bumped past v15', () => {
 t('delete undo + first-tap focus + data sheet wired', () => {
   for (const frag of ["label: '復原'", 'focusInputOnOpen', 'openDataSheet', 'validateImportData(JSON.parse(text))'])
     assert.ok(html.includes(frag), 'missing ' + frag);
+});
+
+t('noteTheme A/C/H normalize + export/import round-trip, no barcode', () => {
+  assert.equal(normalizeNoteTheme(undefined), 'paper');
+  assert.equal(normalizeNoteTheme('bogus'), 'paper');
+  assert.equal(normalizeNoteTheme('minimal'), 'minimal');
+  assert.equal(normalizeNoteTheme('newspaper'), 'newspaper');
+  const out = validateImportData(buildExport(
+    { uid: 2, store: {}, routines: [], themePref: null, noteTheme: 'newspaper', hintShown: false, lastRollAsk: null },
+    '2026-12-17T00:00:00Z'));
+  assert.equal(out.noteTheme, 'newspaper');
+  for (const frag of ['data-note-theme="paper"', 'data-note-theme="minimal"', 'data-note-theme="newspaper"',
+                      '今日未完', 'setNoteTheme', 'noteThemeRow'])
+    assert.ok(html.includes(frag), 'missing ' + frag);
+  assert.ok(!/barcode/i.test(html), 'H theme must not contain a barcode');
 });
 
 console.log(`\n${passed} tests passed`);
