@@ -43,12 +43,18 @@ body[data-theme="dark"]{
   --toast-bg:rgba(44,48,56,.96); --toast-text:#EDEEE9;
   --roll1:#2A2517; --roll2:#352C16; --roll3:#463817; --roll-ink:#F0C75E; --roll-edge:#C99A2E;
 }
-/* ---- A/C/H themes (2026-12-17): one skeleton, tokens only ---- */
+/* ---- A/C/H/green themes (2026-12-17): one skeleton, tokens only ---- */
 body{--card-radius:16px;--headline-font:"Songti TC","Noto Serif TC",serif}
 body[data-note-theme="paper"][data-theme="light"]{
   --bg:#FAF3E3; --surface:#FFFDF6; --surface-2:#F1E6CF; --surface-3:#E2D2AE;
   --text:#3B3125; --text-2:#96876E; --danger:#B91C1C; --danger-soft:rgba(185,28,28,.10);
   --roll1:#FFF3D6; --roll2:#FBE7B8; --roll3:#F3D696; --roll-ink:#7A5510; --roll-edge:#D9A441;
+}
+body[data-note-theme="green"][data-theme="light"]{
+  --bg:#EEF5E9; --surface:#FBFEF7; --surface-2:#DDEBD2; --surface-3:#BCD3A8;
+  --text:#22301F; --text-2:#71806A; --accent:#2F7D4F; --accent-soft:rgba(47,125,79,.12);
+  --danger:#B91C1C; --danger-soft:rgba(185,28,28,.10);
+  --roll1:#F4F6D8; --roll2:#ECEFB4; --roll3:#E4E7A8; --roll-ink:#5C6414; --roll-edge:#9AA83C;
 }
 body[data-note-theme="minimal"]{--card-radius:12px;--headline-font:inherit}
 body[data-note-theme="minimal"][data-theme="light"]{
@@ -75,7 +81,7 @@ body[data-note-theme="newspaper"] .tag.roll{background:var(--danger-soft);color:
 .masthead{display:none;text-align:center;padding:6px 0 10px;border-bottom:3px solid var(--text);box-shadow:0 4px 0 -3px var(--text);margin-bottom:10px}
 .masthead b{font-family:"Songti TC","Noto Serif TC",serif;font-size:30px;font-weight:900;letter-spacing:.04em}
 body[data-note-theme="newspaper"] .masthead{display:block}
-.theme-row{display:flex;gap:8px;margin:10px 0}
+.theme-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .theme-row button{flex:1;border:none;border-radius:12px;padding:11px 0;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--text-2)}
 .theme-row button.sel{background:var(--accent);color:var(--accent-ink)}
 #screen{position:fixed;inset:0;background:var(--bg);color:var(--text);overflow:hidden;transition:background .3s}
@@ -432,8 +438,8 @@ function rollAgeDays(note, viewKey) {
   return note.rolled ? 1 : 0;
 }
 function rollTier(age) { return age >= 7 ? 3 : age >= 3 ? 2 : age >= 1 ? 1 : 0; }
-/* A/C/H theme: unknown/missing falls back to A paper (default) */
-function normalizeNoteTheme(v) { return (v === 'minimal' || v === 'newspaper') ? v : 'paper'; }
+/* A/C/H/green theme: unknown/missing falls back to A paper (default) */
+function normalizeNoteTheme(v) { return (v === 'minimal' || v === 'newspaper' || v === 'green') ? v : 'paper'; }
 function longestRolledId(arr, viewKey) {
   let best = null, bestAge = 0;
   (arr || []).forEach(n => { const a = rollAgeDays(n, viewKey); if (a > bestAge) { bestAge = a; best = n.id; } });
@@ -945,6 +951,7 @@ function openDataSheet() {
       '<button data-note-theme="paper">A 紙質手帳</button>' +
       '<button data-note-theme="minimal">C 日系極簡白</button>' +
       '<button data-note-theme="newspaper">H 報紙編輯</button>' +
+      '<button data-note-theme="green">綠 原始綠</button>' +
     '</div>' +
     '<p class="data-note">noteonce 沒有帳號、沒有伺服器：記事只存在這台裝置的瀏覽器裡。換手機或清瀏覽器資料前，先匯出 JSON 備份；匯入會取代目前全部記事。</p>' +
     '<div class="sheet-actions">' +

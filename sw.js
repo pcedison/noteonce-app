@@ -1,5 +1,5 @@
 /* noteonce PWA service worker — network-first，離線時用快取 */
-const CACHE = 'noteonce-v17';
+const CACHE = 'noteonce-v18';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(

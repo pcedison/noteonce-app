@@ -134,16 +134,17 @@ t('delete undo + first-tap focus + data sheet wired', () => {
     assert.ok(html.includes(frag), 'missing ' + frag);
 });
 
-t('noteTheme A/C/H normalize + export/import round-trip, no barcode', () => {
+t('noteTheme A/C/H/green normalize + export/import round-trip, no barcode', () => {
   assert.equal(normalizeNoteTheme(undefined), 'paper');
   assert.equal(normalizeNoteTheme('bogus'), 'paper');
   assert.equal(normalizeNoteTheme('minimal'), 'minimal');
   assert.equal(normalizeNoteTheme('newspaper'), 'newspaper');
+  assert.equal(normalizeNoteTheme('green'), 'green');
   const out = validateImportData(buildExport(
-    { uid: 2, store: {}, routines: [], themePref: null, noteTheme: 'newspaper', hintShown: false, lastRollAsk: null },
+    { uid: 2, store: {}, routines: [], themePref: null, noteTheme: 'green', hintShown: false, lastRollAsk: null },
     '2026-12-17T00:00:00Z'));
-  assert.equal(out.noteTheme, 'newspaper');
-  for (const frag of ['data-note-theme="paper"', 'data-note-theme="minimal"', 'data-note-theme="newspaper"',
+  assert.equal(out.noteTheme, 'green');
+  for (const frag of ['data-note-theme="paper"', 'data-note-theme="minimal"', 'data-note-theme="newspaper"', 'data-note-theme="green"', '綠 原始綠',
                       '今日未完', 'setNoteTheme', 'noteThemeRow'])
     assert.ok(html.includes(frag), 'missing ' + frag);
   assert.ok(!/barcode/i.test(html), 'H theme must not contain a barcode');
