@@ -29,10 +29,14 @@
 
 ## 建置步驟（一般機器：Mac / Windows / CI）
 
-平台資料夾（android/、ios/）已在 repo 內，不需再跑 `flutter create`。
+平台資料夾（android/、ios/）已在 repo 內，但 24 個二進位檔
+（`gradle-wrapper.jar`、Android mipmap 圖示 5 檔、iOS 圖示 18 檔）
+未進 repo。clone 後第一次建置前，先跑一次 setup script 重新生成
+（會保留 `lib/`、`test/`、`pubspec.yaml` 等手寫檔案）：
 
 ```sh
-cd noteonce-flutter
+cd flutter
+bash setup-missing-binaries.sh
 flutter pub get
 flutter test
 flutter build apk --debug          # Android 側載測試
