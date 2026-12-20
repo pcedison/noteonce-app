@@ -1,0 +1,16 @@
+name: Android emulator readiness
+on:
+  push:
+    branches: ['ops/android-emulator-check']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect emulator prerequisites without modifying host permissions
+        run: |
+          df -h "$HOME"
+          ls -l /dev/kvm || true
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then echo "KVM accessible"; else echo "KVM not available for this runner"; exit 1; fi
+          "$ANDROID_HOME/emulator/emulator" -accel-check
