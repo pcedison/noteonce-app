@@ -73,3 +73,10 @@
 | R5 · Q36、37、40 | 雙平台 Hermes 匯出成功。先前 [aa5892c](https://github.com/pcedison/noteonce-app/actions/runs/50618900992) 兩端編譯、iOS 模擬器兩次啟動成功，Android ADB 逾時，[環境檢查](https://github.com/pcedison/noteonce-app/actions/runs/50620317558) 無 KVM 權限 | Android 模擬器、正式識別、簽署、雙機升級、真人回訪 |
 
 原始 26／13／1 屬舊候選，以上測試範圍重疊，不加總、不以此改判整組。
+
+
+## v1.1.0-dev.1 · db80a21 增量證據
+
+Q29、Q36、Q37 追加原生證據。**下一步移到 Mac 做原生診斷，暫緩手機驗收。** [v1.1.0-dev.1](https://github.com/pcedison/noteonce-app/tree/v1.1.0-dev.1) 為固定開發版。[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50620456195) 和[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50620456261) 通過。
+
+[#30](https://github.com/pcedison/noteonce-app/actions/runs/50620411172) 原生結果 0/6。[#31](https://github.com/pcedison/noteonce-app/actions/runs/50622343358) 採結構化輸出，iOS 模擬器兩次冷啟動均成功，模型回報可用，但三題共六次在原生呼叫處發生 NSError，沒有可採用結果。此分支的瀏覽器、Expo、[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50622343382) 及 Android APK 編譯通過。Android 模擬器未通過。#30、#31 均保留在整合版之外。未簽署通知的 Keychain 錯誤另查。以下進度依時間保留。

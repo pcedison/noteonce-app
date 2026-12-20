@@ -4,6 +4,14 @@
 
 ## 最新隔離開發進度 · 2026-12-20
 
+**下一步移到 Mac 做原生診斷，暫緩手機驗收。** [v1.1.0-dev.1](https://github.com/pcedison/noteonce-app/tree/v1.1.0-dev.1) 為固定開發版。[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50620456195) 和[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50620456261) 通過。
+
+[#30](https://github.com/pcedison/noteonce-app/actions/runs/50620411172) 原生結果 0/6。[#31](https://github.com/pcedison/noteonce-app/actions/runs/50622343358) 採結構化輸出，iOS 模擬器兩次冷啟動均成功，模型回報可用，但三題共六次在原生呼叫處發生 NSError，沒有可採用結果。此分支的瀏覽器、Expo、[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50622343382) 及 Android APK 編譯通過。Android 模擬器未通過。#30、#31 均保留在整合版之外。未簽署通知的 Keychain 錯誤另查。以下進度依時間保留。
+
+[Mac 工程接手指令](MAC-HANDOFF.md) · [固定程式碼](https://github.com/pcedison/noteonce-app/tree/db80a21748196bd6a20e012151cd3633b50cd90c/R1-05)
+
+## 前次隔離整合紀錄
+
 **v1.1.0-dev.1 · 隔離工程整合，不供上架。** [integration/next](https://github.com/pcedison/noteonce-app/tree/integration/next) 已快轉至 db80a21，包含 #17–29 的開發與驗證工作。主線與舊候選保留。回退整合前狀態取 f7f8d97 的新副本。資料庫不可直接降版。
 
 - [#27](https://github.com/pcedison/noteonce-app/pull/27) 修正查詢範圍與品項限制。[#28](https://github.com/pcedison/noteonce-app/pull/28) 裝置 AI 預設關閉，設定允許後仍需手動啟動。[#29](https://github.com/pcedison/noteonce-app/pull/29) 增加容器資料邊界測試。CI 及回歸已通過，詳見[增量證據](ACCEPTANCE.md)。

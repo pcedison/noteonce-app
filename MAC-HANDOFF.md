@@ -44,6 +44,23 @@ node native/prepare.cjs android
 
 使用 .github/workflows/noteonce-ci.yml 核對編譯步驟。在 app 目錄執行 ./node_modules/.bin/expo start --localhost --port 8081 提供 debug bundle。Android 只連到指定測試模擬器，設定 adb reverse tcp:8081 tcp:8081 後安裝 debug APK。勿把 CI 觀測碼加入正式 App。Expo Go 只能補查介面。
 
+## 先診斷原生阻塞
+
+[開發標籤](https://github.com/pcedison/noteonce-app/tree/v1.1.0-dev.1) 和上方 SHA 為已通過電腦回歸的基準。另有兩個尚未整合的驗證分支。[#30](https://github.com/pcedison/noteonce-app/pull/30) 原生模型 0/6，[#31](https://github.com/pcedison/noteonce-app/pull/31) 結構化版本 0/6，模擬器回報 SIMERRORNSError1，僅保留類型和數字摘要，無法據此推論錯誤網域或根因。
+
+另取第三個乾淨目錄，執行以下指令。不要將失敗分支合入整合版。
+
+```bash
+git clone --single-branch --branch feature/device-apple-typed https://github.com/pcedison/noteonce-app.git noteonce-query-investigation
+cd noteonce-query-investigation
+git switch --detach 98d724bd2b7d3b06efc4dd410a3af5b282bf49ab
+bash ci/preflight.sh
+```
+
+- 在該副本另建修繕分支。參照 ci/smoke.sh 的三道合成題，用 Xcode 偵錯 modules/query/ios/DevicePlan.swift。不要在 Mac 手動偽造 GITHUB_ACTIONS 變數。先記錄 macOS、Xcode、模擬器系統、模型可用性、語言及錯誤 domain、完整數字代碼，勿蒐集原文、帳號或金鑰。對照最小 FoundationModels 呼叫與 Expo 介面，判斷主機模型資源、系統能力、權限或程式問題。修正後兩次冷開各驗 3 題，須核對主題、意圖及本機答案，再增加未見題。保留無模型時的本機功能。
+- 另查未簽署環境 expo-notifications 的 Keychain entitlement 錯誤。分開測本機排程與伺服器註冊，不要開通推播。Android 在 Mac 使用相符架構的乾淨 AVD，先測 APK 冷開兩次，再驗可用性、降級和授權，禁止調降主機權限保障。
+- 所有能在電腦完成的測試先跑完。正式開發者帳號授權、需付費、正式識別碼註冊、部署或產品範圍變更才回報決策。
+
 ## 五線並行，先做 AI
 
 1. 查詢與裝置模型。驗證預設關閉、設定 → AI 與隱私 → 允許使用裝置 AI、搜尋 → 問一句 → 用裝置 AI 理解問題。測缺模組、不可用、離線、繁中、逾時、換題、關閉、撤銷重開。使用虛構「奶粉」已購事件 300 元、私人事件 999 元和未購待辦，核對金額只含 300 且能回查原文。再測多品項、否定、日期跨年。分開記錄實際模型和規則結果。模型只解析提問，無權寫入。外部模型、真實帳號和付費維持關閉。
