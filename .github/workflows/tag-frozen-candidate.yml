@@ -1,0 +1,25 @@
+name: Record frozen v1.0.5 candidate
+on:
+  push:
+    branches: ['ops/record-v1.0.5-candidate-1']
+permissions: {}
+jobs:
+  record:
+    if: github.repository == 'pcedison/noteonce-app' && github.event.created
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Create one immutable-by-policy candidate ref without checkout or force
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=repos/pcedison/noteonce-app
+          target=a1853f9712fe54a22139ca1e130cb3f066219260
+          ref=tags/v1.0.5-candidate.1
+          test "$(gh api "$api/git/ref/heads/candidate/r1-05" --jq .object.sha)" = "$target"
+          gh api --method POST "$api/git/refs" -f "ref=refs/$ref" -f "sha=$target" --jq .ref
+          test "$(gh api "$api/git/ref/$ref" --jq .object.sha)" = "$target"
