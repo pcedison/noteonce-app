@@ -2,7 +2,16 @@
 
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
-## 2026-12-20 核對
+## 最新隔離開發進度 · 2026-12-20
+
+**v1.1.0-dev.1 · 隔離工程整合，不供上架。** [integration/next](https://github.com/pcedison/noteonce-app/tree/integration/next) 已快轉至 db80a21，包含 #17–29 的開發與驗證工作。主線與舊候選保留。回退整合前狀態取 f7f8d97 的新副本。資料庫不可直接降版。
+
+- [#27](https://github.com/pcedison/noteonce-app/pull/27) 修正查詢範圍與品項限制。[#28](https://github.com/pcedison/noteonce-app/pull/28) 裝置 AI 預設關閉，設定允許後仍需手動啟動。[#29](https://github.com/pcedison/noteonce-app/pull/29) 增加容器資料邊界測試。CI 及回歸已通過，詳見[增量證據](ACCEPTANCE.md)。
+- [#26](https://github.com/pcedison/noteonce-app/actions/runs/50618900992) 的 iOS 模擬器啟動兩次均回報 ready-apple。Android APK 驗證成功，但模擬器受阻。[#30](https://github.com/pcedison/noteonce-app/pull/30) 另測繁中原生推論，尚未納入本整合點。硬體、正式帳戶及發行皆未驗收。
+
+[Mac 工程接手指令](MAC-HANDOFF.md) · [固定程式碼](https://github.com/pcedison/noteonce-app/tree/db80a21748196bd6a20e012151cd3633b50cd90c/R1-05)
+
+## 以下保留原候選及歷次核對
 
 **v1.0.5 為隔離工程候選，尚未達到正式發布條件。** R1 到 R5 是並行工程領域，均未完整結案。歷史路徑 R1-05 保留供追溯。
 
@@ -20,7 +29,7 @@
 |---|---|---|
 | R1 資料可靠性 | 儲存重試、防重、備份及還原 | 中文輸入、原生遷移及離線更新 |
 | R2 操作體驗 | 首頁、月曆、設定、多尺寸檢查 | 完整情境、讀屏及鍵盤 |
-| R3 搜尋與語意 | 本機規則、核算與原文回查 | 裝置能力偵測、語意模型與降級 |
+| R3 搜尋與語意 | 本機規則、裝置能力檢查、解析介面與原文核算 | 真機推論、繁中命中率與不可用時的操作 |
 | R4 系統整合 | 通知及授權模擬、小工具來源 | 實際送達、系統入口、授權隔離 |
 | R5 發布驗收 | 雙平台工程與程式匯出 | 原生編譯、簽署、安裝升級、發布範圍及真人回訪 |
 

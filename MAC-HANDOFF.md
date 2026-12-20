@@ -1,0 +1,55 @@
+# NoteOnce · Mac 接手指令
+
+請在 Mac 的 Codex 讀取本頁後直接執行。沿用 GitHub 作為唯一進度來源，使用繁體中文。先讀 [工程進度](STATUS.md)、[驗收清單](ACCEPTANCE.md)、Issues 與相關 PR 和 Actions。以下為工程用原始碼，尚未到手機驗收。舊 ZIP、預設 main 與舊版 Expo Go 指引都不能當成本輪裝置模型基準。
+
+## 取得固定版本
+
+在空白工作目錄執行。若遠端 integration/next 已前進，先核對新舊差異與最新狀態，禁止倒推或重設遠端。
+
+```bash
+set -eu
+git clone --single-branch --branch integration/next https://github.com/pcedison/noteonce-app.git noteonce-lab-db80a21
+cd noteonce-lab-db80a21
+git switch --detach db80a21748196bd6a20e012151cd3633b50cd90c
+test "$(git rev-parse HEAD)" = db80a21748196bd6a20e012151cd3633b50cd90c
+bash ci/preflight.sh
+node --test R1-05/work/*.test.cjs
+git worktree add --detach ../noteonce-android-db80a21 HEAD
+```
+
+- 使用 Node 24、Python 3、Xcode 26 和 iOS 模擬器、CocoaPods、Android SDK 與適用 JDK。檢查可用磁碟、工具、模擬器和 Git 狀態。若缺簽署身分或需登入，由本人在 Mac 完成，勿要求提供密碼、帳戶檔案或金鑰。不得自動開通、購買或註冊。
+- 在 iOS、Android 各自的根目錄下執行以下共同安裝，僅用測試庫 invalid.noteonce.lab.r110。若識別碼被占用先停止。歷史資料夾名稱保留供相容。不得讀取正式或既有使用者資料。
+
+```bash
+cd R1-05/NoteOnce-Expo-R105
+export EXPO_NO_TELEMETRY=1
+npm ci --ignore-scripts --no-audit --no-fund --include=dev
+npm test
+```
+
+iOS 副本只執行一次下列步驟。開啟產生的 xcworkspace，先跑 iPhone 模擬器。Android 副本只執行 Android 步驟。兩端都需載入原生 NoteQuery 模組。若須重建，在新副本執行，避免重複套用小工具修改。
+
+```bash
+./node_modules/.bin/expo prebuild --platform ios --no-install
+node native/prepare.cjs ios
+(cd ios && pod install && grep NoteQuery Podfile.lock)
+open ios/*.xcworkspace
+```
+
+```bash
+./node_modules/.bin/expo prebuild --platform android --no-install
+node native/prepare.cjs android
+(cd android && ./gradlew :app:assembleDebug --no-daemon --max-workers=2)
+```
+
+使用 .github/workflows/noteonce-ci.yml 核對編譯步驟。在 app 目錄執行 ./node_modules/.bin/expo start --localhost --port 8081 提供 debug bundle。Android 只連到指定測試模擬器，設定 adb reverse tcp:8081 tcp:8081 後安裝 debug APK。勿把 CI 觀測碼加入正式 App。Expo Go 只能補查介面。
+
+## 五線並行，先做 AI
+
+1. 查詢與裝置模型。驗證預設關閉、設定 → AI 與隱私 → 允許使用裝置 AI、搜尋 → 問一句 → 用裝置 AI 理解問題。測缺模組、不可用、離線、繁中、逾時、換題、關閉、撤銷重開。使用虛構「奶粉」已購事件 300 元、私人事件 999 元和未購待辦，核對金額只含 300 且能回查原文。再測多品項、否定、日期跨年。分開記錄實際模型和規則結果。模型只解析提問，無權寫入。外部模型、真實帳號和付費維持關閉。
+2. 資料。用虛構舊庫和備份驗 Q03、Q09、Q15、Q18–22，包含損毀、衝突、重開、復原及斷線。第一次成功應直接完成，控制失敗後再快速雙擊重試，重開只能一筆。禁止覆蓋舊候選。雙版本同識別升級演練需另建專用的拋棄式測試識別與空模擬器。
+3. 介面。Q02、Q34、Q35 對照 60 情境，在窄屏、大字、深色、鍵盤、讀屏逐項留下證據。待辦整理須經選擇與確認，可取消與復原。Q40 需真人回訪。
+4. 系統。驗 Q16、Q17、Q31、Q38 通知拒絕、撤銷、重排、鎖屏隱私、冷啟動與捷徑小工具。勿宣稱已完成 Siri、外部帳號或付費。
+5. 發布。驗 Q36、Q37 及兩端離線獨立安裝、重啟、升級。唯讀確認開發者後台正式識別碼與 App Group，實驗識別不可作為商店登記。確認 Android API 26 限制、隱私聲明、權限清單與正式簽署缺口。
+
+每個故障先重現再修，記錄 Issue、獨立分支、PR、SHA、CI、裝置及結果。只整合已通過項至 integration/next。更新 engineering/status 下的 STATUS.md、ACCEPTANCE.md。禁止修改 main、舊候選、回滾點及部署發布。若需回退，另取 v1.0.5-candidate.1 或前一個已驗證提交建立乾淨副本，保留新庫與已核對的備份，勿降版覆寫。所有電腦端工作完成後再以同一 SHA 一次安排雙機注音、鎖屏、選檔、完整關閉重開、系統送達與裝置推論驗收。
