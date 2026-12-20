@@ -22,4 +22,13 @@ function queryPort(resolve,send,timeout=14000){
   done(answer)
  }
 }
-module.exports={queryPort}
+async function readCapability(resolve,timeout=5000){
+ let timer
+ try{
+  const model=resolve()
+  if(!model?.status)return 'missing'
+  const value=await Promise.race([model.status(),new Promise(ok=>{timer=setTimeout(()=>ok(null),timeout)})])
+  return ['apple','nano','language','unsupported','notReady'].includes(value)?value:'notReady'
+ }catch{return 'notReady'}finally{clearTimeout(timer)}
+}
+module.exports={queryPort,readCapability}

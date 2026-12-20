@@ -118,3 +118,6 @@ edit("  }\n  for(const el of sheet.querySelectorAll('[data-hit]'))", """    if(a
     }
   }
   for(const el of sheet.querySelectorAll('[data-hit]'))""")
+edit('<div id="devicePanel" hidden>', '<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>')
+edit('run.hidden=!window.ReactNativeWebView','if(!window.ReactNativeWebView)run.hidden=true')
+edit("asking=!asking;$('#ask104')", "asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104')")

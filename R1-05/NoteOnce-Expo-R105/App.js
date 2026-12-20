@@ -1,5 +1,5 @@
 import {requireOptionalNativeModule} from 'expo-modules-core';
-import {queryPort} from './src/query';
+import {queryPort,readCapability} from './src/query';
 import * as Notifications from 'expo-notifications';
 import {Platform,BackHandler,Linking} from 'react-native';
 import {scheduler,route} from './src/alerts';
@@ -89,6 +89,13 @@ function Host({previous,restart}){
    let r;
    try{r=JSON.parse(data)}catch{return}
    if(r?.v!==2)return;
+   if(r.event==='queryStatus'){
+     if(!loaded||!Number.isSafeInteger(r.serial))return;
+     readCapability(()=>requireOptionalNativeModule('NoteQuery')).then(state=>{
+       if(alive.current)web.current?.injectJavaScript('window.noteOnceCapability?.('+r.serial+','+JSON.stringify(state)+');true;')
+     })
+     return
+   }
    if(r.event==='queryPlan'){if(loaded&&!busy)void parser.current(r);return}
    if(r.event==='exitHome'){if(!busy&&Platform.OS==='android')BackHandler.exitApp();return}
    if(r.event==='alerts'){

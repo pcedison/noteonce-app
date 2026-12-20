@@ -2912,16 +2912,34 @@ function deviceQuery(question,finish){
  try{window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'queryPlan',key,question}))}
  catch{window.noteOncePlan(key,null)}
 }
+let capabilitySerial=0
+function checkDeviceCapability(){
+ const target=$('#deviceStatus')
+ const serial=++capabilitySerial
+ if(!target||!window.ReactNativeWebView)return
+ const messages={apple:'Apple 裝置模型已就緒',nano:'Gemini Nano 已就緒，繁中效果待核對',language:'裝置模型不支援目前語言',unsupported:'系統版本不支援裝置模型',missing:'此安裝版沒有裝置模型模組',notReady:'裝置模型尚未就緒'}
+ target.textContent='正在檢查裝置支援…'
+ function report(key,state){
+  if(key!==serial||serial!==capabilitySerial||!target.isConnected||!sheetOpen)return
+  target.textContent=messages[state]||messages.notReady
+  $('#deviceAsk').hidden=!['apple','nano'].includes(state)
+  clearTimeout(timer)
+ }
+ const timer=setTimeout(()=>report(serial,'notReady'),6000)
+ window.noteOnceCapability=report
+ try{window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'queryStatus',serial}))}
+ catch{report(serial,'notReady')}
+}
 
 function search104(){
- panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')+'<div id="devicePanel" hidden>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
+ panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')+'<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
  let range=0,asking=false,rawPlan=null
  const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
  function resetPlan(){
   cancelDeviceQuery()
   rawPlan=null
   badge.textContent=window.ReactNativeWebView?'只在本機分析問題，不傳記事。無模型時保留規則查詢。':'目前使用本機規則。裝置 AI 需要支援的安裝版。'
-  run.hidden=!window.ReactNativeWebView
+  if(!window.ReactNativeWebView)run.hidden=true
   run.disabled=false
  }
  listen('deviceAsk',()=>{
@@ -2941,7 +2959,7 @@ function search104(){
   })
  })
 
- listen('ask104',()=>{asking=!asking;$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句 · 本機搜尋';draw()});
+ listen('ask104',()=>{asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句 · 本機搜尋';draw()});
  function draw(keep=false){
   if(keep!==true)resetPlan()
   $('#devicePanel').hidden=!asking

@@ -61,3 +61,13 @@ test('原有提醒與未來預約採證分離',()=>{
  assert.equal(localAnswer('我最後一次被提醒領貨是何時？',list,now).valid.length,1)
  assert.equal(localAnswer('下次牙醫預約是幾號？',list,now).valid.length,1)
 })
+test('裝置能力不等於模型推論，檢查過程不傳問題',async()=>{
+ const {readCapability}=require('../NoteOnce-Expo-R105/src/query')
+ assert.equal(await readCapability(()=>null),'missing')
+ for(const state of ['apple','nano','unsupported','language','notReady','unknown']){
+  let args
+  const actual=await readCapability(()=>({status(...a){args=a;return state}}))
+  assert.deepEqual(args,[]);assert.equal(actual,state==='unknown'?'notReady':state)
+ }
+ assert.equal(await readCapability(()=>({status:()=>new Promise(()=>{})}),5),'notReady')
+})

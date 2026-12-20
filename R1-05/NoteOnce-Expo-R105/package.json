@@ -1,6 +1,6 @@
 {
-  "name": "noteonce-r105-device-lab",
-  "version": "1.0.5",
+  "name": "noteonce-r110-device-lab",
+  "version": "1.1.0-dev.1",
   "private": true,
   "main": "index.js",
   "scripts": {

@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html') if r.request.is_navigation_request() else r.abort())
-  p.add_init_script("""window.requests=[]; window.ReactNativeWebView={postMessage(s){let r=JSON.parse(s);if(r.event==='queryPlan')requests.push(r)}}""")
+  p.add_init_script("""window.requests=[]; window.ReactNativeWebView={postMessage(s){let r=JSON.parse(s);if(r.event==='queryStatus')window.noteOnceCapability(r.serial,'apple');if(r.event==='queryPlan')requests.push(r)}}""")
   p.goto('https://noteonce-r110-device.invalid/')
   p.evaluate('window.noteOnceReady')
   p.fill('#noteInput','虛構測試')

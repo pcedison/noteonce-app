@@ -10,6 +10,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 class NoteQueryModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("NoteQuery")
+    AsyncFunction("status") Coroutine { ->
+      if (android.os.Build.VERSION.SDK_INT < 31) "unsupported" else {
+        withTimeoutOrNull(4500L) {
+          val model = Generation.getClient()
+          try {
+            if (model.checkStatus() == FeatureStatus.AVAILABLE) "nano" else "notReady"
+          } finally {
+            model.close()
+          }
+        } ?: "notReady"
+      }
+    }
     AsyncFunction("parse") Coroutine { input: String ->
       if (input.length > 900 || android.os.Build.VERSION.SDK_INT < 31) "" else {
         withTimeoutOrNull(12000L) {
