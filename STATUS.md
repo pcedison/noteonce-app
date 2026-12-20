@@ -36,5 +36,11 @@
 - [v1.0.5-candidate.1](https://github.com/pcedison/noteonce-app/tree/v1.0.5-candidate.1) 已核對指向 a1853f9。這是工程候選標籤，尚未發布。早期快照沒有補造提交。
 - 14 張 [Issues](https://github.com/pcedison/noteonce-app/issues) 已逐項對照 [驗收清單](ACCEPTANCE.md)。原有 26 組通過保留作回歸基準，未因 CI 成功改判任何受阻項。
 - [草稿 PR #15](https://github.com/pcedison/noteonce-app/pull/15) 在 ci/v1.0.5-checks 新增唯讀檢查。[首次 Actions](https://github.com/pcedison/noteonce-app/actions/runs/50615367229) 的 baseline、expo 成功，涵蓋重建、啟動替身、Node／React 測試、iOS 與 Android Hermes 匯出。尚未併入候選或主線，未設為強制檢查。非原生安裝或實機驗證。
-- [草稿 PR #16](https://github.com/pcedison/noteonce-app/pull/16) 提出產品、主線與回退方案，待確認，未開工。回滾分支與主線未變動。
+- [草稿 PR #16](https://github.com/pcedison/noteonce-app/pull/16) 提出產品、主線與回退方案，已核准隔離開發，未授權合併主線。回滾分支與主線未變動。
 - ops/record-v1.0.5-candidate-1 僅用於一次性標記，不併入產品。版本標籤的寫入權限與日常唯讀 CI 分離。
+
+## 隔離開發啟動 · v1.1.0-dev.1
+
+- integration/next 自 d206bda 建立，產品基準延續 a1853f9，帶入 PR #15 的 CI，不更新歷史候選。
+- [PR #17](https://github.com/pcedison/noteonce-app/pull/17) 實作裝置端問題解析及原文查詢。1ea4dc6 前測兩項失敗，修正後 11 項本地測試通過。模型僅解析問題，不接外部服務。原生模型實測仍待驗。
+- [PR #18](https://github.com/pcedison/noteonce-app/pull/18) 恢復 31 項虛構資料回歸。d31108f 已通過基線和 Expo 匯出，瀏覽器選擇器待修，原生編譯進行中。未關閉任何驗收案例。
