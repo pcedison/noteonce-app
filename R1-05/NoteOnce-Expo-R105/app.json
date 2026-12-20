@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "noteonce R1-05",
+    "name": "noteonce 1.1 dev",
     "slug": "noteonce-r105-device-lab",
-    "version": "1.0.5",
+    "version": "1.1.0",
     "orientation": "portrait",
     "platforms": [
       "ios",

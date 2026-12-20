@@ -19,6 +19,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  let mounts=0,root,changeState;
  const alerts=[],sent=[];
  const fake={
+  'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
   'expo-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
    Keyboard:{dismiss(){}},Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
@@ -38,7 +39,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().source.baseUrl,origin);a.equal(web().source.html,bundle.html);
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
-  await press('說明');a.ok(alerts.at(-1)[0].includes('R1-05'));a.match(alerts.at(-1)[1],/重試只按一次/);
+  await press('說明');a.ok(alerts.at(-1)[0].includes('v1.1.0-dev.1'));a.match(alerts.at(-1)[1],/重試只按一次/);
   changeState('inactive');changeState('background');changeState('active');changeState('active');
   await press('核對');a.match(sent.at(-1),/r105Review/);
   await post({...receipt,event:'reopen',token:1});a.equal(mounts,initial);

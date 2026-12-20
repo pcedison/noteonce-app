@@ -28,17 +28,45 @@ function saveFact(n){
  (n.detail??={}).key??=crypto.randomUUID();n.detail.fact=fact;return true
 }
 function norm(s){return s.normalize('NFKC').toLowerCase().replace(/配方奶粉?/g,'奶粉').replace(/領貨|取件|快遞/g,'包裹').replace(/牙醫|牙科|洗牙/g,'牙科').replace(/[\s，。、！？?！,.]/g,'')}
-function localAnswer(question,entries,now,limit=0){
- const q=norm(question),day=dkey(now),month=q.includes('上月')||q.includes('上個月')?dkey(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(0,7):/這個月|這月|本月/.test(q)?day.slice(0,7):null;
- const type=/預約|掛號|牙科/.test(q)?'visit':/提醒|何時響|送達|包裹/.test(q)?'remind':/買|購|補|多少|花|金額|總計/.test(q)?'buy':'text';
- const topic=q.replace(/我最後一次|最後一次|這個月|上個月|本月|上月|這月|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|多少錢|多少|提醒|送達|購買|預約|買過|買了|花了|金額|總計|被|我|去|拿|是|的|補|買|花|錢|請問|時間|紀錄|記錄|嗎|在/g,'');
+// A model may suggest a literal topic and intent, never an answer, amount,
+// date, note id or mutation. Time and evidence are always computed locally.
+function validatePlan(question,raw){
+ if(typeof raw!=='string'||raw.length>512)return null
+ try{
+  const p=JSON.parse(raw),q=norm(question)
+  if(!p||Object.keys(p).sort().join()!=='intent,topic'||!['buy','visit','remind','text'].includes(p.intent))return null
+  if(typeof p.topic!=='string'||p.topic.length>64||!question.includes(p.topic))return null
+  const topic=norm(p.topic)
+  if(!topic||!q.includes(topic)||topic.length<2||!/^[\p{L}\p{N}]+$/u.test(topic))return null
+  if(/不是|沒有|沒買|取消|作廢|不曾|未買|不要/.test(q))return null
+  return {intent:p.intent,topic}
+ }catch{return null}
+}
+function localAnswer(question,entries,now,limit=0,raw=null){
+ const q=norm(question),day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
+ const stop=label=>({label,valid:[],other:[],amount:0,missing:0})
+ if(![0,30,90].includes(limit))return stop('請重新選擇查詢範圍。')
+ const dates=q.match(/上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期/g)||[]
+ if(dates.length>1||/\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(q))
+  return stop('請選一個時間範圍，例如本月、上月、今年或去年。')
+ if(/沒有(?!有)|沒買|沒去|不曾|未買|不是|別算|不要|排除|除了|尚未/.test(q.replace(/有沒有/g,'')))
+  return stop('否定或排除條件需要核對原文，請改用關鍵字搜尋。')
+ const when=dates[0]||'',month=/月/.test(when)?dkey(new Date(y,m0-(when[0]==='上'?1:0),1)).slice(0,7):/年/.test(when)?String(y-(when==='去年'?1:0)):null
+ const delta=({今天:0,昨天:1,前天:2})[when]
+ const week=/週|星期/.test(when)?(now.getDay()+6)%7+(when[0]==='上'?7:0):null
+ const plan=validatePlan(question,raw)
+ const intent=/預約|掛號/.test(q)?'visit':/提醒|何時響|送達/.test(q)?'remind':/買|購|補|多少錢|花了|金額|總計|支出|消費|開銷/.test(q)?'buy':null
+ const type=intent||plan?.intent||(/牙科/.test(q)?'visit':/包裹/.test(q)?'remind':/多少|花/.test(q)?'buy':'text')
+ const literal=q.replace(when,'').replace(/我最後一次|最後一次|第幾次|多少次|幾次|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|一共|多少錢|多少|提醒|送達|購買|預約|掛號|買過|買了|花了|花費|金額|總計|支出|開銷|消費|請問|幫我查|幫我找|被|我|去|拿|是|的|補|買|錢|時間|紀錄|記錄|嗎|在/g,'').replace(/花$/,'')
+ const topic=plan&&(!intent||plan.intent===intent)&&(!literal||!literal.includes(plan.topic)||plan.topic===literal||!intent)?plan.topic:literal
  const valid=[],other=[],keys=new Set();let amount=0,missing=0;
  for(const [date,n] of entries){
   if(n.detail?.priv||!topic||!norm(n.text).includes(topic))continue;
   const m=n.detail||{},f=m.fact;
   const at=type==='buy'&&f?.kind==='buy'?f.at:type==='visit'&&f?.kind==='visit'?f.at:type==='remind'?m.remind:type==='text'?date:null;
   const d=at?.length>10?dkey(new Date(at)):at||date;
-  if(limit&&(diffDaysKey(day,d)>=limit||d>day)||month&&d.slice(0,7)!==month)continue;
+  const age=diffDaysKey(day,d)
+  if(limit&&(age>=limit||age<0)||month&&!d.startsWith(month)||delta!=null&&age!==delta||week!=null&&(age>week||age<=week-7))continue;
   if(!at||type==='visit'&&Date.parse(at)<+now||type!=='visit'&&type!=='text'&&d>day||type==='remind'&&Date.parse(at)>+now){other.push([date,n]);continue}
   const key=m.key||n.id;if(keys.has(key))continue;keys.add(key);
   if(type==='buy'){if(f.amount==null)missing++;else amount+=f.amount}
@@ -48,9 +76,10 @@ function localAnswer(question,entries,now,limit=0){
  valid.sort((a,b)=>a[2].localeCompare(b[2])*(type==='visit'?1:-1));
  const first=valid[0],m=first?.[1].detail||{},stamp=s=>s?localTime(s).replace('T',' '):'未知';
  let label=type==='text'?'本機關鍵字 · '+valid.length+' 筆':!first?({buy:'目前找不到已確認的購買紀錄。',visit:'沒有已確認的未來預約。',remind:'查無可核對的提醒時間。送達未知。'})[type]:
- type==='buy'?(month||'全部')+' · 已購 '+valid.length+' 筆，最近 '+first[2]+'\n'+(missing===valid.length?'無可加總金額':'NT$'+amount.toLocaleString('en-US'))+' · 缺額 '+missing+' 筆未計入':
+ type==='buy'?(when||'全部')+' · 已購 '+valid.length+' 筆，最近 '+first[2]+'\n'+(missing===valid.length?'無可加總金額':'NT$'+amount.toLocaleString('en-US'))+' · 缺額 '+missing+' 筆未計入':
  type==='visit'?'下次預約 '+stamp(first[2])+'，僅依本人紀錄。':
  '寫下 '+stamp(m.created)+'\n排定 '+stamp(m.remind)+'\n勾選 '+stamp(m.doneAt)+'\n送達及實際完成時間未知。';
+ if(limit)label='近 '+limit+' 天 · '+label;
  if(!topic)label='請提供要查的品項或關鍵字。';
  if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。';
  return {label,valid,other,amount,missing}

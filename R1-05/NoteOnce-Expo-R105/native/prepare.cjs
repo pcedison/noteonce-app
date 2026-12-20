@@ -7,8 +7,11 @@ function put(file,dest){fs.mkdirSync(path.dirname(dest),{recursive:true});fs.cop
 function patch(f,needle,replacement){
  const src=fs.readFileSync(f,'utf8');a.ok(src.includes(needle),f);fs.writeFileSync(f,src.replace(needle,()=>replacement))
 }
+if(process.argv[2]!=='android'){
 put('OpenToday.swift',ios+'OpenToday.swift');
 patch(ios+'index.swift','    WidgetLiveActivity()','');
+}
+if(process.argv[2]!=='ios'){
 put('OpenTodayProvider.kt',root+'java/invalid/noteonce/lab/r105/OpenTodayProvider.kt');
 put('noteonce_today.xml',root+'res/layout/noteonce_today.xml');
 put('shortcuts.xml',root+'res/xml/shortcuts.xml');
@@ -17,6 +20,7 @@ patch(root+'AndroidManifest.xml','</activity>','<meta-data android:name="android
 const gradle='android/app/build.gradle',s=fs.readFileSync(gradle,'utf8'),i=s.indexOf('release {');
 a.ok(i>0&&s.slice(i).includes('signingConfig signingConfigs.debug'));
 fs.writeFileSync(gradle,s.slice(0,i)+s.slice(i).replace('signingConfig signingConfigs.debug','// No release signing in lab'));
+}
 console.log('Native overlays installed. Unsigned lab only.');
 const pl=require('@expo/plist').default||require('@expo/plist');
 for(const rel of ['noteonceR105/noteonceR105.entitlements','noteonceR105/Info.plist','ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements']){

@@ -1,9 +1,9 @@
 name: NoteOnce CI
 on:
   push:
-    branches: ['ci/**', 'feature/**', 'fix/**', 'candidate/**', 'release/**', 'develop', 'main']
+    branches: ['integration/**', 'ci/**', 'feature/**', 'fix/**', 'candidate/**', 'release/**', 'develop', 'main']
   pull_request:
-    branches: ['candidate/**', 'release/**', 'develop', 'main']
+    branches: ['integration/**', 'candidate/**', 'release/**', 'develop', 'main']
 permissions:
   contents: read
 concurrency:
@@ -47,3 +47,63 @@ jobs:
           for platform in ios android; do
             test -n "$(find "$RUNNER_TEMP/export/_expo/static/js/$platform" -name '*.hbc' -size +0c -print -quit)"
           done
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: |
+          python3 -m venv /tmp/browser
+          source /tmp/browser/bin/activate
+          pip install playwright==1.55.0
+          playwright install chromium
+          python ci/device.py
+          cd R1-05/NoteOnce-Expo-R105
+          export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path)')"
+          for suite in browser device rapid; do python qa/$suite.py "$CHROME"; done
+  native:
+    if: github.repository == 'pcedison/noteonce-app' && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/device-')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: R1-05/NoteOnce-Expo-R105
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      CI: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund --include=dev
+      - name: Android lab debug build
+        if: runner.os == 'Linux'
+        run: |
+          ./node_modules/.bin/expo prebuild --platform android --no-install
+          node native/prepare.cjs android
+          cd android
+          ./gradlew :app:assembleDebug --no-daemon --max-workers=2
+          grep -R -q NoteQueryModule ./*/build/generated
+      - name: iOS simulator build
+        if: runner.os == 'macOS'
+        run: |
+          ./node_modules/.bin/expo prebuild --platform ios --no-install
+          node native/prepare.cjs ios
+          cd ios
+          pod install
+          grep -q NoteQuery Podfile.lock
+          workspace=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet

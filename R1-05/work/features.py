@@ -37,3 +37,51 @@ edit('轉換 I1／F1 舊檔（無週期）','轉換 I1／F1 舊檔')
 edit("!/^(0|[1-9]\\d*)$/.test(token)", "!/^(0|[1-9]\\d*)$/.test(token)&&!(legacy&&/^-?[1-9]\\d*$/.test(token))")
 edit('<div role="status" class="brief">','<p>僅核算編輯頁確認的事件，以原文查詢主題。可查本月、上月或全部。</p><div role="status" class="brief">')
 edit("sheetOpen = false;sheet.inert=true;if(backFocus", "sheetOpen = false;sheet.inert=true;updateLayers();if(backFocus")
+edit('function search104(){',Path('device-query.js').read_text()+'\nfunction search104(){')
+edit("function dismissBackup() {","function dismissBackup() {\n  cancelDeviceQuery();")
+edit("""+'<div id="hits104"></div>'""","""+'<div id="devicePanel" hidden>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>'""")
+edit("let range=0,asking=false;","""let range=0,asking=false,rawPlan=null
+ const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
+ function resetPlan(){
+  cancelDeviceQuery()
+  rawPlan=null
+  badge.textContent=window.ReactNativeWebView?'只在本機分析問題，不傳記事。無模型時保留規則查詢。':'目前使用本機規則。裝置 AI 需要支援的安裝版。'
+  run.hidden=!window.ReactNativeWebView
+  run.disabled=false
+ }
+ listen('deviceAsk',()=>{
+  const q=field.value.trim().toLowerCase()
+  if(!q||!asking||run.disabled)return
+  resetPlan()
+  draw(true)
+  run.disabled=true
+  badge.textContent='正在確認裝置模型並分析問題…'
+  deviceQuery(q,raw=>{
+   if(!asking||!field.isConnected||!sheetOpen||field.value.trim().toLowerCase()!==q)return
+   run.disabled=false
+   const p=validatePlan(q,raw)
+   rawPlan=p?raw:null
+   badge.textContent=p?'裝置建議 · '+({buy:'購買',visit:'預約',remind:'提醒',text:'記事'})[p.intent]+' · '+p.topic+'。請核對下方原文。':'裝置未就緒或無法判讀，保留本機規則結果。'
+   draw(true)
+  })
+ })
+ """)
+edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 排除私人記事 · 回一般搜尋")
+edit("function draw(){\n  const q=$('#query104')","""function draw(keep=false){
+  if(keep!==true)resetPlan()
+  $('#devicePanel').hidden=!asking
+  run.disabled=!field.value.trim()||!!activeQuery
+  const q=$('#query104')""")
+edit("new Date(),range);","new Date(),range,rawPlan);")
+edit("可查本月、上月或全部。","可查今天、本週、上月或今年。")
+edit("if(q)for(const d of Object.keys(store).sort().reverse()){","if(q&&!asking)for(const d of Object.keys(store).sort().reverse()){")
+edit("setTimeout(() => { imeGuard = false; }, 0);","""clearTimeout(imeGuardTimer);
+  imeGuardTimer=setTimeout(() => { imeGuard = false; }, 120);""")
+edit("function guardImeSubmit() {","let imeGuardTimer;\nfunction guardImeSubmit() {")
+edit("$('#inputBar').addEventListener('submit'", """$('#addBtn').addEventListener('click',e=>{
+ if(e.detail>0&&!composing)imeGuard=false;
+});
+$('#inputBar').addEventListener('submit'""")
+edit('<title>noteonce 極簡記事｜R1-05</title>','<title>noteonce 極簡記事｜v1.1.0-dev.1</title>')
+edit('R1-05<br>虛構資料','1.1 dev<br>虛構資料')
+edit('R1-05　1.0.5 ·','測試版　1.1.0-dev.1 ·')
