@@ -1,0 +1,25 @@
+name: Record v1.1.0-dev.1 development snapshot
+on:
+  push:
+    branches: ['ops/record-v1.1.0-dev-1']
+permissions: {}
+jobs:
+  record:
+    if: github.repository == 'pcedison/noteonce-app' && github.event.created
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Create one immutable-by-policy development ref without checkout or force
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api=repos/pcedison/noteonce-app
+          target=db80a21748196bd6a20e012151cd3633b50cd90c
+          ref=tags/v1.1.0-dev.1
+          test "$(gh api "$api/git/ref/heads/integration/next" --jq .object.sha)" = "$target"
+          gh api --method POST "$api/git/refs" -f "ref=refs/$ref" -f "sha=$target" --jq .ref
+          test "$(gh api "$api/git/ref/$ref" --jq .object.sha)" = "$target"
