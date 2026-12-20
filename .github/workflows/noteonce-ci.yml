@@ -100,7 +100,14 @@ jobs:
             sleep 20
             ./gradlew :app:assembleDebug --no-daemon --max-workers=2 --info
           fi
-          grep -R -q --include='*.java' --include='*.kt' NoteQueryModule ../node_modules/expo/build/generated app/build/generated
+          python3 - <<'PYTHON'
+          import zipfile,re
+          with zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk') as apk:
+              if not any(b'Lexpo/modules/notequery/NoteQueryModule;' in apk.read(n)
+                         for n in apk.namelist() if re.fullmatch(r'classes[0-9]*\.dex',n)):
+                  raise SystemExit('Missing native query module in APK')
+              print('NoteQueryModule packaged in debug APK')
+          PYTHON
       - name: iOS simulator build
         if: runner.os == 'macOS'
         run: |
