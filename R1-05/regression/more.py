@@ -38,6 +38,17 @@ def q16past():
 def q11banner():
  init();nextpanel('#rbGo');assert not p.locator('.pick104 input:checked').count()
  tap('.pick104 input[value="5"]');nextpanel('#park104');reload();assert e('findNote(5).note.detail.park&&!findNote(6).note.detail.park')
+def qPendingReview():
+ add('看進度')
+ def review():
+  nextpanel('#find104');p.fill('#query104','今天還有哪些待辦');tap('#ask104')
+  nextpanel('#reviewToday');tap('.pick104 input');nextpanel('#mark')
+ review()
+ assert not e('peek(today)[0].done')
+ nextpanel('#cancelMark');assert not e('peek(today)[0].done')
+ review();tap('#confirmMark');wait('peek(today)[0].done')
+ tap('#toastBtn');wait('!peek(today)[0].done');reload()
+ assert count()==1 and not e('peek(today)[0].done')
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl
