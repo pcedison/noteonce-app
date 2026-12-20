@@ -31,4 +31,10 @@
 3. 完成宣告要附測試環境、範圍、結果與證據。模擬、瀏覽器、原生及實機分列。未驗項目不得轉記為通過。
 4. 整合或發布前更新本頁及驗收清單，列出版本、固定 SHA、回滾點與已知限制。文件提交不改變產品版本。公開紀錄不含密鑰、個人記事或原始測試資料。
 
-目前以此提交建立追蹤起點。早期獨立快照未逐版補建，逐案 Issue、PR、自動測試與版本標籤尚待建立。
+## 追蹤與審查
+
+- [v1.0.5-candidate.1](https://github.com/pcedison/noteonce-app/tree/v1.0.5-candidate.1) 已核對指向 a1853f9。這是工程候選標籤，尚未發布。早期快照沒有補造提交。
+- 14 張 [Issues](https://github.com/pcedison/noteonce-app/issues) 已逐項對照 [驗收清單](ACCEPTANCE.md)。原有 26 組通過保留作回歸基準，未因 CI 成功改判任何受阻項。
+- [草稿 PR #15](https://github.com/pcedison/noteonce-app/pull/15) 在 ci/v1.0.5-checks 新增唯讀檢查。[首次 Actions](https://github.com/pcedison/noteonce-app/actions/runs/50615367229) 的 baseline、expo 成功，涵蓋重建、啟動替身、Node／React 測試、iOS 與 Android Hermes 匯出。尚未併入候選或主線，未設為強制檢查。非原生安裝或實機驗證。
+- [草稿 PR #16](https://github.com/pcedison/noteonce-app/pull/16) 提出產品、主線與回退方案，待確認，未開工。回滾分支與主線未變動。
+- ops/record-v1.0.5-candidate-1 僅用於一次性標記，不併入產品。版本標籤的寫入權限與日常唯讀 CI 分離。
