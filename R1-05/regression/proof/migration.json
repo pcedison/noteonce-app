@@ -1,0 +1,184 @@
+{
+  "I1": {
+    "synthetic": {
+      "schema": 1,
+      "exportedAt": "2026-12-17T01:41:00.000Z",
+      "notes": [
+        {
+          "uuid": "8c408d5c-8134-5a87-b625-4f8c92f78558",
+          "text": "樣品2",
+          "done": true,
+          "dayKey": "2026-12-17",
+          "order": 2,
+          "rolled": false,
+          "rolledCount": 0,
+          "parked": false,
+          "createdAt": "2026-12-15T09:01:00+08:00",
+          "originalDayKey": "2026-12-15"
+        },
+        {
+          "uuid": "a25fb85b-a5b0-523c-993b-2dc42602b95d",
+          "text": "樣品1",
+          "done": true,
+          "dayKey": "2026-12-17",
+          "order": 1,
+          "rolled": false,
+          "rolledCount": 0,
+          "parked": false,
+          "createdAt": "2026-12-15T09:01:00+08:00",
+          "originalDayKey": "2026-12-15"
+        }
+      ],
+      "routines": []
+    },
+    "converted": {
+      "app": "noteonce",
+      "format": 3,
+      "profile": "noteonce.r104.1",
+      "exportedAt": "2026-12-17T01:41:00.000Z",
+      "uid": 3,
+      "store": {
+        "2026-12-17": [
+          {
+            "id": 1,
+            "text": "樣品1",
+            "done": true,
+            "detail": {
+              "key": "da384b48-7654-5324-ac92-e18e0b3bf1af",
+              "park": false,
+              "created": "2026-12-15T01:01:00.000Z",
+              "orig": "2026-12-15"
+            },
+            "rolled": false
+          },
+          {
+            "id": 2,
+            "text": "樣品2",
+            "done": true,
+            "detail": {
+              "key": "01bf91ef-3b0b-51ec-8b18-e75bfdd8102c",
+              "park": false,
+              "created": "2026-12-15T01:01:00.000Z",
+              "orig": "2026-12-15"
+            },
+            "rolled": false
+          }
+        ]
+      },
+      "routines": [],
+      "themePref": null,
+      "noteTheme": "green",
+      "hintShown": true,
+      "lastRollAsk": null
+    },
+    "previewNoWrite": true,
+    "roundtrip": true,
+    "undo": true
+  },
+  "F1": {
+    "synthetic": {
+      "theme": "newspaper",
+      "notes": [
+        {
+          "id": "alpha",
+          "text": "甲🌿",
+          "dayKey": "2026-12-15",
+          "done": false,
+          "parked": true,
+          "rolledFrom": "2026-12-14"
+        }
+      ]
+    },
+    "converted": {
+      "app": "noteonce",
+      "format": 3,
+      "profile": "noteonce.r104.1",
+      "exportedAt": "2026-12-17T01:41:00.000Z",
+      "uid": 2,
+      "store": {
+        "2026-12-15": [
+          {
+            "id": 1,
+            "text": "甲🌿",
+            "done": false,
+            "detail": {
+              "key": "5bc7b8dc-ad78-5548-9808-2af196c0c802",
+              "park": true
+            },
+            "rolled": true,
+            "rolledFrom": "2026-12-14"
+          }
+        ]
+      },
+      "routines": [],
+      "themePref": null,
+      "noteTheme": "newspaper",
+      "hintShown": true,
+      "lastRollAsk": null
+    },
+    "previewNoWrite": true,
+    "roundtrip": true,
+    "undo": true
+  },
+  "W1": {
+    "synthetic": {
+      "app": "noteonce",
+      "format": 1,
+      "exportedAt": "2026-12-17T01:41:00.000Z",
+      "uid": 2,
+      "store": {
+        "2026-12-17": [
+          {
+            "id": 1,
+            "text": "甲",
+            "done": false,
+            "rid": "r1"
+          }
+        ]
+      },
+      "routines": [
+        {
+          "id": "r1",
+          "text": "甲",
+          "freq": 1
+        }
+      ],
+      "themePref": "dark",
+      "noteTheme": "minimal",
+      "hintShown": true,
+      "lastRollAsk": null
+    },
+    "converted": {
+      "app": "noteonce",
+      "format": 1,
+      "exportedAt": "2026-12-17T01:41:00.000Z",
+      "uid": 2,
+      "store": {
+        "2026-12-17": [
+          {
+            "id": 1,
+            "text": "甲",
+            "done": false,
+            "rid": "r1"
+          }
+        ]
+      },
+      "routines": [
+        {
+          "id": "r1",
+          "text": "甲",
+          "freq": 1
+        }
+      ],
+      "themePref": "dark",
+      "noteTheme": "minimal",
+      "hintShown": true,
+      "lastRollAsk": null
+    },
+    "previewNoWrite": true,
+    "roundtrip": true,
+    "undo": true
+  },
+  "mask": "unsupported daysMask",
+  "count": "unsupported rolledCount"
+}

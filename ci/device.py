@@ -23,7 +23,7 @@ with sync_playwright() as pw:
   expect(p.locator('#noteInput')).to_have_value('')
   p.reload();p.evaluate('window.noteOnceReady')
   assert p.locator('.note-text').filter(has_text='虛構測試').count()==1
-  p.tap('#searchBtn');p.fill('#query104','虛構測試寫了什麼');p.tap('#ask104');p.tap('#deviceAsk')
+  p.tap('#find104');p.fill('#query104','虛構測試寫了什麼');p.tap('#ask104');p.tap('#deviceAsk')
   assert p.evaluate("requests.length") == 1
   p.fill('#query104','別的問題')
   reply="""i=>window.noteOncePlan(requests[i].key, JSON.stringify({intent:'text',topic:'虛構測試'}))"""
