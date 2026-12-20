@@ -11,14 +11,27 @@ private struct DayProvider: TimelineProvider {
         completion(Timeline(entries: [DayEntry(date: Date())], policy: .never))
     }
 }
+private struct TodayLink: View {
+    private var content: some View {
+        VStack(alignment: .leading) {
+            Label("記一筆", systemImage: "square.and.pencil")
+                .font(.headline)
+            Text("noteonce").font(.caption)
+        }
+    }
+    @ViewBuilder var body: some View {
+        if #available(iOS 17.0, *) {
+            content.containerBackground(.fill.tertiary, for: .widget)
+        } else {
+            content.padding(8)
+        }
+    }
+}
+
 struct OpenToday: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "OpenToday", provider: DayProvider()) { _ in
-            VStack(alignment: .leading) {
-                Label("記一筆", systemImage: "square.and.pencil").font(.headline)
-                Text("noteonce").font(.caption)
-            }
-            .containerBackground(.fill.tertiary, for: .widget)
+            TodayLink()
             .widgetURL(URL(string: "noteonce-r105://today"))
         }
         .configurationDisplayName("今天的記事")

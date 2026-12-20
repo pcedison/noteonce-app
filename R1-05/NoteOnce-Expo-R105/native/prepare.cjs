@@ -33,3 +33,11 @@ for(const rel of [target+'/'+target+'.entitlements',target+'/Info.plist','ExpoWi
  fs.writeFileSync(file,pl.build(data))
 }
 }
+// Only the isolated Nano build targets API 26. No manifest override.
+if(process.argv[2]!=='ios'){
+ const file='android/app/build.gradle'
+ const original=fs.readFileSync(file,'utf8')
+ const updated=original.replace(/minSdk(?:Version)?\s*(?:=\s*)?rootProject\.ext\.minSdkVersion/, 'minSdkVersion 26')
+ a.notEqual(updated,original,'Review Android template minSdk before building the Nano lab')
+ fs.writeFileSync(file,updated)
+}
