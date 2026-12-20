@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instrument only the ephemeral runner copy. Prove WebView ready and module
-# registration on two separate launches. No question, test record or real data.
+# registration on two separate launches. Synthetic questions only, no notes or user data.
 set -euo pipefail
 test "${GITHUB_ACTIONS:-}" = true
 test "$GITHUB_REPOSITORY" = pcedison/noteonce-app
@@ -22,9 +22,21 @@ fs.writeFileSync('App.js',src.replace(needle,needle+`
          if(s!=='apple' && s!=='nano'){proof.write('ready-'+s);return}
          const samples=[['上個月買燕麥奶一共花了多少錢？','buy','燕麥奶'],['下一次牙醫預約是幾點？','visit','牙醫'],['幫我查雨傘的記事','text','雨傘']];
          const results=[];
-         const port=queryPort(()=>moduleProbe,(_,raw)=>{
+         let reason='timeout'
+         const observed={async parse(input){
+           reason='timeout'
+           try{
+             const text=await moduleProbe.parse(input)
+             reason=/^SIMERROR[A-Za-z0-9]+$/.test(text)?text:text?'format':'empty'
+             return text
+           }catch(e){
+             reason='native'
+             throw e
+           }
+         }}
+         const port=queryPort(()=>observed,(_,raw)=>{
            const [,intent,topic]=samples[results.length],plan=raw&&JSON.parse(raw);
-           results.push(!plan?'fallback':plan.intent===intent&&plan.topic===topic?'ok':'mismatch');
+           results.push(!plan?reason:plan.intent===intent&&plan.topic===topic?'ok':'mismatch');
          });
          for(const [question] of samples)await port({event:'queryPlan',key:'1'.repeat(36),v:2,question});
          proof.write('ready-'+s+'-'+results.join('-'));
@@ -72,10 +84,10 @@ for n in 1 2; do
   start_app
   for i in {1..120}; do
     result=$(read_proof 2>/dev/null || true)
-    if [[ "$result" =~ ^ready-(notReady|unsupported|language|(apple|nano)(-(ok|fallback|mismatch)){3})$ ]]; then break; fi
+    if [[ "$result" =~ ^ready-(notReady|unsupported|language|(apple|nano)(-(ok|SIMERROR[A-Za-z0-9]+|native|format|empty|timeout|mismatch)){3})$ ]]; then break; fi
     sleep 3
   done
-  [[ "$result" =~ ^ready-(notReady|unsupported|language|(apple|nano)(-(ok|fallback|mismatch)){3})$ ]]
+  [[ "$result" =~ ^ready-(notReady|unsupported|language|(apple|nano)(-(ok|SIMERROR[A-Za-z0-9]+|native|format|empty|timeout|mismatch)){3})$ ]]
   if [[ "$result" == *-ok-ok-ok ]]; then checks=$((checks+1)); fi
   echo "Launch $n, WebView ready, module registered, status $result"
 done

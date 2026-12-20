@@ -23,9 +23,7 @@ public final class NoteQueryModule: Module {
         let model = SystemLanguageModel.default
         guard input.utf16.count <= 900, model.isAvailable,
               model.supportsLocale(Locale(identifier: "zh-Hant-TW")) else { return "" }
-        let session = LanguageModelSession(model: model)
-        let result = try await session.respond(to: input)
-        return result.content
+        return try await structuredQuery(input)
       }
       #endif
       return ""
