@@ -1,0 +1,56 @@
+const alertKey=LS_KEY+'.notifications';
+let alertStatus='off',alertTimer,alertConfig={enabled:false,evening:false,time:'21:00'};
+try{const x=JSON.parse(localStorage.getItem(alertKey));if(x&&typeof x.enabled==='boolean'&&typeof x.evening==='boolean'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time))alertConfig=x}catch{}
+function alertPlan(state,now,config){
+ const items=[],day=dkey(now);
+ if(!config.enabled)return items;
+ for(const [k,rows] of Object.entries(state.store))for(const n of rows){
+  const time=Date.parse(n.detail?.remind);
+  if(!n.done&&!n.detail?.priv&&time>+now)items.push({id:'one-'+n.id,day:k,time})
+ }
+ const time=+new Date(day+'T'+config.time);
+ if(config.evening&&time>+now&&state.store[day]?.some(n=>!n.done&&!n.detail?.priv))items.push({id:'evening',day,time});
+ return items.sort((a,b)=>a.time-b.time)
+}
+function notifySync(ask=false,force=false){
+ clearTimeout(alertTimer);
+ alertTimer=setTimeout(()=>{
+  if(!window.ReactNativeWebView||(!alertConfig.enabled&&!force)||storageState!=='ready')return;
+  if(submitting||restoreBusy){notifySync(ask,force);return}
+  let data;try{data=checkedCurrent()}catch{return}
+  const list=alertPlan(data,new Date(),alertConfig);
+  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'alerts',enabled:alertConfig.enabled,ask,items:list.slice(0,48)}))
+ },120)
+}
+function reminders(){
+ panel('本機提醒','<p class="brief" id="alertStatus" role="status"></p><p>單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則，系統可能延遲。</p><label class="xline">今日晚間整理 <input id="evening" type="checkbox"></label><label class="xline">時間 <input id="nightTime" type="time"></label><p>只為今天尚有非私人待辦時安排。隔日請開啟記事以更新。</p>'+btn('enable105','允許並套用')+btn('disable105','關閉並取消此版提醒'),config104);
+ const ready=!!window.ReactNativeWebView;
+ $('#evening').checked=alertConfig.evening;$('#nightTime').value=alertConfig.time;
+ $('#enable105').disabled=$('#disable105').disabled=!ready;
+ function change(enabled){
+  if(!$('#nightTime').value&&enabled)return;
+  const x={enabled,evening:$('#evening').checked,time:$('#nightTime').value||'21:00'};
+  try{localStorage.setItem(alertKey,JSON.stringify(x))}catch{$('#alertStatus').textContent='設定未存，請檢查可用空間。';return}
+  alertConfig=x;window.r105AlertResult('waiting');notifySync(enabled,true)
+ }
+ listen('enable105',()=>change(true));listen('disable105',()=>change(false));
+ window.r105AlertResult(ready?alertStatus:'desktop')
+}
+window.r105AlertResult=state=>{
+ alertStatus=state;
+ if($('#alertStatus'))$('#alertStatus').textContent=({desktop:'電腦試用頁只記時間，無系統排程。',waiting:'正在核對…',ready:'已啟用 · 請在手機確認系統排程',denied:'權限被拒，記事仍會保存。請到系統設定開啟。',off:'目前關閉',error:'系統未確認，請檢查通知設定並重新套用。'})[state]||'尚未核對'
+};
+window.openR105Day=k=>{
+ if(k==='today')k=dkey(new Date());
+ if(!isValidKey(k)||storageState!=='ready'||submitting||restoreBusy||sheetOpen||inZoom||inMonth||composing)return;
+ rememberDraft();gotoDate(parseKey(k),true)
+};
+window.r105Back=()=>{
+ if(restoreBusy||submitting)return;
+ if(sheetOpen||inMonth||inZoom)window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+ else if(document.activeElement===input)input.blur();
+ else if(dkey(current)!==dkey(today))gotoDate(today,true);
+ else if(!input.value&&!drafts.size)window.ReactNativeWebView?.postMessage(JSON.stringify({v:2,event:'exitHome'}));
+ else panel('草稿還沒送出','<p>請先儲存或清除各日期草稿後再離開。</p>')
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)notifySync()});

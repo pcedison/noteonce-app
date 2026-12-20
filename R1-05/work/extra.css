@@ -1,0 +1,10 @@
+:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#sheet:focus{outline:none}
+#sheet input,#sheet textarea{font-size:max(16px,1em)}
+#hits104,.xbody,.bkBody{overflow-wrap:anywhere}
+#sheet .brief{padding:12px 14px;background:var(--accent-soft);border-radius:16px;line-height:1.65;margin:10px 0;white-space:pre-line}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+body[data-theme=light][data-note-theme=green]{--text-2:#495e46;--accent:#21633a}
+body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#125849}
+body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#13594c}
+body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}

@@ -1,0 +1,58 @@
+const test=require('node:test');
+const a=require('node:assert/strict');
+const React=require('react');
+const {create,act}=require('react-test-renderer');
+const babel=require('@babel/core');
+const bundle=require('../src/r105.json');
+const {origin}=require('../src/transport');
+const hash=v=>require('node:crypto').createHash('sha256').update(v).digest('hex');
+global.IS_REACT_ACT_ENVIRONMENT=true;
+const js=babel.transformFileSync('App.js',{babelrc:false,configFile:false,
+  plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;
+test('frozen W1 source, separate namespace, no PWA registration',()=>{
+ a.equal(hash(bundle.html),bundle.sha256);
+ a.equal(hash(require('node:fs').readFileSync('source/trial.html')),bundle.original);
+ a.ok(bundle.html.includes('noteonce.r105.expo.device.20261219'));
+ for(const text of ['noteonce.v1','noteonce.r101','noteonce.r102','serviceWorker.register','noteonce.r105.sandbox.20261219'])a.ok(!bundle.html.includes(text));
+});
+for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker, reload protection and comparison',async()=>{
+ let mounts=0,root,changeState;
+ const alerts=[],sent=[];
+ const fake={
+  'expo-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null},'./src/alerts':require('../src/alerts'),
+  react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
+   Keyboard:{dismiss(){}},Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+  'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
+  'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe'},
+  'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
+  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io')
+ };
+ const mod={};new Function('exports','require',js)(mod,key=>{a.ok(fake[key],key);return fake[key]});
+ await act(async()=>{root=create(React.createElement(mod.default),{createNodeMock:e=>{
+  if(e.type==='WebView'){mounts++;return {injectJavaScript(x){sent.push(x)}}}return {}
+ }})});
+ const web=()=>root.root.findByType('WebView').props;
+ const post=(r)=>act(async()=>{web().onMessage({nativeEvent:{data:JSON.stringify({v:2,...r})}})});
+ const press=async label=>act(async()=>{const b=root.root.findAllByType('Pressable').find(v=>v.findByType('Text').children[0]===label);a.ok(b&&!b.props.disabled);b.props.onPress()});
+ try{
+  a.equal(web().source.baseUrl,origin);a.equal(web().source.html,bundle.html);
+  const receipt={count:3,rules:1,hash:'0'.repeat(64)};
+  await post({...receipt,event:'ready'});const initial=mounts;
+  await press('說明');a.ok(alerts.at(-1)[0].includes('R1-05'));a.match(alerts.at(-1)[1],/重試只按一次/);
+  changeState('inactive');changeState('background');changeState('active');changeState('active');
+  await press('核對');a.match(sent.at(-1),/r105Review/);
+  await post({...receipt,event:'reopen',token:1});a.equal(mounts,initial);
+  await post({...receipt,event:'review',token:1,draft:true});
+  a.match(alerts.at(-1)[1],/回到前景 1 次/);a.match(alerts.at(-1)[1],/還有草稿/);
+  a.match(alerts.at(-1)[1],/資料碼 0000000000000000/);a.equal(mounts,initial);
+  await post({op:'pick',id:3,index:0});a.ok(sent.at(-1).includes('"canceled"'));
+  await post({...receipt,event:'reopen'});a.equal(mounts,initial);
+  await press('重開記事');a.match(sent.at(-1),/r105Reopen/);
+  await post({...receipt,event:'reopen',token:1});a.equal(mounts,initial);
+  await post({event:'blocked',token:2});a.equal(mounts,initial);a.ok(alerts.at(-1)[0].includes('保留'));
+  await press('重開記事');await post({...receipt,event:'reopen',token:3});a.ok(mounts>initial);
+  await post({...receipt,event:'ready'});a.equal(alerts.at(-1)[0],'重開核對一致');
+  await press('重開記事');await post({...receipt,event:'reopen',token:1});await post({...receipt,hash:'1'.repeat(64),event:'ready'});
+  a.equal(alerts.at(-1)[0],'重開資料不同');
+ }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
+});

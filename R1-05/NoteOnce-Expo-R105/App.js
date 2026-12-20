@@ -1,0 +1,163 @@
+import * as Notifications from 'expo-notifications';
+import {Platform,BackHandler,Linking} from 'react-native';
+import {scheduler,route} from './src/alerts';
+const schedule=scheduler(Notifications,Platform.OS==='android');
+import React, {useRef,useState,useEffect} from 'react';
+import {Alert,AppState,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
+import {SafeAreaProvider,SafeAreaView,initialWindowMetrics} from 'react-native-safe-area-context';
+import {WebView} from 'react-native-webview';
+import {StatusBar} from 'expo-status-bar';
+import {File,Directory,Paths} from 'expo-file-system';
+import * as Picker from 'expo-document-picker';
+import * as Share from 'expo-sharing';
+import {transport,navigation,origin,CHARS} from './src/transport';
+import {makeIO} from './src/io';
+const source={html:require('./src/r105.json').html,baseUrl:origin};
+const check=r=>typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash)&&
+  [r.count,r.rules].every(x=>Number.isSafeInteger(x)&&x>=0);
+function Host({previous,restart}){
+ const web=useRef(null),port=useRef(null),timer=useRef(null),alive=useRef(true);
+ const [status,setStatus]=useState('正在開啟測試庫');
+ const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(false);
+ const [checking,setChecking]=useState(false);
+ const [launch]=useState(()=>Math.random().toString(36).slice(2,8).toUpperCase());
+ const transitions=useRef(0),request=useRef(0),purpose=useRef(null);
+ useEffect(()=>{
+   let hidden=false;
+   const sub=AppState.addEventListener('change',state=>{
+     if(state==='background')hidden=true;
+     if(state==='active'&&hidden){hidden=false;transitions.current++}
+   });
+   return ()=>sub.remove();
+ },[]);
+ function fail(){setStatus('記事頁未回應');setError(true)}
+ useEffect(()=>{
+   alive.current=true;
+   const io=makeIO({File,Directory,Paths,Picker,Share,Alert,idle:()=>new Promise(ok=>setTimeout(ok,360)),notify:s=>{if(alive.current)setStatus(s)}});
+   port.current=transport({io,busy:setBusy,send:js=>web.current?.injectJavaScript(js)});
+   return ()=>{alive.current=false;port.current?.dispose();clearTimeout(timer.current)};
+ },[]);
+ useEffect(()=>{
+   if(loaded||error)return;
+   const id=setTimeout(fail,25000);
+   return ()=>clearTimeout(id);
+ },[loaded,error]);
+ function help(){
+   Keyboard.dismiss();
+   Alert.alert('R1-05 實機驗收','只用虛構資料。每支手機各自儲存。\n\n1　先新增兩筆虛構記事，再至設定 → 驗收工具，按模擬寫入失敗，用注音輸入「記得寄文件」，選字後按 ＋。切換 App、鎖屏再返回，確認草稿還在。重試只按一次，成功按鈕即消失。\n\n2　到資料與備份匯出 JSON，存到手機本機。加一筆「只在本機」後選回檔案、預覽並取代。請勿選雲端或傳給他人，檔案上限 16 MiB。\n\n3　按「核對」抄下資料碼。確認無草稿再關閉 Expo Go，重新掃碼並比對。');
+ }
+ function requestCheck(event){
+   if(busy||checking||!loaded||error||timer.current)return;
+   Keyboard.dismiss();
+   setChecking(true);
+   purpose.current=event;
+   const token=++request.current;
+   timer.current=setTimeout(()=>{timer.current=null;purpose.current=null;setChecking(false);setStatus('無法核對，先保留畫面')},10000);
+   web.current?.injectJavaScript((event==='reopen'?'window.r105Reopen?.(':'window.r105Review?.(')+token+');true;');
+ }
+ function reopen(){requestCheck('reopen')}
+ const opened=useRef(false);
+ function openDay(day){
+   if(!day)return;
+   if(!loaded)return;
+   web.current?.injectJavaScript('window.openR105Day?.('+JSON.stringify(day)+');true;')
+ }
+ useEffect(()=>{
+   if(!loaded)return;
+   const visit=r=>{const d=route(r?.notification?.request);if(d){openDay(d);Notifications.clearLastNotificationResponse()}};
+   const link=({url})=>{if(url==='noteonce-r105://today')openDay('today')};
+   const events=Notifications.addNotificationResponseReceivedListener(visit);
+   const links=Linking.addEventListener('url',link);
+   visit(Notifications.getLastNotificationResponse());
+   if(!opened.current)Linking.getInitialURL().then(url=>{if(alive.current)link({url})}).catch(()=>{});
+   opened.current=true;
+   const back=Platform.OS==='android'?BackHandler.addEventListener('hardwareBackPress',()=>{
+     if(!busy)web.current?.injectJavaScript('window.r105Back?.();true;');
+     return true
+   }):null;
+   return ()=>{events.remove();links.remove();back?.remove()}
+ },[loaded,busy]);
+ function receive({nativeEvent:{data}}){
+   if(!alive.current||typeof data!=='string'||data.length>CHARS+256)return;
+   let r;
+   try{r=JSON.parse(data)}catch{return}
+   if(r?.v!==2)return;
+   if(r.event==='exitHome'){if(!busy&&Platform.OS==='android')BackHandler.exitApp();return}
+   if(r.event==='alerts'){
+     const tell=value=>{if(alive.current&&value!=='stale')web.current?.injectJavaScript('window.r105AlertResult?.('+JSON.stringify(value)+');true;')};
+     schedule(r).then(tell,()=>tell('error'));return
+   }
+   if(r.op){port.current?.handle(r);return}
+   switch(r.event){
+    case 'ready':{
+     if(!check(r))return;
+     setLoaded(true);setError(false);
+     if(!previous){setStatus('虛構資料 · 獨立測試庫');return}
+     const same=previous.hash===r.hash&&previous.count===r.count&&previous.rules===r.rules;
+     setStatus(same?'重開核對一致':'重開資料不同');
+     Alert.alert(same?'重開核對一致':'重開資料不同',
+       '重開後共 '+r.count+' 筆，'+r.rules+' 條規則。'+(same?'內容與設定摘要一致。':'請保留畫面，暫停操作。'));
+     return;
+    }
+    case 'unconfirmed':
+     setLoaded(true);setError(false);setStatus('暫時無法核對，請看記事頁');return;
+    case 'blocked':case 'review':case 'reopen':{
+     if(!timer.current||r.token!==request.current||(r.event!=='blocked'&&r.event!==purpose.current))return;
+     clearTimeout(timer.current);timer.current=null;purpose.current=null;setChecking(false);
+     if(!busy&&r.event==='review'&&check(r)){
+       Alert.alert('R1-05 本機核對','啟動碼 '+launch+'　回到前景 '+transitions.current+' 次\n已存 '+r.count+' 筆，'+r.rules+' 條規則\n資料碼 '+r.hash.slice(0,16)+'\n\n'+(r.draft?'還有草稿，請勿關閉。':'資料碼只涵蓋已存內容和設定。')+'\n另開 Expo Go 後，核對同一份資料的筆數、原文及資料碼。');
+       return;
+     }
+     if(busy||r.event!=='reopen'||!check(r)){
+       Alert.alert('先保留目前的畫面','請先關閉面板、處理草稿及待確認的寫入，再重開記事。');return;
+     }
+     restart({hash:r.hash,count:r.count,rules:r.rules});return;
+    }
+    case 'io-error':
+     setStatus('檔案未確認');
+     Alert.alert('檔案未確認',r.limit?'本實機驗收版只處理 16 MiB 以內的檔案。請保留原檔，改用電腦版。':
+       '請檢查檔案、空間與資料夾權限。請使用本機的 UTF-8 JSON。若無法寫入資料夾，可另選系統分享面板。');return;
+   }
+ }
+ return <SafeAreaView style={s.safe}>
+   <StatusBar style="dark"/>
+   <View style={s.top}>
+    <View style={s.heading}>
+     <Text style={s.small} numberOfLines={1}>R1-05　{launch}</Text>
+     <Text style={s.title} numberOfLines={1}>{busy?'正在核對檔案':checking?'正在核對摘要':status}</Text>
+    </View>
+    <Pressable accessibilityRole="button" onPress={help} disabled={busy||checking} style={s.button}>
+     <Text maxFontSizeMultiplier={1.25} style={s.action}>說明</Text>
+    </Pressable>
+    <Pressable accessibilityRole="button" onPress={()=>requestCheck('review')} disabled={busy||checking||error||!loaded} style={s.button}>
+     <Text maxFontSizeMultiplier={1.25} style={s.action}>核對</Text>
+    </Pressable>
+    <Pressable accessibilityRole="button" disabled={busy||checking||(!error&&!loaded)}
+       onPress={error?()=>Alert.alert('重新載入？','尚未送出的草稿可能消失。',[
+         {text:'取消',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
+       ]):reopen} style={[s.button,s.reopen,(busy||checking||(!error&&!loaded))&&s.dim]}>
+     <Text maxFontSizeMultiplier={1.25} style={s.action}>{error?'重新載入':'重開記事'}</Text>
+    </Pressable>
+   </View>
+   <WebView ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
+    domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
+    javaScriptCanOpenWindowsAutomatically={false} thirdPartyCookiesEnabled={false} mixedContentMode="never"
+    allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
+    automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
+    bounces={false} onError={fail} onRenderProcessGone={fail} onContentProcessDidTerminate={fail} style={s.web}/>
+ </SafeAreaView>
+}
+export default function App(){
+ const [load,setLoad]=useState({serial:0,previous:null});
+ return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+  <Host key={load.serial} previous={load.previous} restart={previous=>setLoad(old=>({serial:old.serial+1,previous}))}/>
+ </SafeAreaProvider>
+}
+const s=StyleSheet.create({
+ safe:{flex:1,backgroundColor:'#eef3e9'},web:{flex:1,backgroundColor:'transparent'},
+ top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
+ heading:{flex:1,paddingLeft:3},small:{color:'#54725d',fontSize:10,fontWeight:'700',letterSpacing:1},
+ title:{color:'#164331',fontSize:14,fontWeight:'600',marginTop:3},
+ button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:8},
+ action:{color:'#1b583c',fontSize:15,fontWeight:'600'},reopen:{backgroundColor:'#dae8d5',borderRadius:13},dim:{opacity:.5}
+});

@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "noteonce R1-05",
+    "slug": "noteonce-r105-device-lab",
+    "version": "1.0.5",
+    "orientation": "portrait",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "invalid.noteonce.lab.r105"
+    },
+    "android": {
+      "softwareKeyboardLayoutMode": "resize",
+      "package": "invalid.noteonce.lab.r105",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "invalid.noteonce.lab.r105.widget",
+          "groupIdentifier": "group.invalid.noteonce.lab.r105",
+          "enableAndroid": true,
+          "enablePushNotifications": false,
+          "widgets": [
+            {
+              "name": "OpenToday",
+              "displayName": "今天的記事",
+              "description": "只開啟今天，不顯示內容。",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "accessoryRectangular"
+                ]
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 60
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "scheme": "noteonce-r105"
+  }
+}
