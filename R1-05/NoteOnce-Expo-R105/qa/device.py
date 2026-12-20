@@ -12,7 +12,7 @@ embed=json.loads((base/'src/r105.json').read_text())
 html=embed['html'].encode()
 sha=lambda b:hashlib.sha256(b).hexdigest()
 assert sha(html)==embed['sha256']
-origin='https://noteonce-r105-device.invalid/'
+origin='https://noteonce-r110-device.invalid/'
 report=dict(scope='Chromium, touch & mock postMessage. No real device. Synthetic dates and notes.',sha256=embed['sha256'],cases=[])
 with sync_playwright() as pl:
  b=pl.chromium.launch(executable_path=sys.argv[1],args=['--disable-gpu','--disable-background-networking'])
@@ -120,7 +120,7 @@ with sync_playwright() as pl:
    p.on('pageerror',lambda err:item['errors'].append(str(err)))
    p.clock.set_fixed_time('2026-12-20T01:41:00Z')
    p.add_init_script(hook+""";(() => {
-    const k='noteonce.r105.expo.device.20261219';
+    const k='noteonce.r110.expo.device.20261220';
     if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify({v:1,uid:2,store:{'2026-12-19':[{id:1,text:'昨天完成',done:true}]},routines:[],themePref:null,noteTheme:'green',hintShown:true,lastRollAsk:null}))
    })();""")
    p.goto(origin);ready()

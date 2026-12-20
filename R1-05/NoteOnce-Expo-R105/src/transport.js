@@ -2,7 +2,7 @@
 // Keep arbitrary JSON bytes outside executable source. Never log the data.
 const LIMIT = 16 * 1024 * 1024;
 const CHARS = 64 * 1024;
-const origin = 'https://noteonce-r105-device.invalid/';
+const origin = 'https://noteonce-r110-device.invalid/';
 function navigation(req) {
   return req.url===origin || req.url===origin.slice(0,-1) || req.url==='about:blank';
 }

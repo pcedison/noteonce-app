@@ -911,7 +911,7 @@ const peek = d => store[dkey(d)] || [];
 const parseKey = k => { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
 
 /* ---- 資料保存。讀取、寫入、核對分開；未知結果不得盲目重送。 ---- */
-const LS_KEY = 'noteonce.r105.sandbox.20261219';
+const LS_KEY = 'noteonce.r110.sandbox.20261220';
 const input = $('#noteInput');
 const drafts = new Map();
 let storageState = 'loading';

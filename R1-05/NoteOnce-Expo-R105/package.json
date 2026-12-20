@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "start": "expo start --go --lan --port 8095",
+    "start": "expo start --go --lan --port 8110",
     "test": "node --test qa/*.test.cjs",
     "check": "expo install --check"
   },

@@ -90,7 +90,7 @@ def q13():
  init();s=state();nextpanel('[data-id="1"] .note-text');tap('#editDel');nextpanel('#cancelDelete');assert state()==s
  batch([1,2],'#remove');nextpanel('#yes104');assert count()==19;tap('#toastBtn');reload();assert count()==21 and state()==s
 def q14():
- p.add_init_script("localStorage.setItem('noteonce.r105.sandbox.20261219','{bad')");p.reload();e('window.noteOnceReady');assert state()=='{bad' and e("storageState==='invalid'");cap('corrupt')
+ p.add_init_script("localStorage.setItem('noteonce.r110.sandbox.20261220','{bad')");p.reload();e('window.noteOnceReady');assert state()=='{bad' and e("storageState==='invalid'");cap('corrupt')
 def q15():
  add('喝水');nextpanel('.note-text');tap('#freqOpen')
  for d in [1,3,5]:tap('[data-week="'+str(d)+'"]')

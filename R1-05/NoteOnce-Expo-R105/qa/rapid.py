@@ -8,7 +8,7 @@ from fixture import hook
 root=Path(__file__).resolve().parents[1]
 out=root/'evidence'/'rapid'
 out.mkdir(parents=True,exist_ok=True)
-origin='https://noteonce-r105-device.invalid/'
+origin='https://noteonce-r110-device.invalid/'
 embedded=json.loads((root/'src/r105.json').read_text())
 html=embedded['html'].encode()
 sha=lambda raw:hashlib.sha256(raw).hexdigest()
@@ -16,7 +16,7 @@ assert sha(html)==embedded['sha256']
 doc=dict(scope='Chromium, touch, Expo transport mock, isolated page reload.',sha256=sha(html),cases=[])
 gate="""
 (() => {
- const key='noteonce.r105.expo.device.20261219';
+ const key='noteonce.r110.expo.device.20261220';
  const state=test.probe={hits:[],writes:0,hold:false,release:null};
  const set=Storage.prototype.setItem;
  Storage.prototype.setItem=function(k,v){

@@ -1,7 +1,7 @@
 // Run in the generated, isolated native project only, after prebuild.
 const fs=require('node:fs'),path=require('node:path'),a=require('node:assert/strict');
 const app=require(path.resolve('app.json')).expo;
-a.equal(app.android.package,'invalid.noteonce.lab.r105');a.equal(app.ios.bundleIdentifier,app.android.package);
+a.equal(app.android.package,'invalid.noteonce.lab.r110');a.equal(app.ios.bundleIdentifier,app.android.package);
 const root='android/app/src/main/',ios='ios/ExpoWidgetsTarget/';
 function put(file,dest){fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(__dirname,file),dest)}
 function patch(f,needle,replacement){
@@ -12,7 +12,7 @@ put('OpenToday.swift',ios+'OpenToday.swift');
 patch(ios+'index.swift','    WidgetLiveActivity()','');
 }
 if(process.argv[2]!=='ios'){
-put('OpenTodayProvider.kt',root+'java/invalid/noteonce/lab/r105/OpenTodayProvider.kt');
+put('OpenTodayProvider.kt',root+'java/invalid/noteonce/lab/r110/OpenTodayProvider.kt');
 put('noteonce_today.xml',root+'res/layout/noteonce_today.xml');
 put('shortcuts.xml',root+'res/xml/shortcuts.xml');
 patch(root+'res/xml/open_today_info.xml','expo_widgets_initial_layout','noteonce_today');

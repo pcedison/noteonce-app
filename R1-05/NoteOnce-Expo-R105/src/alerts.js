@@ -1,5 +1,5 @@
 // No title, note text, or account identifiers can enter the OS payload.
-const ns='noteonce-r105-',channel=ns+'quiet';
+const ns='noteonce-r110-',channel=ns+'quiet';
 function scheduler(api,android){
  let tail=Promise.resolve(),revision=0;
  return (msg)=>{

@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "noteonce 1.1 dev",
-    "slug": "noteonce-r105-device-lab",
+    "slug": "noteonce-r110-device-lab",
     "version": "1.1.0",
     "orientation": "portrait",
     "platforms": [
@@ -12,11 +12,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "invalid.noteonce.lab.r105"
+      "bundleIdentifier": "invalid.noteonce.lab.r110"
     },
     "android": {
       "softwareKeyboardLayoutMode": "resize",
-      "package": "invalid.noteonce.lab.r105",
+      "package": "invalid.noteonce.lab.r110",
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -32,8 +32,8 @@
       [
         "expo-widgets",
         {
-          "bundleIdentifier": "invalid.noteonce.lab.r105.widget",
-          "groupIdentifier": "group.invalid.noteonce.lab.r105",
+          "bundleIdentifier": "invalid.noteonce.lab.r110.widget",
+          "groupIdentifier": "group.invalid.noteonce.lab.r110",
           "enableAndroid": true,
           "enablePushNotifications": false,
           "widgets": [
@@ -56,6 +56,6 @@
         }
       ]
     ],
-    "scheme": "noteonce-r105"
+    "scheme": "noteonce-r110"
   }
 }

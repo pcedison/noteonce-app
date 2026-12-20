@@ -10,7 +10,7 @@ out.mkdir(exist_ok=True,parents=True)
 embed=json.loads((base/'src/r105.json').read_text())
 html=embed['html'].encode()
 assert hashlib.sha256(html).hexdigest()==embed['sha256']
-origin='https://noteonce-r105-device.invalid/'
+origin='https://noteonce-r110-device.invalid/'
 from fixture import hook
 report=dict(scope='Chromium touch / stub Expo files / real embedded content & transport. No physical phone.',sha256=embed['sha256'],cases=[])
 with sync_playwright() as pl:
@@ -53,7 +53,7 @@ with sync_playwright() as pl:
   def waitReady():awaitjs("test.events.some(e=>e.event==='ready')")
   try:
    p.goto(origin);waitReady()
-   check(count()==2 and e("LS_KEY==='noteonce.r105.expo.device.20261219'"),'new isolated profile')
+   check(count()==2 and e("LS_KEY==='noteonce.r110.expo.device.20261220'"),'new isolated profile')
    tap('tryBackup');tap('exampleBtn');screenshot('preview')
    check(e('pendingImport.count===3&&pendingImport.data.routines.length===1'),'fixture preview 3 notes, 1 rule')
    tap('importGo');restored();first=raw()
@@ -89,7 +89,7 @@ with sync_playwright() as pl:
    check(raw()==first and old['hash']==new['hash'] and new['count']==3 and new['rules']==1,'reload checkpoint')
    tap('tryBackup');tap('undoRestore');tap('importGo');restored()
    check(raw()==four and count()==4,'undo restored fourth item')
-   check(e("['noteonce.v1','noteonce.r102.sandbox.20261217','noteonce.r102.expo.device.20261217','noteonce.r101.expo.device.20261217','noteonce.r105.sandbox.20261219'].every(k=>localStorage.getItem(k)==='protected-marker')"),'other keys preserved')
+   check(e("['noteonce.v1','noteonce.r102.sandbox.20261217','noteonce.r102.expo.device.20261217','noteonce.r101.expo.device.20261217','noteonce.r105.sandbox.20261219','noteonce.r105.expo.device.20261219','noteonce.r110.sandbox.20261220'].every(k=>localStorage.getItem(k)==='protected-marker')"),'other keys preserved')
    check(not item['errors'] and not item['network'],'no external or script errors')
    item['status']='PASS';print(width,'PASS',len(item['checks']),flush=True)
   except Exception as ex:

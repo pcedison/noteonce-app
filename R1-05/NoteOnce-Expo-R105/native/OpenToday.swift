@@ -32,7 +32,7 @@ struct OpenToday: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "OpenToday", provider: DayProvider()) { _ in
             TodayLink()
-            .widgetURL(URL(string: "noteonce-r105://today"))
+            .widgetURL(URL(string: "noteonce-r110://today"))
         }
         .configurationDisplayName("今天的記事")
         .description("開啟今天，不在鎖屏顯示記事。")

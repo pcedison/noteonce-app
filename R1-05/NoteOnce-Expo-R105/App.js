@@ -72,7 +72,7 @@ function Host({previous,restart}){
  useEffect(()=>{
    if(!loaded)return;
    const visit=r=>{const d=route(r?.notification?.request);if(d){openDay(d);Notifications.clearLastNotificationResponse()}};
-   const link=({url})=>{if(url==='noteonce-r105://today')openDay('today')};
+   const link=({url})=>{if(url==='noteonce-r110://today')openDay('today')};
    const events=Notifications.addNotificationResponseReceivedListener(visit);
    const links=Linking.addEventListener('url',link);
    visit(Notifications.getLastNotificationResponse());

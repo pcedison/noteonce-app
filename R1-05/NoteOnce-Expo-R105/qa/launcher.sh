@@ -14,7 +14,7 @@ echo "expo $*" >> "$TESTTMP/calls"
 case "$1" in
 whoami) if test -e "$TESTTMP/signed";then echo "test-user";exit 0;fi;echo "Not logged in";exit 1;;
 login) [ "$2" = --browser ] || exit 1;touch "$TESTTMP/signed";;
-start) [ "$*" = 'start --go --lan --port 8095' ] || exit 1;;
+start) [ "$*" = 'start --go --lan --port 8110' ] || exit 1;;
 *) exit 1;;
 esac
 MOCK
@@ -35,7 +35,7 @@ echo 'PASS First install and browser login'
 bash "$run" > output
 grep -q '套件與上次相同' output
 [ "$(grep -c '^npm ci' calls)" -eq 1 ]
-[ "$(grep -c '^expo start --go --lan --port 8095' calls)" -eq 2 ]
+[ "$(grep -c '^expo start --go --lan --port 8110' calls)" -eq 2 ]
 echo 'PASS Fast path after install, directories with spaces, Chinese and &'
 echo '  ' >> "$project/package-lock.json"
 mv signed unsigned
@@ -53,7 +53,7 @@ mv "$project/package-lock.json" tmp.lock
 if "$run" >output 2>&1;then exit 1;fi
 grep -q '找不到完整專案' output
 echo 'PASS Missing lockfile refused'
-[ "$(grep -c '^expo start --go --lan --port 8095' calls)" -eq 3 ]
+[ "$(grep -c '^expo start --go --lan --port 8110' calls)" -eq 3 ]
 mv tmp.lock "$project/package-lock.json"
 echo ' ' >> "$project/source/trial.html"
 if "$run" >output 2>&1;then exit 1;fi

@@ -7,7 +7,7 @@ function change(find,replacement){
  if(html.split(find).length!==2)throw Error('ambiguous replacement '+find);
  html=html.replace(find,()=>replacement);
 }
-change("const LS_KEY = 'noteonce.r105.sandbox.20261219';","const LS_KEY = 'noteonce.r105.expo.device.20261219';");
+change("const LS_KEY = 'noteonce.r110.sandbox.20261220';","const LS_KEY = 'noteonce.r110.expo.device.20261220';");
 if(html.includes('viewport-fit=cover'))change('viewport-fit=cover','viewport-fit=auto');
 if(html.includes('<input id="noteInput"'))change('<input id="noteInput"','<input lang="zh-Hant-TW" id="noteInput"');
 change('</script>',read('page-bridge.js')+'\n</script>');

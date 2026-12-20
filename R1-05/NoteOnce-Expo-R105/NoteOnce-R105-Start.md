@@ -1,4 +1,4 @@
-# noteonce R1-05 內部驗收包 · 1.0.5
+# noteonce v1.1.0-dev.1 內部驗收包
 
 **封存供重現，尚未發出手機驗收通知。** 只用虛構資料。保留舊資料夾。這個 ZIP 是 Expo 專案原始碼，不含已簽署的 iOS 或 Android 安裝檔。兩機獨立儲存。未連接付費、模型、同步或真實帳戶。
 
@@ -10,7 +10,7 @@
 cd "$HOME/Downloads/NoteOnce-Expo-R105" && shasum -a 256 -c SHA256SUMS && bash Start-Mac.command
 ```
 
-顯示 8095 後，iPhone 用相機、Android 用 Expo Go 掃相同 QR Code。不要公開分享。確認 R1-05 及空白狀態。若裝置不支援或已有未知資料，記下畫面即停，勿清資料、重裝或降低安全設定。
+顯示 8110 後，iPhone 用相機、Android 用 Expo Go 掃相同 QR Code。不要公開分享。確認 v1.1.0-dev.1 及空白狀態。若裝置不支援或已有未知資料，記下畫面即停，勿清資料、重裝或降低安全設定。
 
 ## 日後兩機各跑同一輪
 
@@ -23,8 +23,8 @@ cd "$HOME/Downloads/NoteOnce-Expo-R105" && shasum -a 256 -c SHA256SUMS && bash S
 
 ## 回退
 
-Mac 按 Control+C。若曾開啟本機提醒，先於設定關閉並核對系統待發提醒。保留 R1-05 隔離庫及備份。回原 R1-04 資料夾使用原啟動檔 8094，不把含新欄位的備份餵給舊版。確認取代後若要復原，立即從資料與備份回復上次取代前資料。
+Mac 按 Control+C。若曾開啟本機提醒，先於設定關閉並核對系統待發提醒。保留 v1.1.0-dev.1 隔離庫及備份。回原 v1.0.5 資料夾使用原啟動檔 8095，不把含新欄位的備份餵給舊版。確認取代後若要復原，立即從資料與備份回復上次取代前資料。
 
 ## 工程重現
 
-只在新隔離副本使用。安裝鎖定套件後以 node source/generate.cjs --check 核對內嵌內容。原生專案以 expo-template-bare-minimum 58.0.40 在乾淨副本預建，再執行 node native/prepare.cjs 套用小工具、捷徑及移除預設 release 除錯簽章。不可直接用預建模板送審。QA 包有重現腳本，使用 invalid.noteonce.lab.r105 實驗識別，不註冊。若在實機測通知，系統僅接收排程代碼、日期、時間與一般提示，不含原文。提醒預設關閉，最多最近 48 則，晚間僅排今天。實際送達未知。
+只在新隔離副本使用。安裝鎖定套件後以 node source/generate.cjs --check 核對內嵌內容。原生專案以 expo-template-bare-minimum 58.0.40 在乾淨副本預建，再執行 node native/prepare.cjs 套用小工具、捷徑及移除預設 release 除錯簽章。不可直接用預建模板送審。QA 包有重現腳本，使用 invalid.noteonce.lab.r110 實驗識別，不註冊。若在實機測通知，系統僅接收排程代碼、日期、時間與一般提示，不含原文。提醒預設關閉，最多最近 48 則，晚間僅排今天。實際送達未知。

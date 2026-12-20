@@ -12,7 +12,7 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html') if r.request.is_navigation_request() else r.abort())
   p.add_init_script("""window.requests=[]; window.ReactNativeWebView={postMessage(s){let r=JSON.parse(s);if(r.event==='queryPlan')requests.push(r)}}""")
-  p.goto('https://noteonce-r105-device.invalid/')
+  p.goto('https://noteonce-r110-device.invalid/')
   p.evaluate('window.noteOnceReady')
   p.fill('#noteInput','虛構測試')
   p.evaluate("""()=>{let f=document.querySelector('#noteInput');f.dispatchEvent(new CompositionEvent('compositionstart'));f.form.requestSubmit();f.dispatchEvent(new CompositionEvent('compositionend'));setTimeout(()=>f.form.requestSubmit(),20)}""")

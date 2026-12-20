@@ -12,8 +12,8 @@ const js=babel.transformFileSync('App.js',{babelrc:false,configFile:false,
 test('frozen W1 source, separate namespace, no PWA registration',()=>{
  a.equal(hash(bundle.html),bundle.sha256);
  a.equal(hash(require('node:fs').readFileSync('source/trial.html')),bundle.original);
- a.ok(bundle.html.includes('noteonce.r105.expo.device.20261219'));
- for(const text of ['noteonce.v1','noteonce.r101','noteonce.r102','serviceWorker.register','noteonce.r105.sandbox.20261219'])a.ok(!bundle.html.includes(text));
+ a.ok(bundle.html.includes('noteonce.r110.expo.device.20261220'));
+ for(const text of ['noteonce.v1','noteonce.r101','noteonce.r102','serviceWorker.register','noteonce.r105.sandbox.20261219','noteonce.r105.expo.device.20261219','noteonce.r110.sandbox.20261220'])a.ok(!bundle.html.includes(text));
 });
 for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker, reload protection and comparison',async()=>{
  let mounts=0,root,changeState;

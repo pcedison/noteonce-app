@@ -1,5 +1,5 @@
 #!/bin/bash
-# noteonce R1-05 • Compatible with the macOS system Bash. No global installs or publishing.
+# noteonce v1.1.0-dev.1 • Compatible with the macOS system Bash. No global installs or publishing.
 set -u
 unset CDPATH
 cd -P -- "$(dirname -- "$0")" || exit 1
@@ -16,7 +16,7 @@ noteonce_stop() {
   exit 1
 }
 
-printf '\n🌿  noteonce  ·  R1-05 實機驗收  ·  Expo Go\n'
+printf '\n🌿  noteonce  ·  v1.1.0-dev.1 實機驗收  ·  Expo Go\n'
 printf '請用自己的可信任 Wi-Fi，Mac 與兩支手機連同一個網路。只輸入虛構記事。\n\n'
 [ -f package.json ] && [ -f package-lock.json ] && [ -f index.js ] ||
   noteonce_stop '找不到完整專案。請先將整份 ZIP 解壓縮，再從資料夾內執行這個檔案。'
@@ -30,7 +30,7 @@ node -e 'const [m,n]=process.versions.node.split(".").map(Number); console.log("
 
 printf '\n2/4  檢查專案套件\n'
 node source/generate.cjs --check ||
-  noteonce_stop '試用頁與手機內嵌內容不一致。請重新解壓完整的 R1-05 ZIP。'
+  noteonce_stop '試用頁與手機內嵌內容不一致。請重新解壓完整的 v1.1.0-dev.1 ZIP。'
 EXPO=./node_modules/.bin/expo
 STAMP=./node_modules/.noteonce-install
 KEY=$(node -e 'const fs=require("node:fs"),h=require("node:crypto").createHash("sha256"); for (const f of ["package.json","package-lock.json"]) h.update(fs.readFileSync(f)); console.log([h.digest("hex"),process.versions.node,process.platform,process.arch].join("-"))') ||
@@ -66,7 +66,7 @@ printf 'iPhone 請用「相機」掃下方 QR Code，再點提示以 Expo Go 開
 printf 'Android 請在 Expo Go 選擇 Scan QR code，掃同一個 QR Code。\n'
 printf '看不到 QR Code 可拉寬視窗再按小寫 c。若系統詢問，允許區域網路連線。\n'
 printf '測試時保持 Mac 喚醒並保留本視窗。完成測試後按 Control + C 停止。\n\n'
-"$EXPO" start --go --lan --port 8095
+"$EXPO" start --go --lan --port 8110
 result=$?
 if [ "$result" -ne 0 ] && [ "$result" -ne 130 ]; then
   noteonce_stop '啟動失敗。請記下上方第一個錯誤訊息，確認網路與帳號，再重新開啟。'

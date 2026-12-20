@@ -2,7 +2,7 @@ from pathlib import Path
 import hashlib
 s=Path('base.html').read_text()
 assert hashlib.sha256(s.encode()).hexdigest().startswith('95edbe08')
-s=s.replace('R1-04','R1-05').replace('1.0.4 ·','1.0.5 ·').replace('noteonce.r104.sandbox','noteonce.r105.sandbox')
+s=s.replace('R1-04','R1-05').replace('1.0.4 ·','1.0.5 ·').replace('noteonce.r104.sandbox','noteonce.r110.sandbox').replace("noteonce.r110.sandbox.20261219","noteonce.r110.sandbox.20261220")
 def edit(a,b):
  global s
  assert s.count(a)==1,(a,s.count(a))
