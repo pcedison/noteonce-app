@@ -1,0 +1,27 @@
+name: NoteOnce regression
+on:
+  push:
+    branches: ['feature/device-**','ci/regression-**','integration/**']
+  pull_request:
+    branches: ['main','candidate/**','release/**']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/regression
+          source /tmp/regression/bin/activate
+          pip install playwright==1.55.0
+          playwright install chromium
+          cd R1-05/regression
+          status=0
+          for suite in audit extended more safety; do
+            python "$suite.py" "$suite" || status=1
+          done
+          exit "$status"
