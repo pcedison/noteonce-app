@@ -17,7 +17,18 @@ a.equal(src.split(needle).length,2)
 fs.writeFileSync('App.js',src.replace(needle,needle+`
      const moduleProbe=requireOptionalNativeModule('NoteQuery');
      if(typeof moduleProbe?.status==='function' && typeof moduleProbe?.parse==='function')
-       readCapability(()=>moduleProbe).then(s=>new File(Paths.document,'ready.txt').write('ready-'+s));
+       readCapability(()=>moduleProbe).then(async s=>{
+         const proof=new File(Paths.document,'ready.txt');
+         if(s!=='apple' && s!=='nano'){proof.write('ready-'+s);return}
+         const samples=[['上個月買燕麥奶一共花了多少錢？','buy','燕麥奶'],['下一次牙醫預約是幾點？','visit','牙醫'],['幫我查雨傘的記事','text','雨傘']];
+         const results=[];
+         const port=queryPort(()=>moduleProbe,(_,raw)=>{
+           const [,intent,topic]=samples[results.length],plan=raw&&JSON.parse(raw);
+           results.push(!plan?'fallback':plan.intent===intent&&plan.topic===topic?'ok':'mismatch');
+         });
+         for(const [question] of samples)await port({event:'queryPlan',key:'1'.repeat(36),v:2,question});
+         proof.write('ready-'+s+'-'+results.join('-'));
+       });
 `))
 JS
 EXPO_OFFLINE=1 ./node_modules/.bin/expo start --localhost --port 8081 > "$log" 2>&1 &
@@ -36,12 +47,15 @@ if [[ "$RUNNER_OS" == macOS ]]; then
   read_proof(){ cat "$proof"; }
   clear_proof(){ rm -f "$proof"; }
 else
+  if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+    echo 'Android emulator requires a compatible runner with KVM access'; exit 1
+  fi
   export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
   image='system-images;android-35;google_apis;x86_64'
   sdkmanager 'emulator' "$image"
   echo no | avdmanager create avd -n once -k "$image"
   emulator @once -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-  timeout 300 adb wait-for-device
+  timeout 300 adb wait-for-device || { tail -40 "$RUNNER_TEMP/emulator.log"; exit 1; }
   for i in {1..100}; do
     if adb shell getprop sys.boot_completed | grep -q 1; then break; fi
     sleep 3
@@ -52,14 +66,19 @@ else
   read_proof(){ adb exec-out run-as "$id" cat files/ready.txt; }
   clear_proof(){ adb shell run-as "$id" rm -f files/ready.txt; }
 fi
+checks=0
 for n in 1 2; do
   clear_proof
   start_app
-  for i in {1..60}; do
+  for i in {1..120}; do
     result=$(read_proof 2>/dev/null || true)
-    if [[ "$result" =~ ^ready-(notReady|unsupported|apple|nano|language)$ ]]; then break; fi
+    if [[ "$result" =~ ^ready-(notReady|unsupported|language|(apple|nano)(-(ok|fallback|mismatch)){3})$ ]]; then break; fi
     sleep 3
   done
-  [[ "$result" =~ ^ready-(notReady|unsupported|apple|nano|language)$ ]]
+  [[ "$result" =~ ^ready-(notReady|unsupported|language|(apple|nano)(-(ok|fallback|mismatch)){3})$ ]]
+  if [[ "$result" == *-ok-ok-ok ]]; then checks=$((checks+1)); fi
   echo "Launch $n, WebView ready, module registered, status $result"
 done
+if [[ "$RUNNER_OS" == macOS && "$checks" -ne 2 ]]; then
+  echo 'Traditional Chinese model validation incomplete'; exit 1
+fi

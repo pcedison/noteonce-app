@@ -120,5 +120,5 @@ jobs:
           scheme=$(basename "$workspace" .xcworkspace)
           xcodebuild -workspace "$workspace" -scheme "$scheme" -derivedDataPath "$RUNNER_TEMP/build" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
       - name: Verify two simulator launches and query module registration
-        if: startsWith(github.ref, 'refs/heads/feature/device-smoke')
+        if: startsWith(github.ref, 'refs/heads/feature/device-smoke') || (runner.os == 'macOS' && startsWith(github.ref, 'refs/heads/feature/device-apple'))
         run: bash ../../ci/smoke.sh
