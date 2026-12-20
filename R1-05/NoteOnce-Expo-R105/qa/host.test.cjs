@@ -17,9 +17,9 @@ test('frozen W1 source, separate namespace, no PWA registration',()=>{
 });
 for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker, reload protection and comparison',async()=>{
  let mounts=0,root,changeState;
- const alerts=[],sent=[];
+ const alerts=[],sent=[],questions=[];let model=null;
  const fake={
-  'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
+  'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
   'expo-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
    Keyboard:{dismiss(){}},Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
@@ -39,6 +39,20 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().source.baseUrl,origin);a.equal(web().source.html,bundle.html);
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
+  await post({event:'queryStatus',serial:1})
+  a.ok(sent.at(-1).includes('noteOnceCapability?.(1,"missing")'))
+  const supported=os==='ios'?'apple':'nano'
+  model={status:async(...args)=>{a.equal(args.length,0);return supported},parse:async input=>{questions.push(input);return JSON.stringify({intent:'buy',topic:'燕麥奶'})}}
+  await post({event:'queryStatus',serial:2})
+  a.ok(sent.at(-1).includes('noteOnceCapability?.(2,"'+supported+'")'))
+  a.equal(questions.length,0)
+  const key='2'.repeat(36)
+  await post({event:'queryPlan',key,question:'買燕麥奶幾次',notes:['PRIVATE-MARKER']})
+  a.equal(questions.length,1)
+  a.ok(questions[0].includes('燕麥奶')&&!questions[0].includes('PRIVATE-MARKER'))
+  a.ok(sent.at(-1).includes(key)&&sent.at(-1).includes('燕麥奶'))
+  await post({event:'queryPlan',key:'bad-key',question:'請再查一次'})
+  a.equal(questions.length,1)
   await press('說明');a.ok(alerts.at(-1)[0].includes('v1.1.0-dev.1'));a.match(alerts.at(-1)[1],/重試只按一次/);
   changeState('inactive');changeState('background');changeState('active');changeState('active');
   await press('核對');a.match(sent.at(-1),/r105Review/);

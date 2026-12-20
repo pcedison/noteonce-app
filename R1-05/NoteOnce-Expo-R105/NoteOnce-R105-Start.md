@@ -1,8 +1,8 @@
 # noteonce v1.1.0-dev.1 內部驗收包
 
-**封存供重現，尚未發出手機驗收通知。** 只用虛構資料。保留舊資料夾。這個 ZIP 是 Expo 專案原始碼，不含已簽署的 iOS 或 Android 安裝檔。兩機獨立儲存。未連接付費、模型、同步或真實帳戶。
+**封存供重現，尚未發出手機驗收通知。** 只用虛構資料。保留舊資料夾。這個 ZIP 是 Expo 專案原始碼，不含已簽署的 iOS 或 Android 安裝檔。兩機獨立儲存。Expo Go 無法驗證本機模型。外部 AI、付費、同步及真實帳戶均未啟用。驗證裝置模型請先讀 [Mac 原生接手說明](https://github.com/pcedison/noteonce-app/blob/engineering/status/MAC-HANDOFF.md)，在原生開發版「設定 → AI 與隱私」允許後再逐次確認。
 
-## 在 Mac 重現
+## 僅用 Expo Go 重現一般介面
 
 將 ZIP 解開到下載項目。使用 Node 24.3 以上的 24.x（電腦測試 24.24.0），同一可信 Wi-Fi，雙機使用相容 SDK 58 的 Expo Go。Mac 終端機執行以下指令。校驗不符就停止。初次安裝會連線 npm，請保留終端機。Mac 與 iPhone 如須登入請本人使用相同 Expo 測試帳戶，不提供任何密碼給他人。
 
