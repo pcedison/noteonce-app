@@ -65,7 +65,7 @@ edit("let range=0,asking=false;","""let range=0,asking=false,rawPlan=null
    draw(true)
   })
  })
- """)
+""")
 edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 排除私人記事 · 回一般搜尋")
 edit("function draw(){\n  const q=$('#query104')","""function draw(keep=false){
   if(keep!==true)resetPlan()
@@ -85,3 +85,8 @@ $('#inputBar').addEventListener('submit'""")
 edit('<title>noteonce 極簡記事｜R1-05</title>','<title>noteonce 極簡記事｜v1.1.0-dev.1</title>')
 edit('R1-05<br>虛構資料','1.1 dev<br>虛構資料')
 edit('R1-05　1.0.5 ·','測試版　1.1.0-dev.1 ·')
+edit("} else if (e.key === 'Enter' && e.repeat) e.preventDefault();", """} else if (e.key === 'Enter' && e.repeat) e.preventDefault();
+  else if (e.key === 'Enter' && !e.repeat && !composing) {
+    clearTimeout(imeGuardTimer);
+    imeGuard=false;
+  }""")

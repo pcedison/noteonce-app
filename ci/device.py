@@ -19,11 +19,12 @@ with sync_playwright() as pw:
   p.wait_for_timeout(65)
   assert p.input_value('#noteInput')=='虛構測試'
   p.tap('#addBtn')
-  p.wait_for_function("document.querySelector('#noteInput').value===''")
+  from playwright.sync_api import expect
+  expect(p.locator('#noteInput')).to_have_value('')
   p.reload();p.evaluate('window.noteOnceReady')
   assert p.locator('.note-text').filter(has_text='虛構測試').count()==1
   p.tap('#searchBtn');p.fill('#query104','虛構測試寫了什麼');p.tap('#ask104');p.tap('#deviceAsk')
-  p.wait_for_function("requests.length===1")
+  assert p.evaluate("requests.length") == 1
   p.fill('#query104','別的問題')
   reply="""i=>window.noteOncePlan(requests[i].key, JSON.stringify({intent:'text',topic:'虛構測試'}))"""
   p.evaluate(reply,0)

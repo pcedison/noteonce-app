@@ -22,9 +22,14 @@ a.ok(i>0&&s.slice(i).includes('signingConfig signingConfigs.debug'));
 fs.writeFileSync(gradle,s.slice(0,i)+s.slice(i).replace('signingConfig signingConfigs.debug','// No release signing in lab'));
 }
 console.log('Native overlays installed. Unsigned lab only.');
+if(process.argv[2]!=='android'){
+const names=fs.readdirSync('ios').filter(x=>x.endsWith('.xcodeproj'))
+a.equal(names.length,1)
+const target=path.basename(names[0],'.xcodeproj')
 const pl=require('@expo/plist').default||require('@expo/plist');
-for(const rel of ['noteonceR105/noteonceR105.entitlements','noteonceR105/Info.plist','ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements']){
+for(const rel of [target+'/'+target+'.entitlements',target+'/Info.plist','ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements']){
  const file='ios/'+rel,data=pl.parse(fs.readFileSync(file,'utf8'));
  for(const key of ['aps-environment','NSSupportsLiveActivities','NSSupportsLiveActivitiesFrequentUpdates'])delete data[key];
  fs.writeFileSync(file,pl.build(data))
+}
 }
