@@ -46,3 +46,18 @@ test('逾時、無裝置、拒絕、重入都不傳記事',async()=>{
  assert.deepEqual(answers,[null,null,null,null,'{"intent":"buy","topic":"奶粉"}'])
  assert.ok(seen.includes('奶粉')&&!seen.includes('never-send'))
 })
+test('待辦清單限本人未完成、依指定日期，模型不能擴權',()=>{
+ const items=[[date,{id:1,text:'查看進度'}],[date,{id:2,text:'已經處理',done:true}],[date,{id:3,text:'私人內容',detail:{priv:true}}],['2026-01-10',{id:4,text:'之前的事'}]]
+ const ans=localAnswer('今天還有哪些事沒做完？',items,now,0,'{"intent":"buy","topic":"今天"}')
+ assert.deepEqual(ans.valid.map(x=>x[1].id),[1])
+ assert.deepEqual(ans.other,[])
+ assert.deepEqual(localAnswer('還有哪些待辦',items,now).valid.map(x=>x[1].id),[1,4])
+})
+test('明確年份不允許被忽略，混合期間回報不確定',()=>{
+ for(const q of ['2025年奶粉花多少','上月和今年買奶粉','去年底買奶粉'])assert.equal(ask(q).valid.length,0)
+})
+test('原有提醒與未來預約採證分離',()=>{
+ const list=[[date,{id:1,text:'到貨包裹',detail:{remind:'2026-01-10T12:00:00.000Z'}}],[date,{id:2,text:'預約洗牙',detail:{fact:{kind:'visit',at:'2026-01-13T06:00:00.000Z'}}}]]
+ assert.equal(localAnswer('我最後一次被提醒領貨是何時？',list,now).valid.length,1)
+ assert.equal(localAnswer('下次牙醫預約是幾號？',list,now).valid.length,1)
+})

@@ -90,3 +90,31 @@ edit("} else if (e.key === 'Enter' && e.repeat) e.preventDefault();", """} else 
     clearTimeout(imeGuardTimer);
     imeGuard=false;
   }""")
+# Only a literal pending-query can offer a review screen. The model has no tool for writes.
+edit('function organize(roll){','function organize(roll,review=null){')
+edit("const key=dkey(current),rows=roll?", "const key=dkey(current),rows=review||(roll?")
+edit(":peek(current).map(n=>[key,n]);",":peek(current).map(n=>[key,n]));")
+edit("panel(roll?'整理先前記事':'批次整理',","panel(review?'確認今天的待辦':roll?'整理先前記事':'批次整理',")
+edit("(roll?btn('park104'", "(review?btn('mark','下一步 · 預覽完成'):roll?btn('park104'")
+edit("for(const id of roll?['rollGo','park104']", "for(const id of review?['mark']:roll?['rollGo','park104']")
+edit("if(act==='remove'){","""if(review){
+   if(items.some(([k,n])=>k!==dkey(new Date())||n.done||n.detail?.priv||findNote(n.id)?.note!==n)){
+    closeSheet();toast('記事或日期已變動，請重新查詢');return
+   }
+   if(act==='mark'){
+    panel('確認完成 '+items.length+' 筆？','<div class="select104">'+items.map(([,n])=>'<p>'+esc(n.text)+'</p>').join('')+'</div>'+btn('cancelMark','取消')+btn('confirmMark','確認完成'))
+    listen('cancelMark',closeSheet);listen('confirmMark',()=>run('commitMark'));return
+   }
+   if(act!=='commitMark')return
+   act='mark'
+  }
+  if(act==='remove'){""")
+edit("  }\n  for(const el of sheet.querySelectorAll('[data-hit]'))", """    if(ans.pending){
+     const eligible=ans.valid.filter(([k,n])=>k===dkey(new Date())&&!n.rid&&!n.done&&!n.detail?.priv)
+     if(eligible.length&&eligible.length<=100){
+      $('#hits104').insertAdjacentHTML('afterbegin',btn('reviewToday','整理今天的非週期待辦 · '+eligible.length+' 筆'))
+      listen('reviewToday',()=>organize(false,eligible))
+     }
+    }
+  }
+  for(const el of sheet.querySelectorAll('[data-hit]'))""")
