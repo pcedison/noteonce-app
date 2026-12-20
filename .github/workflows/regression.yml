@@ -1,7 +1,7 @@
 name: NoteOnce regression
 on:
   push:
-    branches: ['feature/device-**','ci/regression-**','integration/**']
+    branches: ['feature/**','ci/regression-**','integration/**']
   pull_request:
     branches: ['main','candidate/**','release/**']
 permissions:
@@ -21,7 +21,7 @@ jobs:
           playwright install chromium
           cd R1-05/regression
           status=0
-          for suite in audit extended more safety; do
+          for suite in audit extended more safety lab perf flows; do
             python "$suite.py" "$suite" || status=1
           done
           exit "$status"
