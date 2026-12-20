@@ -65,3 +65,9 @@
 - [#24 離線恢復](https://github.com/pcedison/noteonce-app/actions/runs/50618291959) 的隔離瀏覽器強制關閉重開及自動無障礙檢查已通過。不能替代原生升級或讀屏操作。
 - [#23 建置](https://github.com/pcedison/noteonce-app/actions/runs/50618081851) 的 iOS 模擬器編譯成功。Android assembleDebug 成功，但隨後檢查錯誤目錄，整項失敗。[#26](https://github.com/pcedison/noteonce-app/pull/26) 改讀 APK 內的 DEX 並加上兩次啟動檢查。Android 實驗版最低 API 26，首發支援範圍待定。
 - [#25](https://github.com/pcedison/noteonce-app/pull/25) 新增無內容的模型狀態檢查。[#27](https://github.com/pcedison/noteonce-app/pull/27) 修正日期範圍與模型省略品項，修前 3 項失敗，修後 19 個本機查詢測試通過。[#28](https://github.com/pcedison/noteonce-app/pull/28) 加入裝置端選擇開關，預設關閉。尚需驗證原生模型、撤銷、實機及更新。以後續記錄為準。
+
+## v1.1.0-dev.1 固定點與模型阻塞
+
+- [開發標籤](https://github.com/pcedison/noteonce-app/tree/v1.1.0-dev.1) 指向 db80a21748196bd6a20e012151cd3633b50cd90c。[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50620456195) 及[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50620456261) 通過，原生工作由獨立功能分支驗證。
+- [#30 原生工作](https://github.com/pcedison/noteonce-app/actions/runs/50620411172) 兩端編譯成功，Android 僅驗 APK。iOS 模擬器兩次啟動可讀取裝置模型狀態，購買、預約、一般記事共 6 次均回到本機規則，採用 0/6，驗證失敗。另有未簽署環境的通知 Keychain 權限錯誤，和模型失敗的因果關係未確定。不得將狀態可用視為 AI 完成。
+- [#31](https://github.com/pcedison/noteonce-app/pull/31) 在隔離分支試驗結構化產生與失敗分類，未修改固定版本。
