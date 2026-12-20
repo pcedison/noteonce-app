@@ -39,15 +39,25 @@ function validatePlan(question,raw){
   const topic=norm(p.topic)
   if(!topic||!q.includes(topic)||topic.length<2||!/^[\p{L}\p{N}]+$/u.test(topic))return null
   if(/不是|沒有|沒買|取消|作廢|不曾|未買|不要/.test(q))return null
+  if(/^(?:\d+|今年|去年|上月|本月|這個月|上個月|本週|上週|今天|昨天|前天|總計|金額|多少錢|多少|花費|消費|購買|時間|帳單)$/.test(topic))return null
   return {intent:p.intent,topic}
  }catch{return null}
 }
 function localAnswer(question,entries,now,limit=0,raw=null){
- const q=norm(question),day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
+ let q=norm(question)
+ const day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
  const stop=label=>({label,valid:[],other:[],amount:0,missing:0})
  if(![0,30,90].includes(limit))return stop('請重新選擇查詢範圍。')
+ const windows=q.match(/(?:最近|近|過去)(?:30|90)天/g)||[]
+ if(windows.length>1)return stop('一次只查一個期間。')
+ if(windows.length){
+  limit=Math.min(limit||90,Number(windows[0].match(/\d+/)[0]))
+  q=q.replace(windows[0],'')
+ }
+ if(/以及|還有另一|分別|加起來各|或是|不含|扣掉|扣除|不算/.test(q)||/[、+＋&＆]/.test(question))
+  return stop('請一次查一個主題，複合條件請核對原文。')
  const dates=q.match(/上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期/g)||[]
- if(dates.length>1||/\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(q))
+ if(dates.length>1||windows.length&&dates.length||/[零一二兩三四五六七八九十百半]+個?(?:月|年|天|週|星期)|禮拜|最近\d|本季|月初|月底|年初|年底|前幾|這幾|\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(q))
   return stop('請選一個時間範圍，例如本月、上月、今年或去年。')
  if(/沒有(?!有)|沒買|沒去|不曾|未買|不是|別算|不要|排除|除了|尚未/.test(q.replace(/有沒有|沒有完成/g,'')))
   return stop('否定或排除條件需要核對原文，請改用關鍵字搜尋。')
@@ -59,7 +69,9 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  const intent=/預約|掛號/.test(q)?'visit':/提醒|何時響|送達/.test(q)?'remind':/買|購|補|多少錢|花了|金額|總計|支出|消費|開銷/.test(q)?'buy':null
  const type=pending?'pending':intent||plan?.intent||(/牙科/.test(q)?'visit':/包裹/.test(q)?'remind':/多少|花/.test(q)?'buy':'text')
  const literal=q.replace(when,'').replace(/我最後一次|最後一次|第幾次|多少次|幾次|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|一共|多少錢|多少|提醒|送達|購買|預約|掛號|買過|買了|花了|花費|金額|總計|支出|開銷|消費|請問|幫我查|幫我找|被|我|去|拿|是|的|補|買|錢|時間|紀錄|記錄|嗎|在/g,'').replace(/花$/,'')
- const topic=plan&&(!intent||plan.intent===intent)&&(!literal||!literal.includes(plan.topic)||plan.topic===literal||!intent)?plan.topic:literal
+ // Never drop a product qualifier (e.g. 無糖) to fit a shorter model topic.
+ const remainder=plan?literal.replace(plan.topic,'').replace(/帳單|哪一日|付清|支付|付款|結帳|怎麼|寫了什麼|寫了|什麼|有關|相關|查一下|一下|幫忙|找出|關於|查詢|查|有|在|何日|哪裡|記了|付了|付|了/g,''):literal
+ const topic=plan&&(!intent||plan.intent===intent)&&!remainder?plan.topic:literal
  const valid=[],other=[],keys=new Set();let amount=0,missing=0;
  for(const [date,n] of entries){
   if(n.detail?.priv||(pending?n.done:!topic||!norm(n.text).includes(topic)))continue;

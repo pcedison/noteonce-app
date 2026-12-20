@@ -71,3 +71,22 @@ test('裝置能力不等於模型推論，檢查過程不傳問題',async()=>{
  }
  assert.equal(await readCapability(()=>({status:()=>new Promise(()=>{})}),5),'notReady')
 })
+test('近 30 天與 90 天依事件日，不能用文字擴張已選範圍',()=>{
+ assert.equal(ask('最近３０天買奶粉花多少').amount,540)
+ assert.equal(ask('近90天奶粉花多少').amount,840)
+ assert.equal(ask('近90天奶粉花多少',30).amount,540)
+ assert.equal(ask('過去30天有哪些待辦').valid.length,3)
+})
+test('模型不可擅自改成單項或忽略限定條件',()=>{
+ const plan=JSON.stringify({intent:'buy',topic:'奶粉'})
+ for(const q of ['奶粉和咖啡花多少','奶粉、咖啡一共多少錢','三月份奶粉花多少','上禮拜買奶粉','最近兩週買奶粉','去年買奶粉但不含運費','奶粉沒買過嗎','無糖奶粉的帳單是哪一日付清']){
+  assert.equal(ask(q,0,plan).amount,0,q)
+ }
+})
+test('裝置不能把數量或期間當成品項',()=>{
+ for(const topic of ['今年','30','總計'])assert.equal(validatePlan('今年奶粉30罐總計多少錢',JSON.stringify({intent:'buy',topic})),null)
+})
+test('和牛不被當成複合條件，日期邊界包含今天',()=>{
+ const list=['2025-12-13','2025-12-14','2026-01-12'].map((at,i)=>{const entry=buy(i,at,10);entry[1].text='和牛';return entry})
+ assert.equal(localAnswer('近30天買和牛花多少',list,now).amount,20)
+})
