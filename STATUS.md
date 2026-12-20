@@ -44,3 +44,9 @@
 - integration/next 自 d206bda 建立，產品基準延續 a1853f9，帶入 PR #15 的 CI，不更新歷史候選。
 - [PR #17](https://github.com/pcedison/noteonce-app/pull/17) 實作裝置端問題解析及原文查詢。1ea4dc6 前測兩項失敗，修正後 11 項本地測試通過。模型僅解析問題，不接外部服務。原生模型實測仍待驗。
 - [PR #18](https://github.com/pcedison/noteonce-app/pull/18) 恢復 31 項虛構資料回歸。d31108f 已通過基線和 Expo 匯出，瀏覽器選擇器待修，原生編譯進行中。未關閉任何驗收案例。
+
+## 電腦端整合 · f7f8d97
+
+- [隔離整合點](https://github.com/pcedison/noteonce-app/commit/f7f8d9771b6974ce29c2490a867ae54aac5e2987) 包含 PR #17–21 的變更。4d94c3c 修正瀏覽器使用已隱藏的搜尋按鈕。#19 增加待辦預覽、取消與確認復原。#20 修正快速重排可能漏掉取消或授權的兩項失敗。#21 增加四類回歸及環境預檢。
+- [電腦 CI](https://github.com/pcedison/noteonce-app/actions/runs/50617737680) 與 [回歸工作](https://github.com/pcedison/noteonce-app/actions/runs/50617737722) 通過。32 項虛構操作、25 項模擬檢查、5 種寬度。固定題 10,000 筆命中 244 筆，50,000 筆命中 1,220 筆，兩組漏答及誤答皆零。未測任意問題準確率。這些測試互有重疊，不與 Q01–40 加總。
+- 先前原生工作發現小工具使用 iOS 17 API 及 Nano 要求 API 26，#22 處理隔離建置相容性。#23 將實驗識別、通知、連接埠及新資料庫與舊候選分開。原生建置、硬體模型、安裝與升級仍需驗證。不得將測試結果解讀為可上架。
