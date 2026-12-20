@@ -111,4 +111,7 @@ jobs:
           grep -q NoteQuery Podfile.lock
           workspace=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
           scheme=$(basename "$workspace" .xcworkspace)
-          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -derivedDataPath "$RUNNER_TEMP/build" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Verify two simulator launches and query module registration
+        if: startsWith(github.ref, 'refs/heads/feature/device-smoke')
+        run: bash ../../ci/smoke.sh
