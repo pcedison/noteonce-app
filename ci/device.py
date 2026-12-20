@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html') if r.request.is_navigation_request() else r.abort())
-  p.add_init_script("""window.requests=[]; window.ReactNativeWebView={postMessage(s){let r=JSON.parse(s);if(r.event==='queryStatus')window.noteOnceCapability(r.serial,'apple');if(r.event==='queryPlan')requests.push(r)}}""")
+  p.add_init_script("""window.requests=[];window.probes=0; window.ReactNativeWebView={postMessage(s){let r=JSON.parse(s);if(r.event==='queryStatus'){probes++;window.noteOnceCapability(r.serial,'apple')}if(r.event==='queryPlan')requests.push(r)}}""")
   p.goto('https://noteonce-r110-device.invalid/')
   p.evaluate('window.noteOnceReady')
   p.fill('#noteInput','虛構測試')
@@ -23,6 +23,15 @@ with sync_playwright() as pw:
   expect(p.locator('#noteInput')).to_have_value('')
   p.reload();p.evaluate('window.noteOnceReady')
   assert p.locator('.note-text').filter(has_text='虛構測試').count()==1
+  def consent():
+   p.tap('#prefs104');p.tap('#privacy110');p.tap('#consent110')
+   p.reload();p.evaluate('window.noteOnceReady')
+  def disabled():
+   p.tap('#find104');p.fill('#query104','虛構測試');p.tap('#ask104')
+   assert p.locator('#deviceAsk').is_hidden() and p.evaluate('probes===0 && requests.length===0')
+   p.reload();p.evaluate('window.noteOnceReady')
+  disabled()
+  consent()
   p.tap('#find104');p.fill('#query104','虛構測試寫了什麼');p.tap('#ask104');p.tap('#deviceAsk')
   assert p.evaluate("requests.length") == 1
   p.fill('#query104','別的問題')
@@ -35,6 +44,8 @@ with sync_playwright() as pw:
   p.tap('[data-hit]')
   assert '原文與時間線' in p.locator('body').inner_text()
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  p.reload();p.evaluate('window.noteOnceReady')
+  consent();disabled()
   assert not errors,errors
   print(w,'IME / reopen / stale result / model stub / source OK')
   p.close()
