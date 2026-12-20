@@ -50,3 +50,9 @@
 - [隔離整合點](https://github.com/pcedison/noteonce-app/commit/f7f8d9771b6974ce29c2490a867ae54aac5e2987) 包含 PR #17–21 的變更。4d94c3c 修正瀏覽器使用已隱藏的搜尋按鈕。#19 增加待辦預覽、取消與確認復原。#20 修正快速重排可能漏掉取消或授權的兩項失敗。#21 增加四類回歸及環境預檢。
 - [電腦 CI](https://github.com/pcedison/noteonce-app/actions/runs/50617737680) 與 [回歸工作](https://github.com/pcedison/noteonce-app/actions/runs/50617737722) 通過。32 項虛構操作、25 項模擬檢查、5 種寬度。固定題 10,000 筆命中 244 筆，50,000 筆命中 1,220 筆，兩組漏答及誤答皆零。未測任意問題準確率。這些測試互有重疊，不與 Q01–40 加總。
 - 先前原生工作發現小工具使用 iOS 17 API 及 Nano 要求 API 26，#22 處理隔離建置相容性。#23 將實驗識別、通知、連接埠及新資料庫與舊候選分開。原生建置、硬體模型、安裝與升級仍需驗證。不得將測試結果解讀為可上架。
+
+## 裝置 AI 與原生驗證進展
+
+- [#24 離線恢復](https://github.com/pcedison/noteonce-app/actions/runs/50618291959) 的隔離瀏覽器強制關閉重開及自動無障礙檢查已通過。不能替代原生升級或讀屏操作。
+- [#23 建置](https://github.com/pcedison/noteonce-app/actions/runs/50618081851) 的 iOS 模擬器編譯成功。Android assembleDebug 成功，但隨後檢查錯誤目錄，整項失敗。[#26](https://github.com/pcedison/noteonce-app/pull/26) 改讀 APK 內的 DEX 並加上兩次啟動檢查。Android 實驗版最低 API 26，首發支援範圍待定。
+- [#25](https://github.com/pcedison/noteonce-app/pull/25) 新增無內容的模型狀態檢查。[#27](https://github.com/pcedison/noteonce-app/pull/27) 修正日期範圍與模型省略品項，修前 3 項失敗，修後 19 個本機查詢測試通過。[#28](https://github.com/pcedison/noteonce-app/pull/28) 加入裝置端選擇開關，預設關閉。尚需驗證原生模型、撤銷、實機及更新。以後續記錄為準。
