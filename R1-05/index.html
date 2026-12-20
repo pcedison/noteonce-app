@@ -3107,14 +3107,25 @@ function alertPlan(state,now,config){
  if(config.evening&&time>+now&&state.store[day]?.some(n=>!n.done&&!n.detail?.priv))items.push({id:'evening',day,time});
  return items.sort((a,b)=>a.time-b.time)
 }
+// Coalesce refreshes without losing an explicit permission request or cancellation.
+let requestPermission=false,forceRefresh=false
 function notifySync(ask=false,force=false){
- clearTimeout(alertTimer);
+ requestPermission=alertConfig.enabled&&(requestPermission||ask)
+ forceRefresh=forceRefresh||force
+ clearTimeout(alertTimer)
  alertTimer=setTimeout(()=>{
-  if(!window.ReactNativeWebView||(!alertConfig.enabled&&!force)||storageState!=='ready')return;
-  if(submitting||restoreBusy){notifySync(ask,force);return}
-  let data;try{data=checkedCurrent()}catch{return}
-  const list=alertPlan(data,new Date(),alertConfig);
-  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'alerts',enabled:alertConfig.enabled,ask,items:list.slice(0,48)}))
+  if(!window.ReactNativeWebView||(!alertConfig.enabled&&!forceRefresh))return
+  let list=[]
+  if(alertConfig.enabled){
+   if(storageState!=='ready'){requestPermission=false;return}
+   if(submitting||restoreBusy){notifySync();return}
+   try{list=alertPlan(checkedCurrent(),new Date(),alertConfig)}
+   catch{requestPermission=false;window.r105AlertResult('error');return}
+  }
+  const message={v:2,event:'alerts',enabled:alertConfig.enabled,ask:requestPermission,items:list.slice(0,48)}
+  requestPermission=false
+  forceRefresh=false
+  window.ReactNativeWebView.postMessage(JSON.stringify(message))
  },120)
 }
 function reminders(){

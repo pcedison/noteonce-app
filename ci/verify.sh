@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p R1-05/out R1-05/work/r105/candidate
-node --test R1-05/work/query.test.cjs
+node --test R1-05/work/*.test.cjs
 (
   cd R1-05/NoteOnce-Expo-R105
   sha256sum --check --quiet SHA256SUMS
