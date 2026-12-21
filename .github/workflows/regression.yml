@@ -1,9 +1,9 @@
 name: NoteOnce regression
 on:
   push:
-    branches: ['feature/**','ci/regression-**','integration/**']
+    branches: ['feature/**','fix/**','ci/regression-**','integration/**']
   pull_request:
-    branches: ['main','candidate/**','release/**']
+    branches: ['main','integration/**','candidate/**','release/**']
 permissions:
   contents: read
 jobs:
