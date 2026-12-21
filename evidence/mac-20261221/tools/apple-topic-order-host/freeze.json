@@ -1,0 +1,16 @@
+{
+  "files": {
+    "DevicePlan.baseline.snapshot.swift": "b6c0e7c5a8cbdcd2790f7f8a56332911def708bd1b6d401eb71ca3df2b350a77",
+    "DevicePlan.topic-first.proposed.swift": "a01e97d2f961cf589e2c3834beabac573a48f7afd1b6943fb4614dba226a743d",
+    "Envelope.txt": "74cc85f9a62c0d293f5e4c61840d36b75a655e62e6e712dce00bf0a33bb9c5e7",
+    "Probe.swift": "f45032602d86e1b3214b3ee380bf40cfd85c4bf1dcce2e246ab4fafcf659c1fc",
+    "QueryAvailabilityDiagnostics.swift": "75d36688db25f1592b3dcdda56a19e4637d274aa9c6f01f9e5c93ce206a55bfa",
+    "QueryDiagnostics.swift": "3addbb348e2d9b0c8cd0bfa3858edb140e9dfd0212f304c779cbec9fe32862fa",
+    "fixtures.json": "7dc6738dc07fd4c7a314353e063d44285876d1022193a48e9d1607caad792a92",
+    "query-port.snapshot.js": "9a3a10c6911f285d5cc56dbac4b1d36763ad4791be8d7045adc336c5f8289897",
+    "run.sh": "9d740e147b93d0f8aa5add097b3676b4bd44916f1c6e5da63dc0aa68b2a66e37",
+    "runner.py": "43fc03fdb36c37dee1c4337b49b159c2d6c04b2319e7564eebd458e803656bc4",
+    "test_runner.py": "c37710340b9d0144c439a8f855f65c05117a73ab38ce870c0886960498fba1eb"
+  },
+  "schemaVersion": 1
+}
