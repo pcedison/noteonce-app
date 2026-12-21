@@ -39,11 +39,17 @@ G01～G60、Q01～Q40、歷史 38/18/4 和 26/13/1 保留。新增 ID 僅對應�
 | R3 裝置模型 | #6、#38 | 未通過。Apple NSError 與 Nano 不可用分開追查，保留 8/12。兩次冷開各三題原始意圖及主題需全符，另測未見題。分列原始解析、確認後查詢、規則降級、確認觸發與誤漏、答案與原文證據 |
 | R4 系統 | #2、#3、#7、#13 | 部分完成。#42 已整合，iOS Widget 首次失敗保留。補冷暖路由、草稿、通知撤銷與鎖屏隱私 |
 | R5 交付 | #11、#12、#14 | 受阻。正式識別、App Group 與簽署待核。電腦端完成後以同一候選 SHA 集中雙機驗收，真人回訪另列 |
-| R6 模型選擇與撤銷 | [G61／Q41](https://github.com/pcedison/noteonce-app/issues/45) | 未測。預設關閉。只傳當次虛構提問給記憶體替身。拒絕、離線、服務逾時或中途撤銷均回本機，丟棄晚到回覆。不得自動轉雲端。 |
-| R7 本機優先與同步衝突 | [G62／Q42](https://github.com/pcedison/noteonce-app/issues/46) | 未測。同事件重播不重複，兩端同時修改保留雙版本，刪除與離線編輯衝突可復原。換帳隔離，撤銷、到期仍可離線匯出。 |
-| R8 可關閉的習慣回顧 | [G63／Q43](https://github.com/pcedison/noteonce-app/issues/47) | 未測。日、週、月、年與那年今天各自可關閉。跨日、閏日、空白日均可略過，無斷連懲罰或強制提醒。 |
-| R9 分享預覽與隱私 | [G64／Q44](https://github.com/pcedison/noteonce-app/issues/48) | 未測。卡片只含核准統計及樣式。私密項目、原文、姓名、地址、金額與備份不進輸出。預覽後取消無輸出，主動選擇後只產生模擬副本。 |
-| R10 會員權益與離線保留 | [G65／Q45](https://github.com/pcedison/noteonce-app/issues/49) | 未測。模擬取消、到期、恢復購買與換帳。到期前權益保留，到期後仍可記事、搜尋、備份、匯出。所有測試零交易。 |
+| R6 模型選擇與撤銷 | [G61／Q41](https://github.com/pcedison/noteonce-app/issues/45) | 部分模擬，產品未測。預設關閉。只傳當次虛構提問給記憶體替身。拒絕、離線、服務逾時或中途撤銷均回本機，丟棄晚到回覆。不得自動轉雲端。 |
+| R7 本機優先與同步衝突 | [G62／Q42](https://github.com/pcedison/noteonce-app/issues/46) | 部分模擬，產品未測。同事件重播不重複，兩端同時修改保留雙版本，刪除與離線編輯衝突可復原。換帳隔離，撤銷、到期仍可離線匯出。 |
+| R8 可關閉的習慣回顧 | [G63／Q43](https://github.com/pcedison/noteonce-app/issues/47) | 部分模擬，產品未測。日、週、月、年與那年今天各自可關閉。跨日、閏日、空白日均可略過，無斷連懲罰或強制提醒。 |
+| R9 分享預覽與隱私 | [G64／Q44](https://github.com/pcedison/noteonce-app/issues/48) | 部分模擬，產品未測。卡片只含核准統計及樣式。私密項目、原文、姓名、地址、金額與備份不進輸出。預覽後取消無輸出，主動選擇後只產生模擬副本。 |
+| R10 會員權益與離線保留 | [G65／Q45](https://github.com/pcedison/noteonce-app/issues/49) | 部分模擬，產品未測。模擬取消、到期、恢復購買與換帳。到期前權益保留，到期後仍可記事、搜尋、備份、匯出。所有測試零交易。 |
+
+## 2026-12-22 第一輪分層結果
+
+整合 58fc9e2 以 Node 24 執行 `node --test R1-05/work/*.test.cjs`，41 項通過。涵蓋受控儲存中斷、離線查詢與通知。iOS Widget、裝置模型及雙機仍未完成。
+
+[隔離模擬 #51](https://github.com/pcedison/noteonce-app/pull/51) 的 658c176 以 `node --test qa/offline-v2/simulation.test.mjs` 執行 7 項測試全數通過。Q41 驗證拒絕與晚到回覆，Q42 驗證去重與雙版本保留，Q43 驗證個別開關與空白回顧，Q44 驗證取消與統計欄位限制，Q45 驗證到期、取消及帳號隔離。沒有接通供應商、同步、分享或付款。上表所列完整情境仍待驗證。[逐項未測範圍](https://github.com/pcedison/noteonce-app/blob/658c176/qa/offline-v2/README.md)
 
 ## 交付順序
 
