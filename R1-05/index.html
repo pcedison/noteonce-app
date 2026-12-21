@@ -831,11 +831,12 @@ const topicGuard=(()=>{
   issued.add(spec);return spec
  }
  const templates=[
-  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)(?<topic>.+?)(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買)(?:幾次|多少次)(?<topic>.+?)(?:嗎|呢)?$/d],
-  ['buy','purchase-summary',/^(?<topic>.+?)(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
   ['visit','next-appointment',/^(?<next>下一次|下次)?(?<topic>.+?)(?<op>預約|掛號)(?:是)?(?:幾點|幾號|哪一天|哪天|什麼時候|何時)(?:嗎|呢)?$/d],
-  ['text','literal-text',/^(?:幫我查|幫我找|查詢|查看|查|找)(?<topic>.+)$/d],
+  ['text','literal-text',/^(?:請)?(?:幫我查|幫我找|查詢|查看|查|找)(?<topic>.+)$/d],
+  ['text','literal-text',/^(?<topic>.+?)(?:寫了什麼|有什麼內容|記了什麼)(?:嗎|呢)?$/d],
   ['text','literal-text',/^(?<topic>.+)的記事$/d],
   ['remind','reminder-record',/^(?:我)?(?:最後一次|上一次|上次)?被?提醒(?<topic>.+?)(?:是)?(?:何時|什麼時候|幾點|哪天)(?:嗎|呢)?$/d],
   ['remind','reminder-record',/^(?<topic>.+?)(?:排定提醒|提醒)(?:是)?(?:何時|幾點|什麼時候)(?:嗎|呢)?$/d],
@@ -853,6 +854,7 @@ const topicGuard=(()=>{
   const dates=q.match(/上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期/g)||[]
   if(windows.length>1||dates.length>1||windows.length&&dates.length||/[零一二兩三四五六七八九十百半]+個?(?:月|年|天|週|星期)|禮拜|最近\d|本季|月初|月底|年初|年底|前幾|這幾|\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(withoutWindow))return stop('unsupported-date')
   if(/沒有(?!有)|沒買|沒去|不曾|未買|不是|別算|不要|排除|除了|尚未|取消|作廢/.test(q.replace(/有沒有|沒有完成/g,'')))return stop('negative-or-exclusion')
+  if(/不計|未計|除去|除外|減去|剔除|撇除|去掉/.test(quoted.outside))return stop('negative-or-exclusion')
   let offset=q.startsWith('請問')?2:0,period=''
   const prefix=q.slice(offset).match(/^(?:(?:最近|近|過去)(?:30|90)天|上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期)/)
   if(prefix){offset+=prefix[0].length;if(windows.length)limit=Math.min(limit||90,Number(windows[0].match(/\d+/)[0]));else period=prefix[0]}
@@ -865,7 +867,7 @@ const topicGuard=(()=>{
   }
   if(/還有|並且|同時|加上|各自|一起|再加/.test(quoted.outside))return stop('compound-or-exclusion')
   // These predicates are unsupported by the current fact schema. A topic click cannot add them.
-  if(/現金|刷卡|信用卡|付款方式|含運|運費|未付款|已付款|只算|只計|僅算|每次|單價|平均|幾包|幾罐|幾瓶|幾個|多少(?:包|罐|瓶|公斤|公克|克|毫升|公升)|[\d零一二兩三四五六七八九十百]+(?:包|罐|瓶|個|件|盒|組|款|公斤|公克|克|毫升|公升|元|塊)|現付|分期|折扣|折價|含稅|未稅|實際完成|送達|何時響|比較|比起|至少|至多|超過|以上|以下|介於|低於|高於|大於|小於/.test(quoted.outside))return stop('unsupported-condition')
+  if(/現金|刷卡|信用卡|付款方式|含運|運費|未付款|已付款|只算|只計|僅算|(?:只|僅)(?:統計|計算|計入)|每次|單價|平均|幾包|幾罐|幾瓶|幾個|多少(?:包|罐|瓶|公斤|公克|克|毫升|公升)|[\d零一二兩三四五六七八九十百]+(?:包|罐|瓶|個|件|盒|組|款|公斤|公克|克|毫升|公升|元|塊)|現付|分期|折扣|折價|含稅|未稅|實際完成|送達|何時響|比較|比起|至少|至多|超過|以上|以下|介於|低於|高於|大於|小於/.test(quoted.outside))return stop('unsupported-condition')
   let parsed=null,match=null
   for(const [intent,selector,re] of templates){
    const m=re.exec(core)
@@ -875,6 +877,14 @@ const topicGuard=(()=>{
   if(parsed.intent==='visit'&&/上次|上一次|最後一次/.test(quoted.outside))return stop('unsupported-visit-order')
   if(rawAssessment.status==='valid'&&rawAssessment.intent!==parsed.intent)return stop('intent-conflict')
   let [a,b]=match.indices.groups.topic;a+=offset;b+=offset
+  const subject=q.slice(a,b)
+  // A noun span must not silently absorb selection, purpose or extra operands.
+  // Explicit quoted names can disambiguate these tokens as literal name content.
+  if(!quoted.one&&/(?:只|僅|限|供|給|拿來|用作|用於|用在|作為|當作)/.test(subject))return stop('unsupported-condition')
+  if(!quoted.one&&/.+(?:連同|連|附加|搭配|附贈|另加|加上).+/.test(subject))return stop('compound-topic')
+  // Fee inclusion is an extra predicate, not part of an unquoted purchased name.
+  // Check the captured subject, so a supported suffix such as 花費多少 is not a fee.
+  if(!quoted.one&&/(?:含|包含|包括|加計|另計|另加|計入|連同).*(?:費|稅|成本)/.test(subject))return stop('unsupported-condition')
   const candidates=[]
   function add(start,end){
    if(quoted.one){

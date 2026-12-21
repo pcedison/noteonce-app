@@ -218,3 +218,48 @@ test('held-out route matrix distinguishes eligible confirmation from intentional
  for(const [mode,q,p,topic] of heldout){const r=api.assess(q,p);assert.equal(r.mode,mode,q);matrix[r.mode]++;if(topic)assert.equal(r.spec.topic,topic)}
  assert.deepEqual(matrix,{direct:3,confirm:2,blocked:5})
 })
+
+test('independent unseen fee and purpose predicates cannot become confirmable topics',()=>{
+ for(const [q,p,topic] of [
+  ['本月買茶葉含服務費總共花多少錢？',raw('buy','茶葉'),'茶葉'],
+  ['今年買花束只統計婚禮用的花多少？',raw('buy','花束'),'花束'],
+ ])for(const plan of [p,null]){
+  assert.equal(api.assess(q,plan).mode,'blocked',q)
+  assert.equal(api.confirm(q,plan,topic).mode,'blocked',q)
+ }
+ assert.equal(api.assess('買「含服務費茶」花多少',raw('buy','含服務費茶')).mode,'direct')
+})
+test('independent unseen natural clause separator is syntax rather than part of a topic',()=>{
+ const q='我買了低脂優格，一共花多少錢？'
+ for(const plan of [raw('buy','低脂優格'),null]){
+  const r=api.assess(q,plan)
+  assert.equal(r.mode,'direct');assert.equal(r.spec.topic,'低脂優格')
+  const a=api.answer(r.spec,[buy(1,'低脂優格',day,125)],now)
+  assert.equal(a.amount,125);assert.deepEqual(a.valid.map(x=>x[1].id),[1])
+ }
+})
+test('selection exclusion purpose and composite predicates are not purchased names',()=>{
+ for(const [q,topic] of [
+  ['本月買咖啡僅看外帶花多少','咖啡'],
+  ['今年買零食除去運送費花多少','零食'],
+  ['本月買蠟燭限生日用花多少','蠟燭'],
+  ['本月買麵包不計包裝成本花多少','麵包'],
+  ['這月買水果連果籃花多少','水果'],
+ ])for(const p of [raw('buy',topic),null]){
+  assert.equal(api.assess(q,p).mode,'blocked',q)
+  assert.equal(api.confirm(q,p,topic).mode,'blocked',q)
+ }
+ for(const topic of ['家用濾網','含鈣豆漿'])assert.equal(api.assess('買'+topic+'花費多少',raw('buy',topic)).mode,'direct')
+ assert.equal(api.assess('買「網路連線卡」花多少',raw('buy','網路連線卡')).mode,'direct')
+})
+test('polite text framing is consumed without becoming part of a confirmed name',()=>{
+ const q='請幫我查電暖器的記事',p=raw('text','電暖器'),r=api.confirm(q,p,'電暖器')
+ assert.equal(r.mode,'direct');assert.equal(r.spec.topic,'電暖器')
+})
+test('existing explicit written-content questions retain their text-only read contract',()=>{
+ for(const q of ['虛構測試寫了什麼','電暖器有什麼內容'])for(const plan of [null,raw('text',q.startsWith('虛構')?'虛構測試':'電暖器')]){
+  const r=api.assess(q,plan)
+  assert.equal(r.mode,'direct');assert.equal(r.spec.intent,'text')
+  assert.equal(r.spec.topic,q.startsWith('虛構')?'虛構測試':'電暖器')
+ }
+})

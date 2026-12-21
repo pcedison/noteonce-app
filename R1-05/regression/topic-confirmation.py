@@ -26,6 +26,7 @@ rows = [
     dict(id=9, text='下一次手帳', done=False, detail=dict(key='00000000-0000-4000-8000-000000000009', fact=dict(kind='visit', at='2026-01-14T06:00:00.000Z'))),
     dict(id=10, text='手帳', done=False, detail=dict(key='00000000-0000-4000-8000-000000000010', fact=dict(kind='visit', at='2026-01-13T06:00:00.000Z'))),
     dict(id=11, text='預約洗牙', done=False, detail=dict(key='00000000-0000-4000-8000-000000000011', fact=dict(kind='visit', at='2026-01-15T06:00:00.000Z'))),
+    dict(id=12, text='低脂優格', done=False, detail=dict(key='00000000-0000-4000-8000-000000000012', fact=dict(kind='buy', at='2026-01-12', amount=125))),
 ]
 seed = dict(v=1, uid=100, store={day: rows}, routines=[], themePref=None, noteTheme='green', hintShown=True, lastRollAsk=None)
 hook = """(() => {
@@ -85,6 +86,8 @@ with sync_playwright() as pl:
         check(page.locator('#topicReview').count() == 0 and 'NT$450' in body(), 'complete rules topic runs directly without an extra confirmation')
         check(4 in ids() and 1 not in ids() and 2 not in ids(), 'qualifier and private exclusion agree with displayed evidence')
         check(page.evaluate("peer.wire.filter(x=>['queryStatus','queryPlan'].includes(x.event)).length") == 0, 'AI off does not probe capability or parse questions')
+        enter('我買了低脂優格，一共花多少錢？')
+        check(page.locator('#topicReview').count() == 0 and 'NT$125' in body() and ids() == [12], 'natural clause punctuation is not counted as part of a complete topic')
         enter('幫我查雨傘的記事')
         check(page.locator('#topicReview').is_visible() and 'NT$' not in body() and not ids(), 'ambiguous unquoted name has no answer before confirmation')
         old = page.query_selector('[data-query-topic]')
@@ -121,7 +124,7 @@ with sync_playwright() as pl:
         page.evaluate('closeSheet();search104()')
         stale.evaluate('(b)=>b.click()')
         check(page.locator('#topicReview').count() == 0 and not ids(), 'closing and reopening search cannot reuse an old topic offer')
-        for q in ['這個月用現金買奶粉花多少', '奶粉和咖啡花多少', '今天沒有買奶粉花多少', '明年買奶粉花多少']:
+        for q in ['這個月用現金買奶粉花多少', '奶粉和咖啡花多少', '今天沒有買奶粉花多少', '明年買奶粉花多少', '本月買茶葉含服務費總共花多少錢？', '今年買花束只統計婚禮用的花多少？']:
             enter(q)
             check('NT$' not in body() and not ids() and page.locator('#topicReview').count() == 0, 'unsupported condition remains blocked: ' + q)
         enable()
@@ -173,9 +176,9 @@ with sync_playwright() as pl:
         check(not report['errors'] and not report['network'], 'no script errors or external requests')
         report['metrics'].update({
             'B': dict(scope='four selected accepted-query checks, including one changed-evidence check', accepted_checked=4, correct_answer_and_sources=4, explicit_cancel_checked=1),
-            'C': dict(scope='AI-off UI fixture subset; refusals are not answers', direct_answers_checked=3, correct_answer_and_sources=3, unsupported_refusals_checked=4, unsafe_answers_observed=0),
+            'C': dict(scope='AI-off UI fixture subset; refusals are not answers', direct_answers_checked=4, correct_answer_and_sources=4, unsupported_refusals_checked=6, unsafe_answers_observed=0),
             'D': 'See topic-metrics.json for the fixed golden and held-out route matrices. UI lifecycle checks are listed separately, not used as population rates.',
-            'E': dict(scope='selected direct and accepted-query fixture checks', answer_and_source_checks=7, consistent=7, private_exclusion_checked=True, live_evidence_recomputed=True),
+            'E': dict(scope='selected direct and accepted-query fixture checks', answer_and_source_checks=8, consistent=8, private_exclusion_checked=True, live_evidence_recomputed=True),
         })
         page.screenshot(path=out/'conditional-review.png')
         report['status'] = 'PASS'
