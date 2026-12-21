@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-21",
+  "scope": "Fictional data only. Computer native lab runtime, not physical phones or signed release acceptance. Original failures and historic totals unchanged.",
+  "native_source": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "latest_test_only_head": "d37faae4405e556d05ed130029f9989dbc49b453",
+  "app_git_tree": "abf5de2d6c2d2997335bb34372865f2371e27e41",
+  "android": {
+    "system": "API35 arm64 dedicated cloned OS; two fresh App initializations, not fresh OS",
+    "build": "Debug embedded Hermes, no Metro/source hook; readonly state/CDP observations plus actual UI",
+    "ordinary_apk_sha256": "958a2898dadcc8e532caa96bc2e88193f74c8b485a57aa30d64bd4a9ea3bf025",
+    "ordinary_1d15_and_3c_apk_bitwise_equal": true,
+    "case_a": {
+      "input_to_force_stop_start_ms": 189.9,
+      "cold_raw_sha256": "ffc43c934c49c96f7c5f2faeed37e27d9cff4c6b1c98e5be30b4a16051099be1",
+      "cold_notes": 1,
+      "done": true,
+      "checkpoint_matches": true,
+      "current_ls_disk_matches": true
+    },
+    "case_b": {
+      "input_to_force_stop_start_ms": 140.5,
+      "cold_raw_sha256": "41df1626926ff3cc5e0e27f94741e970320557cfa13f68413195349047d07f2d",
+      "cold_notes": 1,
+      "done": true,
+      "checkpoint_matches": true,
+      "current_ls_disk_key_present": false
+    },
+    "functional_cold_checks": 8,
+    "upgrade_apk_sha256": "8863af8516f45cb6985ab7765f3f0d46940f09e10b91c4fccd97406daa735039",
+    "same_id_upgrade": "code2 to code3, testOnly, same debug signer",
+    "upgrade_retained": "4 notes, two dates, order1/3/2, one rule/skip, original undo target",
+    "upgrade_done_cold_sha256": "d30c8924febb0f06a3d0a41ff38da23bee292654b6aa82d3bde5fe7706028b27",
+    "upgrade_input_to_force_stop_start_ms": 13.2,
+    "guest_sync_or_vm_shutdown_during_measurement": false
+  },
+  "ios": {
+    "system": "iOS27.2 Simulator arm64",
+    "build": "Unsigned Release embedded bundle, same build3 package for fresh App and old1 upgrade; generated lab identity/version overlays and audited build-generated provider changes",
+    "main_jsbundle_sha256": "6ec2df1c13f8f4cc954ceecf269ee6812c21cfb3054873cae41c828725d0e416",
+    "executable_sha256": "2c9354e316b54458052c98950bf6153dbd8d2890f4d2bae3c3f3f68038e39537",
+    "app_tree_manifest_sha256": "0ab790d83a16137591567d0d7e473f97e7b5f8b2be7d25b8aa9709f25e0c1626",
+    "bundle_id": "invalid.noteonce.lab.r110.upgrade",
+    "fresh_done": {
+      "cold_visible_notes": 1,
+      "cold_visible_done": 1,
+      "ui_code": "1c9d53b9923b5632",
+      "touch_return_to_terminate_start_ms": 437.79,
+      "touch_start_to_terminate_start_ms": 1589.13,
+      "add_to_done_observation_interval_ms": 19797.5,
+      "release_js_flags_observed": false
+    },
+    "fresh_edit_daily_rule": {
+      "raw_sha256": "7a566ab3911818cb123f9fa294c4470327f395283c0a47c45e879aecf3baa7d5",
+      "notes": 1,
+      "done": true,
+      "rules": 1,
+      "touch_return_to_terminate_start_ms": 478.7,
+      "ordinary_927_app_and_data_unchanged": true
+    },
+    "upgrade": {
+      "old_source": "a1853f9712fe54a22139ca1e130cb3f066219260",
+      "versions": "1.0.5/build1 to 1.1.0/build3, same bundleID, no uninstall/erase",
+      "new_origin_initially_empty": true,
+      "old_and_new_logical_raw_sha256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+      "raw_exact": true,
+      "notes": 4,
+      "rules": 1,
+      "two_dates_order_and_skip_preserved": true,
+      "native_picker_preview_cancel": true,
+      "preview_interruption_then_cold_empty": true,
+      "confirmed_import_cold_four": true,
+      "persistent_undo_cold_zero_and_restore_cold_four": true,
+      "physical_app_data_container_uuid_changed": true,
+      "physical_uuid_invariance_assertion_failed_and_retained": true,
+      "logical_data_loss_observed": false,
+      "commit_midpoint_interruption_tested": false,
+      "indexeddb_structured_clone_directly_decoded": false,
+      "app_group_runtime_verified": false
+    }
+  }
+}

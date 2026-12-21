@@ -18,6 +18,8 @@ post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，
 | #41獨立draft原型 | 33項初版合成UI；獨立24題初版route20/24/topic21/24與額外6題1/6失敗保留。保守predicate family與逗號／前綴修補後23/24、6/6，仍一題日期語法保守拒答 | 有限語法非一般語意證明，尚未原生／雙機驗。A原模型未量測，B確認／C規則／D觸發與拒答／E證據分開，原8/12與兩cold六題gate不變 |
 | iOS舊候選升級前置 | a185 old1真UI兩日期4筆／1daily／1skip，原生folder備份1090bytes逐位元核對，cold資料碼712560e842475926，唯讀SQLite與備份全等，完整容器保留 | 尚未覆蓋新修補；AppGroup查詢exit117，未證widget/group保留 |
 
+PR40最新 d37 的CI／回歸全綠；native artifact仍如實標3c來源，與d37完整App tree相同。iOS同一build3包已另完成fresh App勾選、edit＋daily儲存／cold；5E old1→build3、native picker取消／preview中斷／確認、跨cold undo回0及restore4，最後old/new origin fullraw相同712560…a1822。physical container UUID移動不代表資料遺失，該過強assert失敗仍留存。iOS commit中點／真I/O故障、AppGroup／Widget及真機不補判；詳[原生證據](evidence/mac-20261221/durability-native-3c.md)與[App tree等值](evidence/mac-20261221/durability-source-equivalence-d37.json)。文件提交時PR40尚未整合，原Issue39失敗不改寫成歷史通過。
+
 這些是 [PR40](https://github.com/pcedison/noteonce-app/pull/40)／[PR41](https://github.com/pcedison/noteonce-app/pull/41) 的未整合增量，不能相加到26／13／1或38／18／4。#39維持阻擋集中雙機驗收。正確G原始ZIP仍未取得；未新建另一套60情境取代它。
 
 ## 驗收案例

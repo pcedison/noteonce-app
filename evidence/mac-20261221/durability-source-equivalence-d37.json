@@ -1,0 +1,11 @@
+{
+  "compiled_and_native_tested_source": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "latest_qa_head": "d37faae4405e556d05ed130029f9989dbc49b453",
+  "app_subtree": "R1-05/NoteOnce-Expo-R105",
+  "both_git_tree": "abf5de2d6c2d2997335bb34372865f2371e27e41",
+  "app_source_config_native_and_packaging_identical": true,
+  "only_changed_file": [
+    "R1-05/work/durable-mutations.test.cjs"
+  ],
+  "scope": "Native artifacts keep original compiled source labels. This is an exact source-input equivalence receipt, not a claim of a new native compilation. The change waits on a deterministic test-only completion barrier and asserts the final strict checkpoint phase."
+}
