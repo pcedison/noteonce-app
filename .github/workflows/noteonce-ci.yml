@@ -63,6 +63,7 @@ jobs:
           pip install playwright==1.55.0
           playwright install chromium
           python ci/device.py
+          python ci/core_profile.py
           cd R1-05/NoteOnce-Expo-R105
           export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path)')"
           for suite in browser device rapid; do python qa/$suite.py "$CHROME"; done

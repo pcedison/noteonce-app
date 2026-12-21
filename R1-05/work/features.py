@@ -29,18 +29,20 @@ edit("window.noteOnceReady = boot();",Path('platform.js').read_text()+"\nwindow.
 edit('aria-label="編輯日期"','title="開啟月曆"')
 edit("b.ariaLabel=dkey(dt)","b.ariaLabel=b.dataset.d+' 日，'+dkey(dt)")
 edit('aria-label="\'+dkey(d)+\'，','aria-label="\'+WD[d.getDay()]+\' \'+d.getDate()+\'，\'+dkey(d)+\'，')
-edit("window.noteOnceReady = boot();",Path('sandbox.js').read_text()+"\nwindow.noteOnceReady = boot();")
-edit("+btn('alerts105','本機提醒　›')","+btn('alerts105','本機提醒　›')+btn('demo105','隔離驗收　›')")
-edit("listen('alerts105',reminders);","listen('alerts105',reminders);listen('demo105',experiments);")
-edit("function dismissBackup() {","function dismissBackup() {\n  if(document.getElementById('grant'))fakeService.revoke();")
+if not core:
+ edit("window.noteOnceReady = boot();",Path('sandbox.js').read_text()+"\nwindow.noteOnceReady = boot();")
+ edit("+btn('alerts105','本機提醒　›')","+btn('alerts105','本機提醒　›')+btn('demo105','隔離驗收　›')")
+ edit("listen('alerts105',reminders);","listen('alerts105',reminders);listen('demo105',experiments);")
+ edit("function dismissBackup() {","function dismissBackup() {\n  if(document.getElementById('grant'))fakeService.revoke();")
 edit('轉換 I1／F1 舊檔（無週期）','轉換 I1／F1 舊檔')
 edit("!/^(0|[1-9]\\d*)$/.test(token)", "!/^(0|[1-9]\\d*)$/.test(token)&&!(legacy&&/^-?[1-9]\\d*$/.test(token))")
 edit('<div role="status" class="brief">','<p>僅核算編輯頁確認的事件，以原文查詢主題。可查本月、上月或全部。</p><div role="status" class="brief">')
 edit("sheetOpen = false;sheet.inert=true;if(backFocus", "sheetOpen = false;sheet.inert=true;updateLayers();if(backFocus")
-edit('function search104(){',Path('device-query.js').read_text()+'\nfunction search104(){')
-edit("function dismissBackup() {","function dismissBackup() {\n  cancelDeviceQuery();")
-edit("""+'<div id="hits104"></div>'""","""+'<div id="devicePanel" hidden>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>'""")
-edit("let range=0,asking=false;","""let range=0,asking=false,rawPlan=null
+if not core:
+ edit('function search104(){',Path('device-query.js').read_text()+'\nfunction search104(){')
+ edit("function dismissBackup() {","function dismissBackup() {\n  cancelDeviceQuery();")
+ edit("""+'<div id="hits104"></div>'""","""+'<div id="devicePanel" hidden>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>'""")
+ edit("let range=0,asking=false;","""let range=0,asking=false,rawPlan=null
  const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
  function resetPlan(){
   cancelDeviceQuery()
@@ -66,13 +68,13 @@ edit("let range=0,asking=false;","""let range=0,asking=false,rawPlan=null
   })
  })
 """)
-edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 排除私人記事 · 回一般搜尋")
-edit("function draw(){\n  const q=$('#query104')","""function draw(keep=false){
+ edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 排除私人記事 · 回一般搜尋")
+ edit("function draw(){\n  const q=$('#query104')","""function draw(keep=false){
   if(keep!==true)resetPlan()
   $('#devicePanel').hidden=!asking
   run.disabled=!field.value.trim()||!!activeQuery
   const q=$('#query104')""")
-edit("new Date(),range);","new Date(),range,rawPlan);")
+ edit("new Date(),range);","new Date(),range,rawPlan);")
 edit("可查本月、上月或全部。","可查今天、本週、上月或今年。")
 edit("if(q)for(const d of Object.keys(store).sort().reverse()){","if(q&&!asking)for(const d of Object.keys(store).sort().reverse()){")
 edit("setTimeout(() => { imeGuard = false; }, 0);","""clearTimeout(imeGuardTimer);
@@ -118,8 +120,9 @@ edit("  }\n  for(const el of sheet.querySelectorAll('[data-hit]'))", """    if(a
     }
   }
   for(const el of sheet.querySelectorAll('[data-hit]'))""")
-edit('<div id="devicePanel" hidden>', '<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>')
-edit('run.hidden=!window.ReactNativeWebView','if(!window.ReactNativeWebView)run.hidden=true')
-edit("asking=!asking;$('#ask104')", "asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104')")
-edit("+btn('alerts105','本機提醒　›')","+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')")
-edit("listen('alerts105',reminders);","listen('privacy110',deviceSettings);listen('alerts105',reminders);")
+if not core:
+ edit('<div id="devicePanel" hidden>', '<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>')
+ edit('run.hidden=!window.ReactNativeWebView','if(!window.ReactNativeWebView)run.hidden=true')
+ edit("asking=!asking;$('#ask104')", "asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104')")
+ edit("+btn('alerts105','本機提醒　›')","+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')")
+ edit("listen('alerts105',reminders);","listen('privacy110',deviceSettings);listen('alerts105',reminders);")

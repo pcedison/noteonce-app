@@ -1,7 +1,10 @@
+// BEGIN OPTIONAL LAB
 import {requireOptionalNativeModule} from 'expo-modules-core';
 import {queryPort,readCapability} from './src/query';
+import {Linking} from 'react-native';
+// END OPTIONAL LAB
 import * as Notifications from './src/local-notifications';
-import {Platform,BackHandler,Linking} from 'react-native';
+import {Platform,BackHandler} from 'react-native';
 import {scheduler,route} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
 import React, {useRef,useState,useEffect} from 'react';
@@ -24,11 +27,13 @@ function reminder(response){
 }
 function Host({previous,restart}){
  const web=useRef(null),port=useRef(null),timer=useRef(null),alive=useRef(true);
+// BEGIN OPTIONAL LAB
  const parser=useRef(null);
  if(!parser.current)parser.current=queryPort(
    ()=>requireOptionalNativeModule('NoteQuery'),
    (key,value)=>{if(alive.current)web.current?.injectJavaScript('window.noteOncePlan?.('+JSON.stringify(key)+','+JSON.stringify(value)+');true;')}
  );
+// END OPTIONAL LAB
  const [status,setStatus]=useState('正在開啟測試庫');
  const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(false);
  const [checking,setChecking]=useState(false);
@@ -68,7 +73,9 @@ function Host({previous,restart}){
    web.current?.injectJavaScript((event==='reopen'?'window.r105Reopen?.(':'window.r105Review?.(')+token+');true;');
  }
  function reopen(){requestCheck('reopen')}
+// BEGIN OPTIONAL LAB
  const opened=useRef(false);
+// END OPTIONAL LAB
  const routes=useRef([]),routeSerial=useRef(0),inFlight=useRef(null);
  const [waitingDay,setWaitingDay]=useState(false);
  useEffect(()=>()=>clearTimeout(inFlight.current?.timer),[]);
@@ -98,31 +105,37 @@ function Host({previous,restart}){
    routes.current.push(next);
    if(routes.current.length===1)attemptDay();
  }
+// BEGIN OPTIONAL LAB
  function openDay(day){
    if(!day)return;
    if(!loaded)return;
    web.current?.injectJavaScript('window.openR105Day?.('+JSON.stringify(day)+');true;')
  }
+// END OPTIONAL LAB
  useEffect(()=>{
    if(!loaded)return;
 
-   const link=({url})=>{if(url==='noteonce-r110://today')openDay('today')};
    const events=Notifications.addNotificationResponseReceivedListener(visit);
-   const links=Linking.addEventListener('url',link);
    visit(Notifications.getLastNotificationResponse());
+   let links;
+// BEGIN OPTIONAL LAB
+   const link=({url})=>{if(url==='noteonce-r110://today')openDay('today')};
+   links=Linking.addEventListener('url',link);
    if(!opened.current)Linking.getInitialURL().then(url=>{if(alive.current)link({url})}).catch(()=>{});
    opened.current=true;
+// END OPTIONAL LAB
    const back=Platform.OS==='android'?BackHandler.addEventListener('hardwareBackPress',()=>{
      if(!busy)web.current?.injectJavaScript('window.r105Back?.();true;');
      return true
    }):null;
-   return ()=>{events.remove();links.remove();back?.remove()}
+   return ()=>{events.remove();links?.remove();back?.remove()}
  },[loaded,busy]);
  function receive({nativeEvent:{data}}){
    if(!alive.current||typeof data!=='string'||data.length>CHARS+256)return;
    let r;
    try{r=JSON.parse(data)}catch{return}
    if(r?.v!==2)return;
+// BEGIN OPTIONAL LAB
    if(r.event==='queryStatus'){
      if(!loaded||!Number.isSafeInteger(r.serial))return;
      readCapability(()=>requireOptionalNativeModule('NoteQuery')).then(state=>{
@@ -131,6 +144,7 @@ function Host({previous,restart}){
      return
    }
    if(r.event==='queryPlan'){if(loaded&&!busy)void parser.current(r);return}
+// END OPTIONAL LAB
    if(r.event==='exitHome'){if(!busy&&Platform.OS==='android')BackHandler.exitApp();return}
    if(r.event==='alerts'){
      const tell=value=>{if(alive.current&&value!=='stale')web.current?.injectJavaScript('window.r105AlertResult?.('+JSON.stringify(value)+');true;')};
