@@ -4,9 +4,9 @@
 
 ## 最新接續點 · 2026-12-21
 
-固定起點 `v1.1.0-dev.1`／db80a21保留；工程整合已經PR35、37、34、40前進至 **`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`**。下方db80指令是原始起點紀錄，不得拿它重設新整合。接續先讀STATUS最新區段，再核對遠端差異。
+固定起點 `v1.1.0-dev.1`／db80a21保留；工程整合已經PR35、37、34、40、42前進至 **`58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`**。下方db80指令是原始起點紀錄，不得拿它重設新整合。接續先讀STATUS最新區段，再核對遠端差異。
 
-PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。Android原3c真Launcher靜態捷徑暖tap的草稿遺失P1保留；PR42來源809已完成真Launcher暖／程序冷開修後回歸與獨立複核，現待正常整合，見[新證據](evidence/mac-20261221/android-shortcut-80922.md)；同包iOS實際注音軟Return增量不替代Q02實機，詳[入口／注音證據](evidence/mac-20261221/ime-and-entrypoints-3c.md)。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
+PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。Android原3c真Launcher靜態捷徑暖tap的草稿遺失P1保留；PR42來源809已完成真Launcher暖／程序冷開修後回歸與獨立複核，已正常整合58fc9e2、complete tree與809相同（產物仍標809），合併後CI50728878531已success、regression50728878530進行中；見[新證據](evidence/mac-20261221/android-shortcut-80922.md)；同包iOS實際注音軟Return增量不替代Q02實機，詳[入口／注音證據](evidence/mac-20261221/ime-and-entrypoints-3c.md)。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
 
 另已完成exact7f真正iphoneos arm64未簽署Release編譯／產物檢查，runtime仍false、正式簽署未開通，見[產物證據](evidence/mac-20261221/ios-generic-device-7f84.md)。PR41最新4abaa759的72 work／45合成UI／遠端CI與回歸成功，原失敗及raw8/12不改；仍draft、未完成原型原生／OS驗證，不將同題回歸或條件確認視為原AI品質通過。
 

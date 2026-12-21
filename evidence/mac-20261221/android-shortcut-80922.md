@@ -34,3 +34,16 @@
 安裝前第一次完整quiescent AppData備份有效。後續冗餘backup guard因amkill未終止而拒絕；原命令批次缺set-e仍繼續已授權的install-r，保留為harness失誤，未當成冷開成功。之後guard與mutation分開執行；新包初始4筆raw與舊包完全相同。
 
 獨立複核已實算APK、2,218項、來源及暖／冷JSON／XML／PNG／備份tar一致，受影響修補未見P0／P1。外層native XML只含殼層，不冒稱其含記事；記事內容與日期來自獨立JSON及畫面。此快照尚未列入fresh Widget加入、螢幕喚醒、跨午夜或正常關機收尾結果；即使後續完成，仍不代表全部R4、AppGroup／正式簽署、G01–G60、AI品質或實機驗收通過。AI與提醒均關閉，僅用虛構資料，未部署或發布。
+
+
+## 後續已完成：候選加入Widget、喚醒與受控跨午夜
+
+以下為相同809來源／3afb APK、同一AVD的後續增量，前節pending快照保留。[去敏回條及原回條hash](android-entries-wake-midnight-80922.json)；已另經獨立唯讀複核。
+
+- 移除原繼承widget id4後，從真正Launcher Widgets搜尋、預覽與Add加入此候選，實際binding／Home均為新id6及同package OpenTodayProvider。
+- 裝置實際Asleep→Awake，再點Home Widget，從昨天回今天、相同PID／document及5筆raw不變。此AVD本來沒有credential、secure=false／keyguard_showing=false；沒有dismiss unlock或調降安全設定，**不當憑證鎖屏或鎖屏Widget通過**。
+- 使用原已授予SET_TIME的guest shell控制真OS時鐘到12/21 23:59:50，連續69次觀察跨至12/22；沒有Date mock／root／host改時鐘。Home Widget與真正All Apps長按捷徑均開新今天，PID4924／loader／timeOrigin不變，舊日草稿與selection保留，5筆／1rule／1skip完整raw仍為ca696，metadata也沒有差異。這是guest受控午夜，非自然等待或實體手機午夜。
+- controller以原epoch加同程序monotonic經過時間自動finally復原；auto_time與auto_time_zone原值1、Asia/Taipei及所有package permissions逐項相符，恢復時鐘差-0.58秒。復原後真Widget也回12/21，再清除此輪未送出fixture草稿，並保存最終庫與完整AppData備份；沒有刪除既有記事。
+- 所有觀察結束後才還原原stopped=true並做收尾guest sync，**不是用sync或force-stop修好持久性**。標準svc power shutdown回255、ADB隨即offline；emulator wrapper於04:34:15 UTC正常exit0，確認無qemu／emulator，自有ADB5042與9226 forward已收；AppData與所有checkpoint保留。
+
+因此受影響的Android入口案例已有修後證據；#13仍保留尚未完成的iOS／正式簽署／實機範圍，不宣告全R4完成，不加到原G/Q歷史統計。

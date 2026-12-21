@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "PR": 42,
+  "merge_SHA": "58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87",
+  "parents": [
+    "7f84a47cb7c1813a5fea239dca42ba85a17b1ea1",
+    "80922df055407cc6ad4f7185b61319ff9687feed"
+  ],
+  "reviewed_and_native_source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+  "complete_tree": "787e13c444f652c0226763bcd27a28cef5e6593a",
+  "merge_equals_reviewed_head_complete_tree": true,
+  "artifact_source_remains_80922df": true,
+  "APK_sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+  "merge_method": "normal merge",
+  "changed_from_previous": [
+    "R1-05/NoteOnce-Expo-R105/SHA256SUMS",
+    "R1-05/NoteOnce-Expo-R105/native/OpenTodayShortcutActivity.java",
+    "R1-05/NoteOnce-Expo-R105/native/prepare.cjs",
+    "R1-05/NoteOnce-Expo-R105/native/shortcuts.xml",
+    "R1-05/NoteOnce-Expo-R105/qa/shortcut.test.py",
+    "R1-05/SHORTCUTS.md",
+    "ci/verify.sh"
+  ],
+  "protected_refs": {
+    "main": "e7636794e3628426bd29bf8f4221084f99de5ef5",
+    "rollback/pre-r1-05": "e7636794e3628426bd29bf8f4221084f99de5ef5",
+    "candidate/r1-05": "a1853f9712fe54a22139ca1e130cb3f066219260",
+    "v1.0.5-candidate.1": "a1853f9712fe54a22139ca1e130cb3f066219260",
+    "v1.1.0-dev.1": "db80a21748196bd6a20e012151cd3633b50cd90c"
+  },
+  "integration_CI_snapshot": {
+    "CI": {
+      "run": 50728878531,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "regression": {
+      "run": 50728878530,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "native_and_physical_gates_not_inferred": true
+  },
+  "bounds": [
+    "older 7f iPhoneOS artifact remains labelled7f, no new runtime inference",
+    "raw8/12 remains failed; PR36/41 draft",
+    "historical statistics unchanged; no deployment/release"
+  ]
+}

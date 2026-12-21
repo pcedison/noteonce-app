@@ -6,7 +6,7 @@
 
 ## Android PR42修後增量，原3c失敗保留
 
-[PR42](https://github.com/pcedison/noteonce-app/pull/42)來源80922df、離線Debug APK `3afb7cde…89251` 已完成完整assembleDebug exit0、真正All Apps靜態捷徑與Home Widget暖／程序冷開、兩日草稿與已存資料核對。獨立複核未見受影響案例的P0／P1，遠端CI／回歸全綠；目前待正常整合。冷開是固定App UID的一次SIGTERM，原amkill未進cached保持BLOCKED，不是Q09 force-stop或實機驗收。案例間helper訪問下一週產生一筆既有daily記事，已明列4→5筆baseline與失誤，原4筆／rule／skip不變，不聲稱整輪零寫入。screen-wake／midnight及全R4仍另列未完成；[去敏證據、真入口PNG與原回條hash](evidence/mac-20261221/android-shortcut-80922.md)。
+[PR42](https://github.com/pcedison/noteonce-app/pull/42)來源80922df、離線Debug APK `3afb7cde…89251` 已完成完整assembleDebug exit0、真正All Apps靜態捷徑與Home Widget暖／程序冷開、兩日草稿與已存資料核對。獨立複核未見受影響案例的P0／P1，遠端CI／回歸全綠；已正常合併至 `58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`，整棵tree與已審查809完全相同，native產物仍如實標809。[整合等值與保護refs](evidence/mac-20261221/shortcut-integration-equivalence-58fc.json)；合併後[CI50728878531](https://github.com/pcedison/noteonce-app/actions/runs/50728878531)已completed success；[regression50728878530](https://github.com/pcedison/noteonce-app/actions/runs/50728878530)仍在執行，不提前記成功。冷開是固定App UID的一次SIGTERM，原amkill未進cached保持BLOCKED，不是Q09 force-stop或實機驗收。案例間helper訪問下一週產生一筆既有daily記事，已明列4→5筆baseline與失誤，原4筆／rule／skip不變，不聲稱整輪零寫入。後續fresh Widget id6實際Add、無credential的Asleep→Awake及guest真OS受控跨午夜均已有窄證據；時鐘／原權限復原、正常guest shutdown／wrapper exit0完成。憑證鎖屏、自然午夜、iOS入口及全R4仍未通過；[去敏證據、真入口PNG與原回條hash](evidence/mac-20261221/android-shortcut-80922.md)。
 
 ## 原927 P0失敗與已整合修補（獨立增量）
 
@@ -114,7 +114,7 @@ PR41 head4abaa759的72 work／45合成UI／ci/verify與[CI](https://github.com/p
 
 ## Mac 接手 · 2026-12-21 增量
 
-[追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32) · [環境與證據範圍](evidence/mac-20261221/README.md)。固定起點db80a21，最新隔離整合為 [`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`](https://github.com/pcedison/noteonce-app/commit/7f84a47cb7c1813a5fea239dca42ba85a17b1ea1)（#35、#37、#34、#40）；以下各Q列保留當輪證據快照，不改判歷史26／13／1，不代表雙機驗收通過。[#34](https://github.com/pcedison/noteonce-app/pull/34) 最終 head 023ee1a 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50702899769)及[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50702899806)成功後已合併。
+[追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32) · [環境與證據範圍](evidence/mac-20261221/README.md)。固定起點db80a21，最新隔離整合為 [`58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`](https://github.com/pcedison/noteonce-app/commit/58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87)（#35、#37、#34、#40、#42）；以下各Q列保留當輪證據快照，不改判歷史26／13／1，不代表雙機驗收通過。[#34](https://github.com/pcedison/noteonce-app/pull/34) 最終 head 023ee1a 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50702899769)及[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50702899806)成功後已合併。
 
 | 案例 | 本輪可核對結果 | 仍未完成 |
 |---|---|---|
@@ -136,7 +136,7 @@ Android 通知驗證採 db80a21 原生 APK 加 0d5a751 JS，診斷 bridge 投遞
 
 [#38 最新授權](https://github.com/pcedison/noteonce-app/issues/38#issuecomment-7898578149)已允許有條件式主題確認在獨立 feature 分支／PR 開發驗證：可靠完整時直接查詢，僅歧義／限定詞可能遺失／不完整／不可靠時輕量可取消確認，不僅信任模型自報信心。A 原始解析、B 確認後查詢、C 規則降級、D 確認觸發／誤觸發／漏觸發、E 最終答案與證據分列；原型已推送獨立draft PR41／c00020f，CI／回歸成功但native job為skipped，原生／OS／雙機未驗；未整合／未發布，不算本表通過，也不停止原生修繕。
 
-[原 G 來源取得 #9](https://github.com/pcedison/noteonce-app/issues/9#issuecomment-7898625993)：指定 ZIP 預期 2,024,393 bytes、SHA256 `628bbd90452f78f70b6689e8eba674f7ceaf63efc489ebae257e2766308285f7`；本輪窄範圍 metadata 複查仍無可讀正確檔，尚未解壓或完整閱讀六份原規格。恢復及逐 G 差異矩陣保持受阻／未產出；不能以 P01–P60、demo 或替身補成已還原。後續依原 ID／名稱／入口／限制／預期／Q 追溯比對取得來源時最新 integration/next（目前7f84a47）與最新決策，D／M／H 證據分列，七類狀態見 [STATUS](STATUS.md)。去敏檢查後的衍生文件才另提獨立 PR，歷史 38／18／4 與 26／13／1 不變。
+[原 G 來源取得 #9](https://github.com/pcedison/noteonce-app/issues/9#issuecomment-7898625993)：指定 ZIP 預期 2,024,393 bytes、SHA256 `628bbd90452f78f70b6689e8eba674f7ceaf63efc489ebae257e2766308285f7`；本輪窄範圍 metadata 複查仍無可讀正確檔，尚未解壓或完整閱讀六份原規格。恢復及逐 G 差異矩陣保持受阻／未產出；不能以 P01–P60、demo 或替身補成已還原。後續依原 ID／名稱／入口／限制／預期／Q 追溯比對取得來源時最新 integration/next（目前58fc9e2）與最新決策，D／M／H 證據分列，七類狀態見 [STATUS](STATUS.md)。去敏檢查後的衍生文件才另提獨立 PR，歷史 38／18／4 與 26／13／1 不變。
 
 同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台離線包與獨立升級測試正在進行，尚無完成宣告；其[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50703402185)及[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50703402207)均成功。
 

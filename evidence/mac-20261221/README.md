@@ -8,7 +8,7 @@ exact7f已另完成[真正iphoneos未簽署Release編譯與產物檢查](ios-gen
 
 環境：macOS 27.3 arm64、16 GiB RAM、Xcode 27.2、iOS 27.2 runtime、Node 24.24.0、Python 3.12.14、CocoaPods 1.17.0、JDK 17；Android API35 Google APIs arm64 AVD，專用 ADB server 與空資料。這不是舊 CI 的 Xcode 26 環境。
 
-目前隔離整合為 [`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`](https://github.com/pcedison/noteonce-app/commit/7f84a47cb7c1813a5fea239dca42ba85a17b1ea1)，已包含#35、#37、#34、#40；固定標籤與舊候選未變。[整合CI 50718104746](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)及[回歸50718104771](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均success，native job為skipped。以下各列為所列SHA當輪快照，最新整合／原型狀態以[STATUS](../../STATUS.md)為準，不把CI綠燈當原生或手機驗收。
+目前隔離整合為 [`58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`](https://github.com/pcedison/noteonce-app/commit/58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87)，已包含#35、#37、#34、#40、#42，complete tree與已審查809相同，native產物仍標809；[等值紀錄](shortcut-integration-equivalence-58fc.json)。合併後CI50728878531已success、regression50728878530正在執行。以下7f CI保留當輪快照：固定標籤與舊候選未變。[整合CI 50718104746](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)及[回歸50718104771](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均success，native job為skipped。以下各列為所列SHA當輪快照，最新整合／原型狀態以[STATUS](../../STATUS.md)為準，不把CI綠燈當原生或手機驗收。
 
 | 來源 | 結果與證據層級 |
 |---|---|

@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+  "APK_sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+  "candidate_widget_add": {
+    "new_widget_id": 6,
+    "previous_inherited_widget_id": 4,
+    "method": "true Pixel Launcher Widgets search / preview / Add",
+    "binding_receipt_sha256": "ce67694e6cea56f6da9a8dfa0255e7183084a2ff5d1afc2fc7bdb27251e0e835",
+    "provider": "invalid.noteonce.lab.r110/invalid.noteonce.lab.r110.OpenTodayProvider",
+    "scope": "no force-stop or appWidget bind shortcut; provider unchanged"
+  },
+  "screen_wake": {
+    "status": "PASS_BOUNDED_DEFAULT_NO_CREDENTIAL_KEYGUARD",
+    "actual_screen_states": "Asleep -> Awake",
+    "actual_Home_widget_id": 6,
+    "actual_widget_tap": true,
+    "from_date": "2026-12-20",
+    "to_date": "2026-12-21",
+    "same_PID_document": true,
+    "full_five_note_raw_unchanged": true,
+    "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+    "secure": false,
+    "keyguard_showing": false,
+    "no_unlock_dismiss_or_security_change": true,
+    "credential_lock_or_lockscreen_widget": "NOT_TESTED"
+  },
+  "controlled_midnight": {
+    "status": "PASS_BOUNDED_GUEST_CONTROLLED_MIDNIGHT",
+    "source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+    "APK_SHA256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+    "source_hooks": false,
+    "Date_mock": false,
+    "actual_OS_transition": "2026-12-21 -> 2026-12-22",
+    "widget_id": 6,
+    "true_widget_tap": true,
+    "true_Launcher_static_shortcut_tap": true,
+    "PID": "4924",
+    "same_document_loader_timeOrigin": true,
+    "prior_day_unsent_draft_and_selection_retained": true,
+    "full_raw_bytes_unchanged": true,
+    "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+    "notes": 5,
+    "routines": 1,
+    "skips": 1,
+    "metadata_delta": {},
+    "clock_restore": {
+      "status": "CLOCK_RESTORED",
+      "scope": "guest controlled midnight, not natural/physical-device midnight",
+      "original": {
+        "epoch_seconds": 1797827378,
+        "timezone": "Asia/Taipei",
+        "auto_time": "1",
+        "auto_time_zone": "1"
+      },
+      "origin_monotonic_same_controller_process": 0.152942916,
+      "target_local": "2026-12-21T23:59:50+08:00",
+      "target_epoch_ms": 1797868790000,
+      "deadline_seconds": 90,
+      "host_clock_changed": false,
+      "security_or_root_changed": false,
+      "set_time": "",
+      "restore_trigger": "explicit_request",
+      "restore_elapsed_seconds": 38.477555459,
+      "restore_target_epoch_ms": 1797827416477,
+      "restore_command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "restored": {
+        "epoch_seconds": 1797827416,
+        "timezone": "Asia/Taipei",
+        "auto_time": "1",
+        "auto_time_zone": "1"
+      },
+      "restore_clock_delta_seconds": -0.5762112140655518,
+      "restored_exact_settings_and_elapsed_clock": true
+    },
+    "restored_date_today_via_true_widget": "2026-12-21",
+    "evidence": [
+      "midnight-before-clock.json",
+      "midnight-widget-after.json",
+      "midnight-old-day-draft-restored.json",
+      "midnight-shortcut-after.json",
+      "midnight-after-clock-restored.json",
+      "final-five-note-no-drafts.json"
+    ],
+    "scope_limit": "Controlled emulator guest clock; natural midnight, credential lockscreen and physical phone not tested. Android guest shell SET_TIME was already granted; no root/security change. Launcher education popup dismissed with No thanks/Back after restoration; no account or external app opened."
+  },
+  "shutdown": {
+    "utc_request": "2026-12-21T04:33:54.922817+00:00",
+    "standard_guest_shutdown": true,
+    "only_after_all_runtime_observations": true,
+    "not_product_durability_fix": true,
+    "clock_restored_before_shutdown": true,
+    "original_permissions_and_stopped_restored": true,
+    "guest_sync_tail_only": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "guest_shutdown": {
+      "exit": 255,
+      "stdout": "",
+      "stderr": ""
+    },
+    "adb_offline_observed": true,
+    "utc_offline": "2026-12-21T04:33:56.582309+00:00"
+  },
+  "receipt_sha256": {
+    "screenwake-result.json": "3d3abefb8f73e1df5560f30279bb83af19e25105fc34f3990905741a0c414bf9",
+    "controlled-midnight-result.json": "bfaddc0c8ad3a44fa12eebd60bd0bda31105d00b0458ce2d4f7e219eea2998e3",
+    "standard-guest-shutdown.json": "14317ba95c0dc5d2ed682ee0de025cda196ca4cf5ea3da2321399f43d2022666",
+    "heavy-handoff.json": "18b5babf66140c5f1284b88100e9bfedfce4e40f64343477f50237237a941f21",
+    "final-five-note-no-drafts.json": "8a174746c426b2beff804a17b66d9200845c42d18de542fc65c9a19f33bad08d"
+  },
+  "bounds": [
+    "controlled emulator guest midnight, not natural or physical midnight",
+    "default no-credential wake, credential lockscreen not tested",
+    "tail-only guest sync/force-stop after tests are cleanup, not durability fix",
+    "raw five-note ca696 and original four-note947 checkpoints retained",
+    "no historical G/Q/AI pass relabelling"
+  ],
+  "heavy_handoff": {
+    "utc": "2026-12-21T04:34:15.080941+00:00",
+    "emulator_wrapper_exit": 0,
+    "no_qemu_or_emulator_process": true,
+    "own_adb_server_5042_stopped": true,
+    "own_forward_9226_removed_before_guest_shutdown": true,
+    "VM_userdata_and_all_checkpoints_retained": true,
+    "freeGiB": 3.47137451171875,
+    "pressure": "1",
+    "heavy_slot_returned": true
+  }
+}
