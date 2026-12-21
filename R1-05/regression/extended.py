@@ -25,7 +25,7 @@ def nextpanel(q):
  tap(q);p.wait_for_timeout(410)
 def prep():
  init()
- p.evaluate("""rows=>{for(const r of rows){let n=findNote(r.id).note;if(r.bought||r.event){n.detail.key=crypto.randomUUID();n.detail.fact=r.bought?{kind:'buy',at:r.bought,amount:r.cost}:{kind:'visit',at:new Date(r.event.replace(' ','T')+':00+08:00').toISOString()}}}if(!commitChange())throw Error('seed')}""",json.load(open('green-fixtures.json'))['notes'])
+ p.evaluate("""async rows=>{for(const r of rows){let n=findNote(r.id).note;if(r.bought||r.event){n.detail.key=crypto.randomUUID();n.detail.fact=r.bought?{kind:'buy',at:r.bought,amount:r.cost}:{kind:'visit',at:new Date(r.event.replace(' ','T')+':00+08:00').toISOString()}}}if(!(await commitChange()))throw Error('seed')}""",json.load(open('green-fixtures.json'))['notes'])
 def answer(q):
  return p.evaluate("q=>localAnswer(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),new Date())",q)
 def q19rules():
@@ -74,7 +74,7 @@ def q26():
  prep();q='下次牙醫預約是幾號？';assert '12-23 15:00' in answer(q)['label'];p.clock.set_system_time('2026-12-24T01:00:00Z');assert not answer(q)['valid']
 def q27():
  prep();q='這個月買奶粉花了多少錢？';assert answer(q)['amount']==2520
- e("""()=>{let n=findNote(8);store[n.k].splice(n.i,1);store['2026-11-01']=[n.note];for(const amount of [100,null])store[dkey(today)].push({id:uid++,text:'奶粉已購',done:true,detail:{key:crypto.randomUUID(),fact:{kind:'buy',at:'2026-12-12',...(amount?{amount}:{})}}});commitChange()}""")
+ e("""async()=>{let n=findNote(8);store[n.k].splice(n.i,1);store['2026-11-01']=[n.note];for(const amount of [100,null])store[dkey(today)].push({id:uid++,text:'奶粉已購',done:true,detail:{key:crypto.randomUUID(),fact:{kind:'buy',at:'2026-12-12',...(amount?{amount}:{})}}});if(!(await commitChange()))throw Error('seed')}""")
  add('明日買奶粉');reload();r=answer(q);assert r['amount']==2620 and r['missing']==1
  assert e("()=>{const a=asLibrary(parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString()))));const m=mergePlan(snapshot(),a);return !m.add&&!m.conflict&&JSON.stringify(m.merged)===JSON.stringify(snapshot())}")
 def q28():

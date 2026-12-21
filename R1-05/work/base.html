@@ -818,6 +818,7 @@ const drafts = new Map();
 let storageState = 'loading';
 let baseline; // 最後一次成功讀取的原字串。null 僅表示確認無此鍵。
 let pendingAdd = null;
+let pendingMutation = null;
 let submitting = false, composing = false, imeGuard = false;
 let extras = {};
 function snapshot() {
@@ -886,7 +887,7 @@ function restoreDraft() {
   if (draft) input.setSelectionRange(draft.start, draft.end, draft.direction);
 }
 function showStorage() {
-  const blocked = storageState !== 'ready' || submitting;
+  const blocked = storageState !== 'ready' || submitting || !!pendingMutation;
   const key = dkey(current), draft = drafts.get(key);
   const messages = {
     loading:'正在讀取記事，可以先寫草稿。',
@@ -897,9 +898,10 @@ function showStorage() {
     changed:'資料已在其他頁面變更。請重試以讀取最新內容。',
     missing:'原本的記事庫不見了。已停止寫入，請先還原原始資料。',
     unknown:'還無法確認 ' + key + ' 的寫入結果。重試會先核對這一筆。',
-    write:'無法儲存變更。請檢查空間或權限後重新讀取。'
+    write:'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'
   };
   let message = messages[storageState] || (submitting ? '正在儲存…' : '');
+  if(storageState==='ready'&&!submitting&&pendingMutation)message='已保留未儲存的變更。按重試先核對原庫。';
   if (!blocked && draft?.failed) message = '還沒存好，文字已保留。確認空間和權限後按一次重試。';
   if (input.value && (message || !sameDay(current,today))) message += (message ? ' ' : '') + '草稿日期 ' + key;
   $('#saveMessage').textContent = message;
@@ -910,7 +912,8 @@ function showStorage() {
   for (const id of ['dayPage','rollBanner','zoomView','monthView','toast']) $('#'+id).inert = blocked;
   $('#searchBtn').disabled = blocked;
   $('#addBtn').disabled = blocked;
-  input.readOnly = submitting || !!pendingAdd;
+  input.readOnly = submitting || !!pendingAdd || !!pendingMutation;
+  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;
 }
 function pauseStorage(reason) {
   storageState = reason;
@@ -924,7 +927,7 @@ function pauseStorage(reason) {
   return false;
 }
 // localStorage 的同步回讀無法證明瀏覽器程序已把內容寫到磁碟。
-// 只暫存本輪新增的差量，以前後兩份庫的 SHA-256 防止套用到別的庫。
+// 新增回條與完整變更快照共用 strict journal，以摘要與交易版本守住庫的前後關係。
 let journal, cleanupTimer;
 function openJournal() {
   if (journal) return Promise.resolve(journal);
@@ -946,9 +949,32 @@ async function digest(raw) {
 /* 還原與新增共用 IndexedDB 寫入佇列，不把備份混入新增回條。
    pending 已保存舊庫；committed 代表主庫已逐欄讀回且新舊兩份皆可核對。 */
 const REVERT_KEY='!restore.reverted', PENDING_KEY='!restore.pending', COMMIT_KEY='!restore.committed';
+const MUTATION_KEY='!mutation.committed';
 let restoreBusy=false, pendingImport=null, fileRequest=0, previousAvailable=false;
 let restoredDays=new Set();
-const isRestoreKey=k=>k===REVERT_KEY||k===PENDING_KEY||k===COMMIT_KEY;
+const isRestoreKey=k=>k===REVERT_KEY||k===PENDING_KEY||k===COMMIT_KEY||k===MUTATION_KEY;
+// All writers compare against the same durable head, including import/undo.
+// Successful full checkpoints retire REVERT; a remaining REVERT is a newer rollback.
+function journalHead(records){
+  if(records.some(x=>x.phase==='pending'))throw Error('changed');
+  const reverted=records.find(x=>x.phase==='reverted'),checkpoint=records.find(x=>x.kind==='mutation'&&x.phase==='committed'),imported=records.find(x=>x.kind!=='mutation'&&x.phase==='committed');
+  const adds=records.filter(x=>!x.phase),edges=new Map(adds.map(x=>[x.before,x.after]));
+  let head=reverted?.targetHash||checkpoint?.newHash||imported?.newHash;
+  if(!head&&adds.length){
+    const ends=new Set(adds.map(x=>x.after)),roots=adds.filter(x=>!ends.has(x.before));
+    if(roots.length!==1)throw Error('journal');head=roots[0].before;
+  }
+  const seen=new Set();
+  while(head&&edges.has(head)){
+    if(seen.has(head))throw Error('journal');seen.add(head);head=edges.get(head);
+  }
+  if(head&&!/^[a-f0-9]{64}$/.test(head))throw Error('journal');
+  return head||null;
+}
+function checkJournalHead(records,expected){
+  const head=journalHead(records);
+  if(head!==null&&head!==expected)throw Error('changed');
+}
 function exclusiveRestore(fn) {
   if(navigator.locks?.request) return navigator.locks.request(LS_KEY+'.replace',fn);
   return fn();
@@ -962,7 +988,7 @@ function slotOperation(write,fn) {
     t.oncomplete=()=>ok(result);
     const request=table.get(PENDING_KEY);
     request.onsuccess=()=>{
-      try { result=fn(table,request.result); }
+      try { result=fn(table,request.result,e=>{reason=e;t.abort();}); }
       catch(e) { reason=e; t.abort(); }
     };
   });
@@ -972,17 +998,35 @@ async function getRestoreSlot(key) {
   return req.result;
 }
 async function saveRestoreSlot(value) {
-  return slotOperation(true,(table,pending)=>{
+  return slotOperation(true,(table,pending,abort)=>{
     const live=localStorage.getItem(LS_KEY);
     if(value.phase==='pending'){
       if(pending||live!==value.before) issue('其他頁面已變更資料。請重新載入再比較。');
-      table.put(value,PENDING_KEY);
+      const {expectedJournal,...stored}=value;
+      if(expectedJournal!==undefined){
+        table.getAll().onsuccess=e=>{
+          try{
+            if(JSON.stringify(e.target.result)!==expectedJournal||localStorage.getItem(LS_KEY)!==value.before)throw Error('changed');
+            table.put(stored,PENDING_KEY);
+          }catch(err){abort(err)}
+        };
+      }else table.put(stored,PENDING_KEY);
     }else{
       if(!pending||pending.tag!==value.tag||live!==value.proposed)
         issue('寫入結果不相符，已停止取代。');
+      if(value.kind==='mutation'){
+        const {expectedJournal,...stored}=value;
+        table.put(stored,MUTATION_KEY);
+        table.delete(PENDING_KEY);
+        table.delete(REVERT_KEY);
+        // The strict full snapshot now contains every acknowledged Add on this chain.
+        table.getAllKeys().onsuccess=e=>{for(const key of e.target.result)if(!isRestoreKey(key))table.delete(key)};
+        return;
+      }
       // 新庫可能剛好等於一次舊新增的起點。禁止將舊回條套用到匯入的庫。
       table.clear();
-      table.put(value,COMMIT_KEY);
+      const {expectedJournal,...stored}=value;
+      table.put(stored,COMMIT_KEY);
     }
   });
 }
@@ -995,7 +1039,7 @@ async function verifySlot(slot) {
 }
 // 只信任可由上一次完整備份或連續新增回條證明的前身，其他有效庫絕不覆寫。
 async function restoreHistory(source) {
-  const [saved,undo,adds]=await Promise.all([getRestoreSlot(COMMIT_KEY),getRestoreSlot(REVERT_KEY),readAdds()]);
+  const [saved,undo,adds,checkpoint]=await Promise.all([getRestoreSlot(COMMIT_KEY),getRestoreSlot(REVERT_KEY),readAdds(),getRestoreSlot(MUTATION_KEY)]);
   const preceding=new Map(adds.map(a=>[a.after,a]));
   const roots=new Set([source.oldHash]);
   let initial=source.before===initialRaw(dkey(today));
@@ -1015,6 +1059,11 @@ async function restoreHistory(source) {
   if(undo && roots.has(undo.targetHash)) {
     for(const h of undo.roots)roots.add(h);
     initial=initial||undo.initial;
+  }
+  if(checkpoint && roots.has(checkpoint.newHash)){
+    await verifySlot(checkpoint);
+    for(const h of checkpoint.roots)roots.add(h);
+    initial=initial||checkpoint.initial;
   }
   source.roots=[...roots];source.initial=initial;
 }
@@ -1077,29 +1126,8 @@ async function recoverRestore(raw) {
   if(raw===null&&(saved||undo))throw Error('missing');
   return raw;
 }
-// 勾選、變更偏好等既有同步寫入不得清除已確認的還原。把新狀態接到
-// 同一個復原點，保留取代前的原始位元。未完成接續時至少仍有已提交的庫。
-function extendRestore(previous,next) {
-  clearTimeout(cleanupTimer);
-  return exclusiveRestore(async()=>{
-    const saved=await getRestoreSlot(COMMIT_KEY);
-    if(!saved)return;
-    await verifySlot(saved);
-    const link={before:previous,oldHash:await digest(previous)};
-    await restoreHistory(link);
-    const updated={...saved,proposed:next,newHash:await digest(next),
-      roots:[...new Set([...saved.roots,saved.newHash,...link.roots])]};
-    await slotOperation(true,(table,pending)=>{
-      if(pending||localStorage.getItem(LS_KEY)!==next)return;
-      table.clear();
-      table.put(updated,COMMIT_KEY);
-    });
-  }).catch(()=>{
-    if(baseline===next && storageState==='ready'&&!submitting&&!restoreBusy)pauseStorage('journal');
-  });
-}
 function checkReplaceable(before) {
-  if(storageState!=='ready'||pendingAdd||submitting||composing||input.value||drafts.size)
+  if(storageState!=='ready'||pendingAdd||pendingMutation||submitting||composing||input.value||drafts.size)
     issue('還有未送出草稿或儲存尚未完成。請先回記事處理後再試。');
   if(baseline!==before||localStorage.getItem(LS_KEY)!==before)
     issue('預覽後原庫已變更。請重新載入並再選擇檔案。');
@@ -1110,6 +1138,9 @@ async function replaceVerified(plan) {
   if(before===proposed) return readLibrary(before);
   const slot={phase:'pending',tag:crypto.randomUUID(),before,proposed,
     oldHash:await digest(before),newHash:await digest(proposed),days:[dkey(today),dkey(current)]};
+  const all=await slotOperation(false,table=>table.getAll());
+  checkJournalHead(all.result,slot.oldHash);
+  slot.expectedJournal=JSON.stringify(all.result);
   await restoreHistory(slot);
   checkReplaceable(before);
   clearTimeout(cleanupTimer);
@@ -1164,25 +1195,10 @@ function readAdds() {
     tx.onabort = () => reject(new Error('journal'));
   });
 }
-function forgetAdds(expected) {
-  clearTimeout(cleanupTimer);
-  try {
-    if (!journal || localStorage.getItem(LS_KEY) !== expected) return;
-    const tx = journal.transaction('adds','readwrite');
-    const records = tx.objectStore('adds');
-    records.getAllKeys().onsuccess = e => {
-      try {
-        if (localStorage.getItem(LS_KEY) === expected) {
-          for(const key of e.target.result) if(!isRestoreKey(key)) records.delete(key);
-        }
-      }
-      catch { tx.abort(); }
-    };
-  } catch { /* 下一次啟動仍須比對摘要。 */ }
-}
 function scheduleCleanup(raw) {
   clearTimeout(cleanupTimer);
-  cleanupTimer = setTimeout(() => forgetAdds(raw), 30000);
+  // A timer/LS read is not durability evidence. Receipts remain until the same
+  // strict transaction commits their full snapshot and compacts them atomically.
 }
 function withNote(key, text, source=snapshot(), detail) {
   return { ...source, uid:source.uid+1,
@@ -1230,10 +1246,9 @@ function writeAdd(receipt, before, proposed) {
     let reason = 'quota';
     tx.onabort = () => reject(new Error(reason));
     tx.oncomplete = () => resolve();
-    records.get(PENDING_KEY).onsuccess=e=>{
-      if(e.target.result){reason='changed';tx.abort();}
-    };
-    records.put(receipt,receipt.before).onsuccess = () => {
+    records.getAll().onsuccess=e=>{
+      try{checkJournalHead(e.target.result,receipt.before)}catch{reason='changed';tx.abort();return}
+      records.put(receipt,receipt.before).onsuccess = () => {
       try {
         reason = 'read';
         if (localStorage.getItem(LS_KEY) !== before) { reason='changed'; tx.abort(); return; }
@@ -1248,26 +1263,80 @@ function writeAdd(receipt, before, proposed) {
         if (saved === before) { pendingAdd=null; reason='quota'; }
         tx.abort();
       } catch { tx.abort(); }
+      };
     };
   });
 }
-function persist() {
+async function recoverMutation(raw){
+  const saved=await getRestoreSlot(MUTATION_KEY);
+  if(!saved)return raw;
+  await verifySlot(saved);
+  if(raw===null?!saved.initial:raw!==saved.proposed&&!saved.roots.includes(await digest(raw))){
+    if(raw===null)throw Error('missing');
+    return raw; // Unrelated valid libraries have priority; never replace them.
+  }
+  if(localStorage.getItem(LS_KEY)!==raw)throw Error('changed');
+  if(raw!==saved.proposed){
+    localStorage.setItem(LS_KEY,saved.proposed);
+    if(localStorage.getItem(LS_KEY)!==saved.proposed)throw Error('write');
+  }
+  return saved.proposed;
+}
+async function persist() {
   if (storageState !== 'ready' || submitting || pendingAdd || restoreBusy) return false;
   if (!Number.isSafeInteger(uid+1)) return pauseStorage('write');
+  const original=baseline,proposed=JSON.stringify(snapshot());
+  submitting=true;showStorage();
+  let before=original,slot,prepared=false;
   try {
-    if (localStorage.getItem(LS_KEY) !== baseline) return pauseStorage('changed');
-  } catch { return pauseStorage('read'); }
-  const proposed = JSON.stringify(snapshot());
-  try {
-    localStorage.setItem(LS_KEY, proposed);
-    if (localStorage.getItem(LS_KEY) !== proposed) return pauseStorage('write');
-  } catch { return pauseStorage('write'); }
-  const previous=baseline;
-  baseline = proposed;
-  if(previousAvailable && previous!=null) {
-    if(previous!==proposed) extendRestore(previous,proposed);
-  } else forgetAdds(proposed);
-  return true;
+    // Keep all render/read paths on the acknowledged version while I/O is pending.
+    if(original!==null)adopt(readLibrary(original),original);
+    if (localStorage.getItem(LS_KEY) !== baseline) throw Error('changed');
+    await exclusiveRestore(async()=>{
+      if(localStorage.getItem(LS_KEY)!==original)throw Error('changed');
+      // Fresh initialization also reserves/validates the durable journal BEFORE
+      // touching the main key. A stale absent tab must not write an empty library.
+      if(before===null){
+        readLibrary(proposed);
+        const hash=await digest(proposed);
+        await slotOperation(true,(table,pending,abort)=>{
+          table.getAll().onsuccess=e=>{
+            try{
+              if(e.target.result.length||localStorage.getItem(LS_KEY)!==null)throw Error('changed');
+              table.put({kind:'mutation',phase:'committed',before:proposed,proposed,oldHash:hash,newHash:hash,roots:[hash],initial:true,days:[]},MUTATION_KEY).onsuccess=()=>{
+                try{localStorage.setItem(LS_KEY,proposed);if(localStorage.getItem(LS_KEY)!==proposed)throw Error('write')}catch(err){abort(err)}
+              };
+            }catch(err){abort(err)}
+          };
+        });
+        if(localStorage.getItem(LS_KEY)!==proposed)throw Error('changed');
+        adopt(readLibrary(proposed),proposed);pendingMutation=null;
+        return;
+      }
+      readLibrary(before);readLibrary(proposed);
+      const all=await slotOperation(false,table=>table.getAll()),records=all.result;
+      const oldHash=await digest(before);
+      checkJournalHead(records,oldHash);
+      slot={kind:'mutation',phase:'pending',tag:crypto.randomUUID(),before,proposed,oldHash,newHash:await digest(proposed),days:[],expectedJournal:JSON.stringify(records)};
+      await restoreHistory(slot);
+      await saveRestoreSlot(slot);prepared=true;
+      if(localStorage.getItem(LS_KEY)!==before)throw Error('changed');
+      localStorage.setItem(LS_KEY,proposed);
+      if(localStorage.getItem(LS_KEY)!==proposed)throw Error('write');
+      await saveRestoreSlot({...slot,phase:'committed'});
+      prepared=false;
+      if(localStorage.getItem(LS_KEY)!==proposed)throw Error('changed');
+      // baseline/operability are acknowledgement, after the strict completion event.
+      adopt(readLibrary(proposed),proposed);
+      baseline = proposed;
+      pendingMutation=null;
+    });
+    return true;
+  }catch(err){
+    if(original!==null)pendingMutation={before:original,proposed};
+    try{if(prepared)await rollbackSlot(slot);}catch{return pauseStorage('restore')}
+    return pauseStorage(err.message==='changed'?'changed':'write');
+  }finally{submitting=false;showStorage()}
 }
 async function boot() {
   storageState = 'loading';
@@ -1283,6 +1352,7 @@ async function boot() {
     await exclusiveRestore(async()=>{
       if(localStorage.getItem(LS_KEY)!==raw) throw Error('changed');
       raw=await recoverRestore(raw);
+      raw=await recoverMutation(raw);
       if(raw!==null) {
         try { data=readLibrary(raw); } catch { throw Error('invalid'); }
       }
@@ -1322,8 +1392,8 @@ async function boot() {
   $('#dtHint').classList.toggle('hidden', hintShown);
   $('#rollBanner').classList.add('hidden');
   showStorage();
-  if (raw === null && !persist()) return false;
-  renderDay(0);
+  if (raw === null && !(await persist())) return false;
+  await renderDay(0);
   if (storageState === 'ready') checkRollover();
   return storageState === 'ready';
 }
@@ -1334,10 +1404,10 @@ function routineMatches(r,d) {
   if ((r.since && key<r.since) || (r.until && key>r.until) || r.movedDays?.includes(key) || r.skips?.some(x=>x.day===key)) return false;
   return r.freq==='daily'||(Array.isArray(r.freq)?r.freq.includes(d.getDay()):d.getDay()===r.freq);
 }
-function canChange() {return storageState==='ready' && !submitting && !pendingAdd && !restoreBusy;}
+function canChange() {return storageState==='ready' && !submitting && !pendingAdd && !pendingMutation && !restoreBusy;}
 // 變更以一份完整快照提交。寫入未確認時退回上次所見並保留停寫狀態。
-function commitChange() {
-  if(persist())return true;
+async function commitChange() {
+  if(await persist())return true;
   if(baseline!==null)adopt(readLibrary(baseline),baseline);
   return false;
 }
@@ -1352,14 +1422,14 @@ function materializeRoutines(d) {
     if(dkey(d)>dkey(today))n.generated=true;
     rows.push(n);
   }
-  commitChange();
+  return commitChange();
 }
 function ghostRoutines(d) {
   if (dkey(d)<dkey(today)) return [];
   const present=new Set(peek(d).map(n=>n.rid));
   return routines.filter(r=>!present.has(r.id)&&routineMatches(r,d));
 }
-function undoOccurrence(rid,day,id) {
+async function undoOccurrence(rid,day,id) {
   if(!canChange()) return;
   const rule=routines.find(r=>r.id===rid);
   const skip=rule?.skips?.find(x=>x.day===day && x.note.id===id);
@@ -1368,7 +1438,7 @@ function undoOccurrence(rid,day,id) {
   rows.splice(Math.min(skip.position,rows.length),0,skip.note);
   rule.skips=rule.skips.filter(x=>x!==skip);
   if(!rule.skips.length)delete rule.skips;
-  if(!commitChange())return;
+  if(!(await commitChange()))return;
   renderDay(0); toast('已復原');
 }
 function showSkips(list,day) {
@@ -1401,10 +1471,10 @@ function checkRollover() {
   document.getElementById('rbText').innerHTML = '過去 <b>' + Object.keys(days).length + '</b> 天還有 <b>' + items.length + '</b> 則未完成的記事';
   document.getElementById('rollBanner').classList.remove('hidden');
 }
-function hideRollBanner() {
-  document.getElementById('rollBanner').classList.add('hidden');
+async function hideRollBanner() {
+  if(!canChange())return;
   lastRollAsk = dkey(today);
-  persist();
+  if(await commitChange())document.getElementById('rollBanner').classList.add('hidden');
 }
 
 /* ============ 深淺色 ============ */
@@ -1418,10 +1488,10 @@ function setNoteTheme(t) {
 setNoteTheme(noteTheme);
 if (themePref) setTheme(themePref);
 else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
-$('#themeBtn').addEventListener('click', () => {
+$('#themeBtn').addEventListener('click', async () => {
+  if(!canChange())return;
   themePref = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
-  setTheme(themePref);
-  persist();
+  if(await commitChange())setTheme(themePref);
 });
 
 /* ============ 日視圖渲染 ============ */
@@ -1493,7 +1563,10 @@ function renderDate() {
 }
 function renderDay(dir) {
   if(!restoreBusy)$('#restoreSuccess')?.remove();
-  if (storageState === 'ready' && !submitting && !restoreBusy && !restoredDays.has(dkey(current))) materializeRoutines(current);
+  if (storageState === 'ready' && !submitting && !restoreBusy && !restoredDays.has(dkey(current))) {
+    const pending=materializeRoutines(current);
+    if(pending)return pending.then(()=>renderDay(dir));
+  }
   renderDate();
   const arr = [...peek(current)].sort((a,b)=>Number(a.done)-Number(b.done));
   updateDayMeta();
@@ -1531,7 +1604,7 @@ function findNote(id) {
   return null;
 }
 async function addNote() {
-  if (restoreBusy || submitting || composing || imeGuard || storageState !== 'ready' || pendingAdd) return;
+  if (restoreBusy || submitting || composing || imeGuard || storageState !== 'ready' || pendingAdd || pendingMutation) return;
   const text = input.value.trim();
   if (!text) return;
   const day = dkey(current);
@@ -1558,14 +1631,14 @@ async function addNote() {
     return;
   } finally { submitting = false; showStorage(); }
   input.focus({preventScroll:true});
-  renderDay(0);
+  await renderDay(0);
   const list = $('#list');
   list.scrollTop = list.scrollHeight;
   const cards = list.querySelectorAll('.note-card .card-inner');
   const last = cards.length ? cards[cards.length - 1] : null;
   if (last) last.animate([{ transform: 'scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
 }
-function deleteNote(id) {
+async function deleteNote(id) {
   const f=findNote(id);
   if (!f || !canChange())return;
   const {k:day,i:position,note}=f;
@@ -1576,23 +1649,23 @@ function deleteNote(id) {
   const skip=rule && !rows.some(n=>n!==note && n.rid===rule.id);
   if(skip) (rule.skips??=[]).push({day,position,note});
   rows.splice(position,1);
-  if (!commitChange())return;
+  if (!(await commitChange()))return;
   renderDay(0);
   if(skip) {
     toast('已略過這次',{label:'復原',fn:()=>undoOccurrence(rule.id,day,id)});
     return;
   }
-  toast('已刪除', { label: '復原', fn: () => {
+  toast('已刪除', { label: '復原', fn: async () => {
     if(!canChange()||findNote(id))return;
     if(note.rid && (!routines.some(r=>r.id===note.rid) ||
        !store[day]?.some(n=>n.id===sibling?.id&&n.rid===note.rid)))return;
     const arr=store[day]??(store[day]=[]);
     arr.splice(Math.min(position,arr.length),0,note);
-    if (!commitChange())return;
+    if (!(await commitChange()))return;
     renderDay(0);toast('已復原');
   }});
 }
-function moveNote(id,target) {
+async function moveNote(id,target) {
   const f=findNote(id),dest=dkey(target);
   if(!f || !canChange() || f.k===dest)return;
   const r=routines.find(rule=>rule.id===f.note.rid);
@@ -1609,7 +1682,7 @@ function moveNote(id,target) {
   store[f.k].splice(f.i,1);
   delete f.note.generated;
   notesOf(target).push(f.note);
-  if(!commitChange())return;
+  if(!(await commitChange()))return;
   renderDay(0);
   toast('已移到 ' + (target.getFullYear() === today.getFullYear() ? fmtMD(target) : fmtFull(target)));
 }
@@ -1617,7 +1690,7 @@ function moveNote(id,target) {
 /* ============ Toast ============ */
 let toastTimer, toastAction = null;
 function toast(msg, action) {
-  if (storageState !== 'ready') return;
+  if (storageState !== 'ready' || submitting || restoreBusy) return;
   const t = $('#toast'), btn = $('#toastBtn');
   $('#toastMsg').textContent = msg;
   toastAction = action || null;
@@ -1639,7 +1712,7 @@ const sheet = $('#sheet'), backdrop = $('#backdrop');
 let sheetOpen = false;
 let pendingMove = null;
 function openSheet(html) {
-  if(restoreBusy)return;
+  if(restoreBusy||submitting)return;
   dismissBackup();
   sheet.innerHTML = '<div class="grabber"></div>' + html;
   backdrop.classList.add('show');
@@ -1647,7 +1720,7 @@ function openSheet(html) {
   sheetOpen = true;
 }
 function closeSheet() {
-  if(restoreBusy)return;
+  if(restoreBusy||submitting&&storageState==='ready')return;
   if(sheetOpen && $('#freqPane') && !$('#freqPane').hidden && storageState==='ready'){
     $('#freqCancel').click();return;
   }
@@ -1812,7 +1885,7 @@ function openEditSheet(id) {
     showEditor();
   };
   showEditor();
-  $('#editSave').onclick=()=>{
+  $('#editSave').onclick=async()=>{
     if(!canChange()||!sheetOpen||base!==baseline||f.note!==findNote(id)?.note)return;
     const v=ta.value.trim();
     if(!v)return;
@@ -1843,7 +1916,7 @@ function openEditSheet(id) {
       if(f.k>dkey(today))rule.since=f.k;
       routines.push(rule);f.note.rid=rule.id;
     }
-    if(!commitChange())return;
+    if(!(await commitChange()))return;
     closeSheet();gotoDate(parseKey(dest),false);toast('已更新');
   };
   $('#editDel').onclick=()=>confirmOne(id);
@@ -2014,8 +2087,11 @@ function openDataSheet() {
     '<button id="dataBack" class="act soft bkFull">回記事</button>');
   $('#sheet').querySelectorAll('#noteThemeRow button').forEach(b=>{
     b.classList.toggle('sel',b.dataset.noteTheme===noteTheme);
-    b.addEventListener('click',()=>{
-      setNoteTheme(b.dataset.noteTheme);persist();
+    b.addEventListener('click',async()=>{
+      if(!canChange())return;
+      noteTheme=b.dataset.noteTheme;
+      if(!(await commitChange()))return;
+      setNoteTheme(noteTheme);
       $('#sheet').querySelectorAll('#noteThemeRow button').forEach(x=>x.classList.toggle('sel',x.dataset.noteTheme===noteTheme));
     });
   });
@@ -2130,16 +2206,16 @@ let swallowClickUntil = 0;
 document.getElementById('app').addEventListener('click', e => {
   if (performance.now() < swallowClickUntil) { e.stopPropagation(); e.preventDefault(); }
 }, true);
-function enterZoom() {
+async function enterZoom() {
   if (storageState !== 'ready' || submitting) return;
   if (inZoom || sheetOpen) return;
+  if (!hintShown) { hintShown = true; if(!(await commitChange()))return; $('#dtHint').classList.add('hidden'); }
   swallowClickUntil = performance.now() + 350;
   inZoom = true;
   if (document.activeElement) document.activeElement.blur();
   zCurrent = new Date(current);
   renderCarousel();
   $('#app').classList.add('zoom');
-  if (!hintShown) { hintShown = true; $('#dtHint').classList.add('hidden'); persist(); }
 }
 function exitZoom(d) {
   if (!inZoom) return;
@@ -2259,8 +2335,9 @@ function shiftCarousel(n) {
 
 /* ============ 月曆總覽 ============ */
 let mY = today.getFullYear(), mM = today.getMonth();
-function enterMonth(from) {
-  if (sheetOpen || inMonth) return;
+async function enterMonth(from) {
+  if (!canChange() || sheetOpen || inMonth) return;
+  if (!hintShown) { hintShown = true; if(!(await commitChange()))return; $('#dtHint').classList.add('hidden'); }
   monthFrom = from || 'day';
   inMonth = true;
   const base = monthFrom === 'zoom' ? zCurrent : current;
@@ -2270,7 +2347,6 @@ function enterMonth(from) {
   $('#app').classList.remove('zoom');
   $('#app').classList.add('month');
   swallowClickUntil = performance.now() + 350;
-  if (!hintShown) { hintShown = true; $('#dtHint').classList.add('hidden'); persist(); }
 }
 function exitMonth(d) {
   if (!inMonth) return;
@@ -2341,7 +2417,8 @@ function closeOpenSwipe() {
   openSwipe = null;
 }
 
-listEl.addEventListener('click', e => {
+listEl.addEventListener('click', async e => {
+  if(!canChange())return;
   const card = e.target.closest('.note-card'); if (!card) return;
   const id = +card.dataset.id;
   if (e.target.closest('.check')) {
@@ -2349,7 +2426,7 @@ listEl.addEventListener('click', e => {
     const ageBefore = rollAgeDays(f.note, dkey(current));
     markDone(f.note,!f.note.done);
     delete f.note.generated;
-    if (!commitChange()) return;
+    if (!(await commitChange())) return;
     card.classList.toggle('done', f.note.done);
     updateDayMeta();
     const arr = peek(current);
@@ -2481,7 +2558,7 @@ function moveDrag(e) {
     else if (e.clientY > lr.bottom - 46) listEl.scrollTop += 7;
   }
 }
-function endDrag(e, cancelled) {
+async function endDrag(e, cancelled) {
   const ctx = dragCtx; dragCtx = null;
   if (!ctx) return;
   document.querySelectorAll('.zone').forEach(z => z.classList.remove('hot'));
@@ -2490,7 +2567,7 @@ function endDrag(e, cancelled) {
   $('#dropZones').classList.add('hidden');
   $('#inputBar').classList.remove('hidden');
   $('#rollBanner').classList.remove('rb-hide');
-  if (cancelled) { renderDay(0); return; }
+  if (cancelled || !canChange()) { renderDay(0); return; }
   const zoneName = ctx.zone ? ctx.zone.dataset.zone : null;
   if (zoneName === 'prev') moveNote(ctx.id, addDays(current, -1));
   else if (zoneName === 'next') moveNote(ctx.id, addDays(current, 1));
@@ -2503,7 +2580,7 @@ function endDrag(e, cancelled) {
     const k = dkey(current);
     const arr = store[k] || [];
     store[k] = order.map(i => arr.find(n => n.id === i)).filter(Boolean);
-    if(!commitChange()){renderDay(0);return}
+    if(!(await commitChange())){renderDay(0);return}
     if (ctx.moved && order.length > 1) toast('已重新排序');
     renderDay(0);
   }
@@ -2531,6 +2608,18 @@ $('#retrySave').addEventListener('click', async () => {
   const wasUnknown = !!pendingAdd, retryText = input.value;
   rememberDraft();
   if (storageState !== 'ready' && !(await boot())) return;
+  if(pendingMutation){
+    const retry=pendingMutation;
+    if(baseline===retry.proposed){pendingMutation=null;showStorage();await renderDay(0);toast('已確認儲存');return}
+    if(baseline!==retry.before){
+      panel('資料已變更','<p>已讀取其他頁面的最新資料，這次保留的變更沒有套用。請取消這次變更後重新編輯。</p>'+btn('discardMutation','保留最新資料，取消這次變更'));
+      listen('discardMutation',()=>{pendingMutation=null;closeSheet();showStorage();renderDay(0)});
+      return;
+    }
+    adopt(readLibrary(retry.proposed),baseline);
+    if(await commitChange()){await renderDay(0);toast('已儲存保留的變更')}
+    return;
+  }
   if (wasUnknown && !input.value) {
     toast('已確認儲存');
   } else if (input.value === retryText && drafts.get(dkey(current))?.failed) {
@@ -2562,6 +2651,7 @@ $('#zTodayBtn').addEventListener('click', () => { zCurrent = new Date(today); re
 $('#zPrevBtn').addEventListener('click', () => shiftCarousel(-1));
 $('#zNextBtn').addEventListener('click', () => shiftCarousel(1));
 window.addEventListener('keydown', e => {
+  if(submitting||restoreBusy)return;
   if (e.key === 'Escape') { if (sheetOpen) closeSheet(); else if (inMonth) exitMonth(null); else if (inZoom) exitZoom(zCurrent); }
   else if (inZoom && !sheetOpen && e.key === 'ArrowLeft') shiftCarousel(-1);
   else if (inZoom && !sheetOpen && e.key === 'ArrowRight') shiftCarousel(1);
@@ -2603,7 +2693,7 @@ window.addEventListener('pageshow',refreshDay);
 window.addEventListener('focus',refreshDay);
 setInterval(refreshDay,30000);
 window.addEventListener('beforeunload', e => {
-  if (input.value || drafts.size) { e.preventDefault(); e.returnValue = true; }
+  if (input.value || drafts.size || pendingMutation || submitting) { e.preventDefault(); e.returnValue = true; }
 });
 window.__proto = {
   enterZoom, exitZoom, openYearSheet, openDateSheet, openEditSheet, openSearchSheet, enterMonth, exitMonth, shiftCarousel, closeSheet, setTheme,
@@ -2698,7 +2788,7 @@ function paint104(){
 function config104(){
  const p=extras.prefs||{};
  panel('設定','<h4>閱讀與外觀</h4><div class="choices">'+[['green','原始綠'],['paper','暖紙'],['minimal','極簡'],['newspaper','報紙']].map(([id,l])=>btn(id,(noteTheme===id?'✓ ':'')+l)).join('')+'</div><div class="choices">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([id,l])=>btn(id,((themePref||'system')===id?'✓ ':'')+l)).join('')+'</div>'+btn('large','大字　'+(p.large?'開':'關'))+btn('memory','那年今天　'+(p.memory===false?'關':'開'))+'<h4>資料與支援</h4>'+btn('data104','資料與備份　›')+btn('lab104','驗收工具　›')+btn('about104','關於 noteonce　›'));
- function change(fn){if(!canChange())return;fn();if(!commitChange()){closeSheet();return}setNoteTheme(noteTheme);setTheme(themePref||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));renderDay(0);config104()}
+ async function change(fn){if(!canChange())return;fn();if(!(await commitChange())){closeSheet();return}setNoteTheme(noteTheme);setTheme(themePref||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));renderDay(0);config104()}
  for(const name of ['green','paper','minimal','newspaper'])listen(name,()=>change(()=>noteTheme=name));
  for(const mode of ['light','dark','system'])listen(mode,()=>change(()=>themePref=mode==='system'?null:mode));
  listen('large',()=>change(()=>extras.prefs={...p,large:!p.large}));
@@ -2728,7 +2818,7 @@ function organize(roll){
  const boxes=[...sheet.querySelectorAll('.pick104 input')];
  function count(){chosen.clear();boxes.filter(c=>c.checked).forEach(c=>chosen.add(+c.value));$('#info104').textContent='已選 '+chosen.size+' 筆'+(roll?' · 其餘保留原日':'')}
  boxes.forEach(c=>c.onchange=count);listen('all104',()=>{const v=chosen.size!==boxes.length;boxes.forEach(c=>c.checked=v);count()});
- function run(act){
+ async function run(act){
   if(!chosen.size){$('#info104').textContent='請先選取記事。';return}
   if(base!==baseline||!canChange())return;
   const pick=n=>chosen.has(n.id),items=rows.filter(([,n])=>pick(n));
@@ -2748,9 +2838,9 @@ function organize(roll){
     if(act!=='confirmed')for(const [k,n] of items){if(roll){n.rolled=true;n.rolledFrom??=k} (store[dest]??=[]).push(n)}
     if(roll)lastRollAsk=dkey(today);
   }
-  closeSheet();if(!commitChange()){renderDay(0);return}
+  closeSheet();if(!(await commitChange())){renderDay(0);return}
   const after=baseline;renderDay(0);
-  toast('已整理 '+items.length+' 筆',{label:'復原',fn:()=>{
+  toast('已整理 '+items.length+' 筆',{label:'復原',fn:async()=>{
    if(!canChange())return;
    if(after!==baseline){
     const saved=readLibrary(after),live=snapshot();
@@ -2764,7 +2854,7 @@ function organize(roll){
     for(const [k,n] of extra)(before.store[k]??=[]).push(n);
     before.uid=live.uid
    }
-   adopt(before,baseline);commitChange();renderDay(0);
+   adopt(before,baseline);if(await commitChange())renderDay(0);
   }});
  }
  for(const id of roll?['rollGo','park104']:['up','down','mark','move','remove'])listen(id,()=>run(id));
