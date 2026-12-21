@@ -14,7 +14,7 @@ export function session() {
     // A subscription alone must never enable a provider.
     async parse(question, fake, {online=true, timeout=100}={}) {
       const serial = ++generation
-      if (!selected || !account || (!online && selected !== 'device') ||
+      if (!selected || (!account && selected !== 'device') || (!online && selected !== 'device') ||
           typeof question !== 'string' || !question.trim() || question.length > 200) return null
       let timer
       try {
@@ -71,21 +71,43 @@ export function replica(account) {
   }
 }
 
-export function review(records, period, enabled) {
+// Callers supply local calendar keys. UTC arithmetic avoids DST day-length changes.
+function day(key) {
+  if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null
+  const date = new Date(key + 'T00:00:00Z')
+  return Number.isFinite(+date) && date.toISOString().slice(0,10) === key ? date : null
+}
+
+export function review(records, period, enabled, today) {
   if (!periods.has(period) || !enabled.has(period)) return null
-  // Input is already scoped to one period by the caller. Only explicit public completions count.
-  const count = records.filter(n => n.private === false && !n.detail?.priv && n.done === true).length
+  const now = day(today)
+  if (!now) return null
+  const monday = +now - ((now.getUTCDay()+6)%7)*86400000
+  const inPeriod = key => {
+    const date = day(key)
+    if (!date || date > now) return false
+    switch(period) {
+      case 'day': return key === today
+      case 'week': return +date >= monday
+      case 'month': return key.slice(0,7) === today.slice(0,7)
+      case 'year': return key.slice(0,4) === today.slice(0,4)
+      case 'anniversary': return date < now && key.slice(5) === today.slice(5)
+    }
+  }
+  const count = records.filter(n => n.private === false && !n.detail?.priv && n.done === true && inPeriod(n.date)).length
   return count ? {period,count} : null
 }
 
-export function preview(records, period, enabled) {
-  const summary = review(records, period, enabled)
+export function preview(records, period, enabled, today) {
+  const summary = review(records, period, enabled, today)
   if (!summary) return null
   let active = true
   const card = Object.freeze({style:'green', completed:summary.count, period:summary.period})
   return {card, finish(confirmed) {
     if (!active) return null
     active = false
-    return confirmed === true ? {...card} : null
+    if (confirmed !== true) return null
+    const current = review(records, period, enabled, today)
+    return current?.count === card.completed ? {...card} : null
   }}
 }

@@ -55,22 +55,23 @@ test('Q42 replay, collision, concurrent delete/edit and restore',()=>{
   assert.deepEqual(a.heads('n').map(x=>x.value),['藍傘','雨傘'])
   assert.equal(before.get('n').size,1)
 })
+const today='2024-02-29'
 const notes=[{private:false,done:true,text:'虛構姓名',amount:999,address:'虛構地址'},
-  {private:true,done:true},{private:false,done:true,detail:{priv:true}},{done:true}]
+  {private:true,done:true},{private:false,done:true,detail:{priv:true}},{done:true}].map(n=>({...n,date:today}))
 test('Q43 individual switches and quiet empty periods',()=>{
   for(const period of ['day','week','month','year','anniversary']){
-    assert.equal(review(notes,period,new Set()),null)
-    assert.equal(review([],period,new Set([period])),null)
-    assert.deepEqual(review(notes,period,new Set([period])),{period,count:1})
+    assert.equal(review(notes,period,new Set(),today),null)
+    assert.equal(review([],period,new Set([period]),today),null)
+    assert.deepEqual(review(notes,period,new Set([period]),period==='anniversary'?'2028-02-29':today),{period,count:1})
   }
 })
 test('Q44 cancel is final, explicit confirmation copies only allowlisted statistics',()=>{
-  const make=()=>preview(notes,'week',new Set(['week']))
+  const make=()=>preview(notes,'week',new Set(['week']),today)
   const a=make()
   assert.equal(a.finish(false),null)
   assert.equal(a.finish(true),null)
   assert.deepEqual(make().finish(true),{style:'green',completed:1,period:'week'})
-  assert.equal(preview(notes,'backup',new Set(['backup'])),null)
+  assert.equal(preview(notes,'backup',new Set(['backup']),today),null)
 })
 test('Q45 cancelled plan remains until expiry, local rights survive expiry and account change',()=>{
   const s=session(), r={account:'A',plan:'Pro',until:10}
@@ -87,4 +88,36 @@ test('Q45 cancelled plan remains until expiry, local rights survive expiry and a
   assert.equal(s.restore(r),false)
   assert.deepEqual(s.rights(1),free)
   assert.equal(session().rights(1).plan,'Free')
+})
+
+test('Q41 local device needs consent but no subscription or sign-in',async()=>{
+  const s=session()
+  s.consent('device')
+  assert.deepEqual(await s.parse(question,{device:()=>result},{online:false}),result)
+})
+
+test('Q43 civil dates cross year and leap days without including future entries',()=>{
+  const dates=['2020-02-29','2023-12-31','2024-01-01','2024-02-28','2024-02-29','2024-03-01']
+  const rows=dates.map(date=>({date,private:false,done:true}))
+  const counts=(today,period)=>review(rows,period,new Set([period]),today)?.count??0
+  assert.equal(counts('2024-02-29','anniversary'),1)
+  assert.equal(counts('2024-02-28','anniversary'),0)
+  assert.equal(counts('2024-01-01','week'),1)
+  assert.equal(counts('2024-02-29','day'),1)
+  assert.equal(counts('2024-02-29','month'),2)
+  assert.equal(counts('2024-02-29','year'),3)
+  assert.equal(counts('2023-02-29','day'),0)
+  assert.equal(counts('2024-03-01','week'),3)
+})
+
+test('Q44 changes to privacy or consent invalidate an open preview',()=>{
+  for (const change of ['private','disable','delete']) {
+    const records=[{date:today,done:true,private:false}]
+    const enabled=new Set(['day'])
+    const pending=preview(records,'day',enabled,today)
+    if (change==='private') records[0].private=true
+    if (change==='disable') enabled.clear()
+    if (change==='delete') records.pop()
+    assert.equal(pending.finish(true),null)
+  }
 })
