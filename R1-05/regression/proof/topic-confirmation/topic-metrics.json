@@ -1,6 +1,6 @@
 {
   "scope": "Finite predeclared route fixtures with synthetic parser replies. No real model inference, native runtime, phone acceptance, or population rate.",
-  "assessor_sha256": "8b530b1f7b851503f5d0730a3cf35f255f4b776974396e9afa8e887e4a7e8c47",
+  "assessor_sha256": "229e15ec734c3fd83e275fc1891daec5dcb7216f91e9764e7c780813f024ff66",
   "A": "Not measured. The original raw-model gate and historical 8/12 remain unchanged and not passed.",
   "B": "See ui-results.json: selected accepted-query checks, including explicit cancellation and changed evidence.",
   "C": "See ui-results.json: selected AI-off direct answers and unsupported refusals are separate.",

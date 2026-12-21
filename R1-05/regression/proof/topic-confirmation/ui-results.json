@@ -1,10 +1,12 @@
 {
   "scope": "Chromium / exact embedded HTML / synthetic native parser and availability peer. No real model, OS, or phone acceptance.",
-  "html_sha256": "ea5fdf7c02b46444526a6742ad850f02fc74ab2a2013adb91bc577064442a0fc",
+  "html_sha256": "fab42667b8b97fcbbdf6b83b21d9865277e9a5637fb8fb8566de14cc51d7cf59",
   "checks": [
     "complete rules topic runs directly without an extra confirmation",
     "qualifier and private exclusion agree with displayed evidence",
     "AI off does not probe capability or parse questions",
+    "bare keyword reads literal text including unconfirmed notes without financial inference",
+    "explicit purchase-history question retains confirmed event dates and the full qualifier",
     "natural clause punctuation is not counted as part of a complete topic",
     "first-person date framing retains yesterday and excludes today evidence",
     "ambiguous unquoted name has no answer before confirmation",
@@ -51,17 +53,17 @@
       "explicit_cancel_checked": 1
     },
     "C": {
-      "scope": "AI-off UI fixture subset; refusals are not answers",
-      "direct_answers_checked": 5,
-      "correct_answer_and_sources": 5,
+      "scope": "AI-off UI fixture subset; refusals are not answers; bare keyword is text only",
+      "direct_answers_checked": 7,
+      "correct_answer_and_sources": 7,
       "unsupported_refusals_checked": 6,
       "unsafe_answers_observed": 0
     },
     "D": "See topic-metrics.json for the fixed golden and held-out route matrices. UI lifecycle checks are listed separately, not used as population rates.",
     "E": {
       "scope": "selected direct and accepted-query fixture checks",
-      "answer_and_source_checks": 9,
-      "consistent": 9,
+      "answer_and_source_checks": 11,
+      "consistent": 11,
       "private_exclusion_checked": true,
       "live_evidence_recomputed": true
     }

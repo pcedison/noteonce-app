@@ -183,15 +183,15 @@ literal 使用完整主題的 NFKC／大小寫匹配，不刪框架、不做詞�
 
 獨立來源 `work/query-search.js` 接上純判斷器與完整 spec kernel；正常關鍵字搜尋保留，問一句的 AI-off／inflight／raw reply 共用 gate。確認前沒有金額或命中原文；候選只取原句 span，可取消，列出讀取動作及日期／範圍。原生請求保留原問題大小寫且只含問題與 routing metadata。關閉、改題、範圍、同意、跨日的舊 callback／確認按鈕均失效；跨日刷新沿用既有 refreshDay，沒有另加輪詢。
 
-`regression/topic-confirmation.py` 對真正內嵌 HTML、402×874 Chromium 與虛構記事執行 37 項檢查通過，頁面錯誤與外部請求均為 0。曾以 detached 舊確認重現取消後復活問題，修正為直接忽略失效按鈕。這個測試使用合成原生 peer，不是 Apple／Gemini 模型、原生 OS 或手機驗收。依賴 PR #40 後完整 work Node 為 66/66；最新來源仍須另外核對 `ci/verify.sh`。
+`regression/topic-confirmation.py` 對真正內嵌 HTML、402×874 Chromium 與虛構記事執行 39 項檢查通過，頁面錯誤與外部請求均為 0。曾以 detached 舊確認重現取消後復活問題，修正為直接忽略失效按鈕。這個測試使用合成原生 peer，不是 Apple／Gemini 模型、原生 OS 或手機驗收。依賴 PR #40 後完整 work Node 為 68/68；最新來源仍須另外核對 `ci/verify.sh`。
 
 | 指標 | 此有限測試結果 |
 | --- | --- |
 | A 原始模型 | **未量測**；合成 reply 不計分，歷史 8/12 與原六題門檻維持未通過 |
 | B 確認後 | 選定的 4 次接受查詢答案與來源全符（含一次確認前證據金額變動）；另驗一次取消。不是全體使用率 |
-| C 規則 | AI-off 5 次選定直接答案與原文全符；6 次未支援條件拒答另列，不當作答對 |
+| C 規則 | AI-off 7 次選定直接答案與原文全符；6 次未支援條件拒答另列，不當作答對；單一關鍵字僅作字面記事讀取，不推論購買或金額 |
 | D 確認觸發 | 固定 golden 28 題：direct 9／confirm 6／blocked 13；held-out 10 題：3／2／5。矩陣內 FP／FN／錯誤可確認／過度拒答均 0；不代表真實使用分布或任意語意保證 |
-| E 證據 | 上述 9 次直接／確認結果全符，另驗私密排除、完整專名、日期範圍、當下資料重算；更細核心反例另見 Node tests |
+| E 證據 | 上述 11 次直接／確認結果全符，另驗私密排除、完整專名、日期範圍、當下資料重算；更細核心反例另見 Node tests |
 
 可重跑的結果為 [UI 明細](../R1-05/regression/proof/topic-confirmation/ui-results.json)、[觸發矩陣](../R1-05/regression/proof/topic-confirmation/topic-metrics.json) 與 [畫面](../R1-05/regression/proof/topic-confirmation/conditional-review.png)。兩份結果都明列 synthetic scope；不把 route fixture 的通過率寫成模型正確率。
 
@@ -204,5 +204,7 @@ literal 使用完整主題的 NFKC／大小寫匹配，不刪框架、不做詞�
 修補按選擇／用途／排除／附加品項的語法族保守停止，不是用品項答案字典校正模型；明示引號名稱保留完整literal，既有更嚴gate不放寬。句間逗號只由購買模板消耗，不全域刪名稱標點。最後一題「我昨天買的洋蔥」另加第一人稱日期框架，仍以真正昨天的fact核算，今天金額排除。各項均有先紅後綠的核心反例；最新UI另核對日期與35元／999元分離。
 
 同標籤在修後為24/24 route/topic及額外6/6，原8/12模型分完全不動。這些題已用來修補，因此現在是回歸樣本，**不能再作未用於開發的新保留驗證集，也不能據此宣稱任意語意可靠**。保守predicate gate可能對未加引號的名稱多拒答；明示引號的literal讀取可處理部分名稱，仍需持續記錄誤觸發、漏觸發與可用性。
+
+完整 CI 在 `d4bf001` 又找出既有購買時間提問與單一關鍵字被過度拒答，原回歸紅燈保留。補上 anchored 的「我什麼時候買過…／上次補…是哪天」模板；裸關鍵字只授權 text／literal，不授權模型改成 buy，不對未確認記事自動核算。帶查詢操作或問法卻不合語法的整句仍停止，不以 bare keyword 旁路。新增兩組核心反例後，原 extended、萬筆／五萬筆 perf 以及五尺寸 flows 均通過，原測試與斷言未刪除。UI另驗裸「奶粉」可查包含待辦的原文卻沒有金額，以及完整限定詞的購買時間／原文一致。
 
 公開的[初始24題](../R1-05/regression/proof/topic-review/unseen-cases.json)、[額外6題](../R1-05/regression/proof/topic-review/additional-prelabels.json)、[初版失敗](../R1-05/regression/proof/topic-review/initial-unseen-summary.json)、[額外初版失敗](../R1-05/regression/proof/topic-review/initial-additional-summary.json)、[修後24題](../R1-05/regression/proof/topic-review/final-unseen-summary.json)、[修後6題](../R1-05/regression/proof/topic-review/final-additional-summary.json)僅含合成問句／原始標籤／安全來源hash與route摘要，沒有原始容器或私人記事。完整本機審查與中間失敗保留。可用 `TZ=Asia/Taipei node R1-05/regression/topic-unseen.cjs --workingtree` 與 `--labels additional-prelabels.json` 重跑目前來源；拿掉 `--workingtree` 則重現固定 f6ce661 歷史失敗並回傳非0。
