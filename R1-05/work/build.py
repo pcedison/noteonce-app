@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib
+import hashlib, sys
 s=Path('base.html').read_text()
 assert hashlib.sha256(s.encode()).hexdigest()=='7a2424b84ff55703906f15b84f3b6b464d6728dd703226e70378603c790bdc19'
 s=s.replace('R1-04','R1-05').replace('1.0.4 ·','1.0.5 ·').replace('noteonce.r104.sandbox','noteonce.r110.sandbox').replace("noteonce.r110.sandbox.20261219","noteonce.r110.sandbox.20261220")
@@ -20,6 +20,11 @@ edit("sheetOpen = false;sheet.inert=true;","sheetOpen = false;sheet.inert=true;i
 edit("text.onkeydown=e=>{if(e.key==='Enter')openEditSheet(n.id)}","text.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEditSheet(n.id)}}")
 edit('</style>',Path('extra.css').read_text()+'</style>')
 edit('</script>',Path('extra.js').read_text()+'\n</script>')
+core=len(sys.argv)==3 and sys.argv[1]=="--core"
+if sys.argv[1:] and not core:raise SystemExit('unknown profile')
 exec(Path('features.py').read_text())
-for f in ['../out/NoteOnce-R1-05.html','r105/candidate/index.html','../NoteOnce-Expo-R105/source/trial.html']:Path(f).write_text(s)
+if core:
+ with Path(sys.argv[2]).open('x') as output:output.write(s)
+else:
+ for f in ['../out/NoteOnce-R1-05.html','r105/candidate/index.html','../NoteOnce-Expo-R105/source/trial.html']:Path(f).write_text(s)
 print(hashlib.sha256(s.encode()).hexdigest())

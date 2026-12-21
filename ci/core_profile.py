@@ -1,0 +1,94 @@
+"""Exercise an upgrade to the isolated offline profile. No native claims."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+from playwright.sync_api import sync_playwright, expect
+
+root = Path(__file__).resolve().parents[1] / 'R1-05'
+lab = root / 'NoteOnce-Expo-R105'
+with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+    core = Path(folder) / 'app'
+    subprocess.run(['python3', root / 'core_profile.py', core], check=True)
+    config = json.loads((core / 'app.json').read_text())['expo']
+    assert config['plugins'] == ['expo-notifications'], 'widget target still enabled'
+    assert 'scheme' not in config and not (core / 'modules').exists()
+    assert not (core / 'native').exists()
+    assert 'expo-widgets' not in json.loads((core / 'package.json').read_text())['dependencies']
+    host = (core / 'App.js').read_text()
+    assert all(x not in host for x in ['NoteQuery', 'getInitialURL', 'queryPlan', 'queryStatus'])
+    assert 'addNotificationResponseReceivedListener' in host and 'dayRoute' in host
+    assert 'BackHandler.addEventListener' in host
+    browser = pw.chromium.launch()
+    for upgrade in (False, True):
+        page = browser.new_page(timezone_id='Asia/Taipei')
+        page.set_default_timeout(5000)
+        page.clock.set_fixed_time('2026-12-17T01:41:00Z')
+        errors, external = [], []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        origin = 'https://noteonce-r110-device.invalid/'
+        def intercept(route):
+            if route.request.url == origin:
+                route.fulfill(body=html, content_type='text/html')
+            else:
+                external.append(route.request.url)
+                route.abort()
+        page.route('**/*', intercept)
+        page.add_init_script("""window.events=[];window.ReactNativeWebView={postMessage:x=>events.push(JSON.parse(x))}""")
+        for source in ([lab, core] if upgrade else [core]):
+            html = json.loads((source / 'src/r105.json').read_text())['html']
+            page.goto(origin)
+            assert page.evaluate('window.noteOnceReady')
+            if source == lab or not upgrade:
+                page.fill('#noteInput', '虛構茶樣')
+                page.click('#addBtn')
+                expect(page.locator("#noteInput")).to_have_value("")
+                raw = page.evaluate('baseline')
+                if upgrade:
+                    page.evaluate("localStorage.setItem(aiPreference,'yes')")
+        assert page.evaluate('baseline') == raw
+        assert not page.evaluate('typeof window.noteOncePlan==="function"')
+        page.evaluate("r105Route('2026-12-10',8)")
+        assert page.evaluate("events.at(-1).result==='opened'&&dkey(current)==='2026-12-10'")
+        page.click('#prefs104')
+        assert page.locator('#demo105,#privacy110,#consent110').count() == 0
+        assert page.locator('#alerts105').is_visible()
+        page.click('#xclose')
+        page.click('#find104')
+        page.fill('#query104', '虛構茶樣寫了什麼')
+        page.click('#ask104')
+        assert page.locator('#deviceAsk').count() == 0
+        assert '本機規則' in page.inner_text('#ask104')
+        page.click('[data-hit]')
+        assert '原文與時間線' in page.inner_text('body')
+        assert page.evaluate("baseline===localStorage.getItem(LS_KEY)&&!events.some(e=>e.event==='queryPlan'||e.event==='queryStatus'||e.ask)")
+        # Fill only this disposable Chromium origin's bounded localStorage quota.
+        # No monkeypatches or OS disk pressure. The saved library must stay intact.
+        page.reload()
+        assert page.evaluate('window.noteOnceReady')
+        assert page.evaluate("""()=>{
+          for(let n=1048576;n>=1;n>>=1){
+            for(let i=0;i<10;i++){
+              try{localStorage.setItem('qa-quota-'+n+'-'+i,'x'.repeat(n))}
+              catch(err){if(err.name!=='QuotaExceededError')throw err;break}
+              if(n===1048576&&i===9)return false
+            }
+          }
+          return true
+        }""")
+        page.fill('#noteInput','重試只存一次')
+        page.click('#addBtn')
+        expect(page.locator('#retrySave')).to_be_visible()
+        assert page.input_value('#noteInput')=='重試只存一次'
+        assert page.evaluate('localStorage.getItem(LS_KEY)')==raw
+        page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('qa-quota-')).forEach(k=>localStorage.removeItem(k))")
+        page.evaluate("()=>{const b=document.querySelector('#retrySave');b.click();b.click()}")
+        expect(page.locator('#noteInput')).to_have_value('')
+        page.reload()
+        assert page.evaluate('window.noteOnceReady')
+        assert page.evaluate("Object.values(store).flat().map(n=>n.text).sort()")==sorted(['虛構茶樣','重試只存一次'])
+        assert not errors and not external, (errors, external)
+        page.close()
+        print('PASS', 'upgrade' if upgrade else 'fresh')
+    browser.close()
