@@ -104,7 +104,9 @@ post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，
 
 Android 通知驗證採 db80a21 原生 APK 加 0d5a751 JS，診斷 bridge 投遞／點擊與 UI 權限／排程分列，不當作完整同 SHA 候選。#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路。所有測試只用專用空模擬器及虛構資料；私人內容未進 OS 通知 payload。雙機驗收繼續暫緩，待所有可電腦完成項目及候選一致性核對完成。
 
-[#36 最新 a869d61 CI](https://github.com/pcedison/noteonce-app/actions/runs/50709356012/job/156476178105)的編譯／安全診斷測試通過，兩次 cold×三題均原生生成失敗、無可用plan，smoke維持失敗。兩筆availability為available／繁中支援true，app runtime26.4.1／SDK26.5.0；六筆未截斷鏈皆為 `FoundationModels.LanguageModelSession.GenerationError -1 → 同domain -1 → ModelManagerServices.ModelManagerError 1026`。沒有語意輸出可評分，不能當作六次主題答錯；先前Mac raw topic8/12仍獨立未達標。可用runtime完整清單unknown，1026含義及版本原因未定；PR36維持draft未整合，詳見[安全摘要](evidence/mac-20261221/apple-ci-50709356012.md)。
+[#36 最新 b14b36b CI](https://github.com/pcedison/noteonce-app/actions/runs/50713071507/job/156487782019)已觀察host26.7.3及可用iOS26.2／26.4.1／26.5，選與SDK相符26.5；兩cold均available／繁中支援true，仍各三次生成失敗，六筆未截斷鏈皆為 `GenerationError -1 → 同domain -1 → ModelManagerError 1026`。0plan沒有語意分數，原Mac raw topic8/12獨立未達標；baseline／browser／UbuntuAPK／Expo及regression成功不抵native smoke失敗。SDK／runtime相符仍重現，不證實1026含義或宿主因果；CI host單次plain／typed比較尚未執行，PR36維持draft未整合，詳[新安全摘要](evidence/mac-20261221/apple-ci-50713071507.md)。
+
+[#36 前次 a869d61 CI](https://github.com/pcedison/noteonce-app/actions/runs/50709356012/job/156476178105)的編譯／安全診斷測試通過，兩次 cold×三題均原生生成失敗、無可用plan，smoke維持失敗。兩筆availability為available／繁中支援true，app runtime26.4.1／SDK26.5.0；六筆未截斷鏈皆為 `FoundationModels.LanguageModelSession.GenerationError -1 → 同domain -1 → ModelManagerServices.ModelManagerError 1026`。沒有語意輸出可評分，不能當作六次主題答錯；先前Mac raw topic8/12仍獨立未達標。可用runtime完整清單unknown，1026含義及版本原因未定；PR36維持draft未整合，詳見[安全摘要](evidence/mac-20261221/apple-ci-50709356012.md)。
 
 前次 [#36 macos-26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)的編譯與安全診斷測試通過，但兩次冷開均 `ready-notReady`，題目未執行，沒有取得新 NSError 鏈；與最新 available＋生成錯誤分開記錄，舊錯誤因果仍未證實。原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不能抵銷模型 mismatch，notReady 或未執行不算推論通過，8/12 不改判通過。
 
