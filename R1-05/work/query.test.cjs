@@ -167,3 +167,18 @@ test('G27 Q25 原問句的「哪一天」查最新提醒，保留勾選及送達
   assert.match(result.label,/時間範圍/,input)
  }
 })
+test('離線「寫了什麼」保留完整品項、私人限制與日期',()=>{
+ const rows=[
+  [date,{id:1,text:'虛構茶樣'}],
+  [date,{id:2,text:'虛構茶樣',detail:{priv:true}}],
+  [date,{id:3,text:'茶樣'}],
+  ['2025-12-11',{id:4,text:'虛構茶樣'}]
+ ]
+ for(const [q,ids] of [
+  ['虛構茶樣寫了什麼？',[1,4]],
+  ['今天虛構茶樣寫了什麼',[1]],
+  ['無糖虛構茶樣寫了什麼',[]],
+  ['明年虛構茶樣寫了什麼',[]],
+  ['寫了什麼',[]],
+ ])assert.deepEqual(localAnswer(q,rows,now).valid.map(([,n])=>n.id),ids,q)
+})
