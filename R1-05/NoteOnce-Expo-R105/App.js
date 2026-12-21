@@ -17,6 +17,11 @@ import {makeIO} from './src/io';
 const source={html:require('./src/r105.json').html,baseUrl:origin};
 const check=r=>typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash)&&
   [r.count,r.rules].every(x=>Number.isSafeInteger(x)&&x>=0);
+function reminder(response){
+ const n=response?.notification, req=n?.request, day=route(req);
+ if(!day)return null;
+ return {day,key:JSON.stringify([req.identifier,day,req.content.data.when,n.date,response.actionIdentifier])};
+}
 function Host({previous,restart}){
  const web=useRef(null),port=useRef(null),timer=useRef(null),alive=useRef(true);
  const parser=useRef(null);
@@ -64,6 +69,35 @@ function Host({previous,restart}){
  }
  function reopen(){requestCheck('reopen')}
  const opened=useRef(false);
+ const routes=useRef([]),routeSerial=useRef(0),inFlight=useRef(null);
+ const [waitingDay,setWaitingDay]=useState(false);
+ useEffect(()=>()=>clearTimeout(inFlight.current?.timer),[]);
+ function attemptDay(){
+   const next=routes.current[0];
+   if(!next||inFlight.current)return;
+   setWaitingDay(false);
+   const token=++routeSerial.current;
+   const timer=setTimeout(()=>{
+     if(inFlight.current?.token===token){inFlight.current=null;setWaitingDay(true)}
+   },5000);
+   inFlight.current={token,timer};
+   web.current?.injectJavaScript('window.r105Route?.('+JSON.stringify(next.day)+','+token+');true;');
+ }
+ function finishDay(){
+   const next=routes.current.shift();
+   if(!next)return;
+   setWaitingDay(false);
+   // Expo exposes a single last response. Never dismiss a newer event.
+   if(reminder(Notifications.getLastNotificationResponse())?.key===next.key)
+     Notifications.clearLastNotificationResponse();
+   attemptDay();
+ }
+ function visit(response){
+   const next=reminder(response);
+   if(!next||routes.current.some(item=>item.key===next.key))return;
+   routes.current.push(next);
+   if(routes.current.length===1)attemptDay();
+ }
  function openDay(day){
    if(!day)return;
    if(!loaded)return;
@@ -71,7 +105,7 @@ function Host({previous,restart}){
  }
  useEffect(()=>{
    if(!loaded)return;
-   const visit=r=>{const d=route(r?.notification?.request);if(d){openDay(d);Notifications.clearLastNotificationResponse()}};
+
    const link=({url})=>{if(url==='noteonce-r110://today')openDay('today')};
    const events=Notifications.addNotificationResponseReceivedListener(visit);
    const links=Linking.addEventListener('url',link);
@@ -104,6 +138,13 @@ function Host({previous,restart}){
    }
    if(r.op){port.current?.handle(r);return}
    switch(r.event){
+    case 'dayRoute':{
+     if(!inFlight.current||inFlight.current.token!==r.token)return;
+     clearTimeout(inFlight.current.timer);inFlight.current=null;
+     if(r.result==='opened')finishDay();
+     else setWaitingDay(true);
+     return;
+    }
     case 'ready':{
      if(!check(r))return;
      setLoaded(true);setError(false);
@@ -154,6 +195,15 @@ function Host({previous,restart}){
      <Text maxFontSizeMultiplier={1.25} style={s.action}>{error?'重新載入':'重開記事'}</Text>
     </Pressable>
    </View>
+   {waitingDay&&<View style={s.top}>
+    <Text style={s.heading}>提醒待開啟，請先完成目前操作。</Text>
+    <Pressable accessibilityRole="button" disabled={busy||checking} onPress={attemptDay} style={s.button}>
+     <Text style={s.action}>前往提醒</Text>
+    </Pressable>
+    <Pressable accessibilityRole="button" onPress={finishDay} style={s.button}>
+     <Text style={s.action}>取消前往</Text>
+    </Pressable>
+   </View>}
    <WebView ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
     domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
     javaScriptCanOpenWindowsAutomatically={false} thirdPartyCookiesEnabled={false} mixedContentMode="never"

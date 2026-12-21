@@ -81,6 +81,15 @@
     }catch{send({event:event==='ready'?'unconfirmed':'blocked',token})}
     finally{busyCheck=false}
   }
+  window.r105Route=(day,token)=>{
+    // A return from injectJavaScript does not mean the destination was reached.
+    let result='blocked';
+    if(!transfer&&!busyCheck&&canChange()&&!pendingImport&&!sheetOpen&&!inZoom&&!inMonth&&!composing&&!imeGuard&&isValidKey(day)){
+      window.openR105Day(day);
+      if(dkey(current)===day)result='opened';
+    }
+    send({event:'dayRoute',token,result});
+  };
   window.r105Reopen=token=>report('reopen',token);
   window.r105Review=token=>report('review',token);
   window.noteOnceReady.then(()=>report('ready')).catch(()=>send({event:'unconfirmed'}));
