@@ -8,7 +8,9 @@
 
 同一既有3c／iOS27.2 Release build3已由真SpringBoard搜尋／預覽／加入Widget，僅顯示泛化標籤；首次cold真tap一次卻仍Home、Main PID未啟。OS確收到widgetURL action，App scheme與compiled Widget URL一致；一次普通simctl launch正控制成功，**不抵銷Widget tap未通過**，暖開／草稿未執行。根因未知，不先歸咎簽署；新Widget已真UI移除，正常shutdown0，前後r110／oldr105 raw712560…a1822、4筆／rule／skip及全部LS rows exact。[原生去敏證據](evidence/mac-20261221/ios-widget-3c.md)。
 
-Apple topic-first最小欄位順序ABBA計畫已凍結與獨立複核；首次執行在baseline compile階段guard阻擋foreignheavy1，CLI另回internal-error／cleanup-failure，無可驗證compile結尾、availability未查、**模型0次／無新語意分數**。停後唯讀確認無自有剩餘compiler／VM；原freeze／one-shot保留、不重跑求綠。先修工具的closed diagnostics／收尾缺口，不能事後認定foreign誤判或EPERM；原8/12仍failed。[首次停止紀錄](evidence/mac-20261221/apple-topic-order-first-attempt-stopped.md)。
+Apple topic-first最小欄位順序ABBA計畫已凍結與獨立複核；首次執行在baseline compile階段guard阻擋foreignheavy1，CLI另回internal-error／cleanup-failure，無可驗證compile結尾、availability未查、**模型0次／無新語意分數**。停後唯讀確認無自有剩餘compiler／VM；原freeze／one-shot保留、不重跑求綠。先修工具的closed diagnostics／收尾缺口，不能事後認定foreign誤判或EPERM；原8/12仍failed。[首次停止紀錄](evidence/mac-20261221/apple-topic-order-first-attempt-stopped.md)。 後續V2 strict compile-only單compiler實測已捕捉cleanup PermissionError1，這輪guard clear／foreign0；exitCode仍null、不判編譯通過，模型仍0。原run因果不可回填，原8/12不變；只先審reap-aware收尾提案。
+
+Android notReady另採不改產品的SDK-only testAPK方案；pinnedbeta4四status／timeout／error分開，禁止generate/download/warmup。純Python protocol12項與獨立審查完成；JDK17真正javac/java Core控制測試均exit0（含blocking cancel/close），尚未D8／安裝／SDK／VM呼叫，不能當readiness或模型通過。獨立QA分支本輪仍待提交；[去敏準備與Java證據](evidence/mac-20261221/android-sdk-probe-preparation.md)。
 
 ## Android PR42修後增量，原3c失敗保留
 

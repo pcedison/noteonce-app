@@ -1,0 +1,96 @@
+{
+  "summary.json": {
+    "compilation": {
+      "attemptsMayBeUnobserved": true,
+      "cleanupException": {
+        "class": "PermissionError",
+        "errno": 1
+      },
+      "elapsedMs": 2088,
+      "event": "process",
+      "exitCode": null,
+      "label": "compile-baseline",
+      "ownershipStatus": "unreaped",
+      "pgid": 89627,
+      "pid": 89627,
+      "rejectedLineCount": 0,
+      "status": "cleanup-failure",
+      "stderrByteCount": 0,
+      "stdoutByteCount": 0,
+      "supervisorException": null,
+      "terminationGraceMs": 2000,
+      "timeoutScope": "process",
+      "timeoutSeconds": 120
+    },
+    "event": "compile-only-result",
+    "modelClientsStarted": 0,
+    "modelGenerationAttempts": 0,
+    "status": "stopped"
+  },
+  "post-stop-verification.json": {
+    "V2CompileOnlyMarkerRetained": true,
+    "V2ModelExecutionMarkerExists": false,
+    "actualCLIExitCode": 4,
+    "actualCleanupExceptions": [
+      {
+        "class": "PermissionError",
+        "errno": 1
+      }
+    ],
+    "all11V2SourceHashesUnchanged": true,
+    "availabilityChecked": false,
+    "compileClientsStarted": 1,
+    "compileOutcome": "UNVERIFIED; exitCode null, cleanup-failure",
+    "eventsSHA256": "df10505d09d04f67f7177bc3a209410502a01a4d2db1574b658b976d47d115a4",
+    "foreignNativeHeavyObservedInThisRun": 0,
+    "freezeSHA256": "4485a56df1e9d97a8495dcf5b550656f6b9710de60b90c94fa50189015b91940",
+    "historicalExpected": 12,
+    "historicalRawGateChanged": false,
+    "historicalTopicMatches": 8,
+    "knownGroupOrDirectDescendantsRemaining": [],
+    "knownPIDChecks": [
+      {
+        "errno": 3,
+        "exceptionClass": "ProcessLookupError",
+        "pid": 89591,
+        "status": "ABSENT"
+      },
+      {
+        "errno": 3,
+        "exceptionClass": "ProcessLookupError",
+        "pid": 89627,
+        "status": "ABSENT"
+      }
+    ],
+    "mainFinalCleanupExceptions": [
+      {
+        "class": "PermissionError",
+        "errno": 1
+      }
+    ],
+    "manualSignalsSent": false,
+    "modelClientsStarted": 0,
+    "modelGenerationAttempts": 0,
+    "nativeRetries": 0,
+    "originalExecutionMarkerRetained": true,
+    "parentFreezeSHA256": "5d63df79cf161b71bb95a49195ed4afd2a3796aea912cc9aa6b8ccb2b6ee3f4c",
+    "postStopReadOnlyGuard": {
+      "foreignNativeHeavyCount": 0,
+      "iosActiveCount": 0,
+      "pressureLevel": 1,
+      "reason": "clear",
+      "status": "clear",
+      "vmProcessCount": 0
+    },
+    "recordedAt": "2026-12-21T04:55:05.304015+00:00",
+    "runId": "20261221T045435393414Z",
+    "scope": "Independent post-stop read-only receipt; not a compiler or quality pass",
+    "specificSignalOrOSCause": "UNKNOWN; no per-signal syscall or platform-denial trace recorded",
+    "summarySHA256": "1905c2fda23cfe2771c92a1223b17f8ba46bd6155036ec6389a08a5114ea7283"
+  },
+  "receipt_sha256": {
+    "summary.json": "1905c2fda23cfe2771c92a1223b17f8ba46bd6155036ec6389a08a5114ea7283",
+    "post-stop-verification.json": "67e4eee83a77291be2051ee38a9cbb7c7151699b3cb7d1212b0e6ad206c0c722",
+    "events.jsonl": "df10505d09d04f67f7177bc3a209410502a01a4d2db1574b658b976d47d115a4"
+  }
+}

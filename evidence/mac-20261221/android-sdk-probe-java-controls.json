@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "stage": "Pure JDK17 Core tests; not Android or SDK runtime",
+  "source_base": "58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87",
+  "qa_branch": "qa/android-sdk-status-probe-mac (local/uncommitted at this snapshot)",
+  "ordinary_product_paths_unchanged": true,
+  "source_java_SHA256": {
+    "ProbeCore.java": "7cb995b179d38cccb67421198e4ce95af2cef1c830355feb687899772d6db30c",
+    "ProbeCoreTest.java": "b3f7d1bfaeba25780a68943a8ed632cd855f17cd7a52407775580a2f44d456bc"
+  },
+  "target_APK_SHA256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+  "target_source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+  "target_pinned_SDK_properties": {
+    "genai-common.properties": "version=1.0.0-beta4\nclient=genai-common\ngenai-common_client=1.0.0-beta4\n",
+    "genai-prompt.properties": "version=1.0.0-beta4\nclient=genai-prompt\ngenai-prompt_client=1.0.0-beta4\n"
+  },
+  "steps": [
+    {
+      "tool": "javac",
+      "JDK_major": 17,
+      "heap_max_MiB": 256,
+      "exit": 0,
+      "elapsed_seconds": 0.622908084,
+      "stop_reason": null,
+      "log_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tool": "java",
+      "JDK_major": 17,
+      "heap_max_MiB": 128,
+      "exit": 0,
+      "elapsed_seconds": 0.6234360830000001,
+      "stop_reason": null,
+      "log_SHA256": "00918089518b7e27307dd226895be016860a439603f5905af6b75e62077f704b"
+    }
+  ],
+  "controls_executed": [
+    "four statuses and unknown integer",
+    "typed/other/factory/close failures",
+    "one checkStatus request and exactly one close",
+    "own timeout and external interruption",
+    "blocking SDK cancel",
+    "blocking SDK close"
+  ],
+  "input_identity_exact": true,
+  "original_receipt_SHA256": "e379d1496e0e0bf23740444950282e8ef344b74976bb14f36568a2f68326035d",
+  "scope": {
+    "SDK_runtime_called": false,
+    "ADB_or_VM_used": false,
+    "D8_or_test_APK_packaging": false,
+    "model_generation_attempts": 0,
+    "not_native_classloader_or_signer_runtime_proof": true,
+    "not_historical_notReady_root_cause_proof": true,
+    "not_model_quality_PASS": true
+  }
+}

@@ -1,5 +1,7 @@
 # Mac 接手增量證據
 
+[Android SDK-only準備／已實跑Java控制](android-sdk-probe-preparation.md)不代表SDKruntime或模型通過；Apple後續V2單compiler已捕捉cleanup PermissionError1，模型仍0、原run因果不回填，詳[停止增量](apple-topic-order-first-attempt-stopped.md)。
+
 最新[iOS真Widget加入／點擊](ios-widget-3c.md)：加入通過、真tap未啟Main，普通launch控制不抵銷；[Apple欄位順序首次實驗](apple-topic-order-first-attempt-stopped.md)於compile階段因guard與tooling收尾問題停止，0模型／無新分數。原始失敗與所有gate保留。
 
 最新分項另見[3c真注音與Android Launcher入口](ime-and-entrypoints-3c.md)：iOS軟Return組字範圍已有證據，硬鍵／手機未驗；Android Widget暖開保留草稿，原3c static shortcut暖開P1保留；[PR42來源809的真Launcher暖／程序冷開](android-shortcut-80922.md)已有修後增量證據與獨立複核，尚未列screen-wake／midnight及全R4通過。原失敗與歷史統計保留。
