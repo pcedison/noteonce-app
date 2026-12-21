@@ -1,0 +1,41 @@
+{
+  "sourceSHA": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "scope": "Read-only signature precision for the already tested 3c arm64 Simulator build; no signing or reinstall.",
+  "components": [
+    {
+      "component": "app",
+      "bundle_id": "invalid.noteonce.lab.r110.upgrade",
+      "version": "1.1.0",
+      "build": "3",
+      "binary_sha256": "2c9354e316b54458052c98950bf6153dbd8d2890f4d2bae3c3f3f68038e39537",
+      "codeSignature": "linker-created ad-hoc",
+      "flags": "0x20002",
+      "developerTeamIdentity": null,
+      "infoPlistBound": false,
+      "signedEntitlementsPresent": false
+    },
+    {
+      "component": "widget",
+      "bundle_id": "invalid.noteonce.lab.r110.upgrade.widget",
+      "version": "1.1.0",
+      "build": "3",
+      "binary_sha256": "48c7d23bbf3161719df3ea8a4771c5ad46cb1240327d8daf760303f0ef1a6cef",
+      "codeSignature": "linker-created ad-hoc",
+      "flags": "0x20002",
+      "developerTeamIdentity": null,
+      "infoPlistBound": false,
+      "signedEntitlementsPresent": false
+    }
+  ],
+  "sourceAppGroupDeclaration": [
+    "group.invalid.noteonce.lab.r110.upgrade"
+  ],
+  "expectedGroupFoundInShutdownMetadata": false,
+  "groupPayloadRead": false,
+  "appGroupRuntimeVerified": false,
+  "prior117CommandAndStderrPreserved": false,
+  "prior117Cause": "unknown; do not infer from exit code alone",
+  "staticWidgetReadsAppGroup": false,
+  "newWidgetRuntimePerformed": false,
+  "sourceReceiptSHA256": "45ee93bd1a58fd810e5fde869244aaef5a555019e484dd1557e29c403917c4aa"
+}

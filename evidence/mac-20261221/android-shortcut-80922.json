@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+  "base_SHA": "7f84a47cb7c1813a5fea239dca42ba85a17b1ea1",
+  "PR": 42,
+  "artifact": {
+    "apk_sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+    "bytes": 69385077,
+    "build_type": "Debug lab with embedded Hermes; not a Release package",
+    "lab_ID": "invalid.noteonce.lab.r110",
+    "versionCode": 1,
+    "debuggable": true,
+    "testOnly": false,
+    "minSdk": 26,
+    "targetSdk": 36,
+    "compileSdk": 37,
+    "dev_port": 18089,
+    "bundle_bytes": 1703928,
+    "bundle_sha256": "833bbb81dc4cf3ccafa2bdde32a2c02d18483900029c6b1cb2135727968416fd",
+    "abis": [
+      "arm64-v8a"
+    ],
+    "debug_certificate_sha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "input_identity_unchanged": true
+  },
+  "actual_native_scope": {
+    "component_count": 43,
+    "FCM_component_count": 5,
+    "INTERNET": true,
+    "SYSTEM_ALERT_WINDOW": true,
+    "usesCleartextTraffic": "true",
+    "permission_node_count": 30,
+    "uses_permission_count": 29
+  },
+  "build_closure": {
+    "source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+    "target": "app:assembleDebug --stacktrace incremental",
+    "actual_exit": 0,
+    "actual_APK_sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+    "same_as_prior_accepted_package1536_APK": true,
+    "all_entry_checksums": 2218,
+    "source43_locks_signer_unchanged": true,
+    "driver_unchanged": true,
+    "previous_130_and_exit1_runs_retained": true,
+    "own_group_remaining": [],
+    "VM_started": false
+  },
+  "observations": {
+    "shortcut-actual-warm-before.json": {
+      "receipt_sha256": "28ff10afa0c1c0a37c2888f1d28c34dc7b2a5fd8bfd0f79203b19c3b4f2351c2",
+      "PID": "3159",
+      "stopped": "false",
+      "target": "408F1021114E8B90A9855F9E214021BD",
+      "loader": "D15B3B67D1436B7A693BFE6AC2A20190",
+      "timeOrigin": 1797826431055.9,
+      "current": "2026-12-20",
+      "today": "2026-12-21",
+      "raw_sha256": "947c8624b626514eca2fdcb741a04f03769972515f3f592f136f094f17f0a8d6",
+      "AI": false,
+      "storage": "ready"
+    },
+    "shortcut-warm-after.json": {
+      "receipt_sha256": "4993f6ecfc3bf9d55361eac5c9d0407e92cd5da900df95ce7bed2f877dd7a09d",
+      "PID": "3159",
+      "stopped": "false",
+      "target": "408F1021114E8B90A9855F9E214021BD",
+      "loader": "D15B3B67D1436B7A693BFE6AC2A20190",
+      "timeOrigin": 1797826431055.9,
+      "current": "2026-12-21",
+      "today": "2026-12-21",
+      "raw_sha256": "947c8624b626514eca2fdcb741a04f03769972515f3f592f136f094f17f0a8d6",
+      "AI": false,
+      "storage": "ready"
+    },
+    "shortcut-warm-yesterday-restored.json": {
+      "receipt_sha256": "3becb4f16f53b4968c8e4ac8149084fa5939470f40ad4cf57773e0a61b138494",
+      "PID": "3159",
+      "stopped": "false",
+      "target": "408F1021114E8B90A9855F9E214021BD",
+      "loader": "D15B3B67D1436B7A693BFE6AC2A20190",
+      "timeOrigin": 1797826431055.9,
+      "current": "2026-12-20",
+      "today": "2026-12-21",
+      "raw_sha256": "947c8624b626514eca2fdcb741a04f03769972515f3f592f136f094f17f0a8d6",
+      "AI": false,
+      "storage": "ready"
+    },
+    "widget-warm-before.json": {
+      "receipt_sha256": "95391485f220889ed1c7a4f87a7d9887b1ede820877a1768b2eb1a34943a2924",
+      "PID": "3159",
+      "stopped": "false",
+      "target": "408F1021114E8B90A9855F9E214021BD",
+      "loader": "D15B3B67D1436B7A693BFE6AC2A20190",
+      "timeOrigin": 1797826431055.9,
+      "current": "2026-12-20",
+      "today": "2026-12-21",
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "AI": false,
+      "storage": "ready"
+    },
+    "widget-warm-after.json": {
+      "receipt_sha256": "0c4d826b644e6be6d206e13f11b5bd1f3bf23f1f953bb91ad1eb76e4ea6e4b13",
+      "PID": "3159",
+      "stopped": "false",
+      "target": "408F1021114E8B90A9855F9E214021BD",
+      "loader": "D15B3B67D1436B7A693BFE6AC2A20190",
+      "timeOrigin": 1797826431055.9,
+      "current": "2026-12-21",
+      "today": "2026-12-21",
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "AI": false,
+      "storage": "ready"
+    },
+    "widget-warm-yesterday-restored.json": {
+      "receipt_sha256": "9a7817f57775f2fc33dbe21ff8faf40f517bcfc17e4977328cdba00fc7e05e2f",
+      "PID": "3159",
+      "stopped": "false",
+      "target": "408F1021114E8B90A9855F9E214021BD",
+      "loader": "D15B3B67D1436B7A693BFE6AC2A20190",
+      "timeOrigin": 1797826431055.9,
+      "current": "2026-12-20",
+      "today": "2026-12-21",
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "AI": false,
+      "storage": "ready"
+    },
+    "widget-cold-after.json": {
+      "receipt_sha256": "599231f013a68608a07f3d599054fe0105a63e3d5ff64bce9b5391bec211b559",
+      "PID": "4526",
+      "stopped": "false",
+      "target": "927DA1CAF820B12D749BDC790DAF9060",
+      "loader": "F3168D680A9B03B175B4AECBF9F5866E",
+      "timeOrigin": 1797826944290.6,
+      "current": "2026-12-21",
+      "today": "2026-12-21",
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "AI": false,
+      "storage": "ready"
+    },
+    "shortcut-cold-after.json": {
+      "receipt_sha256": "45ebaa78c8b79b9d8c788b4a5c5f4f550465d2abb1f3613741fe547ab4910e90",
+      "PID": "4924",
+      "stopped": "false",
+      "target": "E9B666BCFA322ADA34E77B471C81E5CB",
+      "loader": "02967191217698BEC0EF2102668E23DA",
+      "timeOrigin": 1797827008288.8,
+      "current": "2026-12-21",
+      "today": "2026-12-21",
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "AI": false,
+      "storage": "ready"
+    }
+  },
+  "results": {
+    "shortcut-warm-comparison.json": {
+      "status": "PASS",
+      "faults": [],
+      "source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+      "APK_sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+      "actual_observations": [
+        "shortcut-actual-warm-before.json",
+        "shortcut-warm-after.json",
+        "shortcut-warm-yesterday-restored.json"
+      ],
+      "scope": "This true Launcher warm case only"
+    },
+    "widget-warm-comparison.json": {
+      "status": "PASS",
+      "faults": [],
+      "source_SHA": "80922df055407cc6ad4f7185b61319ff9687feed",
+      "APK_sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+      "actual_observations": [
+        "widget-warm-before.json",
+        "widget-warm-after.json",
+        "widget-warm-yesterday-restored.json"
+      ],
+      "scope": "This true Launcher warm case only"
+    },
+    "shortcut-cold-result.json": {
+      "status": "PASS",
+      "termination_method": "run-as fixed-app-UID SIGTERM (not am kill/force-stop)",
+      "pre_PID": "4526",
+      "new_PID": "4924",
+      "new_document": true,
+      "full_raw_five_note_library_unchanged": true,
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "today": "2026-12-21",
+      "force_stop": false,
+      "true_All_Apps_static_popup_tap": true,
+      "scope": "R4 process cold only; not Q09 fast force-stop durability or real-device gate"
+    },
+    "widget-cold-result.json": {
+      "status": "PASS",
+      "termination_method": "run-as fixed-app-UID SIGTERM (not am kill/force-stop)",
+      "pre_PID": "3159",
+      "new_PID": "4526",
+      "new_document": true,
+      "full_raw_five_note_library_unchanged": true,
+      "raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "today": "2026-12-21",
+      "force_stop": false,
+      "true_Home_widget_tap": true,
+      "scope": "R4 process cold only; not Q09 fast force-stop durability or real-device gate"
+    },
+    "routine-materialization-explained.json": {
+      "status": "EXACT_EXPECTED_ROUTINE_MATERIALIZATION_FROM_HELPER_WEEK_NAVIGATION",
+      "entry_caused_mutation": false,
+      "helper_side_effect": true,
+      "expected_full_raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "actual_full_raw_sha256": "ca696edd82d5f97ac88b3f487cb49e1dc0e3d0f611225ff687eee71fa90678ca",
+      "only_changes": "uid6->7; store12/27 id6 matching existing daily rule, false done, generatedtrue",
+      "original4notes_rule_and_skip_unchanged": true,
+      "original947c_backup_retained": true,
+      "no_LS_write_no_rollback": true
+    }
+  },
+  "cold_preconditions": {
+    "widget": {
+      "termination_method": "run-as fixed-app-UID SIGTERM (not am kill/force-stop)",
+      "PID": "3159",
+      "UID": "10207",
+      "same_UID_packages": [
+        "invalid.noteonce.lab.r110"
+      ],
+      "proc_starttime": "8444",
+      "run_as_CapEff_zero": true,
+      "UID_state": "15 (LAST_ACTIVITY)",
+      "one_signal_only": true,
+      "root": false,
+      "force_stop": false,
+      "sync": false,
+      "VM_restart": false,
+      "signal_exit": 0,
+      "PID_absent": true,
+      "no_auto_restart_before_tap": true,
+      "stopped": "false",
+      "receipt_sha256": "2b575f022d834661bdb0cd06345d1924c9b365fdc0c8570eb103abd2be216a28"
+    },
+    "shortcut": {
+      "termination_method": "run-as fixed-app-UID SIGTERM (not am kill/force-stop)",
+      "PID": "4526",
+      "UID": "10207",
+      "same_UID_packages": [
+        "invalid.noteonce.lab.r110"
+      ],
+      "proc_starttime": "65377",
+      "run_as_CapEff_zero": true,
+      "UID_state": "15 (LAST_ACTIVITY)",
+      "one_signal_only": true,
+      "root": false,
+      "force_stop": false,
+      "sync": false,
+      "VM_restart": false,
+      "signal_exit": 0,
+      "PID_absent": true,
+      "no_auto_restart_before_tap": true,
+      "stopped": "false",
+      "receipt_sha256": "8938548437a29a252a092cfe1656019f919c2db80cded4667274630d823e9da7"
+    }
+  },
+  "screenshots": {
+    "android-shortcut-80922-actual-popup.png": {
+      "sha256": "05dbb46b979c5210ad047845bab85c16465c0918100e00b9d4a11d6d078d4a79",
+      "source_receipt": "shortcut-actual-warm-popup.png",
+      "reviewed": "虛構測試資料及無帳號 Launcher，未編輯"
+    },
+    "android-shortcut-80922-cold-after.png": {
+      "sha256": "646773cfbdc4505d35c58cd8c59b65823dba4cf2f595d7facd72aa832ff15abb",
+      "source_receipt": "shortcut-cold-after.png",
+      "reviewed": "虛構測試資料及無帳號 Launcher，未編輯"
+    }
+  },
+  "bounds": {
+    "OS": "API35 arm64 dedicated emulator / Pixel Launcher",
+    "no_Metro": true,
+    "no_source_hooks": true,
+    "no_direct_storage_write": true,
+    "observation": "CDP readonly expressions; fixture drafts/day preparation use product DOM events",
+    "entry": "actual Launcher icon long press / Home widget; not adb URL",
+    "not_gates": [
+      "all R4",
+      "Q09 fast force-stop",
+      "OS fresh cold",
+      "credential lock",
+      "physical devices",
+      "G01-G60",
+      "AI raw quality"
+    ],
+    "pending_at_this_snapshot": [
+      "fresh Widget Add and screen wake/midnight final report",
+      "normal guest shutdown final report"
+    ],
+    "am_kill": "BLOCKED_NOT_CACHED_NO_KILL; 40 samples UID15, not cold PASS",
+    "harness_failures_retained": [
+      "HOME+amkill did not end old PID; redundant backup guard rejected; first complete backup valid and authorized install-r continued because original batch lacked set-e",
+      "between-case draft helper visited12/27, materializing exactly one existing daily-rule note; explicit five-note baseline retained"
+    ],
+    "build_failures_retained": [
+      "pressure2 own group SIGINT exit130",
+      "packageDebug generic exit1",
+      "packageDebug stacktrace Java heap OOM exit1"
+    ],
+    "original_3c_FAIL_unchanged": true,
+    "historical_statistics_unchanged": true
+  }
+}

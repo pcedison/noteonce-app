@@ -1,6 +1,6 @@
 # Mac 接手增量證據
 
-最新分項另見[3c真注音與Android Launcher入口](ime-and-entrypoints-3c.md)：iOS軟Return組字範圍已有證據，硬鍵／手機未驗；Android Widget暖開保留草稿，static shortcut暖開P1、獨立PR42原生修後待測。原失敗與歷史統計保留。
+最新分項另見[3c真注音與Android Launcher入口](ime-and-entrypoints-3c.md)：iOS軟Return組字範圍已有證據，硬鍵／手機未驗；Android Widget暖開保留草稿，原3c static shortcut暖開P1保留；[PR42來源809的真Launcher暖／程序冷開](android-shortcut-80922.md)已有修後增量證據與獨立複核，尚未列screen-wake／midnight及全R4通過。原失敗與歷史統計保留。
 
 exact7f已另完成[真正iphoneos未簽署Release編譯與產物檢查](ios-generic-device-7f84.md)，runtime=false；原工具失敗與postcheck暫停完整保留。Apple官方Simulator宿主前提及d3 host不符合的證據見[診斷界線](apple-simulator-host-prerequisite.md)，不推斷1026因果或改原8/12。PR41最新4abaa759的72 work／45合成UI／CI與回歸全綠，仍只有有限固定回歸、未原生／OS驗證，最新來源與失敗proof見[設計](https://github.com/pcedison/noteonce-app/blob/4abaa75955c382fbaa17594d6af862da07dbd54c/docs/conditional-topic-confirmation-design.md)。
 

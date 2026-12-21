@@ -1,0 +1,42 @@
+{
+  "source": {
+    "repository": "pcedison/noteonce-app",
+    "run_id": 50715998548,
+    "job_id": 156497191760,
+    "head_sha": "d3a0d90c8a0fd1fa825fec06351b53953660383b",
+    "ref": "refs/heads/feature/device-apple-diagnostics-mac",
+    "job_url": "https://github.com/pcedison/noteonce-app/actions/runs/50715998548/job/156497191760",
+    "log_bytes": 1481367,
+    "log_sha256": "fd3bdf008452023253e9f68a3174f9910269611da555c40ee8fd0367bde32249",
+    "full_log_retained": false,
+    "scope": "Set up job preamble only; no build/Simulator ARCHS or arbitrary env"
+  },
+  "hostArchitecture": "unknown",
+  "explicitHostArchitectureObserved": false,
+  "runnerImage": {
+    "name": "macos-26-arm64",
+    "publicIncludedSoftwareSource": "https://github.com/actions/runner-images/blob/macos-26-arm64/20261215.0569/images/macos/macos-26-arm64-Readme.md",
+    "declaredArchitecture": "arm64",
+    "architectureEvidence": "Exact Set up job / Runner Image name; not Simulator ARCHS or OS inference",
+    "revisionFromPublicSourceLink": "20261215.0569"
+  },
+  "setupHostOSVersion": [
+    26,
+    7,
+    3
+  ],
+  "knownSafeHostOSVersion": [
+    26,
+    7,
+    3
+  ],
+  "knownSafeMacOSSDKVersion": [
+    26,
+    5,
+    0
+  ],
+  "runnerLabels": [
+    "macos-26"
+  ],
+  "newCIOrModelOrVMOperations": false
+}

@@ -6,15 +6,15 @@
 
 固定起點 `v1.1.0-dev.1`／db80a21保留；工程整合已經PR35、37、34、40前進至 **`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`**。下方db80指令是原始起點紀錄，不得拿它重設新整合。接續先讀STATUS最新區段，再核對遠端差異。
 
-PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。Android真Launcher靜態捷徑暖tap新增草稿遺失P1，PR42獨立draft、原生修後待測；同包iOS實際注音軟Return增量不替代Q02實機，詳[入口／注音證據](evidence/mac-20261221/ime-and-entrypoints-3c.md)。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
+PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。Android原3c真Launcher靜態捷徑暖tap的草稿遺失P1保留；PR42來源809已完成真Launcher暖／程序冷開修後回歸與獨立複核，現待正常整合，見[新證據](evidence/mac-20261221/android-shortcut-80922.md)；同包iOS實際注音軟Return增量不替代Q02實機，詳[入口／注音證據](evidence/mac-20261221/ime-and-entrypoints-3c.md)。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
 
 另已完成exact7f真正iphoneos arm64未簽署Release編譯／產物檢查，runtime仍false、正式簽署未開通，見[產物證據](evidence/mac-20261221/ios-generic-device-7f84.md)。PR41最新4abaa759的72 work／45合成UI／遠端CI與回歸成功，原失敗及raw8/12不改；仍draft、未完成原型原生／OS驗證，不將同題回歸或條件確認視為原AI品質通過。
 
-[整合7f84a47 CI](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均已success；native job為skipped，不代替原生／手機驗收。PR41最新c00020f的[CI](https://github.com/pcedison/noteonce-app/actions/runs/50716865562)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50716865542)亦成功但native job skipped，仍draft、未整合，原生／OS／雙機未驗。
+[整合7f84a47 CI](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均已success；native job為skipped，不代替原生／手機驗收。PR41最新4abaa759的[CI](https://github.com/pcedison/noteonce-app/actions/runs/50722274752)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50722274767)亦成功但native job skipped，仍draft、未整合，原生／OS／雙機未驗。
 
 PR36最新d3a0d90的[原生CI](https://github.com/pcedison/noteonce-app/actions/runs/50715998548/job/156497191760)仍failure：App兩cold available、SDK/runtime26.5相符，六次完整1026鏈／0plan；同CI host plain／typed均deviceNotEligible，guard跳過、0次生成，無host NSError或語意分數，不是0/4失敗。詳[安全比較](evidence/mac-20261221/apple-ci-50715998548.md)。只觀察availability差異，1026因果未知；不旁路guard、不開AI／下載模型、不以host step綠燈抵原App failure，A原raw topic8/12仍未達標。
 
-PR41另有本機獨立26題附條件挑戰的新P1（rules／synthetic-raw routes各13/26），修補中、原始失敗保留；c000綠CI不代表安全門檻完成，亦不計A原模型成績。
+PR41原26題附條件挑戰在c000各13/26的新P1及後續6／24題失敗均保留；最新4abaa的72 work／45合成UI及同題26/26＋30/30回歸已過，但已用於開發、不是新保留驗證集，亦不計A原模型成績。原型仍draft，有限語法的FP／FN及原生／OS未驗範圍不變。
 
 ## 取得固定版本
 

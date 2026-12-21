@@ -4,6 +4,10 @@
 
 2026-12-19 驗收紀錄，2026-12-20 核對統計，未重新執行。電腦端 26 組通過、13 組受阻（9 組 P0）、1 組未測。通過含固定虛構資料與模擬測試，不代表原生或實機通過。Q30 僅為本機權限模擬。受阻表示缺少完整證據。
 
+## Android PR42修後增量，原3c失敗保留
+
+[PR42](https://github.com/pcedison/noteonce-app/pull/42)來源80922df、離線Debug APK `3afb7cde…89251` 已完成完整assembleDebug exit0、真正All Apps靜態捷徑與Home Widget暖／程序冷開、兩日草稿與已存資料核對。獨立複核未見受影響案例的P0／P1，遠端CI／回歸全綠；目前待正常整合。冷開是固定App UID的一次SIGTERM，原amkill未進cached保持BLOCKED，不是Q09 force-stop或實機驗收。案例間helper訪問下一週產生一筆既有daily記事，已明列4→5筆baseline與失誤，原4筆／rule／skip不變，不聲稱整輪零寫入。screen-wake／midnight及全R4仍另列未完成；[去敏證據、真入口PNG與原回條hash](evidence/mac-20261221/android-shortcut-80922.md)。
+
 ## 原927 P0失敗與已整合修補（獨立增量）
 
 [#39](https://github.com/pcedison/noteonce-app/issues/39) · 候選 `927e5e06761ab047cfdad87e2a78529a41a2f5df` · Q03／Q09／Q15／Q21／Q22。完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD，無 source hook／Metro；從未匯入的 default new r110 origin、`previousAvailable=false`、無 restore COMMIT／PENDING。真 UI 新增一筆並勾選一次，ready 等狀態與各同步讀值一致後約 547.6ms force-stop，再冷啟為 0 筆，新增與勾選未保留；未做 VM 停機／guest sync。
@@ -22,9 +26,9 @@ post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，
 
 PR40最新 d37 的CI／回歸全綠；native artifact仍如實標3c來源，與d37完整App tree相同。iOS同一build3包已另完成fresh App勾選、edit＋daily儲存／cold；5E old1→build3、native picker取消／preview中斷／確認、跨cold undo回0及restore4，最後old/new origin fullraw相同712560…a1822。physical container UUID移動不代表資料遺失，該過強assert失敗仍留存。iOS commit中點／真I/O故障、AppGroup／Widget及真機不補判；詳[原生證據](evidence/mac-20261221/durability-native-3c.md)與[App tree等值](evidence/mac-20261221/durability-source-equivalence-d37.json)。以上為2026-12-21 PR40合併前快照；目前PR40已整合至7f84a47，原Issue39失敗不改寫成歷史通過。
 
-[PR40](https://github.com/pcedison/noteonce-app/pull/40)資料修補已整合至7f84a47；[PR41](https://github.com/pcedison/noteonce-app/pull/41)仍為未整合獨立draft。其head `c00020f599c25bdf36c07c8dba2dec46746d853b` 的[CI 50716865562](https://github.com/pcedison/noteonce-app/actions/runs/50716865562)／[回歸 50716865542](https://github.com/pcedison/noteonce-app/actions/runs/50716865542)均completed success，native job為skipped；原生／OS／雙機未驗，A原模型8/12仍未通過。兩者增量不能相加到26／13／1或38／18／4。#39維持阻擋集中雙機驗收。正確G原始ZIP仍未取得；未新建另一套60情境取代它。
+[PR40](https://github.com/pcedison/noteonce-app/pull/40)資料修補已整合至7f84a47；[PR41](https://github.com/pcedison/noteonce-app/pull/41)仍為未整合獨立draft。先前head `c00020f599c25bdf36c07c8dba2dec46746d853b` 的[CI 50716865562](https://github.com/pcedison/noteonce-app/actions/runs/50716865562)／[回歸 50716865542](https://github.com/pcedison/noteonce-app/actions/runs/50716865542)均completed success，native job為skipped；原生／OS／雙機未驗，A原模型8/12仍未通過。兩者增量不能相加到26／13／1或38／18／4。#39維持阻擋集中雙機驗收。正確G原始ZIP仍未取得；未新建另一套60情境取代它。
 
-PR41新增本機獨立26題條件挑戰先封存labels後執行，rules／synthetic-raw routes各13/26；13筆退款等附條件被吞入topic為新P1、修補中，原始失敗不改寫。c000 CI成功不是安全門檻完成，A原模型未量測，8/12仍未通過。
+PR41新增本機獨立26題條件挑戰先封存labels後執行，rules／synthetic-raw routes各13/26；13筆退款等附條件被吞入topic為當輪新P1，原始失敗不改寫；最新4abaa修後只列同題固定回歸，詳下方新紀錄。c000 CI成功不是安全門檻完成，A原模型未量測，8/12仍未通過。
 
 ## 驗收案例
 
@@ -92,7 +96,7 @@ PR41 head4abaa759的72 work／45合成UI／ci/verify與[CI](https://github.com/p
 
 精確3c原生包與integration7f完整App tree等值。iOS真正繁體注音軟鍵盤ㄋㄧˇ已觀察第一次Return只完成組字，第二次才新增恰一筆，cold及唯讀副本核對相符；只限軟鍵盤／此次組字，硬體鍵盤／實體雙機Q02仍未驗。iOS真Widget加入／點擊受阻、AppGroup未驗。
 
-Android API35真Launcher已完成Widget Add與暖tap，兩日期草稿保留；static shortcut暖tap同PID但document重建，未儲存草稿全部消失，已存fullraw不變，**R4新P1未通過**。[draft PR42](https://github.com/pcedison/noteonce-app/pull/42)／80922df的host3項、API35 Java編譯及本機ci/verify通過不代替新APK與真Launcher暖／冷回歸。程序冷開、screen-off/wake與controlled midnight未測，不以URL替身補判。[增量與去敏回條](evidence/mac-20261221/ime-and-entrypoints-3c.md)。原26／13／1、G38／18／4及Q歷史列不變。
+以下為原3c當輪快照；後續809修後真暖／程序冷開見[獨立增量](evidence/mac-20261221/android-shortcut-80922.md)，原3c FAIL不改判。Android API35真Launcher已完成Widget Add與暖tap，兩日期草稿保留；static shortcut暖tap同PID但document重建，未儲存草稿全部消失，已存fullraw不變，**R4新P1未通過**。[draft PR42](https://github.com/pcedison/noteonce-app/pull/42)／80922df的host3項、API35 Java編譯及本機ci/verify通過不代替新APK與真Launcher暖／冷回歸。程序冷開、screen-off/wake與controlled midnight未測，不以URL替身補判。[增量與去敏回條](evidence/mac-20261221/ime-and-entrypoints-3c.md)。原26／13／1、G38／18／4及Q歷史列不變。
 
 ## v1.1.0-dev.1 · db80a21 增量證據
 

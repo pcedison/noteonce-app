@@ -10,6 +10,8 @@ terminate/cold 後仍為2筆／1rule，資料碼 `60806662ef4224c5`。正常 Shu
 
 這只涵蓋此次實際軟鍵盤組字，不替代實體裝置、硬體鍵盤、其他組字或全 Q02 gate。iOS Widget 仍無法完成真 SpringBoard 加入／點擊，AppGroup runtime未驗；沒有以 openURL 代替。
 
+簽署用語補充：此處Simulator的unsigned指未使用開發者身分；ARM64 binary實際有linker ad-hoc、無signed AppGroup entitlements。原資料／IME結果不改判，詳[簽署精確界線](ios-simulator-signature-scope.md)。
+
 ## Android 真 Launcher：Widget 暖開通過，靜態捷徑 P1 未通過
 
 API35 Pixel Launcher、離線 arm64 Debug APK SHA256 `958a2898dadcc8e532caa96bc2e88193f74c8b485a57aa30d64bd4a9ea3bf025`。實際 Launcher Widgets → Add 成功；Home widget 點擊由昨天回今天，PID、WebView target/loader/timeOrigin皆不變，兩日期草稿與 selection 保留，只有泛化「今天的記事」標籤。
@@ -18,6 +20,6 @@ API35 Pixel Launcher、離線 arm64 Debug APK SHA256 `958a2898dadcc8e532caa96bc2
 
 當次 Activity log：widget `VIEW flags0x10000000/result2(reused)`；static shortcut `VIEW flags0x1000c000/result0(new Activity)`，即使 MainActivity 是 singleTask 仍重建。Android 官方說明靜態捷徑第一個 intent 固定帶 NEW_TASK及CLEAR_TASK，會清除既有 task，建議用空 taskAffinity 的無畫面中繼活動。[官方入口與生命週期說明](https://developer.android.com/develop/ui/compose/system/shortcuts/managing-shortcuts#start-one-activity-from-another)
 
-獨立修補 [draft PR #42](https://github.com/pcedison/noteonce-app/pull/42)／`80922df055407cc6ad4f7185b61319ff9687feed` 已新增固定 today 路由的中繼 Activity，不讀取或轉送入站 data/extras；host 回歸先紅後綠3項、API35 Java編譯與本機ci/verify通過。host task double不能證明 Framework／Launcher 已修好；新原生包與真 Launcher 暖／冷測試仍待完成，原3c FAIL不改判。
+獨立修補 [draft PR #42](https://github.com/pcedison/noteonce-app/pull/42)／`80922df055407cc6ad4f7185b61319ff9687feed` 已新增固定 today 路由的中繼 Activity，不讀取或轉送入站 data/extras；host 回歸先紅後綠3項、API35 Java編譯與本機ci/verify通過。host task double不能證明 Framework／Launcher 已修好；這是原3c紀錄當時未測狀態；後續809已有[獨立真Launcher暖／程序冷開證據](android-shortcut-80922.md)，原3c FAIL不改判。
 
 遇P1即停判：widget／shortcut程序冷開、screen-off／wake／解鎖與controlled midnight未測，不以adb URL、舊Metro或force-stop後失效widget補判。所有測量完畢才還原原stopped=true並保存AppData／LS／IDB；標準guest shutdown命令因裝置離線回255，ADB確為offline，emulator於03:14:07 UTC正常exit0。時鐘／權限未改，自有ADB與forward已收。未聲稱鎖屏Widget、Siri、通知路由或正式手機通過。
