@@ -2,18 +2,35 @@
 
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
+## 新增原生 P0：資料未持久，阻擋雙機驗收
+
+[#39](https://github.com/pcedison/noteonce-app/issues/39)已在最新整合 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD 真實重現：new r110 origin 從未匯入的空庫，`previousAvailable=false` 且無 restore COMMIT／PENDING。由真 UI 新增一筆並勾選一次，等 ready、submitting=false、pendingAdd=null，UI／localStorage getter／baseline／snapshot 一致後約 547.6ms，僅 force-stop 自己的 App，再冷啟成 0 筆，新增與勾選均未保留。這輪沒有 VM 停機或 guest sync；不能先歸因為 VM 快取。
+
+已匯入、`previousAvailable=true` 的 restorepoint 對照在 183ms 快速終止及 HOME30s 後保留，**不能外推 default 路徑通過**。同步 setItem/getItem 或 UI ready 不能當落盤證據。原因與修正仍待獨立分支實證，尚無修復完成宣告；不能靠等待30秒視為修好。修後須以同一新 SHA 重驗 default／post-import／undo 等路徑及兩平台離線／升級。這是新增量 fail，歷史 26／13／1 與 38／18／4 不變；其餘原生／AI 修繕持續，手機驗收維持受阻。
+
 ## Mac 接手進度 · 2026-12-21
 
 **電腦端工作持續進行，尚未安排雙機驗收。** [接手追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32)。已全文核對三份交接文件、Issues、相關 PR 與 Actions，固定起點為 `db80a21748196bd6a20e012151cd3633b50cd90c`；只整合已通過項，現已經 #35、#37、#34 前進至 [`927e5e06761ab047cfdad87e2a78529a41a2f5df`](https://github.com/pcedison/noteonce-app/commit/927e5e06761ab047cfdad87e2a78529a41a2f5df)，沒有倒推或覆蓋既有成果。主線、舊候選、標籤及回滾點保留。
 
 - [#35](https://github.com/pcedison/noteonce-app/pull/35) 修復 Mac 無 `/proc` 造成的測試阻塞，並補齊 fix 分支與 integration PR 的回歸觸發。最新提交 `2361fb4d191d046de7e99c67ddf9edf722b2fbc6` 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50699590641) 與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50699590612) 成功，已隔離整合（merge `61c7580719b44fe3ecc24afdf86247e69a81cfdf`）。行程所有權檢查在正常與兩種 Python 最佳化模式皆通過；只對專屬測試 profile 強制結束並驗重開。
 - [#34](https://github.com/pcedison/noteonce-app/pull/34)／[#33](https://github.com/pcedison/noteonce-app/issues/33) 分開處理本機通知匯入與伺服器註冊的 Keychain 副作用。最終 head `023ee1a63b83d36dd94c2ca6531b71a68c0c3ef6` 的 22 項測試、[CI](https://github.com/pcedison/noteonce-app/actions/runs/50702899769)及[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50702899806)成功，已隔離整合（merge `927e5e06761ab047cfdad87e2a78529a41a2f5df`）；另修正獨立 App 的 Expo Go 舊指引。Android 實際拒絕、允許、排程、取消、背景送達與點擊回日期已有增量證據；本輪以基線原生 APK 加該 JS 修補驗證，不是完整重新建置或離線候選。iOS 已實測拒絕後無排程、設定允許、切 Settings 背景真送達，以及取消後跨過原定時間未送達；三筆虛構資料與 AI 關閉狀態保留。這些仍是分層增量，不是完整離線候選。
-- [#36](https://github.com/pcedison/noteonce-app/pull/36) 以 `d735842f3d608ba2842a2844448384819a38fea8` 保留安全 NSError 完整代碼與 underlying 鏈，重跑[原 macos-26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)；編譯與安全診斷測試通過，但兩次 App 冷開均為 `ready-notReady`，沒有進入推論、沒有新 NSError 鏈，驗收閘門維持失敗，舊 NSError 根因仍未知。Mac 的 macOS 27.3／Xcode 27.2／iOS 27.2 原生編譯成功，兩次冷開、每輪六題均完成推論，意圖 12/12、主題 8/12，沒有重現舊 CI 的 NSError。**不能據此宣告 #30／#31 已修復或整合。** 主機提示／Guide 變體仍有誤判，未採用產品變更。[決策 #38](https://github.com/pcedison/noteonce-app/issues/38)記錄原門檻與主題確認方案；未經決策不更動流程或驗收。
+- [#36](https://github.com/pcedison/noteonce-app/pull/36) 以 `d735842f3d608ba2842a2844448384819a38fea8` 保留安全 NSError 完整代碼與 underlying 鏈，重跑[原 macos-26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)；編譯與安全診斷測試通過，但兩次 App 冷開均為 `ready-notReady`，沒有進入推論、沒有新 NSError 鏈，驗收閘門維持失敗，舊 NSError 根因仍未知。Mac 的 macOS 27.3／Xcode 27.2／iOS 27.2 原生編譯成功，兩次冷開、每輪六題均完成推論，意圖 12/12、主題 8/12，沒有重現舊 CI 的 NSError。**不能據此宣告 #30／#31 已修復或整合。** 主機提示／Guide 變體仍有誤判，未採用產品變更。後續條件式互動授權與原始模型品質分開，見下項。
+- [#38 最新授權](https://github.com/pcedison/noteonce-app/issues/38#issuecomment-7898578149)：使用者已明確授權有條件式主題確認，在獨立 feature 分支／PR 開發驗證。能可靠判斷完整意圖與主題時直接查詢；僅歧義、限定詞可能遺失、不完整或不能可靠判斷時，才做輕量可取消確認，不能只信模型自報信心。A 原始模型解析、B 使用者確認後查詢、C 本機規則降級、D 確認觸發／誤觸發／漏觸發、E 最終答案與記事證據分列，另加未見繁中／多品項／否定／日期／專有名詞反例。本機原型尚未推送，屬待登錄工作，**未整合、未發布，不能算功能完成**；目前整合仍為 927e5e0。原六題 raw intent/topic 與本機答案／證據要求保留，8/12 仍未通過；預設 AI 關閉、只讀當次提問、不讀記事／不寫資料、無外部模型或付費。NSError 與 notReady 修繕及其餘五線工作持續。
 - [#37](https://github.com/pcedison/noteonce-app/pull/37) 修正「下一次預約」「的記事」框架使正確主題仍漏答的本機問題。`f1266ea428e687102e10e181c02273a1906c119c` 的 27 項 work 測試、16 項 app 測試與獨立審查通過，與新整合基線核對後，head `6735613932927d75c082a22659fcc9bef27356e3` 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50700605409)／[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50700605376) 通過，已隔離整合；原生重驗接續進行。規則答案與模型主題分開計分。
 
 `927e5e0` 的[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50703402185)及[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50703402207)均成功。同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台嵌入 bundle 已編譯／核對：iOS unsigned Simulator Release 無 hook 或自有 Metro 的兩次冷開，保留 3 筆虛構資料與相同 UI 資料碼；Android arm64 Debug APK 含 NoteQuery，AVD 離線 runtime 尚待執行。完整舊來源 a1853f9 的另一測試識別 Android 升級包亦已編譯，新舊兩包將在全新空 AVD 驗證。整組離線與獨立升級尚未完成，不能視為同 SHA 候選驗收通過。
 
-環境、測試範圍與缺口見 [Mac 增量證據](evidence/mac-20261221/README.md)及[驗收清單](ACCEPTANCE.md)。既有 debug 混合 JS 增量與本次完整來源建置分列；雙平台完整離線驗收、同識別升級、完整情境與正式識別／App Group 後台核對尚未完成，G01–G60 逐項定義仍缺可追溯來源。[新編 P01–P60 草案](proposals/mac-screen-scenarios-v0.md)未採用，不回填舊統計；[雙機驗收準備稿](plans/mac-dual-device-acceptance.md)尚未安排手機操作。#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路，詳見[權限盤點](evidence/mac-20261221/release-audit.md)。AI 原門檻仍是兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不抵銷模型 mismatch。未部署、未發布、未啟用外部 AI、推播或付費服務。
+環境、測試範圍與缺口見 [Mac 增量證據](evidence/mac-20261221/README.md)及[驗收清單](ACCEPTANCE.md)。既有 debug 混合 JS 增量與本次完整來源建置分列；雙平台完整離線驗收、同識別升級、完整情境與正式識別／App Group 後台核對尚未完成。原 G01–G60 的 ZIP 來源識別已提供，但實際檔案仍不可讀，逐項定義尚未核對，見下節。[P01–P60 草案](proposals/mac-screen-scenarios-v0.md)未採用、替代用途已撤回，僅留歷史，不回填舊統計；[雙機驗收準備稿](plans/mac-dual-device-acceptance.md)尚未安排手機操作。#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路，詳見[權限盤點](evidence/mac-20261221/release-audit.md)。AI 原門檻仍是兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不抵銷模型 mismatch。未部署、未發布、未啟用外部 AI、推播或付費服務。
+
+## 原 G01–G60 恢復：來源取得受阻，尚未還原
+
+使用者指定 `NoteOnce-Handoff-v1.0.zip`（或 `(1)`／`(2)` 複本），預期 **2,024,393 bytes**、SHA256 `628bbd90452f78f70b6689e8eba674f7ceaf63efc489ebae257e2766308285f7`。[來源指示 #9](https://github.com/pcedison/noteonce-app/issues/9#issuecomment-7898625993)已記錄；這是預期來源識別，不是已讀取或驗證成功的檔案。
+
+本輪獨立複查僅看 Downloads 至多兩層的 ZIP 名稱／大小 metadata：22 個 ZIP 中，同名或符合預期 bytes 的候選皆為 0；指定 basename 的 Spotlight 查詢也為 0，未讀原始內容。近似名稱檔案不冒用、不解壓；目前沒有核對到正確 hash，六份原規格均未讀，G01–G60 恢復與新差異矩陣保持**受阻／未產出**，不猜原 G 名稱、入口或 Q 對映。
+
+取得正確檔案後才會核對 size／SHA、檢查 archive 路徑、symlink 與解壓容量，於獨立新目錄解壓，完整閱讀 `04-Screens.md`、`03-Design.md`、`qa/screens.json`、`qa/screen-review.csv`、`qa/acceptance.csv`、`reference/NoteOnce-Green.html`。原碼只供追規格，不覆蓋目前工程；逐項保留原 G01–G60 的 ID／名稱／入口／限制／預期／Q 追溯，對照 927e5e0 與最新已確認產品決策，已廢棄功能不自動恢復，延伸只能 G61 以後。
+
+矩陣準備欄位為來源檔／版本與 hash、原 G 定義、最新決策及衝突處理、927 差異、Q 追溯、D 桌面／M 模擬器／H 實機證據與缺口。狀態依使用者要求分為：已實作且驗證通過／已實作未驗／部分完成／未實作／受阻／新版規格取代／原始展示或概念功能；demo、mock、瀏覽器替身不當原生實機。這只是取得來源後的工作準備，沒有填造 G 列。去敏與公開檢查通過的衍生規格、矩陣及來源版本紀錄，才會另開以 engineering/status 為 base 的獨立文件 PR；不上傳整包 ZIP 或未審附件。P 草案不取代原規格，38／18／4 與 26／13／1 歷史保留。
 
 ## 前次隔離開發進度 · 2026-12-20
 

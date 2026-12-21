@@ -4,6 +4,12 @@
 
 2026-12-19 驗收紀錄，2026-12-20 核對統計，未重新執行。電腦端 26 組通過、13 組受阻（9 組 P0）、1 組未測。通過含固定虛構資料與模擬測試，不代表原生或實機通過。Q30 僅為本機權限模擬。受阻表示缺少完整證據。
 
+## 新增 P0 原生失敗：手機驗收受阻（獨立增量）
+
+[#39](https://github.com/pcedison/noteonce-app/issues/39) · 候選 `927e5e06761ab047cfdad87e2a78529a41a2f5df` · Q03／Q09／Q15／Q21／Q22。完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD，無 source hook／Metro；從未匯入的 default new r110 origin、`previousAvailable=false`、無 restore COMMIT／PENDING。真 UI 新增一筆並勾選一次，ready 等狀態與各同步讀值一致後約 547.6ms force-stop，再冷啟為 0 筆，新增與勾選未保留；未做 VM 停機／guest sync。
+
+post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，不證明 default 通過。此 P0 原因／修復尚待實證，不用同步回讀或等待30秒取代持久性；修後須同一新 SHA 重驗 default／post-import／undo、資料變更與雙平台離線／升級。**新增 fail 阻擋集中雙機驗收，以下舊候選 26／13／1、40列與38／18／4仍原樣保留，不回寫成原生通過。**
+
 ## 驗收案例
 
 | 案例 | 等級 | 項目 | 既有結果 |
@@ -80,15 +86,19 @@
 
 | 案例 | 本輪可核對結果 | 仍未完成 |
 |---|---|---|
-| Q03、Q09、Q14–15、Q18–22 | 14 組桌面腳本全執行；原 13 組通過，Mac `/proc` 故障修復後實際隔離 Chromium 強制結束／重開及 12 項復原檢查通過。#35 最新 CI／回歸成功 | 原生檔案選擇、同識別雙版本升級、離線獨立包 |
+| Q03、Q09、Q14–15、Q18–22 | 14 組桌面腳本全執行；原 13 組通過，Mac `/proc` 故障修復後實際隔離 Chromium 強制結束／重開及 12 項復原檢查通過。#35 最新 CI／回歸成功 | [#39 新增原生 P0](https://github.com/pcedison/noteonce-app/issues/39)：default 成功新增／勾選後快速終止丟失，修復與同 SHA 重驗未完成；另有原生選檔、同識別升級與離線獨立包缺口 |
 | Q23–30、Q39 | iOS 原生兩輪共 12 次生成成功、意圖 12/12、主題 8/12；原生 WebView 的虛構金額、私人排除、原文回查、AI 預設關閉／允許／撤銷與冷開保留通過。Android 兩次冷開與模組存在通過，Nano notReady 時規則保留，撤銷冷開保留 | #30/#31 舊 CI NSError 根因、原生主題誤判、實機模型；Android 模型推論未驗 |
 | Q16、Q17、Q31、Q38 | #34 本機 API graph 與伺服器註冊分離。Android OS 拒絕／允許／取消、實際背景送達與點擊回日期已有分層證據；iOS OS 拒絕／設定允許、切 Settings 背景實際送達及取消跨期不送達 | 完整 UI 提醒端到端、精準時間、鎖屏實機、冷啟點擊及小工具 |
-| Q02、Q34、Q35 | 5 尺寸流程、app 141 檢查、26 次自動可達性檢查通過 | 仍找不到 G01–G60 逐項原始定義；真實注音、OS 大字、VoiceOver／TalkBack 未驗 |
+| Q02、Q34、Q35 | 5 尺寸流程、app 141 檢查、26 次自動可達性檢查通過 | 原 ZIP 來源識別已提供，但正確實檔仍不可讀，G01–G60 逐項定義尚未核對；P01–P60 未採用且撤回替代用途；真實注音、OS 大字、VoiceOver／TalkBack 未驗 |
 | Q36、Q37、Q40 | 同一 927 完整來源兩平台嵌入 bundle 編譯／產物核對成功；iOS unsigned Simulator Release 無 hook／自有 Metro 兩次冷開保留 3 筆／0 規則及相同資料碼。Android arm64 Debug APK minSdk26、target36、compile37，DEX 含 NoteQuery；完整舊來源 a1853f9 的另一測試識別 Android 升級包亦已編譯 | 同 927 Android 離線 runtime、雙平台完整升級尚在進行；正式識別及 App Group 核對、簽署與真人回訪 |
 
 Android 通知驗證採 db80a21 原生 APK 加 0d5a751 JS，診斷 bridge 投遞／點擊與 UI 權限／排程分列，不當作完整同 SHA 候選。#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路。所有測試只用專用空模擬器及虛構資料；私人內容未進 OS 通知 payload。雙機驗收繼續暫緩，待所有可電腦完成項目及候選一致性核對完成。
 
-[#36 原 macos-26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)的編譯與安全診斷測試通過，但兩次冷開均 `ready-notReady`，題目未執行，沒有取得新 NSError 鏈；原生 smoke 仍失敗，舊錯誤根因仍未知。原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符；規則答案不能抵銷模型 mismatch，notReady 或未執行不算推論通過。[#38](https://github.com/pcedison/noteonce-app/issues/38)仍只記錄待決策方案。
+[#36 原 macos-26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)的編譯與安全診斷測試通過，但兩次冷開均 `ready-notReady`，題目未執行，沒有取得新 NSError 鏈；原生 smoke 仍失敗，舊錯誤根因仍未知。原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不能抵銷模型 mismatch，notReady 或未執行不算推論通過，8/12 不改判通過。
+
+[#38 最新授權](https://github.com/pcedison/noteonce-app/issues/38#issuecomment-7898578149)已允許有條件式主題確認在獨立 feature 分支／PR 開發驗證：可靠完整時直接查詢，僅歧義／限定詞可能遺失／不完整／不可靠時輕量可取消確認，不僅信任模型自報信心。A 原始解析、B 確認後查詢、C 規則降級、D 確認觸發／誤觸發／漏觸發、E 最終答案與證據分列；本機原型尚未推送，屬待登錄，未整合／未發布，不算本表通過，也不停止原生修繕。
+
+[原 G 來源取得 #9](https://github.com/pcedison/noteonce-app/issues/9#issuecomment-7898625993)：指定 ZIP 預期 2,024,393 bytes、SHA256 `628bbd90452f78f70b6689e8eba674f7ceaf63efc489ebae257e2766308285f7`；本輪窄範圍 metadata 複查仍無可讀正確檔，尚未解壓或完整閱讀六份原規格。恢復及逐 G 差異矩陣保持受阻／未產出；不能以 P01–P60、demo 或替身補成已還原。後續依原 ID／名稱／入口／限制／預期／Q 追溯比對 927 與最新決策，D／M／H 證據分列，七類狀態見 [STATUS](STATUS.md)。去敏檢查後的衍生文件才另提獨立 PR，歷史 38／18／4 與 26／13／1 不變。
 
 同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台離線包與獨立升級測試正在進行，尚無完成宣告；其[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50703402185)及[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50703402207)均成功。
 
