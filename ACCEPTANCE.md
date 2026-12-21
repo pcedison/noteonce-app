@@ -76,7 +76,7 @@
 
 ## Mac 接手 · 2026-12-21 增量
 
-[追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32) · [環境與證據範圍](evidence/mac-20261221/README.md)。固定起點 db80a21，以下不改判歷史 26／13／1，不代表雙機驗收通過。
+[追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32) · [環境與證據範圍](evidence/mac-20261221/README.md)。固定起點 db80a21，最新隔離整合為 2d1fbcc6（#35、#37），以下不改判歷史 26／13／1，不代表雙機驗收通過。
 
 | 案例 | 本輪可核對結果 | 仍未完成 |
 |---|---|---|
