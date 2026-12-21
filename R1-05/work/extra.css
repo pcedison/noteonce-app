@@ -14,3 +14,4 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
+.sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

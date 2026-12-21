@@ -409,6 +409,7 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
+.sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #89998d;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="paper">
@@ -2498,12 +2499,12 @@ function renderMonth() {
     const total = arr.length + ghosts;
     const count = total ? (total>999?'999+':total) : '';
     const cls = 'm-cell' + (sameDay(dt, today) ? ' today' : '') + (!sameDay(dt, today) && sameDay(dt, current) ? ' cur' : '');
-    html += '<button class="' + cls + '" data-d="' + d + '">' + d + '<span class="m-count'+(undone?'':' complete')+'">' + count + '</span></button>';
+    html += '<button class="' + cls + '" data-d="' + d + '">' + d + '<span aria-hidden="true" class="m-count'+(undone?'':' complete')+'">' + count + '</span></button>';
   }
   $('#mGrid').innerHTML = html;
   for(const b of $('#mGrid').querySelectorAll('[data-d]')){
    const dt=new Date(mY,mM,+b.dataset.d);
-   b.ariaLabel=b.dataset.d+' 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆';
+   b.querySelector('.m-count').insertAdjacentHTML('beforebegin','<span class="sr-month"> 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆</span>');
    b.setAttribute('aria-pressed',String(sameDay(current,dt)));
   }
 }
