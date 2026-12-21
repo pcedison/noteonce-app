@@ -1,5 +1,7 @@
 # 首發驗收清單
 
+> 2026-12-22 以 [RC1 決議](RC1.md) 及 [分層紀錄](RC1.csv) 為準。未達標進階模型與系統入口、外部授權及 G45、同步與交易已准延後。安全回歸保留。#39 仍阻擋。尚未凍結。
+
 2026-12-22 · [工程 bd5d290](https://github.com/pcedison/noteonce-app/tree/bd5d290599695a35c289953543f71b1f6d8793dc) · [計畫](RELEASE-PLAN.md) · [驗收清單](RELEASE-CHECKLIST.md) · [阻擋項](RELEASE-BLOCKERS.md) · [雙機操作](DEVICE-ACCEPTANCE.md)
 
 ## 採計方法
@@ -42,7 +44,7 @@
 | Q26 | P0 | R3／3 | 預約 | 首發必須完成 | 通過 | 預約過期與來源 | [#32](https://github.com/pcedison/noteonce-app/issues/32) |
 | Q27 | P0 | R3／3 | 金額 | 首發必須完成 | 通過 | 交易日、缺額及同鍵重送 | [#32](https://github.com/pcedison/noteonce-app/issues/32) |
 | Q28 | P0 | R3／3 | 缺證與否定 | 首發必須完成 | 通過 | 否定、主體、取消及指令文字 | [#32](https://github.com/pcedison/noteonce-app/issues/32) |
-| Q29 | P1 | R3／5 | 語意與降級 | 首發後更新 | 受阻 | 無模型可用性先驗，進階解析延後待批 | [#6](https://github.com/pcedison/noteonce-app/issues/6)、[#36](https://github.com/pcedison/noteonce-app/pull/36)、[#38](https://github.com/pcedison/noteonce-app/issues/38)、[#41](https://github.com/pcedison/noteonce-app/pull/41)、[#44](https://github.com/pcedison/noteonce-app/pull/44) |
+| Q29 | P1 | R3／5 | 語意與降級 | 基本必驗，進階延後 | 受阻 | 無模型可用性先驗，未達標進階解析已准延後 | [#6](https://github.com/pcedison/noteonce-app/issues/6)、[#36](https://github.com/pcedison/noteonce-app/pull/36)、[#38](https://github.com/pcedison/noteonce-app/issues/38)、[#41](https://github.com/pcedison/noteonce-app/pull/41)、[#44](https://github.com/pcedison/noteonce-app/pull/44) |
 | Q30 | P0 | R4／5 | 權限邊界 | 首發必須完成 | 通過 | 不連外、金額與私人限制反例 | [#32](https://github.com/pcedison/noteonce-app/issues/32) |
 | Q31 | P0 | R4／5 | 撤銷與隔離 | 首發必須完成 | 受阻 | 撤銷、換帳與晚到引用失效，僅隔離 | [#7](https://github.com/pcedison/noteonce-app/issues/7) |
 | Q32 | P0 | R5／5 | 交易 | 首發必須完成 | 受阻 | 不扣款、不誤解鎖，正式交易未授權 | [#8](https://github.com/pcedison/noteonce-app/issues/8) |
@@ -51,9 +53,9 @@
 | Q35 | P1 | R2／3 | 外觀與可達性 | 首發必須完成 | 受阻 | 鍵盤、讀屏、字級及深淺色 | [#10](https://github.com/pcedison/noteonce-app/issues/10) |
 | Q36 | P0 | R5／2 | iOS 候選 | 首發必須完成 | 受阻 | iOS 同版安裝、覆蓋與簽署範圍 | [#11](https://github.com/pcedison/noteonce-app/issues/11) |
 | Q37 | P0 | R5／2 | Android 候選 | 首發必須完成 | 受阻 | Android 同版安裝、覆蓋與簽署範圍 | [#12](https://github.com/pcedison/noteonce-app/issues/12) |
-| Q38 | P1 | R4／5 | 系統入口 | 首發後更新 | 受阻 | 既有入口先驗，iOS Widget 冷點仍失敗 | [#13](https://github.com/pcedison/noteonce-app/issues/13)、[#42](https://github.com/pcedison/noteonce-app/pull/42) |
+| Q38 | P1 | R4／5 | 系統入口 | 安全必驗，未過入口延後 | 受阻 | 既有入口先驗，iOS Widget 冷點仍失敗 | [#13](https://github.com/pcedison/noteonce-app/issues/13)、[#42](https://github.com/pcedison/noteonce-app/pull/42) |
 | Q39 | P1 | R3／3 | 大量跨期 | 首發建議完成 | 通過 | 一萬、五萬筆裝置效能與漏答 | [#32](https://github.com/pcedison/noteonce-app/issues/32) |
-| Q40 | P1 | R5／5 | 回訪與價值 | 首發後更新 | 未測 | 兩日真人回訪，未安排 | [#14](https://github.com/pcedison/noteonce-app/issues/14) |
+| Q40 | P1 | R5／5 | 回訪與價值 | 時程待決 | 未測 | 兩日真人回訪，未安排 | [#14](https://github.com/pcedison/noteonce-app/issues/14) |
 | Q41 | 延伸 | R6／隔離 | 模型選擇與撤銷 | NoteOnce 2.0 | 不適用 | 部分模擬，未驗產品 | [#45](https://github.com/pcedison/noteonce-app/issues/45)、[#51](https://github.com/pcedison/noteonce-app/pull/51) |
 | Q42 | 延伸 | R7／隔離 | 同步衝突與復原 | NoteOnce 2.0 | 不適用 | 部分模擬，未驗產品 | [#46](https://github.com/pcedison/noteonce-app/issues/46)、[#51](https://github.com/pcedison/noteonce-app/pull/51) |
 | Q43 | 延伸 | R8／隔離 | 週期回顧與關閉 | NoteOnce 2.0 | 不適用 | 部分模擬，未驗產品 | [#47](https://github.com/pcedison/noteonce-app/issues/47)、[#51](https://github.com/pcedison/noteonce-app/pull/51) |
@@ -110,7 +112,7 @@
 | G42 | Siri 與捷徑 | Q38 | 首發後更新 | 部分完成 |
 | G43 | 唯讀授權 | Q30 | 已取代或純展示 | 已有新版規格取代 |
 | G44 | 管理已連接服務 | Q30 | 已取代或純展示 | 原始展示或概念功能 |
-| G45 | 查詢紀錄 | Q31 | 首發必須完成 | 尚未實作 |
+| G45 | 查詢紀錄 | Q31 | 隨正式外部授權延後 | 尚未實作 |
 | G46 | 中斷連接 | Q31 | 首發必須完成 | 部分完成 |
 | G47 | 資料與備份 | Q18 | 首發必須完成 | 已實作但尚未驗證 |
 | G48 | 匯出預覽 | Q18 | 首發必須完成 | 部分完成 |

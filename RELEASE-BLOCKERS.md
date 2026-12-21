@@ -1,5 +1,7 @@
 # 首發阻擋與範圍決策
 
+> 2026-12-22 以 [RC1 決議](RC1.md) 及 [分層紀錄](RC1.csv) 為準。未達標進階模型與系統入口、外部授權及 G45、同步與交易已准延後。安全回歸保留。#39 仍阻擋。尚未凍結。
+
 2026-12-22 · [工程 bd5d290](https://github.com/pcedison/noteonce-app/tree/bd5d290599695a35c289953543f71b1f6d8793dc) · [計畫](RELEASE-PLAN.md) · [驗收清單](RELEASE-CHECKLIST.md) · [阻擋項](RELEASE-BLOCKERS.md) · [雙機操作](DEVICE-ACCEPTANCE.md)
 
 ## 判定
@@ -26,7 +28,7 @@
 
 內建可用約 9 GiB，過往原生建置受磁碟及記憶體壓力中斷。外接 4 GiB APFS 試驗只驗檔案系統、Git 和本機依賴，未驗整套 Xcode 或 Android 建置。禁止用外接標稱容量當內建可用量。尚未核准移動或刪除其他資料。安全工作量、監控及停止規則見雙機文件。
 
-## 進階功能處置提案，未生效
+## 進階功能原始判準與歷史提案
 
 - 保留 [#30](https://github.com/pcedison/noteonce-app/pull/30)、[#31](https://github.com/pcedison/noteonce-app/pull/31)、[#36](https://github.com/pcedison/noteonce-app/pull/36)、[#38](https://github.com/pcedison/noteonce-app/issues/38)、[#41](https://github.com/pcedison/noteonce-app/pull/41)、[#43](https://github.com/pcedison/noteonce-app/pull/43)。Apple 歷史 8/12 仍不合格。原三題每輪冷開，兩輪各三題的原始 intent 與完整 topic 必須全符，本機答案與來源另核。追蹤 NSError、notReady 及能力差異。A 原始解析、B 確認後、C 規則降級、D 觸發率及誤漏、E 證據一致性分開。確認只在可驗歧義下使用，不靠自報信心。
 - Android [舊 SDK 狀態](evidence/mac-20261221/sdk-observation-1222.json) 為 UNAVAILABLE。無模型時明示、可用基本查詢、保留原文、無外部請求。[#44](https://github.com/pcedison/noteonce-app/pull/44) 的診斷與模型成功分開。
