@@ -1,5 +1,7 @@
 # NoteOnce 工程進度
 
+[2.0 分期架構與十線驗收矩陣](plans/noteonce-2.md) 已列 R1～R5 現況及 R6～R10 新增情境 G61～G65、Q41～Q45。v1.1 仍優先，新增服務僅限隔離模擬。
+
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
 ## 2026-12-22 中斷後續驗
