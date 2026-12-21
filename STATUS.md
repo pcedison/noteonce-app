@@ -1,5 +1,9 @@
 # NoteOnce 工程進度
 
+[2.0 分期架構與十線驗收矩陣](plans/noteonce-2.md) 已列 R1～R5 現況及 R6～R10 新增情境 G61～G65、Q41～Q45。v1.1 仍優先，新增服務僅限隔離模擬。
+
+2026-12-22 補驗　以 #36 d3a0d90 的 QueryAvailabilityDiagnostics 在 macOS 27.3 讀取系統預設模型，得到 available 與 zh-Hant-TW 支援。只讀狀態，未建立推論工作階段。iOS App 的 notReady 及原生錯誤仍需同環境查證。Android 模擬器觀察另列如下。
+
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
 ## 2026-12-22 中斷後續驗
