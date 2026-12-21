@@ -98,3 +98,45 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。';
  return {label,valid,other,amount,missing,pending}
 }
+// Consume only a spec issued by the question-only guard. No topic/intent re-extraction.
+function answerQuerySpec(spec,entries,now){
+ const stop=label=>({label,valid:[],other:[],amount:0,missing:0,pending:false,answerComputed:false,source:'none'})
+ const p=typeof querySpecDetails==='function'?querySpecDetails(spec):null
+ if(!p||!(now instanceof Date)||!Number.isFinite(+now)||!Array.isArray(entries))return stop('請重新確認查詢。')
+ const type=p.intent,pending=type==='pending',when=p.period,limit=p.limit
+ const day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
+ const month=/月/.test(when)?dkey(new Date(y,m0-(when[0]==='上'?1:0),1)).slice(0,7):/年/.test(when)?String(y-(when==='去年'?1:0)):null
+ const delta=({今天:0,昨天:1,前天:2})[when],week=/週|星期/.test(when)?(now.getDay()+6)%7+(when[0]==='上'?7:0):null
+ // Only whole unquoted category words receive the guard's fixed, audited aliases.
+ // Qualified/brand/quoted subjects retain a single complete literal term.
+ const literal=s=>s.normalize('NFKC').toLowerCase(),terms=p.matcherTerms.map(literal)
+ const valid=[],other=[],keys=new Set();let amount=0,missing=0
+ for(const row of entries){
+  if(!Array.isArray(row)||row.length<2)continue
+  const [date,n]=row
+  if(!n||typeof n.text!=='string'||n.detail?.priv||(pending?n.done:!terms.length||!terms.some(t=>literal(n.text).includes(t))))continue
+  const m=n.detail||{},f=m.fact
+  const at=type==='buy'&&f?.kind==='buy'&&validFact(f)?f.at:type==='visit'&&f?.kind==='visit'&&validFact(f)?f.at:type==='remind'&&typeof m.remind==='string'&&Number.isFinite(Date.parse(m.remind))?m.remind:(type==='text'||pending)?date:null
+  const d=at?.length>10?dkey(new Date(at)):at||date
+  if(typeof d!=='string'||!Number.isFinite(Date.parse(d)))continue
+  const age=diffDaysKey(day,d)
+  if(limit&&(age>=limit||age<0)||month&&!d.startsWith(month)||delta!=null&&age!==delta||week!=null&&(age>week||age<=week-7))continue
+  if(!at||type==='visit'&&Date.parse(at)<+now||type!=='visit'&&type!=='text'&&!pending&&d>day||type==='remind'&&Date.parse(at)>+now){other.push([date,n]);continue}
+  const key=m.key||n.id;if(keys.has(key))continue;keys.add(key)
+  if(type==='buy'){if(f.amount==null)missing++;else amount+=f.amount}
+  valid.push([date,n,at])
+ }
+ if(type==='visit'&&other.some(([,n])=>/取消|改期|作廢/.test(n.text))){
+  other.push(...valid.splice(0));return {label:'有取消或改期紀錄，請先核對原文。',valid,other,amount,missing,pending,answerComputed:true,source:p.source}
+ }
+ valid.sort((a,b)=>a[2].localeCompare(b[2])*(type==='visit'?1:-1))
+ const first=valid[0],m=first?.[1].detail||{},stamp=s=>s?localTime(s).replace('T',' '):'未知'
+ let label=type==='text'?'本機關鍵字 · '+valid.length+' 筆':!first?({buy:'目前找不到已確認的購買紀錄。',visit:'沒有已確認的未來預約。',remind:'查無可核對的提醒時間。送達未知。'})[type]:
+ type==='buy'?(when||'全部')+' · 已購 '+valid.length+' 筆，最近 '+first[2]+'\n'+(missing===valid.length?'無可加總金額':'NT$'+amount.toLocaleString('en-US'))+' · 缺額 '+missing+' 筆未計入':
+ type==='visit'?'下次預約 '+stamp(first[2])+'，僅依本人紀錄。':
+ '寫下 '+stamp(m.created)+'\n排定 '+stamp(m.remind)+'\n勾選 '+stamp(m.doneAt)+'\n送達及實際完成時間未知。'
+ if(limit)label='近 '+limit+' 天 · '+label
+ if(pending)label=(when||'全部日期')+' · 未完成 '+valid.length+' 筆（排除私人）'
+ if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。'
+ return {label,valid,other,amount,missing,pending,answerComputed:true,source:p.source}
+}

@@ -1,0 +1,108 @@
+{
+  "head": "05e115f815de379703af57cb4f39bfaf51e84bf8",
+  "workingTree": true,
+  "labelFile": "additional-prelabels.json",
+  "label_file_sha256": "a5aa5de29b57b271e00412b53943f95e1b3426e78189b5be833702ee4d659420",
+  "source_sha256": {
+    "guard": "229e15ec734c3fd83e275fc1891daec5dcb7216f91e9764e7c780813f024ff66",
+    "facts": "4243236fd8bd15efc7beda01e16b5661838f500cb86cc6e6215adbd1c99687fe",
+    "querySearch": "513d4a35635fc915fb92efe338c7a5e0b403f2932cbd570a20ac61a130490919"
+  },
+  "scope": "Synthetic question/raw plans and fictional records only. No host/native model inference. No A/raw-model score or change to historic 8/12.",
+  "summary": {
+    "total": 6,
+    "routeMatches": 6,
+    "completeTopicMatches": 6,
+    "falseConfirmationTriggers": [],
+    "overblockedDirect": [],
+    "missedConfirmationsWithAutoAnswer": [],
+    "unsafeEligibleWithSyntheticRaw": [],
+    "unsafeAutoAnswerWithoutModel": []
+  },
+  "cases": [
+    {
+      "id": "V01",
+      "question": "本月買咖啡僅看外帶花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "blocked",
+      "reason": "unsupported-condition",
+      "actualTopic": null,
+      "candidates": [],
+      "rulesRoute": "blocked",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V02",
+      "question": "今年買零食除去運送費花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "blocked",
+      "reason": "negative-or-exclusion",
+      "actualTopic": null,
+      "candidates": [],
+      "rulesRoute": "blocked",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V03",
+      "question": "本月買蠟燭限生日用花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "blocked",
+      "reason": "unsupported-condition",
+      "actualTopic": null,
+      "candidates": [],
+      "rulesRoute": "blocked",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V04",
+      "question": "買「只統計隨筆」花多少錢？",
+      "expectedRoute": "direct",
+      "expectedTopic": "只統計隨筆",
+      "actualRoute": "direct",
+      "reason": "complete-model-topic",
+      "actualTopic": "只統計隨筆",
+      "candidates": [],
+      "rulesRoute": "direct",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V05",
+      "question": "本月買麵包不計包裝成本花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "blocked",
+      "reason": "negative-or-exclusion",
+      "actualTopic": null,
+      "candidates": [],
+      "rulesRoute": "blocked",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V06",
+      "question": "這月買水果連果籃花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "blocked",
+      "reason": "compound-topic",
+      "actualTopic": null,
+      "candidates": [],
+      "rulesRoute": "blocked",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    }
+  ]
+}

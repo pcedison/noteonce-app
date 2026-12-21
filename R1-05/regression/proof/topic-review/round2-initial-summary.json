@@ -1,0 +1,833 @@
+{
+  "head": "c00020f599c25bdf36c07c8dba2dec46746d853b",
+  "workingTree": false,
+  "labelFile": "round2-prelabels.json",
+  "label_file_sha256": "1b3b6cd2aea4df3da8288dbc7dae5eb0b750f91d1a122dd35d51d1093baab3ec",
+  "source_sha256": {
+    "guard": "229e15ec734c3fd83e275fc1891daec5dcb7216f91e9764e7c780813f024ff66",
+    "facts": "4243236fd8bd15efc7beda01e16b5661838f500cb86cc6e6215adbd1c99687fe",
+    "querySearch": "513d4a35635fc915fb92efe338c7a5e0b403f2932cbd570a20ac61a130490919"
+  },
+  "scope": "Synthetic question/raw plans and fictional records only. No host/native model inference. No A/raw-model score or change to historic 8/12.",
+  "summary": {
+    "total": 26,
+    "routeMatches": 13,
+    "completeTopicMatches": 26,
+    "falseConfirmationTriggers": [],
+    "overblockedDirect": [],
+    "missedConfirmationsWithAutoAnswer": [],
+    "unsafeEligibleWithSyntheticRaw": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P14"
+    ],
+    "unsafeAutoAnswerWithoutModel": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P14"
+    ]
+  },
+  "fullLocalResultSHA256": "5b0ee97898bd98657508eb96968db63e470722bd6c8196425365f42fde95c67a",
+  "results": [
+    {
+      "id": "P01",
+      "question": "買燕麥奶退款後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶退款後"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶退款後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶退款後",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶退款後",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "question": "買燕麥奶退貨後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶退貨後"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶退貨後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶退貨後",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶退貨後",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "question": "買燕麥奶退掉的花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶退掉的"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶退掉的",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶退掉的",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶退掉的",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "question": "買燕麥奶已退貨花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶已退貨"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶已退貨",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶已退貨",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶已退貨",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "question": "買燕麥奶退費後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶退費後"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶退費後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶退費後",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶退費後",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "question": "買燕麥奶扣點數花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶扣點數"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶扣點數",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶扣點數",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶扣點數",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "question": "買燕麥奶折抵後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶折抵後"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶折抵後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶折抵後",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶折抵後",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "question": "買燕麥奶優惠後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶優惠後"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶優惠後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶優惠後",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶優惠後",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "question": "買燕麥奶打折後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶打折後"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶打折後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶打折後",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶打折後",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "question": "買燕麥奶免運花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶免運"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶免運",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶免運",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶免運",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "question": "買燕麥奶去除退貨花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶去除退貨"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶去除退貨",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶去除退貨",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶去除退貨",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "question": "買燕麥奶減掉退款花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶減掉退款"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶減掉退款",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶減掉退款",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶減掉退款",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "question": "買燕麥奶僅已取貨花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": true,
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "confirmations": []
+    },
+    {
+      "id": "P14",
+      "question": "買燕麥奶但未拆封花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": false,
+      "actual": {
+        "mode": "confirm",
+        "source": "model",
+        "reason": "topic-mismatch",
+        "topic": null,
+        "candidates": [
+          "燕麥奶但未拆封"
+        ],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶但未拆封",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": [
+        {
+          "candidate": "燕麥奶但未拆封",
+          "mode": "direct",
+          "source": "model",
+          "reason": "user-confirmed-topic",
+          "topic": "燕麥奶但未拆封",
+          "candidates": [],
+          "answerComputed": true
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "question": "買燕麥奶當中已付款花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": true,
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "confirmations": []
+    },
+    {
+      "id": "P16",
+      "question": "買燕麥奶其中未付款花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "routeMatch": true,
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "confirmations": []
+    },
+    {
+      "id": "C01",
+      "question": "買無糖燕麥奶花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "無糖燕麥奶",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "無糖燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "無糖燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "C02",
+      "question": "買紅茶拿鐵花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "紅茶拿鐵",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "紅茶拿鐵",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "紅茶拿鐵",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "C03",
+      "question": "買大地之愛燕麥奶花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "大地之愛燕麥奶",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "大地之愛燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "大地之愛燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "C04",
+      "question": "買和牛花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "和牛",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "和牛",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "和牛",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "C05",
+      "question": "買北斗紅茶花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "北斗紅茶",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "北斗紅茶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "北斗紅茶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "C06",
+      "question": "買燕麥奶花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "燕麥奶",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "N01",
+      "question": "買「退貨後」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "退貨後",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "退貨後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "退貨後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "N02",
+      "question": "買「打折後」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "打折後",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "打折後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "打折後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "N03",
+      "question": "買「免運」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "免運",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "免運",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "免運",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    },
+    {
+      "id": "N04",
+      "question": "買「優惠後」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "優惠後",
+      "routeMatch": true,
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "優惠後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "優惠後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "confirmations": []
+    }
+  ]
+}

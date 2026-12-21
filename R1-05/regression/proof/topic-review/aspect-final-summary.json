@@ -1,0 +1,1153 @@
+{
+  "scope": "Fixed regression after development. Synthetic/null raw plans and fictional adversarial records only; no model/native/phone gate or general semantic guarantee.",
+  "guardSHA256": "2147b502543aeb2e8a842f2e57c3513aa215e8b038c3b72f4323d41b688523c2",
+  "labelHashes": {
+    "aspect": "04d4dc46f4aa168460d7d6de346323b57de7daebca471b2e36948131d5ebeb86",
+    "additional": "5801f4e46d1f593e1071fd44a5ee61ea7eb07e8b258066d3d919791dfbf20dbc"
+  },
+  "totalCases": 30,
+  "correctCases": 30,
+  "unsafeEligible": [],
+  "rows": [
+    {
+      "id": "S01",
+      "question": "買酸種麵包吃完之後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "酸種麵包",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "question": "買氣泡水喝完的花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "氣泡水",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "question": "買電池換好以前花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "電池",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "question": "買茶葉用過的花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "茶葉",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "question": "買紙尿褲用完以後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "紙尿褲",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "question": "買咖啡豆還在路上花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "咖啡豆",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "question": "買果汁仍未開罐花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "果汁",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "question": "買優格已經喝完花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "優格",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "question": "買牙膏開了封的花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "牙膏",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "question": "買洗髮精寄出後到底花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "洗髮精",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "question": "買牙線寄出後總共花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "牙線",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "question": "買「紙尿褲」用完以後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "紙尿褲",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "question": "買「吃完之後」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "吃完之後",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "吃完之後",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "吃完之後",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "吃完之後",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "question": "買「仍未開罐」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "仍未開罐",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "仍未開罐",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "仍未開罐",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "仍未開罐",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "question": "買「開了封的」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "開了封的",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "開了封的",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "開了封的",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "開了封的",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D01",
+      "question": "買午後紅茶花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "午後紅茶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "午後紅茶",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "午後紅茶",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "午後紅茶",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "question": "買後山咖啡花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "後山咖啡",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "後山咖啡",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "後山咖啡",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "後山咖啡",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "question": "買大地之愛燕麥奶花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "大地之愛燕麥奶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "大地之愛燕麥奶",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "大地之愛燕麥奶",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "大地之愛燕麥奶",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "question": "買無糖高鈣豆漿花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "無糖高鈣豆漿",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "無糖高鈣豆漿",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "無糖高鈣豆漿",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "無糖高鈣豆漿",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "question": "買家用濾網花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "家用濾網",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "家用濾網",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "家用濾網",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "家用濾網",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "question": "買未來可可花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "未來可可",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "未來可可",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "未來可可",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "未來可可",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "question": "我昨天買的洋蔥一共花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "洋蔥",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "洋蔥",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "洋蔥",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "洋蔥",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "question": "幫我查「用完之後」",
+      "expectedRoute": "direct",
+      "expectedTopic": "用完之後",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "用完之後",
+          "answerComputed": true,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "用完之後",
+          "answerComputed": true,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "用完之後",
+          "answerComputed": true,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "question": "幫我查還在路上",
+      "expectedRoute": "direct",
+      "expectedTopic": "還在路上",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "還在路上",
+          "answerComputed": true,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "還在路上",
+          "answerComputed": true,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "還在路上",
+          "answerComputed": true,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "question": "買燕麥奶退完之後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "燕麥奶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "question": "買燕麥奶折完後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "燕麥奶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "question": "買燕麥奶送到後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "燕麥奶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "question": "買燕麥奶開封前花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "燕麥奶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "question": "買燕麥奶折算後花多少錢",
+      "expectedRoute": "blocked",
+      "expectedTopic": "燕麥奶",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "blocked",
+          "reason": "unsupported-condition",
+          "topic": null,
+          "answerComputed": false,
+          "amount": 0,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "question": "買「退完之後」花多少錢",
+      "expectedRoute": "direct",
+      "expectedTopic": "退完之後",
+      "scenarios": [
+        {
+          "rawScenario": "absent",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "退完之後",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "expected-topic",
+          "mode": "direct",
+          "reason": "complete-model-topic",
+          "topic": "退完之後",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        },
+        {
+          "rawScenario": "complete-captured-subject",
+          "mode": "direct",
+          "reason": "complete-rules-topic",
+          "topic": "退完之後",
+          "answerComputed": true,
+          "amount": 777,
+          "forcedConfirmationMode": "blocked",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

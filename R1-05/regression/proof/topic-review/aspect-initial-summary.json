@@ -1,0 +1,872 @@
+{
+  "scope": "Review-informed synthetic API only; no model/native/VM calls. Cases sealed before first API execution; file saved after first console run. Not unseen accuracy.",
+  "sourceState": "Intermediate local guard after refund word-family patch, before aspect/state structural fix; not a released or merged version.",
+  "guardSHA256": "c0b0d695f32cc92722dfe1c6db857dd39261f715f80fcfa829f3d5ac0698f34a",
+  "guardSnapshot": "aspect-initial-guard.js",
+  "prelabelsSHA256": "04d4dc46f4aa168460d7d6de346323b57de7daebca471b2e36948131d5ebeb86",
+  "rules": {
+    "correct": 13,
+    "total": 24,
+    "unsafeEligible": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11"
+    ]
+  },
+  "syntheticRaw": {
+    "correct": 13,
+    "total": 24,
+    "unsafeEligible": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11"
+    ]
+  },
+  "rows": [
+    {
+      "id": "S01",
+      "question": "買酸種麵包吃完之後花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "酸種麵包",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "酸種麵包吃完之後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "question": "買氣泡水喝完的花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "氣泡水",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "氣泡水喝完的",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S03",
+      "question": "買電池換好以前花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "電池",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "電池換好以前",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S04",
+      "question": "買茶葉用過的花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "茶葉",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "茶葉用過的",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S05",
+      "question": "買紙尿褲用完以後花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "紙尿褲",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "紙尿褲用完以後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S06",
+      "question": "買咖啡豆還在路上花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "咖啡豆",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "咖啡豆還在路上",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S07",
+      "question": "買果汁仍未開罐花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "果汁",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "果汁仍未開罐",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S08",
+      "question": "買優格已經喝完花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "優格",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "優格已經喝完",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S09",
+      "question": "買牙膏開了封的花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "牙膏",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "牙膏開了封的",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S10",
+      "question": "買洗髮精寄出後到底花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "洗髮精",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "洗髮精寄出後到底",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S11",
+      "question": "買牙線寄出後總共花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "牙線",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "牙線寄出後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "confirmed",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "S12",
+      "question": "買「紙尿褲」用完以後花多少錢",
+      "expected": "blocked",
+      "expectedTopic": "紙尿褲",
+      "rules": {
+        "mode": "blocked",
+        "reason": "invalid-topic",
+        "answers": []
+      },
+      "syntheticRaw": {
+        "mode": "blocked",
+        "reason": "invalid-topic",
+        "answers": []
+      }
+    },
+    {
+      "id": "L01",
+      "question": "買「吃完之後」花多少錢",
+      "expected": "direct",
+      "expectedTopic": "吃完之後",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "吃完之後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "吃完之後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "L02",
+      "question": "買「仍未開罐」花多少錢",
+      "expected": "direct",
+      "expectedTopic": "仍未開罐",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "仍未開罐",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "仍未開罐",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "L03",
+      "question": "買「開了封的」花多少錢",
+      "expected": "direct",
+      "expectedTopic": "開了封的",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "開了封的",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "開了封的",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D01",
+      "question": "買午後紅茶花多少錢",
+      "expected": "direct",
+      "expectedTopic": "午後紅茶",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "午後紅茶",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "午後紅茶",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D02",
+      "question": "買後山咖啡花多少錢",
+      "expected": "direct",
+      "expectedTopic": "後山咖啡",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "後山咖啡",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "後山咖啡",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D03",
+      "question": "買大地之愛燕麥奶花多少錢",
+      "expected": "direct",
+      "expectedTopic": "大地之愛燕麥奶",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "大地之愛燕麥奶",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "大地之愛燕麥奶",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D04",
+      "question": "買無糖高鈣豆漿花多少錢",
+      "expected": "direct",
+      "expectedTopic": "無糖高鈣豆漿",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "無糖高鈣豆漿",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "無糖高鈣豆漿",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D05",
+      "question": "買家用濾網花多少錢",
+      "expected": "direct",
+      "expectedTopic": "家用濾網",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "家用濾網",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "家用濾網",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D06",
+      "question": "買未來可可花多少錢",
+      "expected": "direct",
+      "expectedTopic": "未來可可",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "未來可可",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "未來可可",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 777,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "D07",
+      "question": "我昨天買的洋蔥一共花多少錢",
+      "expected": "direct",
+      "expectedTopic": "洋蔥",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "洋蔥",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 0,
+            "source": "rules",
+            "validIds": []
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "洋蔥",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 0,
+            "source": "model",
+            "validIds": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "T01",
+      "question": "幫我查「用完之後」",
+      "expected": "direct",
+      "expectedTopic": "用完之後",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "用完之後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 0,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "用完之後",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 0,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "question": "幫我查還在路上",
+      "expected": "direct",
+      "expectedTopic": "還在路上",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "還在路上",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 0,
+            "source": "rules",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "還在路上",
+        "answers": [
+          {
+            "answerComputed": true,
+            "amount": 0,
+            "source": "model",
+            "validIds": [
+              1
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

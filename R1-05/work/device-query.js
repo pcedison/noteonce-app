@@ -1,5 +1,7 @@
 // The user explicitly requests one on-device parse. No notes leave the page.
 let activeQuery=null
+let activeQueryContext=null
+function refreshQueryContext(){activeQueryContext?.()}
 function cancelDeviceQuery(){
  if(!activeQuery)return
  clearTimeout(activeQuery.timer)

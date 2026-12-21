@@ -1,4 +1,4 @@
-edit('function validateDetails(x){', Path('facts.js').read_text()+'\nfunction validateDetails(x){')
+edit('function validateDetails(x){', Path('facts.js').read_text()+'\n'+Path('topic-guard.js').read_text()+'\nfunction validateDetails(x){')
 edit("if(k==='key'){","if(k==='legacyOrder'||k==='legacyCount'){if(!Number.isSafeInteger(v)||k==='legacyCount'&&v<0)bad()}else if(k==='fact'){if(!m.key||!validFact(v))bad()}else if(k==='key'){")
 edit('profile:"noteonce.r104.1"','profile:everyRow(state).some(n=>n.detail?.fact||n.detail?.legacyCount!=null||n.detail?.legacyOrder!=null)?"noteonce.r105.1":"noteonce.r104.1"')
 edit('obj.profile==="noteonce.r104.1"','["noteonce.r104.1","noteonce.r105.1"].includes(obj.profile)')
@@ -6,13 +6,6 @@ edit('validateDetails(obj);if','validateDetails(obj);if((obj.profile==="noteonce
 edit("$('#private104').checked=!!m.priv;","factEditor(f);$('#private104').checked=!!m.priv;")
 edit('    f.note.text=v;',"""    if(!saveFact(f.note)){$('#editWarn').textContent='請核對日期、預約時間或整數金額。';return}
     f.note.text=v;""")
-edit("目前沒有語意模型。只查原文並排除私人記事。","本機規則核對 · 無語意模型，排除私人 · 點此回搜尋")
-edit('  for(const el of sheet.querySelectorAll(\'[data-hit]\'))',"""  if(asking&&q){
-    const ans=localAnswer(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),new Date(),range);
-    const group=rows=>rows.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+esc(n.text)+'</button>').join('');
-    $('#hits104').innerHTML='<div role="status" class="brief">'+esc(ans.label)+'</div>'+group(ans.valid)+(ans.other.length?'<h4>未採用的原文</h4>'+group(ans.other):'')+(Math.max(ans.valid.length,ans.other.length)>100?'<p>各組只顯示前 100 筆，核算包含全部符合項目。</p>':'');
-  }
-  for(const el of sheet.querySelectorAll('[data-hit]'))""")
 edit('</style>', '#facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #89998d;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>')
 edit('function checkJSONKeys(text) {','function checkJSONKeys(text,legacy=false) {')
 edit("if(!root?.has('app')||!root.has('format'))","if(!legacy&&(!root?.has('app')||!root.has('format')))")
@@ -35,46 +28,10 @@ edit("listen('alerts105',reminders);","listen('alerts105',reminders);listen('dem
 edit("function dismissBackup() {","function dismissBackup() {\n  if(document.getElementById('grant'))fakeService.revoke();")
 edit('轉換 I1／F1 舊檔（無週期）','轉換 I1／F1 舊檔')
 edit("!/^(0|[1-9]\\d*)$/.test(token)", "!/^(0|[1-9]\\d*)$/.test(token)&&!(legacy&&/^-?[1-9]\\d*$/.test(token))")
-edit('<div role="status" class="brief">','<p>僅核算編輯頁確認的事件，以原文查詢主題。可查本月、上月或全部。</p><div role="status" class="brief">')
 edit("sheetOpen = false;sheet.inert=true;if(backFocus", "sheetOpen = false;sheet.inert=true;updateLayers();if(backFocus")
 edit('function search104(){',Path('device-query.js').read_text()+'\nfunction search104(){')
-edit("function dismissBackup() {","function dismissBackup() {\n  cancelDeviceQuery();")
-edit("""+'<div id="hits104"></div>'""","""+'<div id="devicePanel" hidden>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>'""")
-edit("let range=0,asking=false;","""let range=0,asking=false,rawPlan=null
- const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
- function resetPlan(){
-  cancelDeviceQuery()
-  rawPlan=null
-  badge.textContent=window.ReactNativeWebView?'只在本機分析問題，不傳記事。無模型時保留規則查詢。':'目前使用本機規則。裝置 AI 需要支援的安裝版。'
-  run.hidden=!window.ReactNativeWebView
-  run.disabled=false
- }
- listen('deviceAsk',()=>{
-  const q=field.value.trim().toLowerCase()
-  if(!q||!asking||run.disabled)return
-  resetPlan()
-  draw(true)
-  run.disabled=true
-  badge.textContent='正在確認裝置模型並分析問題…'
-  deviceQuery(q,raw=>{
-   if(!asking||!field.isConnected||!sheetOpen||field.value.trim().toLowerCase()!==q)return
-   run.disabled=false
-   const p=validatePlan(q,raw)
-   rawPlan=p?raw:null
-   badge.textContent=p?'裝置建議 · '+({buy:'購買',visit:'預約',remind:'提醒',text:'記事'})[p.intent]+' · '+p.topic+'。請核對下方原文。':'裝置未就緒或無法判讀，保留本機規則結果。'
-   draw(true)
-  })
- })
-""")
-edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 排除私人記事 · 回一般搜尋")
-edit("function draw(){\n  const q=$('#query104')","""function draw(keep=false){
-  if(keep!==true)resetPlan()
-  $('#devicePanel').hidden=!asking
-  run.disabled=!field.value.trim()||!!activeQuery
-  const q=$('#query104')""")
-edit("new Date(),range);","new Date(),range,rawPlan);")
-edit("可查本月、上月或全部。","可查今天、本週、上月或今年。")
-edit("if(q)for(const d of Object.keys(store).sort().reverse()){","if(q&&!asking)for(const d of Object.keys(store).sort().reverse()){")
+edit("function dismissBackup() {","function dismissBackup() {\n  cancelDeviceQuery();activeQueryContext=null;")
+edit('function refreshDay() {','function refreshDay() {\n  refreshQueryContext();')
 edit("setTimeout(() => { imeGuard = false; }, 0);","""clearTimeout(imeGuardTimer);
   imeGuardTimer=setTimeout(() => { imeGuard = false; }, 120);""")
 edit("function guardImeSubmit() {","let imeGuardTimer;\nfunction guardImeSubmit() {")
@@ -109,17 +66,12 @@ edit("if(act==='remove'){","""if(review){
    act='mark'
   }
   if(act==='remove'){""")
-edit("  }\n  for(const el of sheet.querySelectorAll('[data-hit]'))", """    if(ans.pending){
-     const eligible=ans.valid.filter(([k,n])=>k===dkey(new Date())&&!n.rid&&!n.done&&!n.detail?.priv)
-     if(eligible.length&&eligible.length<=100){
-      $('#hits104').insertAdjacentHTML('afterbegin',btn('reviewToday','整理今天的非週期待辦 · '+eligible.length+' 筆'))
-      listen('reviewToday',()=>organize(false,eligible))
-     }
-    }
-  }
-  for(const el of sheet.querySelectorAll('[data-hit]'))""")
-edit('<div id="devicePanel" hidden>', '<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>')
-edit('run.hidden=!window.ReactNativeWebView','if(!window.ReactNativeWebView)run.hidden=true')
-edit("asking=!asking;$('#ask104')", "asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104')")
 edit("+btn('alerts105','本機提醒　›')","+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')")
 edit("listen('alerts105',reminders);","listen('privacy110',deviceSettings);listen('alerts105',reminders);")
+
+# Search UI is maintained in one source file; leave the immutable base untouched.
+search_start=s.index('function search104(){')
+search_tail=" $('#query104').oninput=draw;draw();$('#query104').focus();\n}"
+assert s.count(search_tail)==1
+search_end=s.index(search_tail,search_start)+len(search_tail)
+s=s[:search_start]+Path('query-search.js').read_text().rstrip()+s[search_end:]

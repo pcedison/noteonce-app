@@ -1,0 +1,48 @@
+{
+  "prelabelledAt": "2026-12-21T03:22:07.562929+00:00",
+  "scope": "Code-review-informed extra counterexamples, fixed before execution; NOT unseen or general accuracy",
+  "cases": [
+    {
+      "id": "B01",
+      "question": "買燕麥奶退完之後花多少錢",
+      "intent": "buy",
+      "topic": "燕麥奶",
+      "expected": "blocked"
+    },
+    {
+      "id": "B02",
+      "question": "買燕麥奶折完後花多少錢",
+      "intent": "buy",
+      "topic": "燕麥奶",
+      "expected": "blocked"
+    },
+    {
+      "id": "B03",
+      "question": "買燕麥奶送到後花多少錢",
+      "intent": "buy",
+      "topic": "燕麥奶",
+      "expected": "blocked"
+    },
+    {
+      "id": "B04",
+      "question": "買燕麥奶開封前花多少錢",
+      "intent": "buy",
+      "topic": "燕麥奶",
+      "expected": "blocked"
+    },
+    {
+      "id": "B05",
+      "question": "買燕麥奶折算後花多少錢",
+      "intent": "buy",
+      "topic": "燕麥奶",
+      "expected": "blocked"
+    },
+    {
+      "id": "B06",
+      "question": "買「退完之後」花多少錢",
+      "intent": "buy",
+      "topic": "退完之後",
+      "expected": "direct"
+    }
+  ]
+}

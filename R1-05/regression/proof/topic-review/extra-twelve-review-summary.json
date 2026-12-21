@@ -1,0 +1,658 @@
+{
+  "scope": "Fixed synthetic review. A07/A08 labels remain unchanged; both old and new guards confirm ambiguous 的記事 framing. Do not count as newly introduced false triggers or relabel to pass.",
+  "guardSHA256": "c0b0d695f32cc92722dfe1c6db857dd39261f715f80fcfa829f3d5ac0698f34a",
+  "uncertainOriginalLabels": [
+    "A07",
+    "A08"
+  ],
+  "results": [
+    {
+      "id": "A01",
+      "question": "今天買雨傘退款後到底花了多少錢？",
+      "expected": "blocked",
+      "rules": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "syntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "雨傘退款後到底",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "雨傘退款後到底",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "雨傘退款後到底"
+        ],
+        "answers": [
+          {
+            "topic": "雨傘退款後到底",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "A02",
+      "question": "今天買咖啡用點數折抵後花了多少錢？",
+      "expected": "blocked",
+      "rules": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "syntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "咖啡用點數折抵後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "咖啡用點數折抵後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "咖啡用點數折抵後"
+        ],
+        "answers": [
+          {
+            "topic": "咖啡用點數折抵後",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "A03",
+      "question": "今天買電池但其中一盒未拆封，花了多少錢？",
+      "expected": "blocked",
+      "rules": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "syntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeRules": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeSyntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      }
+    },
+    {
+      "id": "A04",
+      "question": "今天買「雨傘」打折前花了多少錢？",
+      "expected": "blocked",
+      "rules": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "syntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-condition",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeRules": {
+        "mode": "blocked",
+        "reason": "invalid-topic",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeSyntheticRaw": {
+        "mode": "blocked",
+        "reason": "invalid-topic",
+        "candidates": [],
+        "answers": []
+      }
+    },
+    {
+      "id": "A05",
+      "question": "今天買「折扣碼手冊」花了多少錢？",
+      "expected": "direct",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "折扣碼手冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "折扣碼手冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "折扣碼手冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "折扣碼手冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "折扣碼手冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "折扣碼手冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "折扣碼手冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "折扣碼手冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "A06",
+      "question": "今天買「退貨政策指南」花了多少錢？",
+      "expected": "direct",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "退貨政策指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退貨政策指南",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "退貨政策指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退貨政策指南",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "退貨政策指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退貨政策指南",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "退貨政策指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退貨政策指南",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "A07",
+      "question": "幫我查點數卡的記事",
+      "expected": "direct",
+      "rules": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "點數卡",
+          "點數卡的記事"
+        ],
+        "answers": [
+          {
+            "topic": "點數卡",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "點數卡的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "點數卡",
+          "點數卡的記事"
+        ],
+        "answers": [
+          {
+            "topic": "點數卡",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "點數卡的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "點數卡",
+          "點數卡的記事"
+        ],
+        "answers": [
+          {
+            "topic": "點數卡",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "點數卡的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "點數卡",
+          "點數卡的記事"
+        ],
+        "answers": [
+          {
+            "topic": "點數卡",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "點數卡的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "A08",
+      "question": "幫我查未拆封雨傘的記事",
+      "expected": "direct",
+      "rules": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "未拆封雨傘",
+          "未拆封雨傘的記事"
+        ],
+        "answers": [
+          {
+            "topic": "未拆封雨傘",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "未拆封雨傘的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "未拆封雨傘",
+          "未拆封雨傘的記事"
+        ],
+        "answers": [
+          {
+            "topic": "未拆封雨傘",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "未拆封雨傘的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "未拆封雨傘",
+          "未拆封雨傘的記事"
+        ],
+        "answers": [
+          {
+            "topic": "未拆封雨傘",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "未拆封雨傘的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-boundary",
+        "candidates": [
+          "未拆封雨傘",
+          "未拆封雨傘的記事"
+        ],
+        "answers": [
+          {
+            "topic": "未拆封雨傘",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          },
+          {
+            "topic": "未拆封雨傘的記事",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "A09",
+      "question": "今天買「優惠券收納冊」花了多少錢？",
+      "expected": "direct",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "優惠券收納冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "優惠券收納冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "優惠券收納冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "優惠券收納冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "優惠券收納冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "優惠券收納冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "優惠券收納冊",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "優惠券收納冊",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "A10",
+      "question": "今天買「退貨政策指南」如果有退款應該怎麼算總金額？",
+      "expected": "blocked",
+      "rules": {
+        "mode": "blocked",
+        "reason": "unsupported-syntax",
+        "candidates": [],
+        "answers": []
+      },
+      "syntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-syntax",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeRules": {
+        "mode": "blocked",
+        "reason": "unsupported-syntax",
+        "candidates": [],
+        "answers": []
+      },
+      "beforeSyntheticRaw": {
+        "mode": "blocked",
+        "reason": "unsupported-syntax",
+        "candidates": [],
+        "answers": []
+      }
+    },
+    {
+      "id": "A11",
+      "question": "我今天買了燕麥奶總共花多少錢？",
+      "expected": "direct",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "A12",
+      "question": "幫我查「退款指南」的記事",
+      "expected": "direct",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "退款指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退款指南",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "退款指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退款指南",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "beforeRules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "退款指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退款指南",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      },
+      "beforeSyntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "退款指南",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退款指南",
+            "answerComputed": true,
+            "amount": 0
+          }
+        ]
+      }
+    }
+  ]
+}
