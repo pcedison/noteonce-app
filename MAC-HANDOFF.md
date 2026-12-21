@@ -6,7 +6,7 @@
 
 固定起點 `v1.1.0-dev.1`／db80a21保留；工程整合已經PR35、37、34、40前進至 **`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`**。下方db80指令是原始起點紀錄，不得拿它重設新整合。接續先讀STATUS最新區段，再核對遠端差異。
 
-PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
+PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。Android真Launcher靜態捷徑暖tap新增草稿遺失P1，PR42獨立draft、原生修後待測；同包iOS實際注音軟Return增量不替代Q02實機，詳[入口／注音證據](evidence/mac-20261221/ime-and-entrypoints-3c.md)。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
 
 [整合7f84a47 CI](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均已success；native job為skipped，不代替原生／手機驗收。PR41最新c00020f的[CI](https://github.com/pcedison/noteonce-app/actions/runs/50716865562)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50716865542)亦成功但native job skipped，仍draft、未整合，原生／OS／雙機未驗。
 

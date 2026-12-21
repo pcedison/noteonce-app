@@ -14,6 +14,12 @@
 
 PR36與PR41仍draft／未整合；原AI 8/12未達標、G01–G60正確ZIP未取得、正式識別／簽署與雙機仍未完成。不將資料修補的通過加到舊26／13／1或38／18／4。iOS generic-device尚需依上游流程真正生成預設JSI device stub，完成iphoneos編譯前不稱手機包ready；未登入／註冊／簽署或安裝實機。
 
+## 最新原生入口與注音增量：R4 新 P1，Q02 仍待實機
+
+3c包／7f完整App tree等值的真Pixel Launcher測試：Home widget實際Add與暖tap，同document保留兩日期草稿；靜態捷徑暖tap則同PID、stopped=false卻重建Activity／WebView，兩份未儲存草稿清空，已存完整raw不變。R4維持未通過，[獨立draft PR42](https://github.com/pcedison/noteonce-app/pull/42)的固定today中繼Activity僅有host3項／Java編譯／本機ci/verify通過，新APK及真Launcher重驗仍待完成。原3c FAIL保留，程序冷開／鎖屏喚醒／跨日未補判。[去敏原生證據](evidence/mac-20261221/ime-and-entrypoints-3c.md)
+
+同一iOS build3完成實際繁體注音軟鍵盤ㄋㄧˇ：第一次軟Return只組字、第二次恰新增一筆「你」，cold與唯讀副本完整raw同60806662ef4224c5，原筆／rule／ordinary927資料不變。硬體HID未可靠操作，實體雙機、其他組字及全Q02仍未驗；iOS真Widget加入／點擊與AppGroup仍受阻。不以這些有限增量重算歷史Q／G統計。
+
 ## PR #40／#41 分層驗證紀錄（含整合前快照）
 
 - [資料修補 #40](https://github.com/pcedison/noteonce-app/pull/40) head `3c59758d9fb5c973c5cfcf196079403566a5ad5d`：產品修補 `1d15b73` 的 14 組受控持久化／CAS 測試與單 Chromium 11 項通過。Android 同一 `1d15b73` ordinary embedded APK 在專用 cloned OS 上做兩次獨立 fresh App 初始化，未匯入／無 COMMIT、PENDING／previousAvailable=false；UI Add→done 成功後分別約 189.9ms／140.5ms 開始 force-stop，冷開皆 fullraw exact、1筆 done=true。沒有 guest sync、VM停機或等待flush。這不是 fresh OS，也尚未完成修後雙平台升級與手機驗收。

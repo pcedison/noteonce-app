@@ -1,0 +1,72 @@
+{
+  "sourceSHA": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "integrationEquivalentAppTreeSHA": "7f84a47cb7c1813a5fea239dca42ba85a17b1ea1",
+  "appGitTree": "abf5de2d6c2d2997335bb34372865f2371e27e41",
+  "scope": "Layered computer native runtime evidence; not physical-phone acceptance; original package source metadata remains 3c.",
+  "APK_SHA256": "958a2898dadcc8e532caa96bc2e88193f74c8b485a57aa30d64bd4a9ea3bf025",
+  "configuration": "arm64 embedded Debug / API35 Pixel Launcher / dedicated cloned OS",
+  "sourceHooks": false,
+  "Metro": false,
+  "actualLauncherUIEntry": true,
+  "draftInput": "Product input/date DOM events only; CDP observes state; no direct Map/localStorage/database mutation",
+  "widgetAdd": {
+    "status": "PASS",
+    "old_widget_id": 2,
+    "new_widget_id": 4,
+    "host": "com.google.android.apps.nexuslauncher",
+    "label": "今天的記事",
+    "content_only_generic": true
+  },
+  "widgetWarm": {
+    "status": "PASS",
+    "sameDocument": true,
+    "bothDraftsPreserved": true
+  },
+  "staticShortcutWarm": {
+    "status": "FAIL",
+    "severity": "P1",
+    "same_PID": true,
+    "stopped_false_before_and_after": true,
+    "document_recreated": true,
+    "native_host_launch_code_before": "Q1XCTO",
+    "native_host_launch_code_after": "YYMOHK",
+    "before_timeOrigin": 1797822510838.5,
+    "after_timeOrigin": 1797822767962.9,
+    "both_visible_drafts_lost": true,
+    "Launcher_intent_flags": "0x1000c000",
+    "widget_comparator_flags": "0x10000000",
+    "full_saved_library_unchanged": true
+  },
+  "savedRawSHA256": "947c8624b626514eca2fdcb741a04f03769972515f3f592f136f094f17f0a8d6",
+  "unrun": {
+    "widget_process_cold": "NOT_RUN_STOPPED_ON_P1",
+    "shortcut_process_cold": "NOT_RUN_STOPPED_ON_P1",
+    "screen_off_wake_unlock": "NOT_RUN_STOPPED_ON_P1",
+    "controlled_midnight": "NOT_RUN_STOPPED_ON_P1",
+    "notification_route": "OUT_OF_SCOPE_Q16_Q17",
+    "Siri": "NOT_APPLICABLE_ANDROID",
+    "physical_phone": "NOT_RUN",
+    "original_G_gate": "UNCHANGED"
+  },
+  "cleanup": {
+    "allMeasurementsEndedBeforeForceStop": true,
+    "restoredOriginallyStopped": "true",
+    "settingsUnchanged": true,
+    "permissionsUnchanged": true,
+    "clockNeverChanged": true,
+    "guestStandardShutdownExit": 255,
+    "adbOffline": true,
+    "emulatorExit": 0,
+    "shutdownObservedUTC": "2026-12-21T03:14:07.864783+00:00"
+  },
+  "proofFilesSHA256": {
+    "evidence/android-entrypoints-3c/result.json": "48e41738c102579bb4e3132cb24371d40f4c3769cbf5a4e544ddaa971838d4e4",
+    "evidence/android-entrypoints-3c/widget-warm-before.json": "f33781ae63fffaecf5ec51e6a27dda292648f720c13c4338088dff8448e1d5e1",
+    "evidence/android-entrypoints-3c/widget-warm-after.json": "67875a80ad3de111130a010158828a0cd09210c8dee1a09d5c268e002c154b91",
+    "evidence/android-entrypoints-3c/shortcut-warm-popup-before-tap.json": "caf2049f3684e1039194cfbd259876f1f2ba723792667613c75a351f67402fd8",
+    "evidence/android-entrypoints-3c/shortcut-warm-after.json": "77202c598bf8ad7c43f5b3af67b066cc8791e28e420a18225ed1c17044c22b15",
+    "evidence/android-entrypoints-3c/shortcut-warm-yesterday-restored.json": "d975095ca569460051d6386da0816428352666277ed8b39e4054a4a23820cae3",
+    "evidence/android-entrypoints-3c/own-activity-log.txt": "ef3824f1cdb46231cb1b9002d1c539b9930cf727f8990624850496edae7a0568",
+    "evidence/android-entrypoints-3c/shutdown-state.json": "a5cc2719737bfa11b282e2f1f1e07a504f62896fb15ee79100e632aacfdec8c5"
+  }
+}

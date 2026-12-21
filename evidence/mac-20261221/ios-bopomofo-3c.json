@@ -1,0 +1,52 @@
+{
+  "sourceSHA": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "integrationEquivalentAppTreeSHA": "7f84a47cb7c1813a5fea239dca42ba85a17b1ea1",
+  "appGitTree": "abf5de2d6c2d2997335bb34372865f2371e27e41",
+  "scope": "Layered computer native runtime evidence; not physical-phone acceptance; original package source metadata remains 3c.",
+  "artifact": {
+    "configuration": "unsigned arm64 Simulator Release",
+    "version": "1.1.0",
+    "build": "3",
+    "mainJSBundleSHA256": "6ec2df1c13f8f4cc954ceecf269ee6812c21cfb3054873cae41c828725d0e416"
+  },
+  "actualIME": {
+    "installedKeyboard": "Traditional Chinese Bopomofo",
+    "inputMethod": "actual software phonetic keys ㄋ, ㄧ, ˇ",
+    "candidateObserved": "你",
+    "firstSoftwareReturn": "committed 你 into field, did not add note",
+    "secondSoftwareReturn": "field cleared and exactly one note added",
+    "hardwareHID": "axe type su3 and key40 did not reliably enter/commit; excluded from positive result",
+    "clipboardOrJSCompositionUsed": false
+  },
+  "cold": {
+    "noteCount": 2,
+    "ruleCount": 1,
+    "rawSHA256": "60806662ef4224c5a02feb9945a5e0b9d8e6c13d6ad8218e0da36b67bcea895a",
+    "singleNewNote": {
+      "id": 2,
+      "text": "你",
+      "done": false
+    },
+    "previousNotesUnchanged": true,
+    "routinesUnchanged": true,
+    "ordinary927RawBytesUnchanged": true
+  },
+  "finalPreferences": {
+    "aiOffVisuallyObserved": true,
+    "remindersDisabledVisuallyObserved": true,
+    "closeAndCancelButtonClicked": true,
+    "nativePendingCount": "not exposed in current Release UI, no numeric zero claim",
+    "fontAndAppearance": "large text Off; original green/follow system; unchanged"
+  },
+  "notClaimed": [
+    "physical keyboard/device gate",
+    "all IME compositions",
+    "widget add/tap",
+    "AppGroup runtime or signing"
+  ],
+  "proofFilesSHA256": {
+    "evidence/ios-ime/readonly-check.json": "58f3fda4c7d9b83fc33f166df00732edf157f83b5cf7ba60ec519b74c8ee98e0",
+    "evidence/ios-ime/cold-native-check.json": "12fdffb5396ecb72a08ffa4b66dfb98f51c8201832d4b023f6d96892f092522d",
+    "evidence/ios-ime/REPORT.md": "44969628cc9ec8da9928380626793f66ef86d72b1acbc859baa841cff8699c3d"
+  }
+}

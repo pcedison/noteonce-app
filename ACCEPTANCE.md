@@ -82,6 +82,12 @@ PR41新增本機獨立26題條件挑戰先封存labels後執行，rules／synthe
 每次重測附上案例編號、產品提交、環境、測試結果、證據連結與待辦。變更範圍時保留歷史結果，另記不適用原因。未授權的外部連線與交易維持關閉。
 
 
+## 原生入口／實際注音追加：不回填歷史表
+
+精確3c原生包與integration7f完整App tree等值。iOS真正繁體注音軟鍵盤ㄋㄧˇ已觀察第一次Return只完成組字，第二次才新增恰一筆，cold及唯讀副本核對相符；只限軟鍵盤／此次組字，硬體鍵盤／實體雙機Q02仍未驗。iOS真Widget加入／點擊受阻、AppGroup未驗。
+
+Android API35真Launcher已完成Widget Add與暖tap，兩日期草稿保留；static shortcut暖tap同PID但document重建，未儲存草稿全部消失，已存fullraw不變，**R4新P1未通過**。[draft PR42](https://github.com/pcedison/noteonce-app/pull/42)／80922df的host3項、API35 Java編譯及本機ci/verify通過不代替新APK與真Launcher暖／冷回歸。程序冷開、screen-off/wake與controlled midnight未測，不以URL替身補判。[增量與去敏回條](evidence/mac-20261221/ime-and-entrypoints-3c.md)。原26／13／1、G38／18／4及Q歷史列不變。
+
 ## v1.1.0-dev.1 · db80a21 增量證據
 
 [產品 db80a21](https://github.com/pcedison/noteonce-app/commit/db80a21748196bd6a20e012151cd3633b50cd90c) · [Node、容器與匯出](https://github.com/pcedison/noteonce-app/actions/runs/50619488873) · [虛構資料回歸](https://github.com/pcedison/noteonce-app/actions/runs/50619488833)

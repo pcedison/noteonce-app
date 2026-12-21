@@ -1,5 +1,7 @@
 # Mac 接手增量證據
 
+最新分項另見[3c真注音與Android Launcher入口](ime-and-entrypoints-3c.md)：iOS軟Return組字範圍已有證據，硬鍵／手機未驗；Android Widget暖開保留草稿，static shortcut暖開P1、獨立PR42原生修後待測。原失敗與歷史統計保留。
+
 這是工程驗證摘要，沒有原始記事庫、帳號、金鑰或題目／模型回答。GitHub 為正式進度來源；本機產物不能自行改判驗收。
 
 環境：macOS 27.3 arm64、16 GiB RAM、Xcode 27.2、iOS 27.2 runtime、Node 24.24.0、Python 3.12.14、CocoaPods 1.17.0、JDK 17；Android API35 Google APIs arm64 AVD，專用 ADB server 與空資料。這不是舊 CI 的 Xcode 26 環境。
