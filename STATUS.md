@@ -2,7 +2,18 @@
 
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
-## 最新隔離開發進度 · 2026-12-20
+## Mac 接手進度 · 2026-12-21
+
+**電腦端工作持續進行，尚未安排雙機驗收。** [接手追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32)。已全文核對三份交接文件、Issues、相關 PR 與 Actions，遠端整合點仍為固定 `db80a21748196bd6a20e012151cd3633b50cd90c`，沒有倒推或覆蓋既有成果。主線、舊候選、標籤及回滾點保留。
+
+- [#35](https://github.com/pcedison/noteonce-app/pull/35) 修復 Mac 無 `/proc` 造成的測試阻塞，並補齊 fix 分支與 integration PR 的回歸觸發。最新提交 `2361fb4d191d046de7e99c67ddf9edf722b2fbc6` 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50699590641) 與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50699590612) 成功，待隔離整合。行程所有權檢查在正常與兩種 Python 最佳化模式皆通過；只對專屬測試 profile 強制結束並驗重開。
+- [#34](https://github.com/pcedison/noteonce-app/pull/34)／[#33](https://github.com/pcedison/noteonce-app/issues/33) 分開處理本機通知匯入與伺服器註冊的 Keychain 副作用。`0d5a75188d095f3cca4d62fbcf193952e6afb41f` 已通過 22 項測試及 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50698462321)。Android 實際拒絕、允許、排程、取消、背景送達與點擊回日期已有增量證據；本輪以基線原生 APK 加該 JS 修補驗證，不是完整重新建置或離線候選。iOS 拒絕後不排程已驗，授權與送達接續驗證。
+- [#36](https://github.com/pcedison/noteonce-app/pull/36) 以 `d735842f3d608ba2842a2844448384819a38fea8` 保留安全 NSError 完整代碼與 underlying 鏈，重跑原 macos-26 CI。Mac 的 macOS 27.3／Xcode 27.2／iOS 27.2 原生編譯成功，兩次冷開、每輪六題均完成推論，意圖 12/12、主題 8/12，沒有重現舊 CI 的 NSError。**不能據此宣告 #30／#31 已修復或整合。** 主機提示／Guide 變體仍有誤判，未採用產品變更。
+- [#37](https://github.com/pcedison/noteonce-app/pull/37) 修正「下一次預約」「的記事」框架使正確主題仍漏答的本機問題。`f1266ea428e687102e10e181c02273a1906c119c` 的 27 項 work 測試、16 項 app 測試與獨立審查通過，待 CI 及整合後重驗。規則答案與模型主題分開計分。
+
+環境、測試範圍與缺口見 [Mac 增量證據](evidence/mac-20261221/README.md)及[驗收清單](ACCEPTANCE.md)。目前獨立 debug 安裝仍使用 Metro；離線獨立包、同識別升級、完整情境與正式識別／App Group 後台核對尚未完成。未部署、未發布、未啟用外部 AI、推播或付費服務。
+
+## 前次隔離開發進度 · 2026-12-20
 
 **下一步移到 Mac 做原生診斷，暫緩手機驗收。** [v1.1.0-dev.1](https://github.com/pcedison/noteonce-app/tree/v1.1.0-dev.1) 為固定開發版。[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50620456195) 和[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50620456261) 通過。
 

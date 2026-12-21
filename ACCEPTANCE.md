@@ -74,6 +74,20 @@
 
 原始 26／13／1 屬舊候選，以上測試範圍重疊，不加總、不以此改判整組。
 
+## Mac 接手 · 2026-12-21 增量
+
+[追蹤 #32](https://github.com/pcedison/noteonce-app/issues/32) · [環境與證據範圍](evidence/mac-20261221/README.md)。固定起點 db80a21，以下不改判歷史 26／13／1，不代表雙機驗收通過。
+
+| 案例 | 本輪可核對結果 | 仍未完成 |
+|---|---|---|
+| Q03、Q09、Q14–15、Q18–22 | 14 組桌面腳本全執行；原 13 組通過，Mac `/proc` 故障修復後實際隔離 Chromium 強制結束／重開及 12 項復原檢查通過。#35 最新 CI／回歸成功 | 原生檔案選擇、同識別雙版本升級、離線獨立包 |
+| Q23–30、Q39 | iOS 原生兩輪共 12 次生成成功、意圖 12/12、主題 8/12；原生 WebView 的虛構金額、私人排除、原文回查、AI 預設關閉／允許／撤銷與冷開保留通過。Android 兩次冷開與模組存在通過，Nano notReady 時規則保留，撤銷冷開保留 | #30/#31 舊 CI NSError 根因、原生主題誤判、實機模型；Android 模型推論未驗 |
+| Q16、Q17、Q31、Q38 | #34 本機 API graph 與伺服器註冊分離。Android OS 拒絕／允許／取消、實際背景送達與點擊回日期已有分層證據；iOS OS 拒絕後無排程 | iOS 授權／送達接續驗、完整 UI 提醒端到端、精準時間、鎖屏實機、冷啟點擊及小工具 |
+| Q02、Q34、Q35 | 5 尺寸流程、app 141 檢查、26 次自動可達性檢查通過 | 仍找不到 G01–G60 逐項原始定義；真實注音、OS 大字、VoiceOver／TalkBack 未驗 |
+| Q36、Q37、Q40 | iOS unsigned simulator build 與 Android arm64 API35 debug APK build 成功；Android APK minSdk26、target36、compile37，DEX 含 NoteQuery | 完整最新 SHA 重新建置／離線／升級、正式識別及 App Group 核對、簽署與真人回訪 |
+
+Android 通知驗證採 db80a21 原生 APK 加 0d5a751 JS，診斷 bridge 投遞／點擊與 UI 權限／排程分列，不當作完整同 SHA 候選。所有測試只用專用空模擬器及虛構資料；私人內容未進 OS 通知 payload。雙機驗收繼續暫緩，待所有可電腦完成項目及候選一致性核對完成。
+
 
 ## v1.1.0-dev.1 · db80a21 增量證據
 
