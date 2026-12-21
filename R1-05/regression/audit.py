@@ -43,6 +43,17 @@ def q05():
  assert e('current.getDate()')==16
 def q06():
  init();nextpanel('#calendar104');cap('month');assert '16 筆' in p.inner_text('#mLabel') and e('peek(current).length')==4
+ before=state()
+ assert p.locator('.m-wrow span').all_text_contents()==list('一二三四五六日')
+ assert p.locator('#mGrid .blank').count()==1
+ assert p.locator('#mGrid [data-d="17"] .m-count').inner_text()=='4'
+ nextpanel('#mLabel')
+ assert p.locator('[data-month-choice]').count()==12
+ assert '16 筆' in p.inner_text('[data-month-choice="12"]')
+ cap('twelve-months')
+ tap('#yearNext');assert '2027' in p.inner_text('#yearCaption')
+ tap('#yearPrev');nextpanel('[data-month-choice="12"]')
+ assert state()==before and e('inMonth&&mM===11')
  tap('#mPrev');tap('#mGrid [data-d="1"]');assert e('dkey(current)')=='2026-11-01'
  p.wait_for_timeout(430);nextpanel('#calendar104');nextpanel('#mYearBtn');nextpanel('[data-y="2028"]')
  for _ in range(9):tap('#mPrev')
@@ -50,7 +61,11 @@ def q06():
  p.wait_for_timeout(420);nextpanel('#calendar104');nextpanel('#mYearBtn');nextpanel('[data-y="2027"]');tap('#mPrev');tap('#mGrid [data-d="1"]');assert e('dkey(current)')=='2027-01-01'
  p.wait_for_timeout(420);tap('#backToday');assert e('dkey(current)')=='2026-12-17'
 def q07():
- init();base=state();nextpanel('#more104');nextpanel('#browse');nextpanel('#zNextBtn');cap('preview');nextpanel('#zPrevBtn');nextpanel('#zMonth');nextpanel('#mBack')
+ init();add('第五筆');add('第六筆')
+ base=state();nextpanel('#more104');nextpanel('#browse')
+ assert p.locator('[data-off="0"] .dc-item').count()==4
+ assert '還有 2 則' in p.inner_text('[data-off="0"]')
+ nextpanel('#zNextBtn');cap('preview');nextpanel('#zPrevBtn');nextpanel('#zMonth');nextpanel('#mBack')
  assert e('inZoom') and state()==base
  e('exitZoom(zCurrent)');assert state()==base
 def q08():

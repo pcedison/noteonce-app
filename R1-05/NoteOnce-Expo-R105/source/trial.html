@@ -403,6 +403,13 @@ body[data-theme=light][data-note-theme=green]{--text-2:#495e46;--accent:#21633a}
 body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#125849}
 body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#13594c}
 body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
+#mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
+.m-count{font-size:12px;height:1.15em;line-height:1.15;color:var(--accent);font-weight:700}
+.m-count.complete{color:var(--text-2);font-weight:400}
+.year-nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.year-nav .xbtn{min-height:44px;text-align:center;width:auto}
+#yearMonths small{display:block;font-size:13px;margin-top:3px}
+.sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #89998d;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="paper">
@@ -510,10 +517,10 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
       </div>
       <div class="m-nav">
         <button class="rnd" id="mPrev" aria-label="上個月"><svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 1.5L1.5 6l5 4.5"/></svg></button>
-        <b id="mLabel">7月</b>
+        <button id="mLabel" aria-haspopup="dialog">7月</button>
         <button class="rnd" id="mNext" aria-label="下個月"><svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 4.5-5 4.5"/></svg></button>
       </div>
-      <div class="wrow m-wrow"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="wrow m-wrow"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div class="m-grid" id="mGrid"></div>
       <div class="m-foot">
         <button class="pill-sec" id="mBack">返回</button>
@@ -2362,14 +2369,14 @@ function dcardHTML(d, off) {
   const total = arr.length + ghosts.length;
   if (total) {
     inner += '<div class="dc-count">' + total + ' 則記事</div><div class="dc-list">';
-    arr.slice(0, 6).forEach(n => {
+    arr.slice(0, 4).forEach(n => {
       inner += '<div class="dc-item' + (n.done ? ' done' : '') + '"><span class="dot"></span><i>' + esc(n.text) + '</i></div>';
     });
-    ghosts.slice(0, Math.max(0, 6 - arr.length)).forEach(r => {
+    ghosts.slice(0, Math.max(0, 4 - arr.length)).forEach(r => {
       inner += '<div class="dc-item" style="opacity:.55"><span class="dot" style="border-style:dashed"></span><i>' + esc(r.text) + '</i></div>';
     });
     inner += '</div>';
-    if (total > 6) inner += '<div class="dc-more">還有 ' + (total - 6) + ' 則…</div>';
+    if (total > 4) inner += '<div class="dc-more">還有 ' + (total - 4) + ' 則…</div>';
   } else {
     inner += '<div class="dc-empty">沒有記事</div>';
   }
@@ -2481,7 +2488,7 @@ function renderMonth() {
   $('#mYearText').textContent = mY + '年';
   $('#mLabel').textContent=(mM+1)+'月 · '+Object.entries(store).filter(([k])=>k.startsWith(dkey(new Date(mY,mM,1)).slice(0,7))).reduce((a,[k,v])=>a+v.length,0)+' 筆';
   const days = new Date(mY, mM + 1, 0).getDate();
-  const lead = new Date(mY, mM, 1).getDay();
+  const lead = (new Date(mY, mM, 1).getDay()+6)%7;
   let html = '';
   for (let i = 0; i < lead; i++) html += '<span class="m-cell blank"></span>';
   for (let d = 1; d <= days; d++) {
@@ -2490,15 +2497,14 @@ function renderMonth() {
     const ghosts = ghostRoutines(dt).length;
     const undone = arr.filter(n => !n.done).length + ghosts;
     const total = arr.length + ghosts;
-    let dots = '';
-    for (let j = 0; j < Math.min(3, total); j++) dots += '<i class="' + (j < Math.min(3, undone) ? '' : 'dim') + '"></i>';
+    const count = total ? (total>999?'999+':total) : '';
     const cls = 'm-cell' + (sameDay(dt, today) ? ' today' : '') + (!sameDay(dt, today) && sameDay(dt, current) ? ' cur' : '');
-    html += '<button class="' + cls + '" data-d="' + d + '">' + d + '<span class="m-dots">' + dots + '</span></button>';
+    html += '<button class="' + cls + '" data-d="' + d + '">' + d + '<span aria-hidden="true" class="m-count'+(undone?'':' complete')+'">' + count + '</span></button>';
   }
   $('#mGrid').innerHTML = html;
   for(const b of $('#mGrid').querySelectorAll('[data-d]')){
    const dt=new Date(mY,mM,+b.dataset.d);
-   b.ariaLabel=b.dataset.d+' 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆';
+   b.querySelector('.m-count').insertAdjacentHTML('beforebegin','<span class="sr-month"> 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆</span>');
    b.setAttribute('aria-pressed',String(sameDay(current,dt)));
   }
 }
@@ -3384,6 +3390,35 @@ sheet.addEventListener('keydown',e=>{
  if(els.length&&(e.shiftKey&&(e.target===els[0]||e.target===sheet)||!e.shiftKey&&e.target===els.at(-1))){e.preventDefault();(e.shiftKey?els.at(-1):els[0]).focus()}
 });
 for(const [id,label] of Object.entries({prevWeek:'上一週',nextWeek:'下一週',more104:'更多操作',prefs104:'設定',find104:'搜尋',addBtn:'送出記事',noteInput:'輸入記事'}))document.getElementById(id)?.setAttribute('aria-label',label);
+
+// Months count stored rows only. Previewing a year must never materialize routines.
+listen('mLabel',()=>{
+ if(!inMonth||submitting||restoreBusy)return;
+ let year=mY;
+ panel('選擇月份','<div class="year-nav">'+btn('yearPrev','上一年')+'<strong id="yearCaption" aria-live="polite"></strong>'+btn('yearNext','下一年')+'</div><div class="ygrid" id="yearMonths"></div>');
+ function draw(){
+  const counts=Array(12).fill(0);
+  for(const [key,rows] of Object.entries(store)){
+   if(key.startsWith(year+'-'))counts[Number(key.slice(5,7))-1]+=rows.length;
+  }
+  $('#yearCaption').textContent=year+' 年';
+  $('#yearPrev').disabled=year<=1000;
+  $('#yearNext').disabled=year>=9999;
+  $('#yearMonths').innerHTML=counts.map((n,i)=>{
+   const selected=year===mY&&i===mM;
+   return '<button class="ycell'+(selected?' sel':'')+'" aria-pressed="'+selected+'" data-month-choice="'+(i+1)+'">'+(i+1)+'月<small>'+n+' 筆</small></button>';
+  }).join('');
+ }
+ listen('yearPrev',()=>{year--;draw()});
+ listen('yearNext',()=>{year++;draw()});
+ listen('yearMonths',e=>{
+  const cell=e.target.closest('[data-month-choice]');
+  if(!cell)return;
+  mY=year;mM=Number(cell.dataset.monthChoice)-1;
+  renderMonth();closeSheet();
+ });
+ draw();
+});
 
 </script>
 </body>
