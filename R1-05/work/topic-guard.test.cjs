@@ -1,0 +1,178 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),test=require('node:test')
+const guardPath=__dirname+'/topic-guard.js'
+const guard=fs.existsSync(guardPath)?fs.readFileSync(guardPath,'utf8'):''
+const facts=fs.readFileSync(__dirname+'/facts.js','utf8')
+const api=new Function(`
+const pad=v=>String(v).padStart(2,'0'),dkey=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),diffDaysKey=(a,b)=>(Date.parse(a)-Date.parse(b))/86400000
+const isValidKey=s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))
+${guard}\n${facts}
+return {assess:typeof assessQuery==='function'?assessQuery:null,confirm:typeof confirmQuery==='function'?confirmQuery:null,answer:typeof answerQuerySpec==='function'?answerQuerySpec:null,legacy:localAnswer}`)()
+const raw=(intent,topic)=>JSON.stringify({intent,topic})
+const day='2026-01-12',now=new Date(day+'T09:00:00')
+const buy=(id,text,at,amount,extra={})=>[day,{id,text,detail:{key:String(id),fact:{kind:'buy',at,...(amount===undefined?{}:{amount})},...extra}}]
+const visit=(id,text,at)=>[day,{id,text,detail:{key:String(id),fact:{kind:'visit',at}}}]
+
+// Golden labels are declared before implementation. No note names are inputs to the assessor.
+const golden=[
+ ['upper-period','上個月買燕麥奶一共花了多少錢？',raw('buy','燕麥奶'),'direct','燕麥奶','buy'],
+ ['full-qualifier','今天買無糖燕麥奶花多少？',raw('buy','無糖燕麥奶'),'direct','無糖燕麥奶','buy'],
+ ['lost-qualifier','今天買無糖燕麥奶花多少？',raw('buy','燕麥奶'),'confirm',null,'buy'],
+ ['appointment-frame','下一次牙醫預約是幾點？',raw('visit','牙醫預約'),'confirm',null,'visit'],
+ ['appointment-correct-raw-still-ambiguous','下一次牙醫預約是幾點？',raw('visit','牙醫'),'confirm',null,'visit'],
+ ['proper-next','下一次手帳預約是幾點？',raw('visit','下一次手帳'),'confirm',null,'visit'],
+ ['quoted-next','「下一次手帳」預約是幾點？',raw('visit','下一次手帳'),'direct','下一次手帳','visit'],
+ ['notebook','幫我查記事本',raw('text','記事本'),'direct','記事本','text'],
+ ['literal-appointment-name','幫我查ABC預約',raw('text','ABC預約'),'direct','ABC預約','text'],
+ ['quoted-registration-name','幫我查「ABC掛號」',raw('text','ABC掛號'),'direct','ABC掛號','text'],
+ ['true-book-title','幫我查雨傘的記事',raw('text','雨傘的記事'),'confirm',null,'text'],
+ ['ordinary-notes-frame','幫我查雨傘的記事',raw('text','雨傘'),'confirm',null,'text'],
+ ['quoted-book-title','幫我查「雨傘的記事」',raw('text','雨傘的記事'),'direct','雨傘的記事','text'],
+ ['multi-and','奶粉和咖啡花多少',raw('buy','奶粉'),'blocked'],
+ ['multi-list','奶粉、咖啡一共多少錢',raw('buy','奶粉'),'blocked'],
+ ['wagyu','近30天買和牛花多少',raw('buy','和牛'),'direct','和牛','buy'],
+ ['quoted-and-name','買「奶粉和咖啡」花多少',raw('buy','奶粉和咖啡'),'direct','奶粉和咖啡','buy'],
+ ['negative','今天沒有買燕麥奶',raw('buy','燕麥奶'),'blocked'],
+ ['exclude','今年買奶粉但不含運費',raw('buy','奶粉'),'blocked'],
+ ['unsupported-year','明年下一次牙醫預約是幾點',raw('visit','牙醫'),'blocked'],
+ ['mixed-date','上月本月雨傘的記事',raw('text','雨傘'),'blocked'],
+ ['cash-filter','這個月用現金買咖啡花多少',raw('buy','咖啡'),'blocked'],
+ ['shipping-filter','今天買ABC含運費花多少',raw('buy','ABC'),'blocked'],
+ ['unpaid-filter','只算未付款的ABC花多少',raw('buy','ABC'),'blocked'],
+ ['quantity-ambiguous','ABC買多少',raw('buy','ABC'),'blocked'],
+ ['quantity-unit','每次買ABC幾包',raw('buy','ABC'),'blocked'],
+ ['past-visit','上次牙醫預約是幾點',raw('visit','牙醫'),'blocked'],
+ ['outside-intent-conflict','買ABC花多少',raw('visit','ABC'),'blocked'],
+]
+
+test('guard and verified kernel exist independently of legacy parser',()=>{
+ assert.equal(typeof api.assess,'function');assert.equal(typeof api.confirm,'function');assert.equal(typeof api.answer,'function')
+})
+test('golden route labels and complete direct specs',()=>{
+ for(const [id,q,p,mode,topic,intent] of golden){
+  const r=api.assess(q,p)
+  assert.equal(r.mode,mode,id)
+  if(mode==='direct'){
+   assert.equal(r.source,'model',id);assert.equal(r.spec.topic,topic,id);assert.equal(r.spec.intent,intent,id)
+   assert.equal(q.slice(r.spec.span.start,r.spec.span.end),topic,id)
+  }else assert.equal(r.spec,undefined,id)
+ }
+})
+test('confirmation preserves both full proper names and shorter frame interpretation',()=>{
+ for(const topic of ['雨傘','雨傘的記事']){
+  const q='幫我查雨傘的記事',p=raw('text','雨傘的記事'),r=api.confirm(q,p,topic)
+  assert.equal(r.mode,'direct');assert.equal(r.spec.source,'confirmed');assert.equal(r.spec.topic,topic)
+  assert.equal(r.rawAssessment.topic,'雨傘的記事')
+ }
+ const next=api.confirm('下一次手帳預約是幾點？',raw('visit','下一次手帳'),'下一次手帳')
+ assert.equal(next.mode,'direct');assert.equal(next.spec.topic,'下一次手帳');assert.equal(next.spec.intent,'visit')
+})
+test('confirmation can restore a missing literal qualifier but cannot invent a new topic',()=>{
+ const q='今天買無糖燕麥奶花多少？',p=raw('buy','燕麥奶')
+ const r=api.confirm(q,p,'無糖燕麥奶');assert.equal(r.mode,'direct');assert.equal(r.spec.topic,'無糖燕麥奶')
+ assert.equal(api.confirm(q,p,'燕麥奶').mode,'blocked')
+ assert.equal(api.confirm(q,p,'低脂無糖燕麥奶').mode,'blocked')
+ for(const [id,question,plan,mode] of golden.filter(x=>x[3]==='blocked'))assert.equal(api.confirm(question,plan,'ABC').mode,'blocked',id)
+})
+test('raw closed schema, literal case, and model failure remain separate from safe rules',()=>{
+ const q='買ABC花多少'
+ for(const p of [raw('buy','abc'),'{',JSON.stringify({intent:'buy',topic:'ABC',confidence:1}),JSON.stringify({intent:'delete',topic:'ABC'}),raw('buy','不存在')]){
+  const r=api.assess(q,p)
+  assert.equal(r.rawAssessment.status,'invalid');assert.equal(r.mode,'direct');assert.equal(r.source,'rules');assert.equal(r.spec.source,'rules')
+ }
+ const r=api.assess(q,null);assert.equal(r.rawAssessment.status,'absent');assert.equal(r.source,'rules')
+ assert.equal(api.assess('幫我查雨傘的記事',null).mode,'confirm')
+})
+test('quotes preserve interior and do not waive original date, negative or compound gates',()=>{
+ for(const q of ['買「去年底」花多少','買「不要牌」花多少','買「奶粉、咖啡」花多少','上月本月買「ABC」花多少','買「ABC」和「DEF」花多少','買「ABC花多少'])assert.equal(api.assess(q).mode,'blocked',q)
+ const q='幫我查「ＡＢＣ預約」',r=api.assess(q,raw('text','ＡＢＣ預約'))
+ assert.equal(r.mode,'direct');assert.equal(r.spec.topic,'ＡＢＣ預約');assert.equal(q.slice(r.spec.span.start,r.spec.span.end),'ＡＢＣ預約')
+ assert.equal(api.assess('幫我查「現金牛」',raw('text','現金牛')).mode,'direct')
+})
+test('rules route obeys all unsafe gates with no model',()=>{
+ for(const [id,q,,mode] of golden.filter(x=>x[3]==='blocked'&&x[0]!=='outside-intent-conflict'))assert.equal(api.assess(q,null).mode,'blocked',id)
+ for(const limit of [-1,1,60,Infinity,'30'])assert.equal(api.assess('買ABC花多少',null,limit).mode,'blocked')
+})
+test('unrepresented quantities, extra conjunctions and comparisons never become topic-only confirmation',()=>{
+ for(const q of ['買30罐奶粉花多少','買兩罐奶粉花多少','奶粉還有咖啡花多少','奶粉跟咖啡花多少','奶粉並且咖啡花多少','買奶粉單筆超過300元花多少','奶粉比起咖啡花多少']){
+  for(const p of [null,raw('buy','奶粉')]){
+   assert.equal(api.assess(q,p).mode,'blocked',q)
+   assert.equal(api.confirm(q,p,'奶粉').mode,'blocked',q)
+  }
+ }
+ assert.equal(api.assess('買「30罐奶粉」花多少',raw('buy','30罐奶粉')).mode,'direct')
+})
+test('unsupported future dates in notes questions cannot be accepted as a topic frame',()=>{
+ for(const q of ['幫我查明天的記事','幫我查週末的記事','幫我查下星期的記事','幫我查每天的記事']){
+  assert.equal(api.assess(q,null).mode,'blocked',q)
+  assert.equal(api.confirm(q,raw('text','記事'),'記事').mode,'blocked',q)
+ }
+ assert.equal(api.assess('幫我查「明天」',raw('text','明天')).mode,'direct')
+})
+test('verified kernel fixes all three current false broadening counterexamples',()=>{
+ const rows=[visit(1,'下一次手帳','2026-01-14T06:00:00.000Z'),visit(2,'手帳','2026-01-13T06:00:00.000Z'),[day,{id:3,text:'雨傘的記事'}],[day,{id:4,text:'雨傘'}],visit(5,'ABC預約','2026-01-14T06:00:00.000Z'),visit(6,'ABC掛號','2026-01-13T06:00:00.000Z')]
+ for(const [q,p,topic,ids] of [
+  ['下一次手帳預約是幾點？',raw('visit','下一次手帳'),'下一次手帳',[1]],
+  ['幫我查雨傘的記事',raw('text','雨傘的記事'),'雨傘的記事',[3]],
+  ['幫我查ABC預約的記事',raw('text','ABC預約'),'ABC預約',[5]],
+ ]){
+  const result=api.confirm(q,p,topic);assert.equal(result.mode,'direct')
+  const ans=api.answer(result.spec,rows,now)
+  assert.deepEqual(ans.valid.map(x=>x[1].id),ids,q);assert.equal(ans.answerComputed,true);assert.equal(ans.source,'confirmed')
+  assert.notDeepEqual(api.legacy(q,rows,now,0,p).valid.map(x=>x[1].id),ids,'baseline bug remains reproducible')
+ }
+})
+test('kernel independently applies transaction dates, privacy, duplicate keys and missing amounts',()=>{
+ const rows=[buy(1,'無糖燕麥奶','2025-12-11',300),buy(1,'無糖燕麥奶','2025-12-11',300),buy(2,'無糖燕麥奶','2025-12-12',undefined),buy(3,'無糖燕麥奶','2025-12-13',900,{priv:true}),buy(4,'燕麥奶','2025-12-14',700),buy(5,'無糖燕麥奶','2026-01-03',400),['2025-12-15',{id:6,text:'明天買無糖燕麥奶'}]]
+ const before=JSON.stringify(rows),r=api.assess('上個月買無糖燕麥奶花多少',raw('buy','無糖燕麥奶'))
+ const ans=api.answer(r.spec,rows,now)
+ assert.equal(ans.amount,300);assert.equal(ans.missing,1);assert.deepEqual(ans.valid.map(x=>x[1].id),[2,1]);assert.equal(ans.other.length,1)
+ assert.equal(JSON.stringify(rows),before)
+})
+test('selected range cannot be enlarged by question and boundaries include today',()=>{
+ const rows=['2025-10-20','2025-12-13','2025-12-14','2026-01-12'].map((d,i)=>buy(i,'和牛',d,10))
+ const r=api.assess('近90天買和牛花多少',null,30)
+ assert.equal(r.spec.limit,30);assert.equal(api.answer(r.spec,rows,now).amount,20)
+ for(const q of ['2025年買和牛花多少','近30天上月買和牛花多少','最近兩週買和牛花多少'])assert.equal(api.assess(q).mode,'blocked')
+})
+test('issued immutable specs prevent forged or mutated accounting authority',()=>{
+ const r=api.assess('買ABC花多少',raw('buy','ABC'))
+ assert.ok(Object.isFrozen(r.spec));assert.ok(Object.isFrozen(r.spec.span))
+ for(const s of [null,{},JSON.parse(JSON.stringify(r.spec)),{...r.spec,topic:'DEF'}]){
+  const a=api.answer(s,[buy(1,'DEF',day,999)],now)
+  assert.equal(a.answerComputed,false);assert.equal(a.valid.length,0);assert.equal(a.amount,0)
+ }
+})
+test('kernel re-reads current data and distinguishes no rows, private rows and missing amount',()=>{
+ const spec=api.assess('買ABC花多少',null).spec,rows=[buy(1,'ABC',day,50)]
+ assert.equal(api.answer(spec,rows,now).amount,50)
+ rows[0][1].detail.fact.amount=75;assert.equal(api.answer(spec,rows,now).amount,75)
+ rows[0][1].detail.priv=true;assert.equal(api.answer(spec,rows,now).valid.length,0)
+ delete rows[0][1].detail.priv;delete rows[0][1].detail.fact.amount
+ const ans=api.answer(spec,rows,now);assert.equal(ans.missing,1);assert.match(ans.label,/無可加總金額/);assert.equal(ans.answerComputed,true)
+})
+test('pending literal is rules-only and keeps current read/privacy boundaries',()=>{
+ const items=[[day,{id:1,text:'查看進度'}],[day,{id:2,text:'已做',done:true}],[day,{id:3,text:'私人',detail:{priv:true}}],['2026-01-10',{id:4,text:'之前'}]]
+ const r=api.assess('今天還有哪些事沒做完？',raw('buy','今天'))
+ assert.equal(r.mode,'direct');assert.equal(r.spec.intent,'pending');assert.equal(r.source,'rules')
+ const ans=api.answer(r.spec,items,now);assert.equal(ans.pending,true);assert.deepEqual(ans.valid.map(x=>x[1].id),[1])
+ items[0][1].done=true;assert.equal(api.answer(r.spec,items,now).valid.length,0)
+})
+
+// Held-out D matrix: deliberately different subjects, not a claim of model accuracy.
+const heldout=[
+ ['direct','今年買黑豆漿總共花多少',raw('buy','黑豆漿'),'黑豆漿'],
+ ['confirm','本月買低咖啡因紅茶花多少',raw('buy','紅茶')],
+ ['confirm','幫我查小島的記事',raw('text','小島的記事')],
+ ['direct','幫我查「小島的記事」',raw('text','小島的記事'),'小島的記事'],
+ ['direct','「明亮掛號」預約是幾點',raw('visit','明亮掛號'),'明亮掛號'],
+ ['blocked','上月買黑豆漿只計刷卡花多少',raw('buy','黑豆漿')],
+ ['blocked','近90天和今年買黑豆漿花多少',raw('buy','黑豆漿')],
+ ['blocked','沒有買黑豆漿嗎',raw('buy','黑豆漿')],
+ ['blocked','黑豆漿與豆花一共花多少',raw('buy','黑豆漿')],
+ ['blocked','買黑豆漿平均每罐多少',raw('buy','黑豆漿')],
+]
+test('held-out route matrix distinguishes eligible confirmation from intentional blocking',()=>{
+ const matrix={direct:0,confirm:0,blocked:0}
+ for(const [mode,q,p,topic] of heldout){const r=api.assess(q,p);assert.equal(r.mode,mode,q);matrix[r.mode]++;if(topic)assert.equal(r.spec.topic,topic)}
+ assert.deepEqual(matrix,{direct:3,confirm:2,blocked:5})
+})
