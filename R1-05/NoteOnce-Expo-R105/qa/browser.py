@@ -54,6 +54,15 @@ with sync_playwright() as pl:
   try:
    p.goto(origin);waitReady()
    check(count()==2 and e("LS_KEY==='noteonce.r110.expo.device.20261220'"),'new isolated profile')
+   p.fill('#noteInput','未送出的草稿')
+   for flag in ['composing','sheetOpen','restoreBusy','submitting','inMonth','inZoom']:
+    e(f"{flag}=true;window.r105Route('2026-12-10',41);{flag}=false")
+    check(e("test.events.at(-1).result==='blocked'&&dkey(current)==='2026-12-17'&&input.value==='未送出的草稿'"),'route blocked '+flag)
+   e("r105Route('2026-12-10',42)")
+   check(e("test.events.at(-1).token===42&&test.events.at(-1).result==='opened'&&dkey(current)==='2026-12-10'"),'route confirmed')
+   e("r105Route('2026-12-17',43)")
+   check(e("input.value==='未送出的草稿'"),'route preserves draft')
+   p.fill('#noteInput','')
    tap('tryBackup');tap('exampleBtn');screenshot('preview')
    check(e('pendingImport.count===3&&pendingImport.data.routines.length===1'),'fixture preview 3 notes, 1 rule')
    tap('importGo');restored();first=raw()

@@ -16,11 +16,12 @@ test('frozen W1 source, separate namespace, no PWA registration',()=>{
  for(const text of ['noteonce.v1','noteonce.r101','noteonce.r102','serviceWorker.register','noteonce.r105.sandbox.20261219','noteonce.r105.expo.device.20261219','noteonce.r110.sandbox.20261220'])a.ok(!bundle.html.includes(text));
 });
 for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker, reload protection and comparison',async()=>{
+ let visit,last,cleared=0;
  let mounts=0,root,changeState;
  const alerts=[],sent=[],questions=[];let model=null;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
-  './src/local-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null},'./src/alerts':require('../src/alerts'),
+  './src/local-notifications':{addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
    Keyboard:{dismiss(){}},Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
@@ -39,6 +40,29 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().source.baseUrl,origin);a.equal(web().source.html,bundle.html);
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
+  const reminder=when=>({notification:{request:{identifier:'noteonce-r110-one-1',content:{data:{day:'2026-12-10',when}}}}});
+  const first=last=reminder(1);
+  await act(async()=>visit(first));
+  a.equal(cleared,0,'do not consume before navigation acknowledgement');
+  const injected=sent.length;
+  await act(async()=>visit(first));
+  a.equal(sent.length,injected);
+  await post({event:'dayRoute',token:999,result:'opened'});
+  await post({event:'dayRoute',token:1,result:'blocked'});
+  a.equal(cleared,0);
+  await press('前往提醒');
+  const second=last=reminder(2);
+  await act(async()=>visit(second));
+  await post({event:'dayRoute',token:1,result:'opened'});
+  a.equal(cleared,0,'late reply cannot clear a newer reminder');
+  await post({event:'dayRoute',token:2,result:'opened'});
+  a.equal(cleared,0,'new OS response must survive previous acknowledgement');
+  await post({event:'dayRoute',token:3,result:'blocked'});
+  await press('取消前往');
+  a.equal(cleared,1);
+  await act(async()=>visit(last=reminder(3)));
+  await post({event:'dayRoute',token:4,result:'opened'});
+  a.equal(cleared,2);
   await post({event:'queryStatus',serial:1})
   a.ok(sent.at(-1).includes('noteOnceCapability?.(1,"missing")'))
   const supported=os==='ios'?'apple':'nano'
