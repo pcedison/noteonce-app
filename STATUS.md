@@ -1,6 +1,14 @@
 # NoteOnce 工程進度
 
+> 2026-12-22 以 [RC1 決議](RC1.md) 及 [分層紀錄](RC1.csv) 為準。未達標進階模型與系統入口、外部授權及 G45、同步與交易已准延後。安全回歸保留。#39 仍阻擋。尚未凍結。
+
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
+
+## 2026-12-22 首發收斂
+
+先讀 [首發計畫](RELEASE-PLAN.md)、[驗收清單](RELEASE-CHECKLIST.md)、[阻擋項](RELEASE-BLOCKERS.md) 與 [雙機流程](DEVICE-ACCEPTANCE.md)。#52 已整合原始規格，#53 已合入 `integration/next` 的 `bd5d290599695a35c289953543f71b1f6d8793dc`。先前 ZIP 缺失及 58fc9e2 原句失敗保留為歷史。合併後 CI 和回歸成功，native 跳過。最新[電腦檢查](evidence/release-bd5d290.json)不替代原生驗收。
+
+未凍結 RC1，先保護新庫與快速終止資料，再驗遷移及離線升級。外接工作區只完成小型試驗。保留主線、候選與回滾點，未授權部署、收費、正式同步或對外送出記事。
 
 ## 2026-12-22 原始交接包核對完成
 
