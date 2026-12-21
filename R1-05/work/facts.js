@@ -70,7 +70,8 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  const plan=validatePlan(question,raw)
  const intent=/預約|掛號/.test(q)?'visit':/提醒|何時響|送達/.test(q)?'remind':/買|購|補|多少錢|花了|金額|總計|支出|消費|開銷/.test(q)?'buy':null
  const type=pending?'pending':intent||plan?.intent||(/牙科/.test(q)?'visit':/包裹/.test(q)?'remind':/多少|花/.test(q)?'buy':'text')
- const literal=q.replace(when,'').replace(/^(請問)?下一次(?=.*(?:預約|掛號))/,'$1下次').replace(/的記事$/,'').replace(/我最後一次|最後一次|第幾次|多少次|幾次|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|一共|多少錢|多少|提醒|送達|購買|預約|掛號|買過|買了|花了|花費|金額|總計|支出|開銷|消費|請問|幫我查|幫我找|被|我|去|拿|是|的|補|買|錢|時間|紀錄|記錄|嗎|在/g,'').replace(/花$/,'')
+ const subject=type==='text'?q.replace(/寫了什麼$/,''):q
+ const literal=subject.replace(when,'').replace(/^(請問)?下一次(?=.*(?:預約|掛號))/,'$1下次').replace(/的記事$/,'').replace(/我最後一次|最後一次|第幾次|多少次|幾次|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|一共|多少錢|多少|提醒|送達|購買|預約|掛號|買過|買了|花了|花費|金額|總計|支出|開銷|消費|請問|幫我查|幫我找|被|我|去|拿|是|的|補|買|錢|時間|紀錄|記錄|嗎|在/g,'').replace(/花$/,'')
  // Never drop a product qualifier (e.g. 無糖) to fit a shorter model topic.
  const remainder=plan?literal.replace(plan.topic,'').replace(/帳單|哪一日|付清|支付|付款|結帳|怎麼|寫了什麼|寫了|什麼|有關|相關|查一下|一下|幫忙|找出|關於|查詢|查|有|在|何日|哪裡|記了|付了|付|了/g,''):literal
  const topic=plan&&(!intent||plan.intent===intent)&&!remainder?plan.topic:literal
