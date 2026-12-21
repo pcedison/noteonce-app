@@ -1,6 +1,6 @@
 import {requireOptionalNativeModule} from 'expo-modules-core';
 import {queryPort,readCapability} from './src/query';
-import * as Notifications from 'expo-notifications';
+import * as Notifications from './src/local-notifications';
 import {Platform,BackHandler,Linking} from 'react-native';
 import {scheduler,route} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
