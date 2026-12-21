@@ -11,6 +11,10 @@ public final class NoteQueryModule: Module {
       #if canImport(FoundationModels)
       if #available(iOS 26.0, *) {
         let model = SystemLanguageModel.default
+        #if DEBUG && targetEnvironment(simulator)
+        QueryAvailabilityDiagnostics.log(model.availability,
+          supportsZhHantTW: model.supportsLocale(Locale(identifier: "zh-Hant-TW")))
+        #endif
         guard model.isAvailable else { return "notReady" }
         return model.supportsLocale(Locale(identifier: "zh-Hant-TW")) ? "apple" : "language"
       }

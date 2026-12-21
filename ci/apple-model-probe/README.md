@@ -32,3 +32,7 @@ bash R1-05/NoteOnce-Expo-R105/modules/query/ios/tests/run.sh
 ```
 
 原生 app 只在 `DEBUG && targetEnvironment(simulator)` 失敗時寫安全診斷，訊息前綴 `NoteQueryDiagnostic`，subsystem `invalid.noteonce.lab.r110`、category `FoundationModels`。可由指定測試模擬器的 `log stream` 收集；Release 沒有診斷 helper 或 log。原有 `SIMERROR` 回傳協定保留，不能用它還原原始 domain 或完整 code。
+
+同一個 Debug 模擬器的 `status()` 現在另寫 `event=availability` 診斷，使用固定 enum 值 `available`、`deviceNotEligible`、`appleIntelligenceNotEnabled`、`modelNotReady` 或 `unknown`，以及 `supportsZhHantTW` 布林、`osVersion` 三個數字。`sdkVersion` 只接受 App 的 `DTSDKName` 中 `iphonesimulator` 後的 1–3 段 ASCII 數字；格式不符時為 `[0,0,0]` 且 `sdkKnown=false`，不印原 metadata。這能分辨原本一律回傳 `notReady` 的不同原因，對外 status、推論 prompt、兩次冷開與題目閘門均未改，也沒有加入 polling 或變更系統設定。
+
+上述測試命令也驗證四種公開 availability enum、未知值的封閉輸出、locale 布林、SDK metadata 過濾；以選定的 iOS Simulator SDK、部署版本 iOS26 typecheck 真正 logger，並確認非 Debug 編譯完全排除診斷型別。不會建立 App、啟動 simulator 或存取模型。Apple 的 [availability](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/availability-swift.property) 與 [UnavailableReason](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/availability-swift.enum/unavailablereason) 公開 API 均自 iOS/macOS26 起提供；本機只有 SDK27.2 時，不能把 typecheck 說成已用 SDK26 編譯，SDK26 仍由原 CI runner 驗證。
