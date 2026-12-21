@@ -2,13 +2,19 @@
 
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
-## 原生 P0：修補已完成分層電腦回歸，準備工程整合
+## 原生 P0：修補已整合，分層電腦回歸通過
 
-[#39](https://github.com/pcedison/noteonce-app/issues/39)已在最新整合 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD 真實重現：new r110 origin 從未匯入的空庫，`previousAvailable=false` 且無 restore COMMIT／PENDING。由真 UI 新增一筆並勾選一次，等 ready、submitting=false、pendingAdd=null，UI／localStorage getter／baseline／snapshot 一致後約 547.6ms，僅 force-stop 自己的 App，再冷啟成 0 筆，新增與勾選均未保留。這輪沒有 VM 停機或 guest sync；不能先歸因為 VM 快取。
+[#39](https://github.com/pcedison/noteonce-app/issues/39)已在原整合 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD 真實重現：new r110 origin 從未匯入的空庫，`previousAvailable=false` 且無 restore COMMIT／PENDING。由真 UI 新增一筆並勾選一次，等 ready、submitting=false、pendingAdd=null，UI／localStorage getter／baseline／snapshot 一致後約 547.6ms，僅 force-stop 自己的 App，再冷啟成 0 筆，新增與勾選均未保留。這輪沒有 VM 停機或 guest sync；不能先歸因為 VM 快取。
 
-已匯入、`previousAvailable=true` 的 restorepoint 對照在 183ms 快速終止及 HOME30s 後保留，**不能外推 default 路徑通過**。同步 setItem/getItem 或 UI ready 不能當落盤證據。修補已進入獨立 draft PR #40，受控測試確認同步主庫回讀後過早刪除 Add 回條的持久化缺口；修補改用 strict 完整 checkpoint，原生與整合尚未全部收斂，尚無修復完成宣告；不能靠等待30秒視為修好。修後須以同一新 SHA 重驗 default／post-import／undo 等路徑及兩平台離線／升級。這是新增量 fail，歷史 26／13／1 與 38／18／4 不變；其餘原生／AI 修繕持續，手機驗收維持受阻。
+已匯入、`previousAvailable=true` 的 restorepoint 對照在 183ms 快速終止及 HOME30s 後保留，**不能外推 default 路徑通過**。同步 setItem/getItem 或 UI ready 不能當落盤證據。修補已經獨立 PR #40 進入上述7f84a47工程整合，受控測試確認同步主庫回讀後過早刪除 Add 回條的持久化缺口；修補改用 strict 完整 checkpoint，已完成下方分層原生回歸，原失敗留作歷史；不能靠等待30秒視為修好。修後須以同一新 SHA 重驗 default／post-import／undo 等路徑及兩平台離線／升級。這是新增量 fail，歷史 26／13／1 與 38／18／4 不變；其餘原生／AI 修繕持續，手機驗收維持受阻。
 
-## PR #40／#41 的最新增量（整合前）
+## 最新整合：7f84a47，AI與互動原型保持獨立
+
+[PR40](https://github.com/pcedison/noteonce-app/pull/40)已正常合併到 `integration/next`，最新提交 **`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`**。它與已審查 d37 的完整 Git tree 相同，App subtree亦與native來源3c相同；[整合等值紀錄](evidence/mac-20261221/durability-integration-equivalence-7f84.json)。沒有重設遠端；main／candidate-r1-05／rollback及原標籤已再次核對未動。整合push CI另追，不假稱已完成新CI。
+
+PR36與PR41仍draft／未整合；原AI 8/12未達標、G01–G60正確ZIP未取得、正式識別／簽署與雙機仍未完成。不將資料修補的通過加到舊26／13／1或38／18／4。iOS generic-device尚需依上游流程真正生成預設JSI device stub，完成iphoneos編譯前不稱手機包ready；未登入／註冊／簽署或安裝實機。
+
+## PR #40／#41 分層驗證紀錄（含整合前快照）
 
 - [資料修補 #40](https://github.com/pcedison/noteonce-app/pull/40) head `3c59758d9fb5c973c5cfcf196079403566a5ad5d`：產品修補 `1d15b73` 的 14 組受控持久化／CAS 測試與單 Chromium 11 項通過。Android 同一 `1d15b73` ordinary embedded APK 在專用 cloned OS 上做兩次獨立 fresh App 初始化，未匯入／無 COMMIT、PENDING／previousAvailable=false；UI Add→done 成功後分別約 189.9ms／140.5ms 開始 force-stop，冷開皆 fullraw exact、1筆 done=true。沒有 guest sync、VM停機或等待flush。這不是 fresh OS，也尚未完成修後雙平台升級與手機驗收。
 - 初版 #40 遠端兩組 browser QA 因 async strict ACK 前立即讀舊 store 而失敗，原 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50712222361)／[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50712222206)保留。`3c59758` 只修測試觀察邊界，產品／HTML／native 與 `1d15b73` 相同；本機三尺寸 qa/device 各21、audit19、more4、ci/verify 通過，更新遠端 CI 仍待核對。

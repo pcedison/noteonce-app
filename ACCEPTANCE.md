@@ -4,11 +4,13 @@
 
 2026-12-19 驗收紀錄，2026-12-20 核對統計，未重新執行。電腦端 26 組通過、13 組受阻（9 組 P0）、1 組未測。通過含固定虛構資料與模擬測試，不代表原生或實機通過。Q30 僅為本機權限模擬。受阻表示缺少完整證據。
 
-## 新增 P0 原生失敗：手機驗收受阻（獨立增量）
+## 原927 P0失敗與已整合修補（獨立增量）
 
 [#39](https://github.com/pcedison/noteonce-app/issues/39) · 候選 `927e5e06761ab047cfdad87e2a78529a41a2f5df` · Q03／Q09／Q15／Q21／Q22。完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD，無 source hook／Metro；從未匯入的 default new r110 origin、`previousAvailable=false`、無 restore COMMIT／PENDING。真 UI 新增一筆並勾選一次，ready 等狀態與各同步讀值一致後約 547.6ms force-stop，再冷啟為 0 筆，新增與勾選未保留；未做 VM 停機／guest sync。
 
 post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，不證明 default 通過。此 P0 已進入下節的獨立修補與原生重測，尚未完成整合驗證，不用同步回讀或等待30秒取代持久性；修後須同一新 SHA 重驗 default／post-import／undo、資料變更與雙平台離線／升級。**新增 fail 阻擋集中雙機驗收，以下舊候選 26／13／1、40列與38／18／4仍原樣保留，不回寫成原生通過。**
+
+**工程整合更新：**PR40已合併至 `integration/next`／`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`，整棵tree與審查head d37相同，App tree與native3c相同。[等值紀錄](evidence/mac-20261221/durability-integration-equivalence-7f84.json)。整合後CI另追；下方整合前快照保留。這不等於正式手機或全專案驗收通過。
 
 ## PR #40／#41 修補增量，保留舊統計
 

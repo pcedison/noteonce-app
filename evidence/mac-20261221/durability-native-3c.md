@@ -22,6 +22,8 @@ Xcode27.2／iOS27.2、unsigned arm64 Simulator Release，local bundle，使用**
 
 沒有直接解碼iOS IndexedDB structured clone，也沒觀察到iOS commit中點中斷／真I/O寫入故障；不將preview中斷當commit原子性通過。AppGroup／Widget實際能力、正式識別／簽署、原始模型品質與手機驗收另列，未由這份資料讀寫證據代替。邊界是程序重啟，沒有任意硬體斷電保證。
 
-## 整合前狀態
+## 整合前驗證紀錄
 
 [PR40](https://github.com/pcedison/noteonce-app/pull/40) d37 的[CI](https://github.com/pcedison/noteonce-app/actions/runs/50716694359)及[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50716694369)皆成功；本機41項work／22項App QA、14受控持久化組、單Chromium11項及相關UI suites分層保留。helper改等真正strict事件（5秒測試上限），並明確暫停第2個full-checkpoint transaction，沒有降低提交斷言或加入產品sleep。修補可進工程整合；本文件提交時尚未整合，雙機／正式發布未通過。舊26／13／1、38／18／4與原raw topic8/12不改判。
+
+後續：[PR40已整合7f84a47](https://github.com/pcedison/noteonce-app/commit/7f84a47cb7c1813a5fea239dca42ba85a17b1ea1)，[整合tree等值](durability-integration-equivalence-7f84.json)；以上原生artifact標籤與整合前狀態保留，不改寫其來源。

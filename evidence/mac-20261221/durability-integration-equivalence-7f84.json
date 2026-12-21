@@ -1,0 +1,13 @@
+{
+  "integration_merge": "7f84a47cb7c1813a5fea239dca42ba85a17b1ea1",
+  "pr": 40,
+  "parents": [
+    "927e5e06761ab047cfdad87e2a78529a41a2f5df",
+    "d37faae4405e556d05ed130029f9989dbc49b453"
+  ],
+  "reviewed_head": "d37faae4405e556d05ed130029f9989dbc49b453",
+  "entire_git_tree_equal_to_reviewed_head": true,
+  "app_source_native_compiled_and_tested_at": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "app_subtree_git_tree": "abf5de2d6c2d2997335bb34372865f2371e27e41",
+  "scope": "Normal integration/next merge only; original artifact source labels retained. Integration push CI tracked separately; no deployment or physical phone acceptance."
+}
