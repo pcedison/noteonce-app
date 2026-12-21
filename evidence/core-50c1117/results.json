@@ -1,0 +1,713 @@
+{
+  "source": "50c1117b7cd3cd088e966f700c4a2678ea2b83fe",
+  "desktop": "cf4ed1ad357f7d0b2f86375f0de7b59532a49887f219eae735a37d67d2e96426",
+  "embedded": "ab2c84c2f7a83695fb9a551c821a04c94d15a5bc13d4f8bc9ec06401c8274838",
+  "scope": "Synthetic desktop only. No device or native result.",
+  "browser": "140.0.7339.16",
+  "groups": {
+    "audit": [
+      "q01",
+      "q04",
+      "q05",
+      "q06",
+      "q07",
+      "q08",
+      "q09",
+      "q10",
+      "q11",
+      "q12",
+      "q13",
+      "q14",
+      "q15",
+      "q18",
+      "q19",
+      "q20",
+      "q23",
+      "q33",
+      "q35"
+    ],
+    "extended": [
+      "q19rules",
+      "q21native",
+      "q24",
+      "q25",
+      "q26",
+      "q27",
+      "q28",
+      "q29"
+    ],
+    "more": [
+      "q15daily",
+      "q16past",
+      "q11banner",
+      "qPendingReview"
+    ],
+    "safety": [
+      "q33round"
+    ]
+  },
+  "flows": [
+    [
+      320,
+      640
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      393,
+      852
+    ],
+    [
+      430,
+      932
+    ],
+    [
+      940,
+      760
+    ]
+  ],
+  "axe_checks": 10,
+  "theme_cases": 16,
+  "durability": [
+    "default Add then done: immediate owned Chromium kill/cold exact",
+    "edit: acknowledged full snapshot survives cold",
+    "batch order: acknowledged order survives cold",
+    "theme: acknowledged preference survives cold",
+    "routine edit: rule and instance survive cold",
+    "skip: rule, removed instance and skip survive cold",
+    "skip undo: exact instance restored once",
+    "failed editor save: previous library retained, full proposal retried once",
+    "stale tab: latest library preserved, explicit discard unlocks retained conflict",
+    "post-import generic done: full snapshot survives cold",
+    "import undo: original bytes survive cold after generic mutation"
+  ],
+  "resilience": [
+    "Q03 retained",
+    "Q03 once",
+    "Q03 SIGKILL and restart",
+    "Q20 SIGKILL after restore",
+    "Q20 exact undo after crash",
+    "Q14 refused read",
+    "Q14 delayed load",
+    "Q19 same file",
+    "Q19 conflict no mutation",
+    "Q19 empty merge",
+    "Q39 query in memory 10000",
+    "Q39 query in memory 50000"
+  ],
+  "scale": [
+    {
+      "rows": 1000,
+      "samples_ms": [
+        16,
+        15,
+        16,
+        16,
+        15,
+        16,
+        16,
+        14,
+        16,
+        14,
+        12,
+        16,
+        14,
+        14,
+        17,
+        14,
+        15,
+        14,
+        14,
+        13
+      ],
+      "p50_ms": 15.0,
+      "p95_ms": 16,
+      "browser_start_to_ready_ms": 152.1,
+      "snapshot_utf8_bytes": 58898,
+      "max_post_commit_js_heap_bytes": 46146652,
+      "cold_exact": true
+    },
+    {
+      "rows": 10000,
+      "samples_ms": [
+        61,
+        61,
+        58,
+        57,
+        58,
+        53,
+        56,
+        57,
+        60,
+        55,
+        55,
+        53,
+        56,
+        56,
+        56,
+        55,
+        58,
+        53,
+        52,
+        58
+      ],
+      "p50_ms": 56.0,
+      "p95_ms": 61,
+      "browser_start_to_ready_ms": 164.9,
+      "snapshot_utf8_bytes": 474325,
+      "max_post_commit_js_heap_bytes": 92316276,
+      "cold_exact": true
+    },
+    {
+      "rows": 50000,
+      "samples_ms": [
+        151,
+        171,
+        157,
+        158,
+        164,
+        161,
+        162,
+        165,
+        166,
+        162,
+        165,
+        168,
+        167,
+        163,
+        167,
+        164,
+        164,
+        160,
+        163,
+        175
+      ],
+      "p50_ms": 164.0,
+      "p95_ms": 171,
+      "browser_start_to_ready_ms": 221.9,
+      "snapshot_utf8_bytes": 2394325,
+      "max_post_commit_js_heap_bytes": 190447384,
+      "cold_exact": true
+    }
+  ],
+  "cold": [
+    {
+      "trial": 0,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.37,
+      "exact": true
+    },
+    {
+      "trial": 1,
+      "done": true,
+      "observed_ready_to_kill_ms": 8.96,
+      "exact": true
+    },
+    {
+      "trial": 2,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.39,
+      "exact": true
+    },
+    {
+      "trial": 3,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.44,
+      "exact": true
+    },
+    {
+      "trial": 4,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.23,
+      "exact": true
+    },
+    {
+      "trial": 5,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.38,
+      "exact": true
+    },
+    {
+      "trial": 6,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.34,
+      "exact": true
+    },
+    {
+      "trial": 7,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.18,
+      "exact": true
+    },
+    {
+      "trial": 8,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.54,
+      "exact": true
+    },
+    {
+      "trial": 9,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.24,
+      "exact": true
+    },
+    {
+      "trial": 10,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.21,
+      "exact": true
+    },
+    {
+      "trial": 11,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.28,
+      "exact": true
+    },
+    {
+      "trial": 12,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.21,
+      "exact": true
+    },
+    {
+      "trial": 13,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.49,
+      "exact": true
+    },
+    {
+      "trial": 14,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.43,
+      "exact": true
+    },
+    {
+      "trial": 15,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.79,
+      "exact": true
+    },
+    {
+      "trial": 16,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.5,
+      "exact": true
+    },
+    {
+      "trial": 17,
+      "done": true,
+      "observed_ready_to_kill_ms": 8.84,
+      "exact": true
+    },
+    {
+      "trial": 18,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.08,
+      "exact": true
+    },
+    {
+      "trial": 19,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.48,
+      "exact": true
+    },
+    {
+      "trial": 20,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.48,
+      "exact": true
+    },
+    {
+      "trial": 21,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.23,
+      "exact": true
+    },
+    {
+      "trial": 22,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.63,
+      "exact": true
+    },
+    {
+      "trial": 23,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.2,
+      "exact": true
+    },
+    {
+      "trial": 24,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.12,
+      "exact": true
+    },
+    {
+      "trial": 25,
+      "done": true,
+      "observed_ready_to_kill_ms": 7.78,
+      "exact": true
+    },
+    {
+      "trial": 26,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.68,
+      "exact": true
+    },
+    {
+      "trial": 27,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.1,
+      "exact": true
+    },
+    {
+      "trial": 28,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.35,
+      "exact": true
+    },
+    {
+      "trial": 29,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.1,
+      "exact": true
+    },
+    {
+      "trial": 30,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.47,
+      "exact": true
+    },
+    {
+      "trial": 31,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.22,
+      "exact": true
+    },
+    {
+      "trial": 32,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.42,
+      "exact": true
+    },
+    {
+      "trial": 33,
+      "done": true,
+      "observed_ready_to_kill_ms": 8.95,
+      "exact": true
+    },
+    {
+      "trial": 34,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.14,
+      "exact": true
+    },
+    {
+      "trial": 35,
+      "done": true,
+      "observed_ready_to_kill_ms": 6.57,
+      "exact": true
+    },
+    {
+      "trial": 36,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.71,
+      "exact": true
+    },
+    {
+      "trial": 37,
+      "done": true,
+      "observed_ready_to_kill_ms": 8.99,
+      "exact": true
+    },
+    {
+      "trial": 38,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.62,
+      "exact": true
+    },
+    {
+      "trial": 39,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.29,
+      "exact": true
+    }
+  ],
+  "migration": [
+    "I1 PASS preview / disk reload / re-export / exact undo",
+    "F1 PASS preview / disk reload / re-export / exact undo",
+    "W1 PASS preview / disk reload / re-export / exact undo"
+  ],
+  "embedded_tests": {
+    "browser": [
+      "402 PASS 23",
+      "360 PASS 23",
+      "320 PASS 23"
+    ],
+    "rapid": [
+      "320 normal PASS 5",
+      "320 delayed PASS 6",
+      "360 normal PASS 5",
+      "360 delayed PASS 6",
+      "402 normal PASS 5",
+      "402 delayed PASS 6"
+    ],
+    "entry": [
+      "Chromium 140.0.7339.16 ab2c84c2f7a83695fb9a551c821a04c94d15a5bc13d4f8bc9ec06401c8274838",
+      "320 PASS G27 Q25 and synthetic IME / route / cold reload",
+      "393 PASS G27 Q25 and synthetic IME / route / cold reload"
+    ]
+  },
+  "separate_lab": {
+    "sha256": "a60d30b490b128d9843a23d858782c9e7bcc096b724bb3d97a6b62d80e7a0e81",
+    "passed": 25,
+    "scope": "Mock Q16/17, Q30/31/32 and Q38, not core OS tests"
+  },
+  "integration_repeat": {
+    "source": "f6311451b33267e36a7c1caaca56c95fbaaf6270",
+    "tree": "61ea2e8be7208c38870883a1767c3f999133b0a7",
+    "cold": [
+      {
+        "trial": 0,
+        "done": false,
+        "observed_ready_to_kill_ms": 5.47,
+        "exact": true
+      },
+      {
+        "trial": 1,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.5,
+        "exact": true
+      },
+      {
+        "trial": 2,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.63,
+        "exact": true
+      },
+      {
+        "trial": 3,
+        "done": true,
+        "observed_ready_to_kill_ms": 9.02,
+        "exact": true
+      },
+      {
+        "trial": 4,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.68,
+        "exact": true
+      },
+      {
+        "trial": 5,
+        "done": true,
+        "observed_ready_to_kill_ms": 7.88,
+        "exact": true
+      },
+      {
+        "trial": 6,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.5,
+        "exact": true
+      },
+      {
+        "trial": 7,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.25,
+        "exact": true
+      },
+      {
+        "trial": 8,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.94,
+        "exact": true
+      },
+      {
+        "trial": 9,
+        "done": true,
+        "observed_ready_to_kill_ms": 6.54,
+        "exact": true
+      },
+      {
+        "trial": 10,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.57,
+        "exact": true
+      },
+      {
+        "trial": 11,
+        "done": true,
+        "observed_ready_to_kill_ms": 8.37,
+        "exact": true
+      },
+      {
+        "trial": 12,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.32,
+        "exact": true
+      },
+      {
+        "trial": 13,
+        "done": true,
+        "observed_ready_to_kill_ms": 7.68,
+        "exact": true
+      },
+      {
+        "trial": 14,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.41,
+        "exact": true
+      },
+      {
+        "trial": 15,
+        "done": true,
+        "observed_ready_to_kill_ms": 6.02,
+        "exact": true
+      },
+      {
+        "trial": 16,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.5,
+        "exact": true
+      },
+      {
+        "trial": 17,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.24,
+        "exact": true
+      },
+      {
+        "trial": 18,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.46,
+        "exact": true
+      },
+      {
+        "trial": 19,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.16,
+        "exact": true
+      },
+      {
+        "trial": 20,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.48,
+        "exact": true
+      },
+      {
+        "trial": 21,
+        "done": true,
+        "observed_ready_to_kill_ms": 6.19,
+        "exact": true
+      },
+      {
+        "trial": 22,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.04,
+        "exact": true
+      },
+      {
+        "trial": 23,
+        "done": true,
+        "observed_ready_to_kill_ms": 7.2,
+        "exact": true
+      },
+      {
+        "trial": 24,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.56,
+        "exact": true
+      },
+      {
+        "trial": 25,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.11,
+        "exact": true
+      },
+      {
+        "trial": 26,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.68,
+        "exact": true
+      },
+      {
+        "trial": 27,
+        "done": true,
+        "observed_ready_to_kill_ms": 8.14,
+        "exact": true
+      },
+      {
+        "trial": 28,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.65,
+        "exact": true
+      },
+      {
+        "trial": 29,
+        "done": true,
+        "observed_ready_to_kill_ms": 8.96,
+        "exact": true
+      },
+      {
+        "trial": 30,
+        "done": false,
+        "observed_ready_to_kill_ms": 5.7,
+        "exact": true
+      },
+      {
+        "trial": 31,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.34,
+        "exact": true
+      },
+      {
+        "trial": 32,
+        "done": false,
+        "observed_ready_to_kill_ms": 5.33,
+        "exact": true
+      },
+      {
+        "trial": 33,
+        "done": true,
+        "observed_ready_to_kill_ms": 4.3,
+        "exact": true
+      },
+      {
+        "trial": 34,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.91,
+        "exact": true
+      },
+      {
+        "trial": 35,
+        "done": true,
+        "observed_ready_to_kill_ms": 5.86,
+        "exact": true
+      },
+      {
+        "trial": 36,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.64,
+        "exact": true
+      },
+      {
+        "trial": 37,
+        "done": true,
+        "observed_ready_to_kill_ms": 9.14,
+        "exact": true
+      },
+      {
+        "trial": 38,
+        "done": false,
+        "observed_ready_to_kill_ms": 4.27,
+        "exact": true
+      },
+      {
+        "trial": 39,
+        "done": true,
+        "observed_ready_to_kill_ms": 8.0,
+        "exact": true
+      }
+    ]
+  }
+}
