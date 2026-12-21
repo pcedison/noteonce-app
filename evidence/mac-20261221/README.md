@@ -11,7 +11,8 @@
 | db80a21 work／app／Hermes | 23 個 work、每副本 16 個 app 測試通過，雙平台 Hermes 匯出成功 |
 | db80a21 桌面回歸 | 14 組腳本全部執行。13 組成功；resilience 原先在 Mac 的 `/proc` 核對失敗，未送訊號。修補後兩個隔離 Chromium 確實強制結束／重開，12 項資料檢查通過 |
 | 2361fb4／#35 | 14 個 PID/profile 正反例，在正常、`-O`、`PYTHONOPTIMIZE=1` 皆通過；[CI](https://github.com/pcedison/noteonce-app/actions/runs/50699590641)及[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50699590612)成功 |
-| d735842／#36 | iOS unsigned 編譯、兩次 App 冷開，各六題經真實 Expo 原生模組；生成 12/12、意圖 12/12、主題 8/12、NSError 0。安全診斷、Release 排除及七個 CI cleanup 案例通過。[原 CI26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)編譯與安全診斷測試通過，但兩次冷開 ready-notReady、未進推論、未取得新 NSError 鏈，原生 smoke 仍失敗 |
+| a869d61／#36 最新CI | [macos-26 completed job](https://github.com/pcedison/noteonce-app/actions/runs/50709356012/job/156476178105)編譯與安全診斷測試通過；兩次冷開皆available、繁中支援true，runtime26.4.1／SDK26.5.0，但每次三題均SIMERRORNSError1。六筆完整鏈為GenerationError -1 → 同domain -1 → ModelManagerError1026，truncated=false；0可用plan，無語意score，smoke仍失敗。runtime可用清單unknown，1026含義／版本因果未定，詳[安全摘要](apple-ci-50709356012.md) |
+| d735842／#36 前次 | Mac iOS unsigned 編譯、兩次 App 冷開，各六題經真實 Expo 原生模組；生成 12/12、意圖 12/12、主題 8/12、NSError 0。安全診斷、Release 排除及七個 CI cleanup 案例通過。[前次 CI26 工作](https://github.com/pcedison/noteonce-app/actions/runs/50699456818/job/156444724328)編譯與安全診斷測試通過，但兩次冷開 ready-notReady、未進推論、未取得新 NSError 鏈。Mac raw topic8/12仍未通過，與最新六次生成錯誤分列 |
 | 原生 WebView 資料／AI | iOS 13 項 DOM 自動操作檢查，確認金額核算、私人排除、原文、明確允許、真實模型計畫與撤銷；再冷開保留三筆虛構資料、AI 關閉及相同核算。DOM 操作不等於真鍵盤或讀屏 |
 | db80a21 Android | arm64 APK build 成功，DEX 有 NoteQuery；兩次冷開皆 notReady，空庫摘要一致；14 項 UI 流程及撤銷冷開資料摘要一致。實際 Nano 推論未驗 |
 | #34 · 0d5a751 原生增量／023ee1a CI | 22 項測試執行實際鎖定套件的模組圖，阻止伺服器註冊副作用並保留本機 API；最終 head 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50702899769)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50702899806)成功，已合併至 927e5e0。Android UI 權限與排程、診斷 bridge 送達及點擊路由分開驗；iOS 拒絕／設定允許、Settings 背景送達及取消跨期亦通過，這些增量尚非同 SHA 完整重新建置 |
@@ -24,7 +25,7 @@
 
 同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台離線包與獨立升級測試正在進行，整組尚未完成。iOS main.jsbundle SHA256 為 `3821f1742b5992d2f42ed9c6c23f974e07590007d72bfc5b953fda0f9493c30b`，執行檔為 `5c44957f71cb31669b0b08aaf6fc8d0dce03723edf8bf9c0a013d5f1b21507dc`，app 相對檔案清單摘要為 `b6c6604680a27f161fb5e6bed97595578f8805fb0bd38d05d72f1f574e8cc0fb`。編譯後兩份 ExpoModulesProvider 只有 build script 依既有 entitlement 加入相同 App Group 的可核對生成差異，沒有重算原 frozen 清單；產物再次核對與原 checksum 一致。原生 build exit 與產物驗證分欄，runtime 另有證據，不以 exit0 代替完整通過。
 
-#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路，詳見[識別／權限盤點](release-audit.md)及[設定摘要](release-configuration.json)。AI 原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不抵銷模型 mismatch，notReady 或未執行題目不算推論通過。#36 尚未整合，舊 CI NSError 根因仍未知。
+#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路，詳見[識別／權限盤點](release-audit.md)及[設定摘要](release-configuration.json)。AI 原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不抵銷模型 mismatch，notReady 或未執行題目不算推論通過。#36 尚未整合；最新CI新增完整安全鏈，1026含義、舊CI對應及跨環境因果仍待查，不把0可用plan當語意品質分數。
 
 [雙機集中驗收準備稿](../../plans/mac-dual-device-acceptance.md)僅整理開始條件與一次驗收程序，尚未安排手機操作；[P01–P60 規格草案](../../proposals/mac-screen-scenarios-v0.md)未採用，不替代遺失的 G 原稿。
 
