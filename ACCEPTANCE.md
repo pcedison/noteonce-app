@@ -84,7 +84,7 @@
 | Q23–30、Q39 | iOS 原生兩輪共 12 次生成成功、意圖 12/12、主題 8/12；原生 WebView 的虛構金額、私人排除、原文回查、AI 預設關閉／允許／撤銷與冷開保留通過。Android 兩次冷開與模組存在通過，Nano notReady 時規則保留，撤銷冷開保留 | #30/#31 舊 CI NSError 根因、原生主題誤判、實機模型；Android 模型推論未驗 |
 | Q16、Q17、Q31、Q38 | #34 本機 API graph 與伺服器註冊分離。Android OS 拒絕／允許／取消、實際背景送達與點擊回日期已有分層證據；iOS OS 拒絕／設定允許、切 Settings 背景實際送達及取消跨期不送達 | 完整 UI 提醒端到端、精準時間、鎖屏實機、冷啟點擊及小工具 |
 | Q02、Q34、Q35 | 5 尺寸流程、app 141 檢查、26 次自動可達性檢查通過 | 仍找不到 G01–G60 逐項原始定義；真實注音、OS 大字、VoiceOver／TalkBack 未驗 |
-| Q36、Q37、Q40 | iOS unsigned simulator build 與 Android arm64 API35 debug APK build 成功；Android APK minSdk26、target36、compile37，DEX 含 NoteQuery | 同一 927e5e0 的雙平台離線包與獨立升級測試進行中，尚未完成；正式識別及 App Group 核對、簽署與真人回訪 |
+| Q36、Q37、Q40 | 同一 927 完整來源兩平台嵌入 bundle 編譯／產物核對成功；iOS unsigned Simulator Release 無 hook／自有 Metro 兩次冷開保留 3 筆／0 規則及相同資料碼。Android arm64 Debug APK minSdk26、target36、compile37，DEX 含 NoteQuery；完整舊來源 a1853f9 的另一測試識別 Android 升級包亦已編譯 | 同 927 Android 離線 runtime、雙平台完整升級尚在進行；正式識別及 App Group 核對、簽署與真人回訪 |
 
 Android 通知驗證採 db80a21 原生 APK 加 0d5a751 JS，診斷 bridge 投遞／點擊與 UI 權限／排程分列，不當作完整同 SHA 候選。#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路。所有測試只用專用空模擬器及虛構資料；私人內容未進 OS 通知 payload。雙機驗收繼續暫緩，待所有可電腦完成項目及候選一致性核對完成。
 

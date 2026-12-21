@@ -1,0 +1,403 @@
+{
+  "source_sha": "927e5e06761ab047cfdad87e2a78529a41a2f5df",
+  "scope": "final source configuration and prepared iOS inputs; Android merged manifest is historical db80 Debug, not final927 artifact",
+  "ios_bundle_id": "invalid.noteonce.lab.r110",
+  "android_package": "invalid.noteonce.lab.r110",
+  "widget_bundle_id": "invalid.noteonce.lab.r110.widget",
+  "widget_app_group": "group.invalid.noteonce.lab.r110",
+  "widget_push_enabled": false,
+  "ios_app_entitlements": {
+    "com.apple.security.application-groups": [
+      "group.invalid.noteonce.lab.r110"
+    ]
+  },
+  "ios_widget_entitlements": {
+    "com.apple.security.application-groups": [
+      "group.invalid.noteonce.lab.r110"
+    ]
+  },
+  "ios_prepared_privacy_manifest": {
+    "NSPrivacyAccessedAPITypes": [
+      {
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+        "NSPrivacyAccessedAPITypeReasons": [
+          "CA92.1"
+        ]
+      },
+      {
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+        "NSPrivacyAccessedAPITypeReasons": [
+          "C617.1"
+        ]
+      },
+      {
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+        "NSPrivacyAccessedAPITypeReasons": [
+          "35F9.1"
+        ]
+      }
+    ],
+    "NSPrivacyCollectedDataTypes": [],
+    "NSPrivacyTracking": false
+  },
+  "android_allow_backup": false,
+  "android_config_blocked_permissions": [
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.CAMERA",
+    "android.permission.ACCESS_FINE_LOCATION"
+  ],
+  "android_historical_debug_merged": {
+    "manifest_sha256": "06b8fdf46e334cabd3ccbe0322b3c4ae401374415917bb155421741026b9804a",
+    "min_sdk": "26",
+    "target_sdk": "36",
+    "uses_cleartext_traffic": "true",
+    "permissions": [
+      "android.permission.ACCESS_LOCAL_NETWORK",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.INTERNET",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.READ_APP_BADGE",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.VIBRATE",
+      "android.permission.WAKE_LOCK",
+      "com.anddoes.launcher.permission.UPDATE_COUNT",
+      "com.google.android.apps.aicore.service.BIND_SERVICE",
+      "com.google.android.c2dm.permission.RECEIVE",
+      "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+      "com.htc.launcher.permission.READ_SETTINGS",
+      "com.htc.launcher.permission.UPDATE_SHORTCUT",
+      "com.huawei.android.launcher.permission.CHANGE_BADGE",
+      "com.huawei.android.launcher.permission.READ_SETTINGS",
+      "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+      "com.majeur.launcher.permission.UPDATE_BADGE",
+      "com.oppo.launcher.permission.READ_SETTINGS",
+      "com.oppo.launcher.permission.WRITE_SETTINGS",
+      "com.sec.android.provider.badge.permission.READ",
+      "com.sec.android.provider.badge.permission.WRITE",
+      "com.sonyericsson.home.permission.BROADCAST_BADGE",
+      "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+      "invalid.noteonce.lab.r110.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "me.everything.badger.permission.BADGE_COUNT_READ",
+      "me.everything.badger.permission.BADGE_COUNT_WRITE"
+    ],
+    "firebase_init_provider_present": true,
+    "fcm_service_present": true
+  },
+  "historical_observation_reused_after_task_cache_reclamation": true,
+  "formal_ids_registered": "not verified in developer portals",
+  "formal_app_group_registered": "not verified in developer portal",
+  "formal_distribution_signing_verified": false,
+  "formal_minimum_android_api_decided": false,
+  "privacy_store_declarations_reviewed": false,
+  "network_traffic_comprehensively_audited": false,
+  "paid_services_enabled_by_this_audit": false,
+  "android_final927_debug_packaged": {
+    "scope": "actual final927 Debug APK; runtime evidence recorded separately",
+    "apk_sha256": "79b7ff0ccc03388e252da27c45787a95dd2e6a076b40cb1626bf5a35b1dd0210",
+    "manifest_sha256": "06b8fdf46e334cabd3ccbe0322b3c4ae401374415917bb155421741026b9804a",
+    "version": {
+      "package": "invalid.noteonce.lab.r110",
+      "android:versionCode": "1",
+      "android:versionName": "1.1.0"
+    },
+    "uses_sdk": {
+      "android:minSdkVersion": "26",
+      "android:targetSdkVersion": "36"
+    },
+    "compile_sdk": "37",
+    "test_only": "false",
+    "debuggable": "true",
+    "uses_cleartext_traffic": "true",
+    "dev_server_port_resource": 18089,
+    "permissions": [
+      "android.permission.ACCESS_LOCAL_NETWORK",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.INTERNET",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.READ_APP_BADGE",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.VIBRATE",
+      "android.permission.WAKE_LOCK",
+      "com.anddoes.launcher.permission.UPDATE_COUNT",
+      "com.google.android.apps.aicore.service.BIND_SERVICE",
+      "com.google.android.c2dm.permission.RECEIVE",
+      "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+      "com.htc.launcher.permission.READ_SETTINGS",
+      "com.htc.launcher.permission.UPDATE_SHORTCUT",
+      "com.huawei.android.launcher.permission.CHANGE_BADGE",
+      "com.huawei.android.launcher.permission.READ_SETTINGS",
+      "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+      "com.majeur.launcher.permission.UPDATE_BADGE",
+      "com.oppo.launcher.permission.READ_SETTINGS",
+      "com.oppo.launcher.permission.WRITE_SETTINGS",
+      "com.sec.android.provider.badge.permission.READ",
+      "com.sec.android.provider.badge.permission.WRITE",
+      "com.sonyericsson.home.permission.BROADCAST_BADGE",
+      "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+      "invalid.noteonce.lab.r110.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "me.everything.badger.permission.BADGE_COUNT_READ",
+      "me.everything.badger.permission.BADGE_COUNT_WRITE"
+    ],
+    "components": [
+      {
+        "kind": "activity",
+        "name": "invalid.noteonce.lab.r110.MainActivity",
+        "exported": "true",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "invalid.noteonce.lab.r110.OpenTodayProvider",
+        "exported": "true",
+        "permission": null
+      },
+      {
+        "kind": "provider",
+        "name": "com.reactnativecommunity.webview.RNCWebViewFileProvider",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "expo.modules.widgets.notifications.ExpoWidgetsNotificationReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "provider",
+        "name": "expo.modules.filesystem.FileSystemFileProvider",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "provider",
+        "name": "expo.modules.sharing.SharingFileProvider",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "activity",
+        "name": "com.facebook.react.devsupport.DevSettingsActivity",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "expo.modules.notifications.service.ExpoFirebaseMessagingService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "expo.modules.notifications.service.NotificationsService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "activity",
+        "name": "expo.modules.notifications.service.NotificationForwarderActivity",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "activity",
+        "name": "androidx.glance.appwidget.action.ActionTrampolineActivity",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "activity",
+        "name": "androidx.glance.appwidget.action.InvisibleActionTrampolineActivity",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.glance.appwidget.UnmanagedSessionReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.glance.appwidget.MyPackageReplacedReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "androidx.glance.appwidget.GlanceRemoteViewsService",
+        "exported": "true",
+        "permission": "android.permission.BIND_REMOTEVIEWS"
+      },
+      {
+        "kind": "service",
+        "name": "androidx.work.multiprocess.RemoteWorkManagerService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "provider",
+        "name": "androidx.startup.InitializationProvider",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "androidx.work.impl.background.systemalarm.SystemAlarmService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "androidx.work.impl.background.systemjob.SystemJobService",
+        "exported": "true",
+        "permission": "android.permission.BIND_JOB_SERVICE"
+      },
+      {
+        "kind": "service",
+        "name": "androidx.work.impl.foreground.SystemForegroundService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.work.impl.diagnostics.DiagnosticsReceiver",
+        "exported": "true",
+        "permission": "android.permission.DUMP"
+      },
+      {
+        "kind": "service",
+        "name": "androidx.room.MultiInstanceInvalidationService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "provider",
+        "name": "com.google.mlkit.common.internal.MlKitInitProvider",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "receiver",
+        "name": "com.google.firebase.iid.FirebaseInstanceIdReceiver",
+        "exported": "true",
+        "permission": "com.google.android.c2dm.permission.SEND"
+      },
+      {
+        "kind": "service",
+        "name": "com.google.firebase.messaging.FirebaseMessagingService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "com.google.firebase.components.ComponentDiscoveryService",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "provider",
+        "name": "com.google.firebase.provider.FirebaseInitProvider",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "activity",
+        "name": "com.google.android.gms.common.api.GoogleApiActivity",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "androidx.core.widget.RemoteViewsCompatService",
+        "exported": null,
+        "permission": "android.permission.BIND_REMOTEVIEWS"
+      },
+      {
+        "kind": "receiver",
+        "name": "androidx.profileinstaller.ProfileInstallReceiver",
+        "exported": "true",
+        "permission": "android.permission.DUMP"
+      },
+      {
+        "kind": "service",
+        "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+        "exported": "false",
+        "permission": null
+      },
+      {
+        "kind": "service",
+        "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+        "exported": "false",
+        "permission": "android.permission.BIND_JOB_SERVICE"
+      },
+      {
+        "kind": "receiver",
+        "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver",
+        "exported": "false",
+        "permission": null
+      }
+    ]
+  }
+}

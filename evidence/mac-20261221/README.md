@@ -16,9 +16,16 @@
 | db80a21 Android | arm64 APK build 成功，DEX 有 NoteQuery；兩次冷開皆 notReady，空庫摘要一致；14 項 UI 流程及撤銷冷開資料摘要一致。實際 Nano 推論未驗 |
 | #34 · 0d5a751 原生增量／023ee1a CI | 22 項測試執行實際鎖定套件的模組圖，阻止伺服器註冊副作用並保留本機 API；最終 head 的 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50702899769)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50702899806)成功，已合併至 927e5e0。Android UI 權限與排程、診斷 bridge 送達及點擊路由分開驗；iOS 拒絕／設定允許、Settings 背景送達及取消跨期亦通過，這些增量尚非同 SHA 完整重新建置 |
 | f1266ea／#37 | 新增問句框架回歸先有三組失敗，修後 work27／app16 通過，衍生內容精確同步；模型主題分數不改判 |
+| 927e5e0 iOS 離線 Release | 完整來源、39 項 manifest、535 項生成輸入、7 份 Release archives 預檢通過；unsigned arm64 Simulator Release 編譯及產物核對成功。兩次完整程序冷開均保留虛構庫 3 筆／0 規則，UI 資料碼同為 f33f89da4cb25588；無 hook／自有 Metro，使用 app 內 main.jsbundle。主機網路仍啟用，不宣稱完整流量審計；原生檔案／通知等完整流程另記 |
+| a1853f9 Android 舊升級包 | 完整舊來源在獨立副本生成一次並編譯成功；另一拋棄式 upgrade package、versionCode1、testOnly、原 Debug signer，內嵌 bundle，無 NoteQuery 符合原版。尚待空 AVD 實際裝舊／建庫／備份，再以相同 upgrade ID 的 927 versionCode2 覆蓋，不能先判跨版通過 |
+| 927e5e0 Android 嵌入 bundle Debug 包 | 完整來源 arm64 APK 編譯成功，69,373,553 bytes，NoteQuery、原 Debug signer 及專用 dev port18089 核對通過；APK SHA256 `79b7ff0ccc03388e252da27c45787a95dd2e6a076b40cb1626bf5a35b1dd0210`。內嵌 Hermes 1,692,440 bytes，摘要 `b148f0d8ff78d8ba507c744cfc3058b4da15e6d356b81761ed78f20748fe85b0`；此時尚未安裝／驗 AVD 離線 runtime，不能以 build 代替 |
 
 固定資料效能題的一萬／五萬筆命中為 244／1220，漏答及誤答皆零；這只是一個已知固定問題，不是任意問題準確率。桌面 app 有 141 項 assertion、32 個瀏覽器情境、25 個替身檢查、5 個尺寸流程與 26 次可達性檢查，彼此重疊，不加總成 Q01–40 或 G01–60 的完整覆蓋。
 
-同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台離線包與獨立升級測試正在進行，尚未完成。#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路。AI 原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符；規則答案不抵銷模型 mismatch，notReady 或未執行題目不算推論通過。#36 尚未整合，舊 CI NSError 根因仍未知。
+同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台離線包與獨立升級測試正在進行，整組尚未完成。iOS main.jsbundle SHA256 為 `3821f1742b5992d2f42ed9c6c23f974e07590007d72bfc5b953fda0f9493c30b`，執行檔為 `5c44957f71cb31669b0b08aaf6fc8d0dce03723edf8bf9c0a013d5f1b21507dc`，app 相對檔案清單摘要為 `b6c6604680a27f161fb5e6bed97595578f8805fb0bd38d05d72f1f574e8cc0fb`。編譯後兩份 ExpoModulesProvider 只有 build script 依既有 entitlement 加入相同 App Group 的可核對生成差異，沒有重算原 frozen 清單；產物再次核對與原 checksum 一致。原生 build exit 與產物驗證分欄，runtime 另有證據，不以 exit0 代替完整通過。
+
+#34 的 JS 匯入圖證據不代表原生套件不含遠端元件或全面零網路，詳見[識別／權限盤點](release-audit.md)及[設定摘要](release-configuration.json)。AI 原嚴格門檻仍為兩次啟動、每次三題原始 intent/topic 全符並核對本機答案／原文；規則答案不抵銷模型 mismatch，notReady 或未執行題目不算推論通過。#36 尚未整合，舊 CI NSError 根因仍未知。
+
+[雙機集中驗收準備稿](../../plans/mac-dual-device-acceptance.md)僅整理開始條件與一次驗收程序，尚未安排手機操作；[P01–P60 規格草案](../../proposals/mac-screen-scenarios-v0.md)未採用，不替代遺失的 G 原稿。
 
 已知限制：G01–G60 定義缺少可追溯來源；實際注音／讀屏／鎖屏、同識別跨版升級、離線獨立安裝、正式識別／App Group、完整簽署與真人回訪仍未完成。debug Metro 包與修補 JS 混合測試只支持對應功能的增量判定，不能當最終雙機候選。主線、原候選與回滾點保留，不部署、不發布、不啟用付費或外部服務。
