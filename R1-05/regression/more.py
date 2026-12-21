@@ -15,6 +15,7 @@ def reload():
  p.reload();assert e('window.noteOnceReady') and e('storageState')=='ready'
 def tap(q):
  p.locator(q).first.tap()
+ wait('!submitting && !restoreBusy')
 def cap(tag):
  p.wait_for_timeout(405);p.screenshot(path=root/(tag+'.png'))
  assert e("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#screen').scrollLeft===0&&document.querySelector('#screen').scrollTop===0")
@@ -28,8 +29,9 @@ def q15daily():
  nextpanel('.note-text');tap('#freqOpen');tap('#freqDaily');tap('#freqApply');nextpanel('#editSave')
  nextpanel('.note-text');nextpanel('#editDel');reload();assert e('peek(today).length===0')
  tap('.undoSkip');reload()
- assert e('()=>{materializeRoutines(today);materializeRoutines(today);return peek(today).length===1}')
- assert e('()=>{gotoDate(addDays(today,1),false);return peek(current).length===1}')
+ assert e('async()=>{await materializeRoutines(today);await materializeRoutines(today);return peek(today).length===1}')
+ e('gotoDate(addDays(today,1),false)');wait('!submitting && !restoreBusy')
+ assert e('peek(current).length===1')
  e('gotoDate(today,false)');p.wait_for_timeout(450)
  nextpanel('.note-text');tap('#freqOpen');tap('#freqNone');tap('#freqApply');nextpanel('#editSave');reload()
  assert e('peek(today).length===1&&peek(addDays(today,1)).length===0&&routines[0].until===dkey(today)')

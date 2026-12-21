@@ -46,6 +46,9 @@ with sync_playwright() as pl:
   def tap(selector):
    q=p.locator(selector)
    q.wait_for(state='visible');p.wait_for_timeout(385);q.tap()
+   # Generic mutations now acknowledge only after strict transaction completion.
+   # Observe that boundary; synchronous store readback is deliberately the old view.
+   awaitjs('!submitting && !restoreBusy')
   def raw():return e('localStorage.getItem(LS_KEY)')
   def count():return e('Object.values(store).flat().length')
   def total():return sum(map(len,json.loads(raw())['store'].values()))

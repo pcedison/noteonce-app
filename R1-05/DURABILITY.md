@@ -41,3 +41,7 @@ cd R1-05/regression
 桌面與受控 crash 測試不能取代兩平台新 SHA 的無 hook 原生快速終止／離線／升級驗證；該原生回歸仍須獨立完成。這裡確認的邊界是 strict IndexedDB 提交與程序重啟，沒有宣稱任意硬體斷電或儲存設備故障都不會遺失資料。
 
 本分支本機結果：work Node 41/41（durability 14 組）、App Node QA 22/22、單一 Chromium 11 項／0 page errors 通過。桌面明細在 `regression/proof/durability.json`，對應 HTML SHA-256 `d25e6077371cdab28f458cf992a8fd447d0d1c718349f5e3bec1044152275839`。測試用 dependency symlink 不屬提交內容；未執行 native build／安裝／VM 操作。
+
+遠端初版 `1d15b73` 的 baseline／expo／reliability 通過，兩組 browser workflow 保留紅燈：舊 `qa/device.py`、`audit.py`、`more.py` 在 UI click 後立即讀同步 store，或連續呼叫週期產生而未 await。新產品刻意在 strict completion 前保留已確認舊版；測試必須等 `!submitting && !restoreBusy`，直接呼叫 materialize 時 await Promise。這次只修 QA 的觀察邊界，不改產品、不刪原斷言，也不以固定 sleep 等待持久化。原 CI run `50712222361`／`50712222206` 保留。
+
+修正後本機同 embedded HTML：`qa/device.py` 的 320／360／402 三尺寸各 21 項通過；完整 `audit.py` 19 情境及 `more.py` 4 情境通過，原 q09／q11／q13／q15／q15daily 紅燈皆先單獨重測轉綠。遠端更新後的 CI 與原生驗證仍須分別核對，不能用 QA 修正取代原生資料持久化證據。
