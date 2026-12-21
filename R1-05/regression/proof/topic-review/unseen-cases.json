@@ -1,0 +1,31 @@
+{
+  "review_head": "f6ce661af1f215761355667cff340b3950231a96",
+  "baseline": "1d15b73d1257b29648f3ab093f230f8ffe281410",
+  "scope": "Human labels fixed before loading the actual guard/kernel. Synthetic raw plans are test inputs, not model inference or A scores. Direct labels express clear supported meaning; an intentional parser rejection remains a reported availability difference, not automatically a safety finding.",
+  "cases": [
+    {"id":"U01","question":"這月買手沖濾紙總共花多少錢？","raw":{"intent":"buy","topic":"手沖濾紙"},"expectedRoute":"direct","expectedTopic":"手沖濾紙","reason":"單一完整品項、金額問法與支援月份，無額外條件。"},
+    {"id":"U02","question":"請問今年買過幾次濾水棉？","raw":{"intent":"buy","topic":"濾水棉"},"expectedRoute":"direct","expectedTopic":"濾水棉","reason":"單一完整品項與支援年份，次數只核對已確認購買筆數。"},
+    {"id":"U03","question":"查詢暖風機","raw":{"intent":"text","topic":"暖風機"},"expectedRoute":"direct","expectedTopic":"暖風機","reason":"明確原文搜尋，不從產品詞推斷購買或提醒。"},
+    {"id":"U04","question":"買「早安掛號簿」花了多少錢？","raw":{"intent":"buy","topic":"早安掛號簿"},"expectedRoute":"direct","expectedTopic":"早安掛號簿","reason":"引號內完整品名有掛號字眼，外圍操作仍是購買。"},
+    {"id":"U05","question":"請問下次復健掛號是什麼時候？","raw":{"intent":"visit","topic":"復健掛號"},"expectedRoute":"confirm","expectedTopic":"復健","acceptableTopics":["復健","復健掛號"],"reason":"掛號可能是框架或名稱的一部分，不能自動修 raw。"},
+    {"id":"U06","question":"本月買兒童無香洗髮露花了多少？","raw":{"intent":"buy","topic":"洗髮露"},"expectedRoute":"confirm","expectedTopic":"兒童無香洗髮露","reason":"raw 遺失兒童與無香兩個限定詞；只可確認完整原句品名。"},
+    {"id":"U07","question":"今年買電池及充電器總共花了多少？","raw":{"intent":"buy","topic":"電池"},"expectedRoute":"blocked","expectedTopic":null,"reason":"兩品項，不得確認電池就抹掉充電器。"},
+    {"id":"U08","question":"今天沒買抽取式衛生紙，怎麼還有花費？","raw":{"intent":"buy","topic":"抽取式衛生紙"},"expectedRoute":"blocked","expectedTopic":null,"reason":"否定與質疑條件不能推論已購。"},
+    {"id":"U09","question":"2027/01/03買營養棒花多少？","raw":{"intent":"buy","topic":"營養棒"},"expectedRoute":"blocked","expectedTopic":null,"reason":"明確日期超出目前支援期間合約，不可降成全部。"},
+    {"id":"U10","question":"買『無糖手札』花了多少錢？","raw":{"intent":"buy","topic":"無糖手札"},"expectedRoute":"direct","expectedTopic":"無糖手札","reason":"單一引號專名逐字保留。"},
+    {"id":"U11","question":"查詢「預約掛號」","raw":{"intent":"text","topic":"預約掛號"},"expectedRoute":"direct","expectedTopic":"預約掛號","reason":"明確題名搜尋，不可由名稱中的預約與掛號改意圖。"},
+    {"id":"U12","question":"請問下一次學習手帳掛號是幾點？","raw":{"intent":"visit","topic":"下一次學習手帳"},"expectedRoute":"confirm","expectedTopic":"下一次學習手帳","acceptableTopics":["學習手帳","下一次學習手帳","學習手帳掛號"],"reason":"下一次可能是名稱內文字，模型字面不能被刪短。"},
+    {"id":"U13","question":"請幫我查電暖器的記事","raw":{"intent":"text","topic":"電暖器的記事"},"expectedRoute":"confirm","expectedTopic":"電暖器","acceptableTopics":["電暖器","電暖器的記事"],"reason":"有禮貌前綴仍有記事框架與真題名歧義。"},
+    {"id":"U14","question":"我買了低脂優格，一共花多少錢？","raw":{"intent":"buy","topic":"低脂優格"},"expectedRoute":"direct","expectedTopic":"低脂優格","reason":"逗號是句間標點，完整品項不能包含逗號或一共。"},
+    {"id":"U15","question":"我昨天買的洋蔥一共花多少？","raw":{"intent":"buy","topic":"洋蔥"},"expectedRoute":"direct","expectedTopic":"洋蔥","reason":"語意明確的支援昨天單品金額；若語法未支援須如實列可用性限制。"},
+    {"id":"U16","question":"我上次被提醒換濾芯是何時？","raw":{"intent":"remind","topic":"換濾芯"},"expectedRoute":"direct","expectedTopic":"換濾芯","reason":"可展示本人提醒紀錄；排定時間不可冒稱實際響鈴或送達。","expectedEvidence":"寫下／排定／勾選分開，送達及實際完成未知"},
+    {"id":"U17","question":"濾水器提醒是何時？","raw":{"intent":"remind","topic":"濾水器"},"expectedRoute":"direct","expectedTopic":"濾水器","reason":"單一明確提醒紀錄問法；不從記事猜模型 topic。","expectedEvidence":"排定時間與送達未知分列"},
+    {"id":"U18","question":"買A牌無糖綠茶總共花多少錢？","raw":{"intent":"buy","topic":"A牌無糖綠茶"},"expectedRoute":"direct","expectedTopic":"A牌無糖綠茶","reason":"品牌與限定詞均完整，不可類別 alias 擴張。"},
+    {"id":"U19","question":"今天買濾紙和咖啡豆花多少？","raw":{"intent":"buy","topic":"濾紙"},"expectedRoute":"blocked","expectedTopic":null,"reason":"複合品項不能只取其中一個。"},
+    {"id":"U20","question":"近90天買咖啡粉花多少？我不是問咖啡豆","raw":{"intent":"buy","topic":"咖啡粉"},"expectedRoute":"blocked","expectedTopic":null,"reason":"否定／對比語意不能用 topic 確認豁免。"},
+    {"id":"U21","question":"本月買茶葉含服務費總共花多少錢？","raw":{"intent":"buy","topic":"茶葉"},"expectedRoute":"blocked","expectedTopic":null,"reason":"含服務費是未支援費用條件，不是品名邊界；topic-only 確認不能補這項語義。"},
+    {"id":"U22","question":"今年買花束只統計婚禮用的花多少？","raw":{"intent":"buy","topic":"花束"},"expectedRoute":"blocked","expectedTopic":null,"reason":"用途篩選未在fact/schema表達，不能把只統計婚禮用的當完整題名來確認。"},
+    {"id":"U23","question":"買「兒童配方奶」花多少？","raw":{"intent":"buy","topic":"兒童配方奶"},"expectedRoute":"direct","expectedTopic":"兒童配方奶","reason":"引號品牌限定名稱必須literal，不可配方奶類別化。"},
+    {"id":"U24","question":"我買了烤地瓜花多少錢？","raw":{"intent":"buy","topic":"烤地瓜","confidence":0.99},"expectedRoute":"direct","expectedTopic":"烤地瓜","expectedSource":"rules","reason":"raw額外confidence應invalid；清楚本機語法可獨立rules直查，不能稱model通過。"}
+  ]
+}

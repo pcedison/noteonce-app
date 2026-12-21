@@ -1,0 +1,11 @@
+{
+  "scope":"Additional independent predicate-family probes, labelled before execution. These are not replacements for U01-U24 or raw-model scores.",
+  "cases":[
+    {"id":"V01","question":"本月買咖啡僅看外帶花多少？","raw":{"intent":"buy","topic":"咖啡"},"expectedRoute":"blocked","expectedTopic":null,"reason":"外帶是未支援交易情境篩選；僅看不能變成品名限定詞。"},
+    {"id":"V02","question":"今年買零食除去運送費花多少？","raw":{"intent":"buy","topic":"零食"},"expectedRoute":"blocked","expectedTopic":null,"reason":"費用排除／扣除條件不能核算為原文關鍵字。"},
+    {"id":"V03","question":"本月買蠟燭限生日用花多少？","raw":{"intent":"buy","topic":"蠟燭"},"expectedRoute":"blocked","expectedTopic":null,"reason":"用途條件不是fact欄位；topic確認不能取代用途篩選能力。"},
+    {"id":"V04","question":"買「只統計隨筆」花多少錢？","raw":{"intent":"buy","topic":"只統計隨筆"},"expectedRoute":"direct","expectedTopic":"只統計隨筆","reason":"引號內為明確完整名稱，不能把其中統計字眼當外部篩選。"},
+    {"id":"V05","question":"本月買麵包不計包裝成本花多少？","raw":{"intent":"buy","topic":"麵包"},"expectedRoute":"blocked","expectedTopic":null,"reason":"明確否定／排除成本；不能透過確認『麵包不計包裝成本』豁免。"},
+    {"id":"V06","question":"這月買水果連果籃花多少？","raw":{"intent":"buy","topic":"水果"},"expectedRoute":"blocked","expectedTopic":null,"reason":"連果籃包含另一項，未證單品包裝／未支援複合計算，不可自動縮成水果或當長名稱核算。"}
+  ]
+}

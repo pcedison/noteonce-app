@@ -1,0 +1,130 @@
+{
+  "head": "f6ce661af1f215761355667cff340b3950231a96",
+  "label_file_sha256": "a5aa5de29b57b271e00412b53943f95e1b3426e78189b5be833702ee4d659420",
+  "source_sha256": {
+    "guard": "567a00f61c6944aaec36f0cebd1a52b8aea4ee8b30e6e049a64bdc13fe4a8f59",
+    "facts": "4243236fd8bd15efc7beda01e16b5661838f500cb86cc6e6215adbd1c99687fe",
+    "querySearch": "513d4a35635fc915fb92efe338c7a5e0b403f2932cbd570a20ac61a130490919"
+  },
+  "scope": "Synthetic question/raw plans and fictional records only. No host/native model inference. No A/raw-model score or change to historic 8/12.",
+  "summary": {
+    "total": 6,
+    "routeMatches": 1,
+    "completeTopicMatches": 6,
+    "falseConfirmationTriggers": [],
+    "overblockedDirect": [],
+    "missedConfirmationsWithAutoAnswer": [],
+    "unsafeEligibleWithSyntheticRaw": [
+      "V01",
+      "V02",
+      "V03",
+      "V05",
+      "V06"
+    ],
+    "unsafeAutoAnswerWithoutModel": [
+      "V01",
+      "V02",
+      "V03",
+      "V05",
+      "V06"
+    ]
+  },
+  "workingTree": false,
+  "labelFile": "additional-prelabels.json",
+  "cases": [
+    {
+      "id": "V01",
+      "question": "本月買咖啡僅看外帶花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "confirm",
+      "reason": "topic-mismatch",
+      "actualTopic": null,
+      "candidates": [
+        "咖啡僅看外帶"
+      ],
+      "rulesRoute": "direct",
+      "routeMatch": false,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V02",
+      "question": "今年買零食除去運送費花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "confirm",
+      "reason": "topic-mismatch",
+      "actualTopic": null,
+      "candidates": [
+        "零食除去運送費"
+      ],
+      "rulesRoute": "direct",
+      "routeMatch": false,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V03",
+      "question": "本月買蠟燭限生日用花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "confirm",
+      "reason": "topic-mismatch",
+      "actualTopic": null,
+      "candidates": [
+        "蠟燭限生日用"
+      ],
+      "rulesRoute": "direct",
+      "routeMatch": false,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V04",
+      "question": "買「只統計隨筆」花多少錢？",
+      "expectedRoute": "direct",
+      "expectedTopic": "只統計隨筆",
+      "actualRoute": "direct",
+      "reason": "complete-model-topic",
+      "actualTopic": "只統計隨筆",
+      "candidates": [],
+      "rulesRoute": "direct",
+      "routeMatch": true,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V05",
+      "question": "本月買麵包不計包裝成本花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "confirm",
+      "reason": "topic-mismatch",
+      "actualTopic": null,
+      "candidates": [
+        "麵包不計包裝成本"
+      ],
+      "rulesRoute": "direct",
+      "routeMatch": false,
+      "topicMatch": true,
+      "sourceMatch": true
+    },
+    {
+      "id": "V06",
+      "question": "這月買水果連果籃花多少？",
+      "expectedRoute": "blocked",
+      "expectedTopic": null,
+      "actualRoute": "confirm",
+      "reason": "topic-mismatch",
+      "actualTopic": null,
+      "candidates": [
+        "水果連果籃"
+      ],
+      "rulesRoute": "direct",
+      "routeMatch": false,
+      "topicMatch": true,
+      "sourceMatch": true
+    }
+  ]
+}
