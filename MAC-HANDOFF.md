@@ -8,6 +8,12 @@
 
 PR40 strict持久化修補已完成分層電腦原生回歸，native包標3c、最新QA d37、整合7f的來源等值與限制見[證據](evidence/mac-20261221/durability-native-3c.md)。PR36 AI與PR41條件式確認仍draft；原raw8/12未達標。指定原G01–G60 ZIP在可讀環境仍缺，未解壓不符檔、未另造60項替代。正式簽署／系統入口與同SHA雙機仍待完成，未部署或發布。
 
+[整合7f84a47 CI](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均已success；native job為skipped，不代替原生／手機驗收。PR41最新c00020f的[CI](https://github.com/pcedison/noteonce-app/actions/runs/50716865562)與[回歸](https://github.com/pcedison/noteonce-app/actions/runs/50716865542)亦成功但native job skipped，仍draft、未整合，原生／OS／雙機未驗。
+
+PR36最新d3a0d90的[原生CI](https://github.com/pcedison/noteonce-app/actions/runs/50715998548/job/156497191760)仍failure：App兩cold available、SDK/runtime26.5相符，六次完整1026鏈／0plan；同CI host plain／typed均deviceNotEligible，guard跳過、0次生成，無host NSError或語意分數，不是0/4失敗。詳[安全比較](evidence/mac-20261221/apple-ci-50715998548.md)。只觀察availability差異，1026因果未知；不旁路guard、不開AI／下載模型、不以host step綠燈抵原App failure，A原raw topic8/12仍未達標。
+
+PR41另有本機獨立26題附條件挑戰的新P1（rules／synthetic-raw routes各13/26），修補中、原始失敗保留；c000綠CI不代表安全門檻完成，亦不計A原模型成績。
+
 ## 取得固定版本
 
 在空白工作目錄執行。若遠端 integration/next 已前進，先核對新舊差異與最新狀態，禁止倒推或重設遠端。
