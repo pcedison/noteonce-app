@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "runID": "20261221T060221889374Z",
+  "sourceFreezeSHA256": "a51a04614f4f8328f68782897b6ada46ad6b86ef7e9fc4e2ce317e687f78fb32",
+  "candidateAdopted": false,
+  "actualCLIExitCode": 1,
+  "CLIReason": "Complete frozen experiment with exact-topic mismatch; not native failure",
+  "actualAttempts": 24,
+  "actualGenerated": 24,
+  "nativeFailures": 0,
+  "comparison": {
+    "event": "comparison",
+    "historicalExpected": 12,
+    "historicalTopicMatches": 8,
+    "isAppColdLaunchGate": false,
+    "isCausalProof": false,
+    "sampling": "unchanged-default",
+    "status": "complete",
+    "variants": {
+      "baseline": {
+        "attempted": 12,
+        "expected": 12,
+        "gatePassed": false,
+        "generated": 12,
+        "groups": [
+          {
+            "attempted": 6,
+            "expected": 6,
+            "generated": 6,
+            "group": "original-three",
+            "intentMatches": 6,
+            "nativeFailures": 0,
+            "topicMatches": 3
+          },
+          {
+            "attempted": 6,
+            "expected": 6,
+            "generated": 6,
+            "group": "fixed-additional-three",
+            "intentMatches": 6,
+            "nativeFailures": 0,
+            "topicMatches": 3
+          }
+        ],
+        "intentMatches": 12,
+        "nativeFailures": 0,
+        "topicMatches": 6
+      },
+      "topic-first": {
+        "attempted": 12,
+        "expected": 12,
+        "gatePassed": false,
+        "generated": 12,
+        "groups": [
+          {
+            "attempted": 6,
+            "expected": 6,
+            "generated": 6,
+            "group": "original-three",
+            "intentMatches": 6,
+            "nativeFailures": 0,
+            "topicMatches": 3
+          },
+          {
+            "attempted": 6,
+            "expected": 6,
+            "generated": 6,
+            "group": "fixed-additional-three",
+            "intentMatches": 6,
+            "nativeFailures": 0,
+            "topicMatches": 4
+          }
+        ],
+        "intentMatches": 12,
+        "nativeFailures": 0,
+        "topicMatches": 7
+      }
+    }
+  },
+  "all6ProcessesExitedZeroAndReaped": true,
+  "allCleanupFaultsFalse": true,
+  "allSignalAttemptsFalse": true,
+  "allModelEnvironments": [
+    {
+      "availability": "available",
+      "event": "environment",
+      "isAvailable": true,
+      "label": "baseline-1",
+      "osVersion": [
+        27,
+        3,
+        0
+      ],
+      "supportsZhHantTW": true
+    },
+    {
+      "availability": "available",
+      "event": "environment",
+      "isAvailable": true,
+      "label": "topic-first-1",
+      "osVersion": [
+        27,
+        3,
+        0
+      ],
+      "supportsZhHantTW": true
+    },
+    {
+      "availability": "available",
+      "event": "environment",
+      "isAvailable": true,
+      "label": "topic-first-2",
+      "osVersion": [
+        27,
+        3,
+        0
+      ],
+      "supportsZhHantTW": true
+    },
+    {
+      "availability": "available",
+      "event": "environment",
+      "isAvailable": true,
+      "label": "baseline-2",
+      "osVersion": [
+        27,
+        3,
+        0
+      ],
+      "supportsZhHantTW": true
+    }
+  ],
+  "allRecordedRuntimeGuardsClear": true,
+  "maximumRecordedPressure": 1,
+  "minimumAmongRecordedBothVolumeGuardSnapshotsGiB": 2.775486,
+  "knownPIDChecks": [
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98370,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98402,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98415,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98441,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98454,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98473,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98548,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98589,
+      "status": "ABSENT"
+    },
+    {
+      "errno": 3,
+      "exceptionClass": "ProcessLookupError",
+      "pid": 98632,
+      "status": "ABSENT"
+    }
+  ],
+  "knownPIDGroupOrDirectDescendantsRemaining": [],
+  "postStopGlobalNoOwnerGuard": {
+    "disk": {
+      "BASE": {
+        "availableBytes": 2994479104,
+        "freeDiskGiB": 2.788826,
+        "volumeDevice": 16777234
+      },
+      "minimumFreeDiskGiB": 2.25,
+      "reason": "clear",
+      "status": "clear",
+      "work": {
+        "availableBytes": 2994479104,
+        "freeDiskGiB": 2.788826,
+        "volumeDevice": 16777234
+      },
+      "workLocation": "active-owned-workdir"
+    },
+    "foreignNativeHeavyCount": 0,
+    "iosActiveCount": 0,
+    "ownedCompilerResourceCount": 0,
+    "pressureLevel": 1,
+    "reason": "clear",
+    "resourceAccounting": {
+      "foreignNativeHeavyCount": 0,
+      "foreignNativeResources": [],
+      "ownedCompilerResourceCount": 0,
+      "ownedCompilerResources": [],
+      "ownerLease": {
+        "eligible": false,
+        "reason": "no-genuine-compile-owner",
+        "role": "not-eligible"
+      },
+      "vanishedNativeCount": 0,
+      "vanishedNativeResources": [],
+      "vmProcessCount": 0,
+      "vmResources": []
+    },
+    "status": "clear",
+    "vanishedNativeCount": 0,
+    "vmProcessCount": 0
+  },
+  "readonlySnapshotAll24FilesUnchanged": true,
+  "all11InputsByteExact": true,
+  "binaryArtifacts": {
+    "baseline": {
+      "bytes": 228336,
+      "exists": true,
+      "generatedSamples": 12,
+      "modelProcessesExecuted": 2,
+      "retained": true,
+      "sha256": "2a55c56139d29131ee8e7417705f7b488124de901866743d5cc8412108345ca1"
+    },
+    "topic-first": {
+      "bytes": 228336,
+      "exists": true,
+      "generatedSamples": 12,
+      "modelProcessesExecuted": 2,
+      "retained": true,
+      "sha256": "333b5f8f5450306d9075f6ec3c3e7af4ac6afbced6a25d37323d381bf08ac0e6"
+    }
+  },
+  "historical8of12Unchanged": true,
+  "priorHypothesisActualAttempts": 0,
+  "thisHypothesisActualAttempts": 24,
+  "cumulativeHypothesisActualAttempts": 24,
+  "hypothesisBudgetTotal": 24,
+  "hypothesisBudgetRemaining": 0,
+  "retries": 0,
+  "bestOfSelection": false,
+  "isAppColdLaunchGate": false,
+  "isCausalProof": false,
+  "trueHoldoutClaimed": false,
+  "rawQuestionOrTopicStoredByRunner": false,
+  "resourceHandoffConfirmed": true,
+  "receiptSHA256": {
+    "post-stop-verification.json": "60b27b8bf4c3b0fee7be142f6692d42262db5e88281915d175be02c6d6e3ad62",
+    "summary.json": "26d24380d52b5b9184a6b4f99721d5f36828eb207cabed035fabe8b9418376f1",
+    "events.jsonl": "81a6f9bf3a5d07e89811e5acf569539ecd5cf6676e70fc11f42404ad0f9c743c",
+    "per-fixture-closed-flags.json": "d39ad28959db95c05c0783c7c8faee5f5aa346f031e15b01357761118e13e242",
+    "canonical-hypothesis-attempt-ledger.json": "b0b34ff0dd94dcc98f60a6e632668dd63d65fc71fc0cfa7db907fa21953b55a6"
+  }
+}

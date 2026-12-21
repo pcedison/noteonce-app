@@ -24,3 +24,12 @@
 - 全29個凍結輸入hash核對相同。簽章由原apksigner exit0驗證；獨立signing-block解析只核certificate，不冒稱新增密碼學驗證。未上傳APK、keystore或原始記事。
 
 build QA hash A與未來runtime controller hash B分開；新B將綁同不可變APK、三個compiled input hashes及原SDK／普通target，不重標建置來源。SDK one-shot key固定target／test APK hashes與AVD／serial，不因B改動而旁路舊claim。仍須具體adapter／身份／備份及正常關機審查，尚無ADB、SDK狀態或模型結果；原AI8/12與G/Q歷史不變。
+
+
+## 首次runtime在SDK前受阻，正常救援與原失敗分開
+
+最終B=`379e5a78…`／binding `eae47488…` 經76項Python測試（含兩項自有Python最佳化模式拒絕檢查）及獨立74項零child mock、同一late-cancel反例重播後，才單次啟既有AVD與own foreground ADB。實際runtime exit1：在target package metadata後、固定UID-list前受阻；test安裝0、SDK0、canonical claim仍不存在，故**不是notReady或模型證據**。當時未保存精確guard reason，不能猜是UID或OS原因。[閉合失敗／救援回條](android-sdk-runtime-precall-stopped.json)
+
+原正常關機guard也失敗：實際`svc power`說明的標準shutdown句在stderr911B，stdout0B，而helper只查stdout。原runtime回條如實complete=false／quiescent=false，server／guest曾遺留；未啟新VM或SDK求綠。之後重新fresh核同run的server／VM身份、唯一serial／AVD，僅一次sync與標準`svc power shutdown`，guest離線消失後以own host:kill協定停server，無host PID／group signal。兩程序已成orphan，退出碼列UNKNOWN_NOT_CHILD，不能補稱exit0。
+
+原failed receipt及recovery末bind探測失敗皆原封保留；另一次獨立唯讀確認原兩PID不存在、5042無listener且連線拒絕、VM／foreign／bootediOS均0、pressure1，才交回heavy。source7／compiled3／A／APK／SDK／one-shot key未改，marker保留；完整備份、permissions與clock核對尚未到達，不冒稱原資料前後exact。下一步只依實際metadata修工具解析／閉合原因，不修改產品或下載模型；新runtime仍須獨立審查及明確handoff。

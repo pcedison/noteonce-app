@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "status": "FAILED_BEFORE_SDK; SEPARATE_NORMAL_RECOVERY_CLEARED_RESOURCES",
+  "bindingSHA256": "eae47488a3ca96e40857ec8cb69e6944108ace5fe95388e353c13a3685895061",
+  "runtimeSourceHash_B": "379e5a785bc2584646e738a16c15b41887565765b01f9133de467a80b9668589",
+  "buildQAHash_A": "0d975998ed0fad4685fef648a438e6bded4c0e26bba916320cd9b0ea0b05c6c9",
+  "parentFailedRuntimeReceiptSHA256": "0b99862be25b67e0aa07522f5e15f2c5c4da9f7d6765fe027ad32e952ca61983",
+  "parentFailedRuntimeUnchanged": true,
+  "runtimeActualExit": 1,
+  "runtimeComplete": false,
+  "SDKInvocationCommands": 0,
+  "testInstallCommands": 0,
+  "source7Exact": true,
+  "compiled3Exact": true,
+  "canonicalClaimCount": 0,
+  "executionMarkerRetained": true,
+  "oneShotKey": "9656c8ac3e2b69a6434f25ec319fa757c6adefd87c9a956d246813578ac93652",
+  "backupPermissionClockFullVerification": "NOT_REACHED_BEFORE_IDENTITY_GUARD",
+  "originalFailureScope": "Stopped after own-target package metadata before fixed UID-list command; exact original guard reason was not captured, no retroactive cause claim.",
+  "shutdownGuardEvidence": {
+    "helpStdoutBytes": 0,
+    "helpStderrBytes": 911,
+    "expectedStandardShutdownSentenceInStderr": true,
+    "originalHelperCheckedOnlyStdout": true
+  },
+  "recovery": {
+    "UTC": "2026-12-21T06:09:41.270951+00:00",
+    "originalVMPIDAbsent": true,
+    "originalServerPIDAbsent": true,
+    "port5042ListenEntries": [],
+    "port5042ConnectionRefused": true,
+    "port5042ConnectErrno": 61,
+    "originalVMExitStatus": "UNKNOWN_NOT_CHILD",
+    "originalServerExitStatus": "UNKNOWN_NOT_CHILD",
+    "globalClosedSetHeavy": [],
+    "bootedIOSCount": 0,
+    "pressure": 1,
+    "freeDiskGiB": 2.7693939208984375,
+    "source7Exact": true,
+    "canonicalClaimExists": false,
+    "markerRetained": true,
+    "heavyReturned": true
+  },
+  "recoveryProtocol": "fresh same-run identities/only serial/AVD, one sync exit0 and standard svc power shutdown transport255; own host:kill protocol returned OKAY; no host PID/group signals",
+  "bounds": [
+    "Original failed runtime remains complete=false; original recovery receipt also remains false after final bind probe; independent resource-clear check is separate.",
+    "Orphan processes were not new-controller children; exit status UNKNOWN_NOT_CHILD, no invented exit0.",
+    "SDK/install/model calls0; not readiness/quality or product-notReady cause evidence.",
+    "Full AppData/LS/IDB, permissions and clock checkpoints were NOT_REACHED; no before/after data-exact claim.",
+    "No code/SDK/APK/model/settings changes during recovery; no runtime retry."
+  ],
+  "receiptSHA256": {
+    "runtime-receipt.json": "0b99862be25b67e0aa07522f5e15f2c5c4da9f7d6765fe027ad32e952ca61983",
+    "final-runtime-lineage.json": "e77bd78eaa23690a5686525cbff0d63cb67ff068873bf76d625965ada561cbeb",
+    "recovery-20261221T060818Z/independent-post-clear.json": "b5d68d13da324da5509955397357c79e630fce0cd739a068141f082901db6b92"
+  }
+}

@@ -40,3 +40,19 @@ driver SID95464有記錄，frontend SID=null且當時errno未捕捉，不能猜�
 自有supervisor／driver／frontend與直接後代停後皆無殘留、全域guard clear、pressure1，最小雙volume freeDisk2.926GiB。68個cache檔／40,479,487bytes保留並逐hash，沒有刪活檔。尚無candidate compile、availability或模型生成，原8/12不變。
 
 下一V5只做純資源盤點提案：重新確認row活性，僅明確ESRCH算已消失；未讀到或EPERM仍阻擋。只有未退役的真strong lease、compiler角色、當下實讀同SID／UID與限定Swift family才可列owned resource，VM與未知工具不豁免；不給任何新PGID訊號權限，每新stage仍須無owner的全域clear。這些條件尚未實跑，不由舊SID=null啟用豁免，也不改模型輸入或門檻。
+
+
+## V5 真實編譯與單次 ABBA：兩版本皆未達標，topic-first 不採用
+
+V5 freeze `a51a04614f4f8328f68782897b6ada46ad6b86ef7e9fc4e2ce317e687f78fb32` 的106純mock、verify-only及獨立審查通過後，先做一次compile-only：compiler／CLI皆0、自然reap且0訊號。本輪實讀driver與frontend同SID、不同PGID，在有效compile lease下列owned resource；這是新直接觀察，不回填V4的null SID。
+
+另在新副本執行預先凍結的唯一ABBA（baseline1→topic-first1→topic-first2→baseline2），只換topic／intent宣告及Guide完整區塊順序，其餘9個模型／fixture／envelope輸入不變。兩compiler與四model process皆exit0；四次availability與繁中支援皆true，恰24次attempt／24次generated、intent24/24、NSError0，無timeout、guard stop、signal、retry或best-of。CLI exit1是下列語意門檻未過，不能寫成原生呼叫失敗。[完整閉合回條](apple-topic-order-abba-v5.json)／[每題固定flags](apple-topic-order-abba-v5-fixtures.json)。
+
+| host版本 | 原3題，兩輪 | 固定追加3題，兩輪 | topic合計 | intent合計 | 門檻 |
+|---|---:|---:|---:|---:|---|
+| baseline | 3/6 | 3/6 | 6/12 | 12/12 | 未通過 |
+| topic-first | 3/6 | 4/6 | 7/12 | 12/12 | 未通過 |
+
+一個樣本差異不構成改善或因果證據；原三題兩版本皆未達全符，故**不採用topic-first**、不因這輪再改Guide重試。24次額度全部用盡，之前四個canonical owner皆0次，不重計mock／複製snapshot。這是macOS host固定題假說，非iOS App兩冷gate或未見題驗證；歷史8/12保持failed，不改判、不被新分母取代。無NSError也不證CI的MMS1026已修。
+
+停後9個已知PID／groups／直接後代皆無殘留，無owner全域guard clear、pressure1／VM0／iOS0／foreign0，最小雙volume freeDisk約2.775GiB；11輸入及24檔readonly snapshot前後相同。兩個binary及70檔／約40.93MB workingdir原地保留，沒有新cache副本或刪marker。原PR36仍draft，PR41確認原型獨立，AI預設關閉／只解析提問／不讀記事與不寫庫原則不變。
