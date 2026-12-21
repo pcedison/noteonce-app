@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "source_SHA": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "I": {
+    "UTC": "2026-12-21T05:01:26.793642+00:00",
+    "case": "I true SpringBoard App icon once",
+    "status": "PASS_AUXILIARY_APP_ICON_ONLY",
+    "MainPID": 90930,
+    "launchCode": "SVFBN0",
+    "notes": 4,
+    "rules": 1,
+    "nativeDataCode": "712560e842475926",
+    "noDraft": true,
+    "not_Widget_or_URL_PASS": true,
+    "observations": [
+      "I-home-next-page-visible-ui.json",
+      "I-home-next-page-visible.png",
+      "I-true-app-icon-once-action.json",
+      "I-app-ready.png",
+      "I-native-review-ui.json",
+      "I-native-review.png"
+    ]
+  },
+  "U": {
+    "UTC": "2026-12-21T05:03:03.731374+00:00",
+    "case": "U fixed simctl openurl once plus one visible system Open confirmation",
+    "status": "PASS_AUXILIARY_URL_ACTIVATION_AFTER_USER_CONFIRMATION",
+    "openurl_call_count": 1,
+    "openurl_exit": 0,
+    "system_confirmation_required": true,
+    "system_Open_clicked_once": true,
+    "MainPID": 91339,
+    "launchCode": "KEE7IE",
+    "notes": 4,
+    "rules": 1,
+    "nativeDataCode": "712560e842475926",
+    "noDraft": true,
+    "not_Widget_PASS": true,
+    "today_date_is_cold_default_not_route_override_proof": true,
+    "performed_after_completed_I_and_own_terminate": true,
+    "observations": [
+      "U-openurl-command-result.json",
+      "U-post-command-observed-ui.json",
+      "U-post-command-observed.png",
+      "U-system-open-confirmed-action.json",
+      "U-app-ready.png",
+      "U-native-review-ui.json",
+      "U-native-review.png"
+    ]
+  },
+  "prior_Widget_NOT_PASSED_unchanged": true,
+  "Widget_retested": false,
+  "no_build_install_sign_erase_AI": true,
+  "data_verification": {
+    "libraries_before_after_exact": true,
+    "libraries": {
+      "noteonce.r110.expo.device.20261220": {
+        "rawSHA256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+        "notes": 4,
+        "rules": 1,
+        "skips": 1
+      },
+      "noteonce.r105.expo.device.20261219": {
+        "rawSHA256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+        "notes": 4,
+        "rules": 1,
+        "skips": 1
+      }
+    },
+    "all_LocalStorage_rows_exact": true,
+    "LocalStorage_row_count": 3,
+    "app_widget_bundle_hashes_unchanged": {
+      "app": "2c9354e316b54458052c98950bf6153dbd8d2890f4d2bae3c3f3f68038e39537",
+      "widget": "48c7d23bbf3161719df3ea8a4771c5ad46cb1240327d8daf760303f0ef1a6cef",
+      "main.jsbundle": "6ec2df1c13f8f4cc954ceecf269ee6812c21cfb3054873cae41c828725d0e416"
+    },
+    "no_resource_stop": true,
+    "resource_samples": 165,
+    "maximum_pressure": 1
+  },
+  "normal_terminate_shutdown_exit0": true,
+  "no_booted_Simulator": true,
+  "monitor_exit0": true,
+  "minimum_freeDiskGiB": 2.7369956970214844,
+  "freeDiskGiB_after_clone": 2.652721405029297,
+  "heavy_slot_returned": true,
+  "receipt_SHA256": {
+    "final-result.json": "fd75119b1d7705772923df7a178b9a5e00503cf39df5cbd292b9115ea2e28e04",
+    "final-data-verification.json": "62a8d5b220b82097fabaa9fab3372d217f9eb3c4e08269ef9e472ad67dda9d96",
+    "U-post-command-observed.png": "b008d9b3cdd7f9e5a695db1d9b4904a5c79df52d794deb28578fb396d7c95b4f"
+  },
+  "bounds": [
+    "URL control required visible system Open confirmation",
+    "cold default today is not route override proof",
+    "controls change time/OS cache/state; cannot retrospectively diagnose prior Widget failure",
+    "identifier-free closed LS error indicators were bounded/capped; not original full logs",
+    "historical G/Q/AI gates unchanged"
+  ],
+  "public_confirmation_screenshot": {
+    "file": "ios-url-aux-system-confirmation-3c.png",
+    "SHA256": "b008d9b3cdd7f9e5a695db1d9b4904a5c79df52d794deb28578fb396d7c95b4f",
+    "reviewed": "專用Simulator泛化App名稱／無記事與帳號，原圖未編輯"
+  }
+}

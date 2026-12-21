@@ -4,7 +4,7 @@
 
 ## iOS Widget及Apple新實驗：未通過範圍不補判
 
-同一既有3c／iOS27.2 Release build3已由真SpringBoard搜尋／預覽／加入Widget，僅顯示泛化標籤；首次cold真tap一次卻仍Home、Main PID未啟。OS確收到widgetURL action，App scheme與compiled Widget URL一致；一次普通simctl launch正控制成功，**不抵銷Widget tap未通過**，暖開／草稿未執行。根因未知，不先歸咎簽署；新Widget已真UI移除，正常shutdown0，前後r110／oldr105 raw712560…a1822、4筆／rule／skip及全部LS rows exact。[原生去敏證據](evidence/mac-20261221/ios-widget-3c.md)。
+同一既有3c／iOS27.2 Release build3已由真SpringBoard搜尋／預覽／加入Widget，僅顯示泛化標籤；首次cold真tap一次卻仍Home、Main PID未啟。OS確收到widgetURL action，App scheme與compiled Widget URL一致；一次普通simctl launch正控制成功，**不抵銷Widget tap未通過**，暖開／草稿未執行。根因未知，不先歸咎簽署；新Widget已真UI移除，正常shutdown0，前後r110／oldr105 raw712560…a1822、4筆／rule／skip及全部LS rows exact。[原生去敏證據](evidence/mac-20261221/ios-widget-3c.md)。 後續同包獨立I真App icon及U固定URL各一次：I成功，U須iOS系統「打開」確認後才啟App；兩者只列aux，不重測／抵銷原Widget FAIL，不證cold default today的route覆蓋。4筆／rule／skip／oldorigin與3LSrows仍exact、正常shutdown；CC582因兩個同scheme／同名包保留而不能作乾淨對照。
 
 Apple topic-first最小欄位順序ABBA計畫已凍結與獨立複核；首次執行在baseline compile階段guard阻擋foreignheavy1，CLI另回internal-error／cleanup-failure，無可驗證compile結尾、availability未查、**模型0次／無新語意分數**。停後唯讀確認無自有剩餘compiler／VM；原freeze／one-shot保留、不重跑求綠。先修工具的closed diagnostics／收尾缺口，不能事後認定foreign誤判或EPERM；原8/12仍failed。[首次停止紀錄](evidence/mac-20261221/apple-topic-order-first-attempt-stopped.md)。 後續V2 strict compile-only單compiler實測已捕捉cleanup PermissionError1，這輪guard clear／foreign0；exitCode仍null、不判編譯通過，模型仍0。原run因果不可回填，原8/12不變；只先審reap-aware收尾提案。
 

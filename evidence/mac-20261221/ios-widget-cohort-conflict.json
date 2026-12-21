@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "scope": "shutdown filesystem metadata and full target .app byte comparison; no VM/UI/notes read",
+  "comparison": {
+    "upgrade5E": {
+      "scheme_owners": [
+        "invalid.noteonce.lab.r110.upgrade"
+      ],
+      "target_app": [
+        {
+          "ID": "invalid.noteonce.lab.r110.upgrade",
+          "version": "3",
+          "files": 177,
+          "bundle_manifest_SHA256": "24597e2d53ba2b07b1d41f43ff6171845d5c3ca4e56e1838e7db8c4767d5650c"
+        }
+      ],
+      "device_state": 1,
+      "declared_scheme_owner_metadata": [
+        {
+          "ID": "invalid.noteonce.lab.r110.upgrade",
+          "display_name": "noteonce 1.1 dev",
+          "version": "3",
+          "appex_file_count": 1
+        }
+      ]
+    },
+    "freshAppCC582": {
+      "scheme_owners": [
+        "invalid.noteonce.lab.r110",
+        "invalid.noteonce.lab.r110.upgrade"
+      ],
+      "target_app": [
+        {
+          "ID": "invalid.noteonce.lab.r110.upgrade",
+          "version": "3",
+          "files": 177,
+          "bundle_manifest_SHA256": "24597e2d53ba2b07b1d41f43ff6171845d5c3ca4e56e1838e7db8c4767d5650c"
+        }
+      ],
+      "device_state": 1,
+      "declared_scheme_owner_metadata": [
+        {
+          "ID": "invalid.noteonce.lab.r110",
+          "display_name": "noteonce 1.1 dev",
+          "version": "1",
+          "appex_file_count": 1
+        },
+        {
+          "ID": "invalid.noteonce.lab.r110.upgrade",
+          "display_name": "noteonce 1.1 dev",
+          "version": "3",
+          "appex_file_count": 1
+        }
+      ]
+    }
+  },
+  "full_target_app_file_hash_map_equal": true,
+  "canonical_manifest_format": "JSON sorted keys / compact separators; relative path to file SHA256",
+  "CC582_clean_Widget_control": "BLOCKED_MULTI_APP_SAME_SCHEME_AND_DISPLAY_NAME",
+  "ordinary_app_not_removed_or_modified": true,
+  "no_current_note_database_verification_in_this_metadata_step": true,
+  "actual_LaunchServices_resolution_or_Widget_picker_not_tested_in_this_step": true
+}

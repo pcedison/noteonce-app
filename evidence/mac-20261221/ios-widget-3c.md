@@ -19,3 +19,19 @@ Device Hub正確bundle在boot並選取5E後仍無可讀host canvas；此工具�
 收尾只由真UI移除此輪新增Widget；原圖示可能重排，不聲稱Home版面像素相同。own App正常terminate0、5E正常shutdown0，無booted Simulator。開機前及關機後的AppData APFS副本，以SQLite mode=ro／query_only核對：r110及保留r105原raw均為 `712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822`，4筆／1rule／2日期／1skip、原順序及全部3列LocalStorage完全相同；App／Widget／main.jsbundle hashes未變。AI與提醒維持關閉，沒有送出記事。
 
 [#13](https://github.com/pcedison/noteonce-app/issues/13)保持未完成；以上不改歷史26／13／1、G38／18／4或AI8/12，不代表正式簽署、AppGroup、完整R4或實體雙機通過。
+
+
+## 後續I／U輔助啟動控制，原Widget未通過保持
+
+同一5E／同一3c產物，另一次boot前後保全原4筆／1rule／skip及r105 origin。事先限定兩個不同控制各一次，沒有重點Widget測到成功：[去敏結果及原回條hash](ios-widget-aux-controls-3c.json)。
+
+- I：真正SpringBoard第2頁唯一App圖示，點前Main PID不存在；真點一次後PID90930、native launchCode SVFBN0，ready、4筆／1rule及資料碼712正確，無草稿。只通過App icon activation。初次AX timeout、高階swipe未切頁及另用低階drag成功的工具紀錄保留。
+- U：I完成並正常terminate後，固定simctl openurl一次exit0；實際先出現own App的iOS「打開」確認，真點一次「打開」後才有PID91339／KEE7IE及正確資料。只通過**系統確認後的URL activation**，不能從exit0推成功；today為App cold預設，不能單憑今天證route覆蓋或暖開語意。
+
+![固定URL控制出現的iOS系統確認](ios-url-aux-system-confirmation-3c.png)
+
+兩者均不是Widget入口，不抵銷原一次Widget tap未啟Main，也不能回推該次沒有被捕捉的系統狀態或唯一根因。本輪有界closed LS error indicators各cap200、部分截斷；它們不是原Widget操作的完整相鄰log。控制本身可能影響時間、OS cache或確認狀態，不混成同一原前置。
+
+結束正常terminate0／shutdown0、monitor0、0VM；165次2秒採樣最高memory pressure1、最低freeDisk2.737GiB。前後r110及r105完整raw仍712560…a1822、全部3列LocalStorage exact，App／Widget／bundle hashes不變，AI與提醒關閉。
+
+另盤點既存fresh-App CC582：雖upgrade3c完整.app與5E逐檔相同，該副本還保留ordinary927；兩App同名、同noteonce-r110 scheme及各自Widget，檔案宣告不滿足唯一性前提，不能由metadata確保picker與URL解析不混淆；本步未boot或實測解析，不先斷言錯啟App。[完整產物等值與宣告衝突回條](ios-widget-cohort-conflict.json)。未uninstall或改scheme／覆蓋原成果，不能把它當乾淨Widget handoff對照；此候選對照保持受阻準備，不假造通過。
