@@ -1,0 +1,47 @@
+# R1 共用變更的持久化確認
+
+修復目標是 [#39](https://github.com/pcedison/noteonce-app/issues/39)：未匯入的庫在新增成功後勾選，快速終止程序會回到空庫。原生 `927e5e0` 的失敗與 post-import 對照證據保留於接手工作區 `evidence/android-upgrade/q09-default-quick-{probe,result,cold}.json`，不以修後桌面結果改寫歷史。
+
+原流程的同步 localStorage set/get 只確認瀏覽器當下所見。一般變更隨即刪除已 strict 提交的 Add 回條；回條刪除可能先落盤，而主庫仍是舊版。停止刪回條只能救新增，不能救後續完成／編輯等變更，因此需要整庫快照。
+
+## 提交與恢復
+
+所有 `commitChange()`／`persist()` 呼叫改為等待 Promise；包括完成、編輯、排序、刪除與復原、週期／略過、批次、外觀與偏好、日期提示及自動產生週期實例。寫入期間鎖住操作，store／renderer 保留已確認版本；成功訊息與 baseline 在 strict transaction completion 後才前進。
+
+| 階段 | 可依賴的內容 |
+| --- | --- |
+| 準備 | 同一 readwrite strict 交易核對 journal head、完整版本 CAS、主庫前值；保存 `!restore.pending` 的 before／proposed／摘要／祖先 |
+| 主庫寫入 | 更新 localStorage 並檢查當下值；這一步本身不算持久化確認 |
+| 提交 | strict 交易核對 pending tag 與主庫，保存 `!mutation.committed` 完整快照，刪 pending／已吸收的 REVERT／Add 回條 |
+| 回覆成功 | strict completion 後重新核對主庫，adopt 完整快照、解除操作鎖 |
+| 失敗／中斷 | 原 pending/REVERT 協定恢復前版；不得盲目覆蓋有效的其他庫 |
+
+首次空庫初始化也先在 strict 交易核對 journal 為空與主鍵不存在，再寫初始快照；不能先寫空庫再檢查其他頁面是否已提交。
+
+Add、一般變更、匯入及 undo 共用 durable journal head：未淘汰的 REVERT、完整 mutation checkpoint、匯入 COMMIT，以及其後連續 Add 鏈。交易內檢查與 prepare 版本 CAS 在沒有 `navigator.locks` 時仍適用。舊頁不能從匯入前分支新增／編輯，也不能拿舊預覽清掉另一頁剛確認的 Add。無法證明同一分支時停止寫入。
+
+啟動順序為 pending／restore／REVERT → mutation checkpoint → Add 回條。checkpoint 的 roots／initial 隨後續匯入轉交，避免 table.clear 丟掉祖先證明；`COMMIT.before` 始終保留原 undo 目標。只有可核對的初次起點允許從不存在的鍵恢復；未知既有庫消失時停止，不用初始空庫取代。有效而無關的其他庫保持優先，不自動以 journal 覆蓋。
+
+30 秒與同步 LS 回讀不再作為回條刪除依據。只有同一 strict 交易已保存完整快照才能壓縮 Add 回條；Add-only 路徑保留回條至此時。prepare-only 的 `expectedJournal` 不寫入永久 COMMIT，避免連續匯入遞迴膨脹。
+
+失敗的完整變更提案暫留記憶體，主畫面採原版，重試先讀回並核對：若已提交則對帳一次；若原庫未變才重試同一快照；若另一頁已變則只能明確取消本次提案、保留最新資料後重新編輯。編輯文字、事件與週期選項已包含在提案中，不因錯誤關閉表單就消失。未確認提案不是備份內容，也不承諾跨程序保存草稿。
+
+## 驗證
+
+```sh
+/opt/homebrew/opt/node@24/bin/node --test R1-05/work/*.test.cjs
+cd R1-05/regression
+/path/to/playwright-python durability.py
+```
+
+`work/durable-mutations.test.cjs` 執行實際 storage／retry-handler 原碼。測試明確分離 LS memory 與 disk，IDB strict completion 才保存 journal，crash 用全新環境啟動。包含原失敗紅測、strict acknowledgement、全庫欄位、prepare／commit／LS／末段回讀失敗、pending 中斷、post-import／undo、有效 foreign／未知 missing、stale Add／generic／import 正反向、CAS metadata 與首次初始化競態。
+
+`regression/durability.py` 只使用一個拋棄式 Chromium profile、虛構資料、離線模式。真 UI 操作後只終止經 PID／profile 核對的自有 Chromium，再冷開比完整 raw；另測表單失敗重試、同 profile 第二頁衝突及匯入 undo。故障注入僅在這個測試瀏覽器，不進產品。
+
+桌面與受控 crash 測試不能取代兩平台新 SHA 的無 hook 原生快速終止／離線／升級驗證；該原生回歸仍須獨立完成。這裡確認的邊界是 strict IndexedDB 提交與程序重啟，沒有宣稱任意硬體斷電或儲存設備故障都不會遺失資料。
+
+本分支本機結果：work Node 41/41（durability 14 組）、App Node QA 22/22、單一 Chromium 11 項／0 page errors 通過。桌面明細在 `regression/proof/durability.json`，對應 HTML SHA-256 `d25e6077371cdab28f458cf992a8fd447d0d1c718349f5e3bec1044152275839`。測試用 dependency symlink 不屬提交內容；未執行 native build／安裝／VM 操作。
+
+遠端初版 `1d15b73` 的 baseline／expo／reliability 通過，兩組 browser workflow 保留紅燈：舊 `qa/device.py`、`audit.py`、`more.py` 在 UI click 後立即讀同步 store，或連續呼叫週期產生而未 await。新產品刻意在 strict completion 前保留已確認舊版；測試必須等 `!submitting && !restoreBusy`，直接呼叫 materialize 時 await Promise。這次只修 QA 的觀察邊界，不改產品、不刪原斷言，也不以固定 sleep 等待持久化。原 CI run `50712222361`／`50712222206` 保留。
+
+修正後本機同 embedded HTML：`qa/device.py` 的 320／360／402 三尺寸各 21 項通過；完整 `audit.py` 19 情境及 `more.py` 4 情境通過，原 q09／q11／q13／q15／q15daily 紅燈皆先單獨重測轉綠。遠端更新後的 CI 與原生驗證仍須分別核對，不能用 QA 修正取代原生資料持久化證據。

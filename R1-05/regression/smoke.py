@@ -13,11 +13,11 @@ def start(w=393,h=852):
  return p
 def seed(p):
  data=json.load(open('green-fixtures.json'))['notes']
- p.evaluate("""data=>{store={};uid=22;for(const r of data){
+ p.evaluate("""async data=>{store={};uid=22;for(const r of data){
  const n={id:r.id,text:r.text,done:r.done,detail:{orig:r.orig||r.day,priv:!!r.priv,park:!!r.park}};
  for(const k of ['created','remind','doneAt'])if(r[k])n.detail[k]=new Date(r[k].replace(' ','T')+':00+08:00').toISOString();
  (store[r.day]??=[]).push(n)
- }if(!commitChange())throw Error('seed');renderDay(0)}""",data)
+ }if(!(await commitChange()))throw Error('seed');await renderDay(0)}""",data)
 def shot(p,t):p.wait_for_timeout(430);p.screenshot(path='proof/'+t+'.png')
 if __name__=='__main__':
  with sync_playwright() as pl:
