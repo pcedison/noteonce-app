@@ -740,6 +740,197 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。';
  return {label,valid,other,amount,missing,pending}
 }
+// Consume only a spec issued by the question-only guard. No topic/intent re-extraction.
+function answerQuerySpec(spec,entries,now){
+ const stop=label=>({label,valid:[],other:[],amount:0,missing:0,pending:false,answerComputed:false,source:'none'})
+ const p=typeof querySpecDetails==='function'?querySpecDetails(spec):null
+ if(!p||!(now instanceof Date)||!Number.isFinite(+now)||!Array.isArray(entries))return stop('請重新確認查詢。')
+ const type=p.intent,pending=type==='pending',when=p.period,limit=p.limit
+ const day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
+ const month=/月/.test(when)?dkey(new Date(y,m0-(when[0]==='上'?1:0),1)).slice(0,7):/年/.test(when)?String(y-(when==='去年'?1:0)):null
+ const delta=({今天:0,昨天:1,前天:2})[when],week=/週|星期/.test(when)?(now.getDay()+6)%7+(when[0]==='上'?7:0):null
+ // Only whole unquoted category words receive the guard's fixed, audited aliases.
+ // Qualified/brand/quoted subjects retain a single complete literal term.
+ const literal=s=>s.normalize('NFKC').toLowerCase(),terms=p.matcherTerms.map(literal)
+ const valid=[],other=[],keys=new Set();let amount=0,missing=0
+ for(const row of entries){
+  if(!Array.isArray(row)||row.length<2)continue
+  const [date,n]=row
+  if(!n||typeof n.text!=='string'||n.detail?.priv||(pending?n.done:!terms.length||!terms.some(t=>literal(n.text).includes(t))))continue
+  const m=n.detail||{},f=m.fact
+  const at=type==='buy'&&f?.kind==='buy'&&validFact(f)?f.at:type==='visit'&&f?.kind==='visit'&&validFact(f)?f.at:type==='remind'&&typeof m.remind==='string'&&Number.isFinite(Date.parse(m.remind))?m.remind:(type==='text'||pending)?date:null
+  const d=at?.length>10?dkey(new Date(at)):at||date
+  if(typeof d!=='string'||!Number.isFinite(Date.parse(d)))continue
+  const age=diffDaysKey(day,d)
+  if(limit&&(age>=limit||age<0)||month&&!d.startsWith(month)||delta!=null&&age!==delta||week!=null&&(age>week||age<=week-7))continue
+  if(!at||type==='visit'&&Date.parse(at)<+now||type!=='visit'&&type!=='text'&&!pending&&d>day||type==='remind'&&Date.parse(at)>+now){other.push([date,n]);continue}
+  const key=m.key||n.id;if(keys.has(key))continue;keys.add(key)
+  if(type==='buy'){if(f.amount==null)missing++;else amount+=f.amount}
+  valid.push([date,n,at])
+ }
+ if(type==='visit'&&other.some(([,n])=>/取消|改期|作廢/.test(n.text))){
+  other.push(...valid.splice(0));return {label:'有取消或改期紀錄，請先核對原文。',valid,other,amount,missing,pending,answerComputed:true,source:p.source}
+ }
+ valid.sort((a,b)=>a[2].localeCompare(b[2])*(type==='visit'?1:-1))
+ const first=valid[0],m=first?.[1].detail||{},stamp=s=>s?localTime(s).replace('T',' '):'未知'
+ let label=type==='text'?'本機關鍵字 · '+valid.length+' 筆':!first?({buy:'目前找不到已確認的購買紀錄。',visit:'沒有已確認的未來預約。',remind:'查無可核對的提醒時間。送達未知。'})[type]:
+ type==='buy'?(when||'全部')+' · 已購 '+valid.length+' 筆，最近 '+first[2]+'\n'+(missing===valid.length?'無可加總金額':'NT$'+amount.toLocaleString('en-US'))+' · 缺額 '+missing+' 筆未計入':
+ type==='visit'?'下次預約 '+stamp(first[2])+'，僅依本人紀錄。':
+ '寫下 '+stamp(m.created)+'\n排定 '+stamp(m.remind)+'\n勾選 '+stamp(m.doneAt)+'\n送達及實際完成時間未知。'
+ if(limit)label='近 '+limit+' 天 · '+label
+ if(pending)label=(when||'全部日期')+' · 未完成 '+valid.length+' 筆（排除私人）'
+ if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。'
+ return {label,valid,other,amount,missing,pending,answerComputed:true,source:p.source}
+}
+
+// Question-only boundary. No notes, evidence index, model confidence or write tool.
+const topicGuard=(()=>{
+ const issued=new WeakSet(),pendingProofs=new WeakMap()
+ const categories=Object.freeze({buy:Object.freeze(['配方奶','配方奶粉','奶粉']),visit:Object.freeze(['牙醫','牙科','洗牙']),remind:Object.freeze(['領貨','取件','快遞','包裹'])})
+ const fold=s=>s.normalize('NFKC').toLowerCase()
+ const topicKey=s=>fold(s).replace(/[\s，。、！？?！,.]/g,'')
+ const generic=/^(?:\d+|今年|去年|上月|本月|這個月|上個月|本週|上週|今天|昨天|前天|總計|金額|多少錢|多少|花費|消費|購買|時間|帳單)$/
+ const validTopic=s=>typeof s==='string'&&s.length<=64&&topicKey(s).length>=2&&/^[\p{L}\p{N}]+$/u.test(topicKey(s))&&!generic.test(topicKey(s))
+ function readRaw(question,raw){
+  if(raw==null)return Object.freeze({status:'absent'})
+  if(typeof raw!=='string'||raw.length>512)return Object.freeze({status:'invalid'})
+  try{
+   const p=JSON.parse(raw)
+   if(!p||Object.keys(p).sort().join()!=='intent,topic'||!['buy','visit','remind','text'].includes(p.intent)||!validTopic(p.topic)||!question.includes(p.topic))return Object.freeze({status:'invalid'})
+   return Object.freeze({status:'valid',intent:p.intent,topic:p.topic})
+  }catch{return Object.freeze({status:'invalid'})}
+ }
+ // Map normalized syntax back to the original UTF-16 span, including width changes.
+ function view(question){
+  let s='',at=0;const starts=[],ends=[]
+  for(const c of question){
+   const next=at+c.length
+   if(!/\s/u.test(c))for(const x of fold(c)){s+=x;for(let i=0;i<x.length;i++){starts.push(at);ends.push(next)}}
+   at=next
+  }
+  s=s.replace(/[?!。]+$/u,'')
+  return {s,starts,ends}
+ }
+ function quotes(s){
+  const pairs={'「':'」','『':'』','“':'”','"':'"'},closers=new Set(Object.values(pairs));let open=null,result=null,mask=s.split('')
+  for(let i=0;i<s.length;i++){
+   const c=s[i]
+   if(open&&c===open.close){
+    if(result)return null
+    result={outerStart:open.at,outerEnd:i+1,start:open.at+1,end:i}
+    for(let j=open.at;j<=i;j++)mask[j]='_'
+    open=null
+   }else if(pairs[c]){if(open||result)return null;open={at:i,close:pairs[c]}}
+   else if(closers.has(c))return null
+  }
+  return open?null:{one:result,outside:mask.join('')}
+ }
+ function specFor(parsed,candidate,source){
+  const topic=candidate?.topic||'',terms=!candidate?.quoted&&categories[parsed.intent]?.includes(topic)?categories[parsed.intent]:null
+  const spec=Object.freeze({question:parsed.question,intent:parsed.intent,topic,span:Object.freeze(candidate?{start:candidate.start,end:candidate.end}:{start:0,end:0}),period:parsed.period,limit:parsed.limit,selector:parsed.selector,source,matcherMode:terms?'category':'literal',matcherTerms:terms||Object.freeze(topic?[topic]:[])})
+  issued.add(spec);return spec
+ }
+ const templates=[
+  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)(?<topic>.+?)(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買)(?:幾次|多少次)(?<topic>.+?)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?<topic>.+?)(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
+  ['visit','next-appointment',/^(?<next>下一次|下次)?(?<topic>.+?)(?<op>預約|掛號)(?:是)?(?:幾點|幾號|哪一天|哪天|什麼時候|何時)(?:嗎|呢)?$/d],
+  ['text','literal-text',/^(?:幫我查|幫我找|查詢|查看|查|找)(?<topic>.+)$/d],
+  ['text','literal-text',/^(?<topic>.+)的記事$/d],
+  ['remind','reminder-record',/^(?:我)?(?:最後一次|上一次|上次)?被?提醒(?<topic>.+?)(?:是)?(?:何時|什麼時候|幾點|哪天)(?:嗎|呢)?$/d],
+  ['remind','reminder-record',/^(?<topic>.+?)(?:排定提醒|提醒)(?:是)?(?:何時|幾點|什麼時候)(?:嗎|呢)?$/d],
+ ]
+ function assess(question,raw=null,limit=0){
+  const rawAssessment=readRaw(typeof question==='string'?question:'',raw),source=rawAssessment.status==='valid'?'model':'rules'
+  const stop=reason=>({mode:'blocked',source,reason,rawAssessment})
+  if(typeof question!=='string'||!question.trim()||question.length>200)return stop('invalid-question')
+  if(![0,30,90].includes(limit))return stop('invalid-range')
+  const v=view(question),q=v.s,quoted=quotes(q)
+  if(!quoted)return stop('ambiguous-quotes')
+  if(/明天|後天|明日|後日|翌日|隔天|週末|周末|下星期|下禮拜|下周|下季|這季|每天|每日|每週|每周|每月|每年|(?:星期|禮拜|週|周)[一二三四五六日天]/.test(quoted.outside))return stop('unsupported-date')
+  if(/以及|還有另一|分別|加起來各|或是|不含|扣掉|扣除|不算/.test(q)||/[、+＋&＆]/.test(question))return stop('compound-or-exclusion')
+  const windows=q.match(/(?:最近|近|過去)(?:30|90)天/g)||[],withoutWindow=windows.length===1?q.replace(windows[0],''):q
+  const dates=q.match(/上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期/g)||[]
+  if(windows.length>1||dates.length>1||windows.length&&dates.length||/[零一二兩三四五六七八九十百半]+個?(?:月|年|天|週|星期)|禮拜|最近\d|本季|月初|月底|年初|年底|前幾|這幾|\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(withoutWindow))return stop('unsupported-date')
+  if(/沒有(?!有)|沒買|沒去|不曾|未買|不是|別算|不要|排除|除了|尚未|取消|作廢/.test(q.replace(/有沒有|沒有完成/g,'')))return stop('negative-or-exclusion')
+  let offset=q.startsWith('請問')?2:0,period=''
+  const prefix=q.slice(offset).match(/^(?:(?:最近|近|過去)(?:30|90)天|上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期)/)
+  if(prefix){offset+=prefix[0].length;if(windows.length)limit=Math.min(limit||90,Number(windows[0].match(/\d+/)[0]));else period=prefix[0]}
+  if((windows.length||dates.length)&&!prefix)return stop('unsupported-date-position')
+  const core=q.slice(offset)
+  const pending=/^(?:幫我|整理|列出|查詢|查看|我|還有|有|哪些|什麼|幾件|事|事情|一直|的|項目|記事)*(?:待辦|沒做完|未完成|沒完成|沒有完成)(?:事項|項目|的|記事|事情|事|有哪些|清單|嗎|呢)*$/.test(core)
+  if(pending){
+   const parsed={question,intent:'pending',selector:'pending-literal',period,limit}
+   return {mode:'direct',source:'rules',reason:'literal-pending',rawAssessment,spec:specFor(parsed,null,'rules')}
+  }
+  if(/還有|並且|同時|加上|各自|一起|再加/.test(quoted.outside))return stop('compound-or-exclusion')
+  // These predicates are unsupported by the current fact schema. A topic click cannot add them.
+  if(/現金|刷卡|信用卡|付款方式|含運|運費|未付款|已付款|只算|只計|僅算|每次|單價|平均|幾包|幾罐|幾瓶|幾個|多少(?:包|罐|瓶|公斤|公克|克|毫升|公升)|[\d零一二兩三四五六七八九十百]+(?:包|罐|瓶|個|件|盒|組|款|公斤|公克|克|毫升|公升|元|塊)|現付|分期|折扣|折價|含稅|未稅|實際完成|送達|何時響|比較|比起|至少|至多|超過|以上|以下|介於|低於|高於|大於|小於/.test(quoted.outside))return stop('unsupported-condition')
+  let parsed=null,match=null
+  for(const [intent,selector,re] of templates){
+   const m=re.exec(core)
+   if(m){parsed={question,intent,selector,period,limit};match=m;break}
+  }
+  if(!parsed)return stop('unsupported-syntax')
+  if(parsed.intent==='visit'&&/上次|上一次|最後一次/.test(quoted.outside))return stop('unsupported-visit-order')
+  if(rawAssessment.status==='valid'&&rawAssessment.intent!==parsed.intent)return stop('intent-conflict')
+  let [a,b]=match.indices.groups.topic;a+=offset;b+=offset
+  const candidates=[]
+  function add(start,end){
+   if(quoted.one){
+    if(start!==quoted.one.outerStart||end!==quoted.one.outerEnd)return false
+    start=quoted.one.start;end=quoted.one.end
+   }
+   if(start>=end)return false
+   const from=v.starts[start],to=v.ends[end-1],topic=question.slice(from,to)
+   if(!validTopic(topic))return false
+   if(!candidates.some(c=>c.start===from&&c.end===to))candidates.push(Object.freeze({topic,start:from,end:to,quoted:!!quoted.one}))
+   return true
+  }
+  let ambiguous=false
+  // Explicit outer notes framing may follow an explicitly quoted name.
+  if(parsed.intent==='text'&&q.slice(a,b).endsWith('的記事')){
+   if(quoted.one){b-=3}
+   else{ambiguous=true;if(!add(a,b-3))return stop('invalid-topic')}
+  }
+  if(!add(a,b))return stop('invalid-topic')
+  if(parsed.intent==='text'&&match[0]===match.groups.topic+'的記事'){
+   if(!quoted.one){ambiguous=true;add(a,b+3)}
+  }
+  if(parsed.intent==='visit'&&!quoted.one){
+   ambiguous=true
+   const opEnd=offset+match.indices.groups.op[1]
+   const options=[[a,opEnd]]
+   if(match.groups.next)options.push([offset,b])
+   const chosen=rawAssessment.status==='valid'&&options.find(([x,y])=>question.slice(v.starts[x],v.ends[y-1])===rawAssessment.topic)
+   add(...(chosen||options[0]))
+  }
+  if(!quoted.one&&candidates.some(c=>/.[和與及或跟]./u.test(topicKey(c.topic))))return stop('compound-topic')
+  if(!quoted.one&&parsed.intent==='buy'&&candidates.some(c=>/買|購買|花了|多少|幾次|上次|下次|預約|掛號/.test(topicKey(c.topic))))return stop('ambiguous-topic-syntax')
+  const canonical=candidates[0]
+  if(rawAssessment.status==='valid'&&rawAssessment.topic!==canonical.topic)ambiguous=true
+  if(ambiguous){
+   const r={mode:'confirm',source,reason:rawAssessment.status==='valid'&&rawAssessment.topic!==canonical.topic?'topic-mismatch':'topic-boundary',rawAssessment,candidates:Object.freeze(candidates.slice(0,2))}
+   pendingProofs.set(r,parsed);return r
+  }
+  return {mode:'direct',source,reason:source==='model'?'complete-model-topic':'complete-rules-topic',rawAssessment,spec:specFor(parsed,canonical,source)}
+ }
+ function confirm(question,raw,topic,limit=0){
+  const r=assess(question,raw,limit)
+  const fail=reason=>({mode:'blocked',source:r.source,reason,rawAssessment:r.rawAssessment})
+  if(r.mode!=='confirm'||typeof topic!=='string')return fail('not-confirmable')
+  const candidate=r.candidates.find(c=>c.topic===topic)
+  if(!candidate)return fail('invalid-confirmed-topic')
+  // assess() just re-validated the whole original question, not only the selected text.
+  const base=pendingProofs.get(r)
+  if(!base)return fail('unsupported-syntax')
+  return {mode:'direct',source:r.source,reason:'user-confirmed-topic',rawAssessment:r.rawAssessment,spec:specFor(base,candidate,'confirmed')}
+ }
+ return {assess,confirm,inspect:spec=>spec&&issued.has(spec)?spec:null}
+})()
+function assessQuery(question,raw=null,limit=0){return topicGuard.assess(question,raw,limit)}
+function confirmQuery(question,raw,literalTopic,limit=0){return topicGuard.confirm(question,raw,literalTopic,limit)}
+function querySpecDetails(spec){return topicGuard.inspect(spec)}
 
 function validateDetails(x){
  const bad=()=>issue('設定或記事時間欄位不完整。請保留原檔。');
@@ -2038,7 +2229,7 @@ function openEditSheet(id) {
 /* ---- 資料：只允許完整的 W1 取代，沒有自動合併或跨格式猜測。 ---- */
 const FILE_BUDGET=64*1024*1024;
 function dismissBackup() {
-  cancelDeviceQuery();
+  cancelDeviceQuery();activeQueryContext=null;
   if(document.getElementById('grant'))fakeService.revoke();
   pendingImport=null; fileRequest++;
   $('#restoreSuccess')?.remove();
@@ -2797,6 +2988,7 @@ window.addEventListener('resize', () => { if (inZoom) updateTrack(); });
 
 /* ============ 測試掛勾與初始化 ============ */
 function refreshDay() {
+  refreshQueryContext();
   if (submitting || restoreBusy) return;
   const now = new Date(); now.setHours(0,0,0,0);
   if (sameDay(now,today)) return;
@@ -2995,6 +3187,8 @@ function organize(roll,review=null){
 }
 // The user explicitly requests one on-device parse. No notes leave the page.
 let activeQuery=null
+let activeQueryContext=null
+function refreshQueryContext(){activeQueryContext?.()}
 function cancelDeviceQuery(){
  if(!activeQuery)return
  clearTimeout(activeQuery.timer)
@@ -3062,66 +3256,118 @@ function deviceSettings(){
 
 function search104(){
  panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')+'<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
- let range=0,asking=false,rawPlan=null
- const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
+ let range=0,asking=false,rawPlan=null,accepted=null,review=null,cancelled=null,revision=0,modelTried=false;
+ const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk');
+ run.hidden=true;
+ const question=()=>field.value.trim();
+ const binding=()=>JSON.stringify([question(),range,deviceEnabled(),dkey(new Date())]);
+ let context=binding();
+ activeQueryContext=()=>{
+  if(!field.isConnected||!sheetOpen){activeQueryContext=null;return;}
+  if(binding()!==context)draw(true);
+ };
  function resetPlan(){
-  cancelDeviceQuery()
-  rawPlan=null
-  badge.textContent=window.ReactNativeWebView?'只在本機分析問題，不傳記事。無模型時保留規則查詢。':'目前使用本機規則。裝置 AI 需要支援的安裝版。'
-  if(!window.ReactNativeWebView)run.hidden=true
-  run.disabled=false
+  cancelDeviceQuery();rawPlan=null;accepted=null;review=null;cancelled=null;modelTried=false;revision++;
+  context=binding();run.disabled=false;
+  if(!window.ReactNativeWebView||!deviceEnabled())run.hidden=true;
+ }
+ function blockedText(reason){
+  if(reason==='user-cancelled')return '已取消主題確認。可修改問題，或回一般搜尋。';
+  if(reason==='invalid-question')return '請輸入一個要查的問題。';
+  if(reason==='invalid-range')return '請重新選擇查詢範圍。';
+  if(/date|visit-order/.test(reason))return '這個時間條件目前無法可靠核對，這次不核算。請改用今天、本週、上月或今年等單一範圍。';
+  if(/compound|negative|exclusion/.test(reason))return '一次只查一個主題；否定、排除或複合條件請改寫，或回一般搜尋。';
+  if(reason==='unsupported-condition')return '這個附加條件目前無法可靠核對，這次不核算。請改寫問題，或回一般搜尋。';
+  if(reason==='intent-conflict')return '目前無法確認要查哪一種紀錄，這次不核算。請把購買、預約或記事寫清楚。';
+  return '目前無法可靠判斷完整主題，這次不核算。可用引號標出完整名稱，或回一般搜尋。';
+ }
+ function decision(){
+  if(cancelled===context)return {mode:'blocked',reason:'user-cancelled'};
+  if(accepted&&accepted.context===context&&accepted.revision===revision)return {mode:'direct',source:accepted.spec.source,spec:accepted.spec};
+  return assessQuery(question(),rawPlan,range);
+ }
+ function updateBadge(result){
+  if(activeQuery){badge.textContent='正在確認裝置模型並分析問題…';return;}
+  if(result.spec?.source==='confirmed'){badge.textContent='已依你選的完整主題查詢，請核對下方原文。';return;}
+  if(modelTried){
+   badge.textContent=result.mode==='direct'&&result.source==='model'?'依裝置理解核對提問；答案與金額由本機記事計算。':result.mode==='confirm'?'裝置理解仍需核對完整主題，確認前不會核算。':'裝置未能完整判讀，僅保留可核對的本機規則結果。';
+  }else badge.textContent=window.ReactNativeWebView?'只在本機分析問題，不傳記事。裝置 AI 需先在設定允許。':'目前使用本機規則；不會自動使用外部模型。';
+ }
+ function reviewHTML(result){
+  review={context,revision,question:question(),raw:rawPlan,range,candidates:result.candidates};
+  const example=result.candidates[0]&&confirmQuery(review.question,review.raw,result.candidates[0].topic,range).spec;
+  const action={buy:'已確認的購買紀錄',visit:'未來最近一筆預約',remind:'排定的提醒紀錄',text:'記事原文'}[example?.intent]||'本機記事';
+  const scope=[example?.period||'不限提問日期',example?.limit?'近 '+example.limit+' 天':'全部搜尋範圍'].join(' · ');
+  return '<section id="topicReview" aria-labelledby="topicReviewHeading"><h4 id="topicReviewHeading">確認完整主題</h4><p>主題可能有不同解讀。選一個完整詞再查詢，也可以取消。若名稱沒列出，請用引號標出完整名稱。</p><small>'+esc(action+' · '+scope)+'</small><div class="choices">'+result.candidates.map((c,i)=>'<button type="button" class="xbtn" data-query-topic="'+i+'">查「'+esc(c.topic)+'」</button>').join('')+'</div>'+btn('cancelTopic','取消')+'</section>';
+ }
+ function bindReview(){
+  const offer=review;
+  if(!offer)return;
+  function current(button){
+   return button.isConnected&&field.isConnected&&sheetOpen&&asking&&review===offer&&revision===offer.revision&&binding()===offer.context;
+  }
+  for(const button of sheet.querySelectorAll('[data-query-topic]'))button.onclick=()=>{
+   if(!current(button))return;
+   const chosen=offer.candidates[Number(button.dataset.queryTopic)];
+   if(!chosen)return;
+   const checked=confirmQuery(offer.question,offer.raw,chosen.topic,offer.range);
+   if(checked.mode!=='direct'||!checked.spec){review=null;badge.textContent=blockedText(checked.reason);draw();return;}
+   cancelDeviceQuery();accepted={spec:checked.spec,context:offer.context,revision};review=null;cancelled=null;draw(true);
+  };
+  const cancel=$('#cancelTopic');
+  if(cancel)cancel.onclick=()=>{
+   if(!current(cancel))return;
+   cancelDeviceQuery();accepted=null;review=null;cancelled=context;draw(true);
+  };
  }
  listen('deviceAsk',()=>{
-  const q=field.value.trim().toLowerCase()
-  if(!q||!asking||run.disabled)return
-  resetPlan()
-  draw(true)
-  run.disabled=true
-  badge.textContent='正在確認裝置模型並分析問題…'
+  const q=question();
+  if(!q||!asking||run.disabled||!deviceEnabled()||!window.ReactNativeWebView)return;
+  resetPlan();draw(true);modelTried=true;run.disabled=true;badge.textContent='正在確認裝置模型並分析問題…';
+  const requested=revision,requestedContext=context;
   deviceQuery(q,raw=>{
-   if(!asking||!field.isConnected||!sheetOpen||field.value.trim().toLowerCase()!==q)return
-   run.disabled=false
-   const p=validatePlan(q,raw)
-   rawPlan=p?raw:null
-   badge.textContent=p?'裝置建議 · '+({buy:'購買',visit:'預約',remind:'提醒',text:'記事'})[p.intent]+' · '+p.topic+'。請核對下方原文。':'裝置未就緒或無法判讀，保留本機規則結果。'
-   draw(true)
-  })
- })
-
- listen('ask104',()=>{asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句 · 本機搜尋';draw()});
+   if(!asking||!field.isConnected||!sheetOpen||revision!==requested||binding()!==requestedContext)return;
+   rawPlan=raw;accepted=null;review=null;cancelled=null;run.disabled=false;draw(true);
+  });
+ });
+ listen('ask104',()=>{
+  asking=!asking;
+  if(asking){run.hidden=true;checkDeviceCapability();}
+  $('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句 · 本機搜尋';
+  draw();
+ });
  function draw(keep=false){
-  if(keep!==true)resetPlan()
-  $('#devicePanel').hidden=!asking
-  run.disabled=!field.value.trim()||!!activeQuery
-  const q=$('#query104').value.trim().toLowerCase(),match=[];
+  if(keep!==true||binding()!==context)resetPlan();
+  $('#devicePanel').hidden=!asking;run.disabled=!question()||!!activeQuery;review=null;
+  const q=question().toLowerCase(),match=[];
   if(q&&!asking)for(const d of Object.keys(store).sort().reverse()){
    const age=diffDaysKey(dkey(today),d);if(range&&(age>=range||age<0))continue;
-   for(const n of store[d])if((!asking||!n.detail?.priv)&&n.text.toLowerCase().includes(q))match.push([d,n]);
+   for(const n of store[d])if(n.text.toLowerCase().includes(q))match.push([d,n]);
   }
   for(const r of [0,30,90])$('#range'+r).setAttribute('aria-pressed',String(range===r));
   $('#hits104').innerHTML=q?'<p>'+match.length+' 筆'+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+match.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+hlMatch(n.text,q)+'</button>').join(''):'<p>搜尋本機記事，選擇結果回到原日。</p>';
   if(asking&&q){
-    const ans=localAnswer(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),new Date(),range,rawPlan);
-    const group=rows=>rows.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+esc(n.text)+'</button>').join('');
-    $('#hits104').innerHTML='<p>僅核算編輯頁確認的事件，以原文查詢主題。可查今天、本週、上月或今年。</p><div role="status" class="brief">'+esc(ans.label)+'</div>'+group(ans.valid)+(ans.other.length?'<h4>未採用的原文</h4>'+group(ans.other):'')+(Math.max(ans.valid.length,ans.other.length)>100?'<p>各組只顯示前 100 筆，核算包含全部符合項目。</p>':'');
-    if(ans.pending){
-     const eligible=ans.valid.filter(([k,n])=>k===dkey(new Date())&&!n.rid&&!n.done&&!n.detail?.priv)
-     if(eligible.length&&eligible.length<=100){
-      $('#hits104').insertAdjacentHTML('afterbegin',btn('reviewToday','整理今天的非週期待辦 · '+eligible.length+' 筆'))
-      listen('reviewToday',()=>organize(false,eligible))
-     }
-    }
+   const result=decision();
+   const ans=result.mode==='direct'?answerQuerySpec(result.spec,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),new Date()):{label:result.mode==='confirm'?'先確認完整主題，這次尚未核算。':blockedText(result.reason),valid:[],other:[],pending:false,answerComputed:false};
+   const group=rows=>rows.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+esc(n.text)+'</button>').join('');
+   $('#hits104').innerHTML='<p>僅核算編輯頁確認的事件。模型不能改記事；請核對原文。</p><div role="status" class="brief" id="queryResult">'+esc(ans.label)+'</div>'+group(ans.valid)+(ans.other.length?'<h4>未採用的原文</h4>'+group(ans.other):'')+(Math.max(ans.valid.length,ans.other.length)>100?'<p>各組只顯示前 100 筆，核算包含全部符合項目。</p>':'');
+   if(result.mode==='confirm')$('#hits104').insertAdjacentHTML('beforeend',reviewHTML(result));
+   if(ans.pending){
+    const eligible=ans.valid.filter(([k,n])=>k===dkey(new Date())&&!n.rid&&!n.done&&!n.detail?.priv);
+    if(eligible.length&&eligible.length<=100){$('#hits104').insertAdjacentHTML('afterbegin',btn('reviewToday','整理今天的非週期待辦 · '+eligible.length+' 筆'));listen('reviewToday',()=>organize(false,eligible));}
+   }
+   updateBadge(result);bindReview();
   }
   for(const el of sheet.querySelectorAll('[data-hit]'))el.onclick=()=>{
-    const f=findNote(+el.dataset.source);if(!f||f.k!==el.dataset.hit||asking&&f.note.detail?.priv)return;
-    if(!asking){closeSheet();gotoDate(parseKey(f.k),true);return}
-    const detail=f.note.detail||{};
-    panel('原文與時間線','<p>'+esc(f.note.text)+'</p><p>記事日期 '+f.k+'</p><p>寫下 '+(when(detail.created)||'未知')+'</p><p>提醒紀錄 '+(when(detail.remind)||'無')+' · 送達未知</p><p>完成 '+(when(detail.doneAt)||(f.note.done?'已勾，時間未知':'未勾選'))+'</p>'+btn('goSource','回原日'),search104);
-    listen('goSource',()=>{closeSheet();gotoDate(parseKey(f.k),true)})
-   };
+   const f=findNote(+el.dataset.source);if(!f||f.k!==el.dataset.hit||asking&&f.note.detail?.priv)return;
+   if(!asking){closeSheet();gotoDate(parseKey(f.k),true);return;}
+   const detail=f.note.detail||{};
+   panel('原文與時間線','<p>'+esc(f.note.text)+'</p><p>記事日期 '+f.k+'</p><p>寫下 '+(when(detail.created)||'未知')+'</p><p>提醒紀錄 '+(when(detail.remind)||'無')+' · 送達未知</p><p>完成 '+(when(detail.doneAt)||(f.note.done?'已勾，時間未知':'未勾選'))+'</p>'+btn('goSource','回原日'),search104);
+   listen('goSource',()=>{closeSheet();gotoDate(parseKey(f.k),true);});
+  };
  }
- for(const r of [0,30,90])listen('range'+r,()=>{range=r;draw()});
- $('#query104').oninput=draw;draw();$('#query104').focus();
+ for(const r of [0,30,90])listen('range'+r,()=>{range=r;draw();});
+ field.oninput=draw;draw();field.focus();
 }
 function mergePlan(old,data){
  const merged=structuredClone(old),all=everyRow(merged),byKey=new Map(all.filter(n=>n.detail?.key).map(n=>[n.detail.key,n])),byId=new Map(all.map(n=>[n.id,n]));
