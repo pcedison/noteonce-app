@@ -8,3 +8,9 @@ body[data-theme=light][data-note-theme=green]{--text-2:#495e46;--accent:#21633a}
 body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#125849}
 body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#13594c}
 body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
+#mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
+.m-count{font-size:12px;height:1.15em;line-height:1.15;color:var(--accent);font-weight:700}
+.m-count.complete{color:var(--text-2);font-weight:400}
+.year-nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.year-nav .xbtn{min-height:44px;text-align:center;width:auto}
+#yearMonths small{display:block;font-size:13px;margin-top:3px}

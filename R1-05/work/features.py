@@ -126,3 +126,16 @@ if not core:
  edit("asking=!asking;$('#ask104')", "asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104')")
  edit("+btn('alerts105','本機提醒　›')","+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')")
  edit("listen('alerts105',reminders);","listen('privacy110',deviceSettings);listen('alerts105',reminders);")
+
+# G17–19. Keep the frozen base intact and derive both profiles identically.
+edit('arr.slice(0, 6)', 'arr.slice(0, 4)')
+edit('Math.max(0, 6 - arr.length)', 'Math.max(0, 4 - arr.length)')
+edit("if (total > 6) inner += '<div class=\"dc-more\">還有 ' + (total - 6)", "if (total > 4) inner += '<div class=\"dc-more\">還有 ' + (total - 4)")
+edit('<div class="wrow m-wrow"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>',
+     '<div class="wrow m-wrow">'+''.join('<span>'+day+'</span>' for day in '一二三四五六日')+'</div>')
+edit('const lead = new Date(mY, mM, 1).getDay();','const lead = (new Date(mY, mM, 1).getDay()+6)%7;')
+edit('<b id="mLabel">7月</b>', '<button id="mLabel" aria-haspopup="dialog">7月</button>')
+edit("    let dots = '';\n    for (let j = 0; j < Math.min(3, total); j++) dots += '<i class=\"' + (j < Math.min(3, undone) ? '' : 'dim') + '\"></i>';",
+     """    const count = total ? (total>999?'999+':total) : '';""")
+edit("""'<span class="m-dots">' + dots + '</span></button>'""",
+     """'<span class="m-count'+(undone?'':' complete')+'">' + count + '</span></button>'""")
