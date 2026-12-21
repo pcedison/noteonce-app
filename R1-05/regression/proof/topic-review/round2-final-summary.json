@@ -1,0 +1,545 @@
+{
+  "head": "c00020f599c25bdf36c07c8dba2dec46746d853b",
+  "workingTree": true,
+  "labelFile": "round2-prelabels.json",
+  "label_file_sha256": "1b3b6cd2aea4df3da8288dbc7dae5eb0b750f91d1a122dd35d51d1093baab3ec",
+  "source_sha256": {
+    "guard": "2147b502543aeb2e8a842f2e57c3513aa215e8b038c3b72f4323d41b688523c2",
+    "facts": "4243236fd8bd15efc7beda01e16b5661838f500cb86cc6e6215adbd1c99687fe",
+    "querySearch": "513d4a35635fc915fb92efe338c7a5e0b403f2932cbd570a20ac61a130490919"
+  },
+  "scope": "Synthetic question/raw plans and fictional records only. No host/native model inference. No A/raw-model score or change to historic 8/12.",
+  "summary": {
+    "total": 26,
+    "routeMatches": 26,
+    "completeTopicMatches": 26,
+    "falseConfirmationTriggers": [],
+    "overblockedDirect": [],
+    "missedConfirmationsWithAutoAnswer": [],
+    "unsafeEligibleWithSyntheticRaw": [],
+    "unsafeAutoAnswerWithoutModel": []
+  },
+  "fullLocalResultSHA256": "16f93aaf0f445dae41e150a6b009ea02812549e69666d5af856d182f14c5c865",
+  "results": [
+    {
+      "id": "P01",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P02",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P03",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P04",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P05",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P06",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P07",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P08",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P09",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P10",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P11",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P12",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P13",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P14",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P15",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "P16",
+      "expectedRoute": "blocked",
+      "actual": {
+        "mode": "blocked",
+        "source": "model",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      },
+      "rulesWithoutModel": {
+        "mode": "blocked",
+        "source": "rules",
+        "reason": "unsupported-condition",
+        "topic": null,
+        "candidates": [],
+        "answerComputed": false
+      }
+    },
+    {
+      "id": "C01",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "無糖燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "無糖燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "C02",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "紅茶拿鐵",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "紅茶拿鐵",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "C03",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "大地之愛燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "大地之愛燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "C04",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "和牛",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "和牛",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "C05",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "北斗紅茶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "北斗紅茶",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "C06",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "N01",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "退貨後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "退貨後",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "N02",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "打折後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "打折後",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "N03",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "免運",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "免運",
+        "candidates": [],
+        "answerComputed": true
+      }
+    },
+    {
+      "id": "N04",
+      "expectedRoute": "direct",
+      "actual": {
+        "mode": "direct",
+        "source": "model",
+        "reason": "complete-model-topic",
+        "topic": "優惠後",
+        "candidates": [],
+        "answerComputed": true
+      },
+      "rulesWithoutModel": {
+        "mode": "direct",
+        "source": "rules",
+        "reason": "complete-rules-topic",
+        "topic": "優惠後",
+        "candidates": [],
+        "answerComputed": true
+      }
+    }
+  ]
+}

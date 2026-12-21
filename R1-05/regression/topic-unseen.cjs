@@ -3,7 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_pro
 const base=path.join(__dirname,'proof/topic-review'),repo=path.resolve(__dirname,'../..');
 const args=process.argv.slice(2),value=(name,fallback)=>args.includes(name)?args[args.indexOf(name)+1]:fallback;
 const labelFile=value('--labels','unseen-cases.json'),output=value('--output',null),working=args.includes('--workingtree');
-const labelled=fs.readFileSync(path.join(base,labelFile),'utf8'),input=JSON.parse(labelled),head=input.review_head||'f6ce661af1f215761355667cff340b3950231a96';
+const labelled=fs.readFileSync(path.join(base,labelFile),'utf8'),input=JSON.parse(labelled),head=input.review_head||input.sourceSHA||'f6ce661af1f215761355667cff340b3950231a96';
+const cases=input.cases.map(c=>c.mode?{id:c.id,question:c.question,expectedRoute:c.mode,expectedTopic:c.mode==='blocked'?null:c.topic,reason:c.why,raw:{intent:'buy',topic:c.topic||'燕麥奶'}}:c);
 const read=f=>working?fs.readFileSync(path.join(repo,f),'utf8'):cp.execFileSync('git',['show',head+':'+f],{cwd:repo,encoding:'utf8'});
 const guard=read('R1-05/work/topic-guard.js'),facts=read('R1-05/work/facts.js');
 const api=new Function(`const pad=v=>String(v).padStart(2,'0'),dkey=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),diffDaysKey=(a,b)=>(Date.parse(a)-Date.parse(b))/86400000;
@@ -16,7 +17,7 @@ function rowsFor(subjects){return [...new Set(subjects.filter(Boolean))].flatMap
  [date,{id:i*4+3,text,done:false,detail:{priv:true,key:String(i*4+3),fact:{kind:'buy',at:date,amount:777}}}],
 ])}
 function brief(r,rows){return {mode:r.mode,source:r.source,reason:r.reason,rawAssessment:r.rawAssessment,spec:r.spec||null,candidates:r.candidates||[],answer:r.spec?api.answer(r.spec,rows,now):null}}
-const results=input.cases.map(c=>{
+const results=cases.map(c=>{
  const raw=JSON.stringify(c.raw),rows=rowsFor([c.expectedTopic,c.raw.topic]),r=api.assess(c.question,raw),rules=api.assess(c.question,null);
  return {id:c.id,question:c.question,expectedRoute:c.expectedRoute,expectedTopic:c.expectedTopic,reason:c.reason,
   actual:brief(r,rows),rulesWithoutModel:brief(rules,rows),routeMatch:r.mode===c.expectedRoute,

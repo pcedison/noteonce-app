@@ -44,8 +44,86 @@ const golden=[
  ['outside-intent-conflict','買ABC花多少',raw('visit','ABC'),'blocked'],
 ]
 
+test('refund, promotion and fulfillment predicates cannot be replaced by a topic confirmation',()=>{
+ const proof=fs.readFileSync(__dirname+'/../regression/proof/topic-review/round2-prelabels.json','utf8')
+ assert.equal(require('node:crypto').createHash('sha256').update(proof).digest('hex'),'1b3b6cd2aea4df3da8288dbc7dae5eb0b750f91d1a122dd35d51d1093baab3ec')
+ const cases=JSON.parse(proof).cases
+ assert.equal(cases.length,26)
+ for(const c of cases){
+  const subject=c.question.slice(1,-'花多少錢'.length)
+  for(const p of [null,raw('buy',c.topic||'燕麥奶'),raw('buy',subject)]){
+   const r=api.assess(c.question,p)
+   if(c.mode==='blocked'){
+    assert.equal(r.mode,'blocked',c.id+' '+c.question)
+    assert.equal(r.spec,undefined,c.id)
+    const confirmed=api.confirm(c.question,p,subject)
+    assert.equal(confirmed.mode,'blocked',c.id+' confirmation must not authorize a missing predicate')
+    assert.equal(api.answer(r.spec,[buy(1,'燕麥奶退款後',day,999)],now).answerComputed,false,c.id)
+   }else if(p===null||p===raw('buy',c.topic)){
+    assert.equal(r.mode,'direct',c.id)
+    assert.equal(r.spec.topic,c.topic,c.id)
+   }
+  }
+ }
+ // Literal text search remains direct; a condition in an accounting question
+ // cannot silently become a literal product title.
+ assert.equal(api.assess('幫我查退款').mode,'direct')
+ assert.equal(api.assess('幫我查免運').mode,'direct')
+})
+
 test('guard and verified kernel exist independently of legacy parser',()=>{
  assert.equal(typeof api.assess,'function');assert.equal(typeof api.confirm,'function');assert.equal(typeof api.answer,'function')
+})
+test('independently sealed aspect and state clauses cannot issue or confirm an accounting spec',()=>{
+ const load=(name,sha)=>{
+  const content=fs.readFileSync(__dirname+'/../regression/proof/topic-review/'+name,'utf8')
+  assert.equal(require('node:crypto').createHash('sha256').update(content).digest('hex'),sha)
+  return JSON.parse(content)
+ }
+ const rows=load('aspect-prelabels.json','04d4dc46f4aa168460d7d6de346323b57de7daebca471b2e36948131d5ebeb86').map(c=>({id:c.id,q:c.q,mode:c.mode,topic:c.topic,intent:c.intent||'buy'}))
+ rows.push(...load('aspect-additional-prelabels.json','5801f4e46d1f593e1071fd44a5ee61ea7eb07e8b258066d3d919791dfbf20dbc').cases.map(c=>({id:c.id,q:c.question,mode:c.expected,topic:c.topic,intent:c.intent})))
+ assert.equal(rows.length,30)
+ for(const c of rows){
+  const subject=c.q.startsWith('買')?c.q.slice(1,-'花多少錢'.length):c.topic
+  for(const p of [null,raw(c.intent,c.topic),raw(c.intent,subject)]){
+   const r=api.assess(c.q,p)
+   if(c.mode==='blocked'){
+    assert.equal(r.mode,'blocked',c.id+' '+c.q)
+    assert.equal(api.confirm(c.q,p,subject).mode,'blocked',c.id)
+    assert.equal(api.answer(r.spec,[buy(1,subject,day,777)],now).answerComputed,false,c.id)
+   }else if(p===null||p===raw(c.intent,c.topic)){
+    assert.equal(r.mode,'direct',c.id)
+    assert.equal(r.spec.topic,c.topic,c.id)
+   }
+  }
+ }
+})
+test('purchase subject grammar reserves aspect, temporal and explicit status constructions without banning individual noun characters',()=>{
+ for(const verb of ['吃','喝','用','換','退','送','寄','開']){
+  for(const ending of ['完的','過的','了封的','完之後','好以前','出後']){
+   const q='買測試商品'+verb+ending+'花多少錢'
+   assert.equal(api.assess(q).mode,'blocked',q)
+   assert.equal(api.confirm(q,raw('buy','測試商品'),'測試商品'+verb+ending).mode,'blocked',q)
+  }
+ }
+ for(const state of ['已經','尚未','仍未','還沒','還未','還在','仍在','正在']){
+  const q='買測試商品'+state+'處理花多少錢'
+  assert.equal(api.assess(q).mode,'blocked',q)
+ }
+ for(const topic of ['在地過貓','好市多','在地豆漿','午後紅茶','後山咖啡','未來可可']){
+  const r=api.assess('買'+topic+'花多少錢',raw('buy',topic))
+  assert.equal(r.mode,'direct',topic);assert.equal(r.spec.topic,topic)
+ }
+ // Existing 買過 framing consumes 過 in bare 買過貓; that ambiguity was
+ // already blocked before this predicate gate. An explicit name stays literal.
+ const named=api.assess('買「過貓」花多少錢',raw('buy','過貓'))
+ assert.equal(named.mode,'direct');assert.equal(named.spec.topic,'過貓')
+})
+test('purchase question focus words are syntax and do not become part of a product name',()=>{
+ for(const focus of ['到底','究竟'])for(const prefix of ['買','']){
+  const q=prefix+'無糖燕麥奶'+focus+'總共花多少錢',r=api.assess(q,raw('buy','無糖燕麥奶'))
+  assert.equal(r.mode,'direct',q);assert.equal(r.spec.topic,'無糖燕麥奶',q)
+ }
 })
 test('golden route labels and complete direct specs',()=>{
  for(const [id,q,p,mode,topic,intent] of golden){

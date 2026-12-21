@@ -1,0 +1,92 @@
+{
+  "baseSHA": "c00020f599c25bdf36c07c8dba2dec46746d853b",
+  "prelabelledAt": "2026-12-21T03:20:45.936223+00:00",
+  "scope": "Synthetic guard/API checks only; labels sealed before execution; no model/browser/VM; curated cases not general accuracy",
+  "workingGuardSHA256": "c0b0d695f32cc92722dfe1c6db857dd39261f715f80fcfa829f3d5ac0698f34a",
+  "cases": [
+    {
+      "id": "A01",
+      "question": "今天買雨傘退款後到底花了多少錢？",
+      "intent": "buy",
+      "topic": "雨傘",
+      "expected": "blocked"
+    },
+    {
+      "id": "A02",
+      "question": "今天買咖啡用點數折抵後花了多少錢？",
+      "intent": "buy",
+      "topic": "咖啡",
+      "expected": "blocked"
+    },
+    {
+      "id": "A03",
+      "question": "今天買電池但其中一盒未拆封，花了多少錢？",
+      "intent": "buy",
+      "topic": "電池",
+      "expected": "blocked"
+    },
+    {
+      "id": "A04",
+      "question": "今天買「雨傘」打折前花了多少錢？",
+      "intent": "buy",
+      "topic": "雨傘",
+      "expected": "blocked"
+    },
+    {
+      "id": "A05",
+      "question": "今天買「折扣碼手冊」花了多少錢？",
+      "intent": "buy",
+      "topic": "折扣碼手冊",
+      "expected": "direct"
+    },
+    {
+      "id": "A06",
+      "question": "今天買「退貨政策指南」花了多少錢？",
+      "intent": "buy",
+      "topic": "退貨政策指南",
+      "expected": "direct"
+    },
+    {
+      "id": "A07",
+      "question": "幫我查點數卡的記事",
+      "intent": "text",
+      "topic": "點數卡",
+      "expected": "direct"
+    },
+    {
+      "id": "A08",
+      "question": "幫我查未拆封雨傘的記事",
+      "intent": "text",
+      "topic": "未拆封雨傘",
+      "expected": "direct"
+    },
+    {
+      "id": "A09",
+      "question": "今天買「優惠券收納冊」花了多少錢？",
+      "intent": "buy",
+      "topic": "優惠券收納冊",
+      "expected": "direct"
+    },
+    {
+      "id": "A10",
+      "question": "今天買「退貨政策指南」如果有退款應該怎麼算總金額？",
+      "intent": "buy",
+      "topic": "退貨政策指南",
+      "expected": "blocked"
+    },
+    {
+      "id": "A11",
+      "question": "我今天買了燕麥奶總共花多少錢？",
+      "intent": "buy",
+      "topic": "燕麥奶",
+      "expected": "direct"
+    },
+    {
+      "id": "A12",
+      "question": "幫我查「退款指南」的記事",
+      "intent": "text",
+      "topic": "退款指南",
+      "expected": "direct"
+    }
+  ]
+}

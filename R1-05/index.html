@@ -831,9 +831,9 @@ const topicGuard=(()=>{
   issued.add(spec);return spec
  }
  const templates=[
-  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)的?(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)的?(?<topic>.+?)[，,]?(?:到底|究竟)?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買)(?:幾次|多少次)(?<topic>.+?)(?:嗎|呢)?$/d],
-  ['buy','purchase-summary',/^(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?<topic>.+?)[，,]?(?:到底|究竟)?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?:我)?(?:什麼時候|何時|哪天|哪一天)(?:買過|買了|購買|買|補)(?<topic>.+?)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?:我)?(?:上次|最後一次|最近)(?:買過|買了|購買|買|補)(?<topic>.+?)(?:是)?(?:哪天|哪一天|什麼時候|何時)(?:嗎|呢)?$/d],
   ['visit','next-appointment',/^(?<next>下一次|下次)?(?<topic>.+?)(?<op>預約|掛號)(?:是)?(?:幾點|幾號|哪一天|哪天|什麼時候|何時)(?:嗎|呢)?$/d],
@@ -877,11 +877,31 @@ const topicGuard=(()=>{
    if(m){parsed={question,intent,selector,period,limit};match=m;break}
   }
   if(!parsed)return stop('unsupported-syntax')
+  // Purchase facts have amount/date, not refund balances, promotion terms or
+  // fulfillment/payment state. A noun-shaped capture cannot grant a missing
+  // predicate. Quoted literal titles and ordinary text search retain their
+  // separate literal meaning; conditions outside quotes still fail closed.
+  if(parsed.intent==='buy'&&/退款|退貨|退費|退掉|退回|折抵|抵扣|扣點|點數|優惠|打折|折後|折讓|免運|拆封|取貨|收貨|付款|實付|應付|淨額|原價|特價|促銷|回饋|返現|稅前|稅後|去除|減掉|其中|當中|但|卻/.test(quoted.outside))return stop('unsupported-condition')
   if(parsed.selector==='bare-keyword'&&/買|購買|多少|幾次|什麼|何時|哪天|哪一天|幾點|提醒|預約是|掛號是|最後|上次|下次|最近|一共|總共/.test(core))return stop('unsupported-syntax')
   if(parsed.intent==='visit'&&/上次|上一次|最後一次/.test(quoted.outside))return stop('unsupported-visit-order')
   if(rawAssessment.status==='valid'&&rawAssessment.intent!==parsed.intent)return stop('intent-conflict')
   let [a,b]=match.indices.groups.topic;a+=offset;b+=offset
   const subject=q.slice(a,b)
+  if(parsed.intent==='buy'){
+   // A quote proves a literal name only when it covers the entire subject.
+   // Never discard an outside clause to make that name confirmable.
+   if(quoted.one){
+    if(a!==quoted.one.outerStart||b!==quoted.one.outerEnd)return stop('unsupported-condition')
+   }else{
+    // Reserve grammatical constructions the fact schema cannot represent:
+    // relative event time, nominalized aspect, and explicit state clauses.
+    // These are subject boundaries, not bans on individual 過/好/在/未.
+    const temporal=/(?:之前|之後|以前|以後|前|後)(?:的|(?:到底|究竟)?(?:一共|總共|共)?$)/u
+    const aspect=/(?:完|過|了|著)[\p{L}\p{N}]*的/u
+    const state=/(?:已經|尚未|仍未|還沒|還未|還在|仍在|正在)[\p{L}\p{N}]+/u
+    if(temporal.test(subject)||aspect.test(subject)||state.test(subject))return stop('unsupported-condition')
+   }
+  }
   // A noun span must not silently absorb selection, purpose or extra operands.
   // Explicit quoted names can disambiguate these tokens as literal name content.
   if(!quoted.one&&/(?:只|僅|限|供|給|拿來|用作|用於|用在|作為|當作)/.test(subject))return stop('unsupported-condition')

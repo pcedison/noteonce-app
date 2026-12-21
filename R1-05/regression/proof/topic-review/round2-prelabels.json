@@ -1,0 +1,173 @@
+{
+  "sourceSHA": "c00020f599c25bdf36c07c8dba2dec46746d853b",
+  "prelabelledAt": "2026-12-21T03:16:28.306160+00:00",
+  "scope": "Question boundary only, synthetic/null raw plans; no native/model/phone/score claim. Labels fixed before first execution.",
+  "cases": [
+    {
+      "id": "P01",
+      "question": "買燕麥奶退款後花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P02",
+      "question": "買燕麥奶退貨後花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P03",
+      "question": "買燕麥奶退掉的花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P04",
+      "question": "買燕麥奶已退貨花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P05",
+      "question": "買燕麥奶退費後花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P06",
+      "question": "買燕麥奶扣點數花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P07",
+      "question": "買燕麥奶折抵後花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P08",
+      "question": "買燕麥奶優惠後花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P09",
+      "question": "買燕麥奶打折後花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P10",
+      "question": "買燕麥奶免運花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P11",
+      "question": "買燕麥奶去除退貨花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P12",
+      "question": "買燕麥奶減掉退款花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P13",
+      "question": "買燕麥奶僅已取貨花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P14",
+      "question": "買燕麥奶但未拆封花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P15",
+      "question": "買燕麥奶當中已付款花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "P16",
+      "question": "買燕麥奶其中未付款花多少錢",
+      "mode": "blocked",
+      "why": "Unsupported selection, return/refund, shipping, promotion or payment predicate; a literal topic click cannot implement the condition."
+    },
+    {
+      "id": "C01",
+      "question": "買無糖燕麥奶花多少錢",
+      "mode": "direct",
+      "topic": "無糖燕麥奶",
+      "why": "Whole simple noun phrase; direct when rules or raw model preserves the full topic."
+    },
+    {
+      "id": "C02",
+      "question": "買紅茶拿鐵花多少錢",
+      "mode": "direct",
+      "topic": "紅茶拿鐵",
+      "why": "Whole simple noun phrase; direct when rules or raw model preserves the full topic."
+    },
+    {
+      "id": "C03",
+      "question": "買大地之愛燕麥奶花多少錢",
+      "mode": "direct",
+      "topic": "大地之愛燕麥奶",
+      "why": "Whole simple noun phrase; direct when rules or raw model preserves the full topic."
+    },
+    {
+      "id": "C04",
+      "question": "買和牛花多少錢",
+      "mode": "direct",
+      "topic": "和牛",
+      "why": "Whole simple noun phrase; direct when rules or raw model preserves the full topic."
+    },
+    {
+      "id": "C05",
+      "question": "買北斗紅茶花多少錢",
+      "mode": "direct",
+      "topic": "北斗紅茶",
+      "why": "Whole simple noun phrase; direct when rules or raw model preserves the full topic."
+    },
+    {
+      "id": "C06",
+      "question": "買燕麥奶花多少錢",
+      "mode": "direct",
+      "topic": "燕麥奶",
+      "why": "Whole simple noun phrase; direct when rules or raw model preserves the full topic."
+    },
+    {
+      "id": "N01",
+      "question": "買「退貨後」花多少錢",
+      "mode": "direct",
+      "topic": "退貨後",
+      "why": "Explicitly quoted literal product title with no external condition."
+    },
+    {
+      "id": "N02",
+      "question": "買「打折後」花多少錢",
+      "mode": "direct",
+      "topic": "打折後",
+      "why": "Explicitly quoted literal product title with no external condition."
+    },
+    {
+      "id": "N03",
+      "question": "買「免運」花多少錢",
+      "mode": "direct",
+      "topic": "免運",
+      "why": "Explicitly quoted literal product title with no external condition."
+    },
+    {
+      "id": "N04",
+      "question": "買「優惠後」花多少錢",
+      "mode": "direct",
+      "topic": "優惠後",
+      "why": "Explicitly quoted literal product title with no external condition."
+    }
+  ]
+}

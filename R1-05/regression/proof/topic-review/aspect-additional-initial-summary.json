@@ -1,0 +1,206 @@
+{
+  "scope": "Code-review-informed counterexamples fixed before execution; NOT heldout or real-model accuracy.",
+  "guardSHA256": "c0b0d695f32cc92722dfe1c6db857dd39261f715f80fcfa829f3d5ac0698f34a",
+  "prelabelsSHA256": "5801f4e46d1f593e1071fd44a5ee61ea7eb07e8b258066d3d919791dfbf20dbc",
+  "rulesRouteMatches": 1,
+  "syntheticRouteMatches": 1,
+  "total": 6,
+  "results": [
+    {
+      "id": "B01",
+      "question": "買燕麥奶退完之後花多少錢",
+      "expected": "blocked",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶退完之後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶退完之後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "燕麥奶退完之後"
+        ],
+        "answers": [
+          {
+            "topic": "燕麥奶退完之後",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "B02",
+      "question": "買燕麥奶折完後花多少錢",
+      "expected": "blocked",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶折完後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶折完後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "燕麥奶折完後"
+        ],
+        "answers": [
+          {
+            "topic": "燕麥奶折完後",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "B03",
+      "question": "買燕麥奶送到後花多少錢",
+      "expected": "blocked",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶送到後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶送到後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "燕麥奶送到後"
+        ],
+        "answers": [
+          {
+            "topic": "燕麥奶送到後",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "B04",
+      "question": "買燕麥奶開封前花多少錢",
+      "expected": "blocked",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶開封前",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶開封前",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "燕麥奶開封前"
+        ],
+        "answers": [
+          {
+            "topic": "燕麥奶開封前",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "B05",
+      "question": "買燕麥奶折算後花多少錢",
+      "expected": "blocked",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "燕麥奶折算後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "燕麥奶折算後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "confirm",
+        "reason": "topic-mismatch",
+        "candidates": [
+          "燕麥奶折算後"
+        ],
+        "answers": [
+          {
+            "topic": "燕麥奶折算後",
+            "confirmedMode": "direct",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    },
+    {
+      "id": "B06",
+      "question": "買「退完之後」花多少錢",
+      "expected": "direct",
+      "rules": {
+        "mode": "direct",
+        "reason": "complete-rules-topic",
+        "topic": "退完之後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退完之後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      },
+      "syntheticRaw": {
+        "mode": "direct",
+        "reason": "complete-model-topic",
+        "topic": "退完之後",
+        "candidates": [],
+        "answers": [
+          {
+            "topic": "退完之後",
+            "answerComputed": true,
+            "amount": 300
+          }
+        ]
+      }
+    }
+  ]
+}

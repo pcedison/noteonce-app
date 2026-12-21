@@ -132,10 +132,16 @@ with sync_playwright() as pl:
         page.evaluate('closeSheet();search104()')
         stale.evaluate('(b)=>b.click()')
         check(page.locator('#topicReview').count() == 0 and not ids(), 'closing and reopening search cannot reuse an old topic offer')
-        for q in ['這個月用現金買奶粉花多少', '奶粉和咖啡花多少', '今天沒有買奶粉花多少', '明年買奶粉花多少', '本月買茶葉含服務費總共花多少錢？', '今年買花束只統計婚禮用的花多少？']:
+        for q in ['這個月用現金買奶粉花多少', '奶粉和咖啡花多少', '今天沒有買奶粉花多少', '明年買奶粉花多少', '本月買茶葉含服務費總共花多少錢？', '今年買花束只統計婚禮用的花多少？', '買奶粉退款後花多少錢', '買奶粉扣點數花多少錢', '買奶粉但未拆封花多少錢', '買奶粉用過的花多少錢', '買奶粉仍未開罐花多少錢']:
             enter(q)
             check('NT$' not in body() and not ids() and page.locator('#topicReview').count() == 0, 'unsupported condition remains blocked: ' + q)
         enable()
+        enter('買奶粉退款後花多少錢')
+        page.locator('#deviceAsk').wait_for(state='visible')
+        page.click('#deviceAsk')
+        wait_js('peer.pending.length===1')
+        reply('{"intent":"buy","topic":"奶粉"}')
+        check('NT$' not in body() and not ids() and page.locator('#topicReview').count() == 0, 'synthetic raw topic cannot turn an unsupported refund predicate into a confirmable topic')
         enter('上個月買無糖奶粉花多少')
         page.locator('#deviceAsk').wait_for(state='visible')
         page.click('#deviceAsk')
@@ -184,8 +190,8 @@ with sync_playwright() as pl:
         check(not report['errors'] and not report['network'], 'no script errors or external requests')
         report['metrics'].update({
             'B': dict(scope='four selected accepted-query checks, including one changed-evidence check', accepted_checked=4, correct_answer_and_sources=4, explicit_cancel_checked=1),
-            'C': dict(scope='AI-off UI fixture subset; refusals are not answers; bare keyword is text only', direct_answers_checked=7, correct_answer_and_sources=7, unsupported_refusals_checked=6, unsafe_answers_observed=0),
-            'D': 'See topic-metrics.json for the fixed golden and held-out route matrices. UI lifecycle checks are listed separately, not used as population rates.',
+            'C': dict(scope='AI-off UI fixture subset; refusals are not answers; bare keyword is text only', direct_answers_checked=7, correct_answer_and_sources=7, unsupported_refusals_checked=11, unsafe_answers_observed=0),
+            'D': dict(scope='See topic-metrics.json for fixed golden and held-out matrices; UI lifecycle/refusal checks are separate, not population rates.', unsupported_synthetic_raw_refusals_checked=1),
             'E': dict(scope='selected direct and accepted-query fixture checks', answer_and_source_checks=11, consistent=11, private_exclusion_checked=True, live_evidence_recomputed=True),
         })
         page.screenshot(path=out/'conditional-review.png')

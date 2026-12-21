@@ -1,6 +1,6 @@
 {
   "scope": "Chromium / exact embedded HTML / synthetic native parser and availability peer. No real model, OS, or phone acceptance.",
-  "html_sha256": "fab42667b8b97fcbbdf6b83b21d9865277e9a5637fb8fb8566de14cc51d7cf59",
+  "html_sha256": "e48183820bf4bfbc46f3f02ca85256ec4d46f5c0a786082bab611bf7e854112d",
   "checks": [
     "complete rules topic runs directly without an extra confirmation",
     "qualifier and private exclusion agree with displayed evidence",
@@ -28,7 +28,13 @@
     "unsupported condition remains blocked: 明年買奶粉花多少",
     "unsupported condition remains blocked: 本月買茶葉含服務費總共花多少錢？",
     "unsupported condition remains blocked: 今年買花束只統計婚禮用的花多少？",
+    "unsupported condition remains blocked: 買奶粉退款後花多少錢",
+    "unsupported condition remains blocked: 買奶粉扣點數花多少錢",
+    "unsupported condition remains blocked: 買奶粉但未拆封花多少錢",
+    "unsupported condition remains blocked: 買奶粉用過的花多少錢",
+    "unsupported condition remains blocked: 買奶粉仍未開罐花多少錢",
     "explicit consent enabled through the UI",
+    "synthetic raw topic cannot turn an unsupported refund predicate into a confirmable topic",
     "model request contains only the original question and routing metadata",
     "model dropping a qualifier cannot auto-calculate",
     "confirmed query uses the full qualifier and actual event amount",
@@ -56,10 +62,13 @@
       "scope": "AI-off UI fixture subset; refusals are not answers; bare keyword is text only",
       "direct_answers_checked": 7,
       "correct_answer_and_sources": 7,
-      "unsupported_refusals_checked": 6,
+      "unsupported_refusals_checked": 11,
       "unsafe_answers_observed": 0
     },
-    "D": "See topic-metrics.json for the fixed golden and held-out route matrices. UI lifecycle checks are listed separately, not used as population rates.",
+    "D": {
+      "scope": "See topic-metrics.json for fixed golden and held-out matrices; UI lifecycle/refusal checks are separate, not population rates.",
+      "unsupported_synthetic_raw_refusals_checked": 1
+    },
     "E": {
       "scope": "selected direct and accepted-query fixture checks",
       "answer_and_source_checks": 11,
