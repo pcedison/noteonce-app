@@ -15,6 +15,7 @@ def reload():
  p.reload();assert e('window.noteOnceReady') and e('storageState')=='ready'
 def tap(q):
  p.locator(q).first.tap()
+ wait('!submitting && !restoreBusy')
 def cap(tag):
  p.wait_for_timeout(405);p.screenshot(path=root/(tag+'.png'))
  assert e("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#screen').scrollLeft===0&&document.querySelector('#screen').scrollTop===0")
@@ -95,7 +96,12 @@ def q15():
  add('喝水');nextpanel('.note-text');tap('#freqOpen')
  for d in [1,3,5]:tap('[data-week="'+str(d)+'"]')
  tap('#freqApply');nextpanel('#editSave');reload()
- assert e("[18,19,21].map(day=>{gotoDate(new Date(2026,11,day),false);return peek(current).length})")==[1,0,1]
+ sizes=[]
+ for day in [18,19,21]:
+  e('day=>gotoDate(new Date(2026,11,day),false)',day)
+  wait('!submitting && !restoreBusy')
+  sizes.append(e('peek(current).length'))
+ assert sizes==[1,0,1]
  nextpanel('.note-text');tap('#editDel');reload();e("gotoDate(parseKey('2026-12-21'),false)");assert e('peek(current).length')==0
  tap('.undoSkip');assert e('peek(current).length')==1
 def q18():
