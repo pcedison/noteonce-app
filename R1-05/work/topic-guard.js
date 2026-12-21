@@ -46,7 +46,7 @@ const topicGuard=(()=>{
   issued.add(spec);return spec
  }
  const templates=[
-  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)的?(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買)(?:幾次|多少次)(?<topic>.+?)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
   ['visit','next-appointment',/^(?<next>下一次|下次)?(?<topic>.+?)(?<op>預約|掛號)(?:是)?(?:幾點|幾號|哪一天|哪天|什麼時候|何時)(?:嗎|呢)?$/d],
@@ -71,8 +71,8 @@ const topicGuard=(()=>{
   if(/沒有(?!有)|沒買|沒去|不曾|未買|不是|別算|不要|排除|除了|尚未|取消|作廢/.test(q.replace(/有沒有|沒有完成/g,'')))return stop('negative-or-exclusion')
   if(/不計|未計|除去|除外|減去|剔除|撇除|去掉/.test(quoted.outside))return stop('negative-or-exclusion')
   let offset=q.startsWith('請問')?2:0,period=''
-  const prefix=q.slice(offset).match(/^(?:(?:最近|近|過去)(?:30|90)天|上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期)/)
-  if(prefix){offset+=prefix[0].length;if(windows.length)limit=Math.min(limit||90,Number(windows[0].match(/\d+/)[0]));else period=prefix[0]}
+  const prefix=q.slice(offset).match(/^(?:我)?(?<period>(?:最近|近|過去)(?:30|90)天|上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期)/)
+  if(prefix){offset+=prefix[0].length;if(windows.length)limit=Math.min(limit||90,Number(windows[0].match(/\d+/)[0]));else period=prefix.groups.period}
   if((windows.length||dates.length)&&!prefix)return stop('unsupported-date-position')
   const core=q.slice(offset)
   const pending=/^(?:幫我|整理|列出|查詢|查看|我|還有|有|哪些|什麼|幾件|事|事情|一直|的|項目|記事)*(?:待辦|沒做完|未完成|沒完成|沒有完成)(?:事項|項目|的|記事|事情|事|有哪些|清單|嗎|呢)*$/.test(core)

@@ -263,3 +263,12 @@ test('existing explicit written-content questions retain their text-only read co
   assert.equal(r.spec.topic,q.startsWith('虛構')?'虛構測試':'電暖器')
  }
 })
+test('a supported date after the first-person prefix remains a real period constraint',()=>{
+ const q='我昨天買的洋蔥一共花多少？'
+ for(const plan of [null,raw('buy','洋蔥')]){
+  const r=api.assess(q,plan)
+  assert.equal(r.mode,'direct');assert.equal(r.spec.topic,'洋蔥');assert.equal(r.spec.period,'昨天')
+  const a=api.answer(r.spec,[buy(1,'洋蔥','2026-01-11',35),buy(2,'洋蔥','2026-01-12',999)],now)
+  assert.equal(a.amount,35);assert.deepEqual(a.valid.map(x=>x[1].id),[1])
+ }
+})
