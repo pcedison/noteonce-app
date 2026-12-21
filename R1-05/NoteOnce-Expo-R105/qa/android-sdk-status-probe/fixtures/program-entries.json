@@ -1,0 +1,12 @@
+[
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$1.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$Classifier.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$Client.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$Factory.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$Failure.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$Observation.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore$Result.class",
+  "invalid/noteonce/lab/r110/availabilitytest/ProbeCore.class",
+  "invalid/noteonce/lab/r110/availabilitytest/SdkStatusInstrumentation$1.class",
+  "invalid/noteonce/lab/r110/availabilitytest/SdkStatusInstrumentation.class"
+]
