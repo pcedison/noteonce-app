@@ -36,3 +36,11 @@ bash R1-05/NoteOnce-Expo-R105/modules/query/ios/tests/run.sh
 同一個 Debug 模擬器的 `status()` 現在另寫 `event=availability` 診斷，使用固定 enum 值 `available`、`deviceNotEligible`、`appleIntelligenceNotEnabled`、`modelNotReady` 或 `unknown`，以及 `supportsZhHantTW` 布林、`osVersion` 三個數字。`sdkVersion` 只接受 App 的 `DTSDKName` 中 `iphonesimulator` 後的 1–3 段 ASCII 數字；格式不符時為 `[0,0,0]` 且 `sdkKnown=false`，不印原 metadata。這能分辨原本一律回傳 `notReady` 的不同原因，對外 status、推論 prompt、兩次冷開與題目閘門均未改，也沒有加入 polling 或變更系統設定。
 
 上述測試命令也驗證四種公開 availability enum、未知值的封閉輸出、locale 布林、SDK metadata 過濾；以選定的 iOS Simulator SDK、部署版本 iOS26 typecheck 真正 logger，並確認非 Debug 編譯完全排除診斷型別。不會建立 App、啟動 simulator 或存取模型。Apple 的 [availability](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/availability-swift.property) 與 [UnavailableReason](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel/availability-swift.enum/unavailablereason) 公開 API 均自 iOS/macOS26 起提供；本機只有 SDK27.2 時，不能把 typecheck 說成已用 SDK26 編譯，SDK26 仍由原 CI runner 驗證。
+
+## 單次 CI host 對照（僅診斷）
+
+`ci-run.py` 只允許原 GitHub repository 的 macOS runner。它以 macosx SDK 編譯同份 `DevicePlan`、安全診斷 helper 與 Probe，然後各啟一個 process：`ci-plain` 固定英文 OK 一題，`ci-envelope` 以與 `src/query.js` 逐字比對的原 envelope 跑原三道繁中 typed 題。最多四次生成，每個 process 合計45秒，無 retry／polling／其他模型。availability 非 available 或對應 locale 不支援便 skip，不啟用 Apple Intelligence、不下載模型、不讀記事。
+
+CI 模式的環境欄位只有公開 availability 固定 enum、OS三數字及兩個 locale 支援布林；Python 另外記 `hostSDKVersion`（**macosx**三數字）、`hostOSVersion`。輸出只保留驗證過的 event／stage 常數、sampleIndex、生成與 exact 比對布林、字數／耗時、安全 NSError domain／signed code／path／depth／truncated，以及 process exit／timeout／stdout與stderr bytes。任意 stdout、環境字串、錯誤原文與未知欄位不轉印；缺失或重複 availability、額外或重複 sample、未知欄位均標 invalid-output。stderr 只計 bytes。fixture tests 在 `ci/verify.sh` 執行，不載入模型或 Swift。
+
+workflow 在原 smoke 之後執行這個非阻擋診斷，即使原 smoke 失敗仍可收集；**原 smoke failure 保留**，host 成功不能補 App gate，也不改先前 raw topic8/12。plain 英文與 typed 繁中還同時有語言、題材、instructions、schema 差異，只能縮小假說，不能單憑對照證明 schema 或1026根因。host process45秒也不是 App queryPort14秒或兩次 App 冷開的證據。所有編譯暫存只在本次擁有的臨時目錄，結束即刪；沒有主機／模擬器全域 cleanup。

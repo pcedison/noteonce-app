@@ -17,7 +17,18 @@ func errorRecord(_ error: Error, stage: String) {
   static func main() async {
     let mode = CommandLine.arguments.dropFirst().first ?? "plain"
     let model = SystemLanguageModel.default
-    emit(["event": "environment", "mode": mode,
+    let ciSafe = mode == "ci-plain" || mode == "ci-envelope"
+    var ready = model.isAvailable
+    if ciSafe {
+      let state = QueryAvailabilityDiagnostics.state(for: model.availability)
+      ready = ready && state.rawValue == "available"
+      let os = ProcessInfo.processInfo.operatingSystemVersion
+      emit(["event": "environment", "availability": state.rawValue,
+            "osVersion": [os.majorVersion, os.minorVersion, os.patchVersion],
+            "supportsZhHantTW": model.supportsLocale(Locale(identifier: "zh-Hant-TW")),
+            "supportsEnUS": model.supportsLocale(Locale(identifier: "en-US"))])
+    } else {
+      emit(["event": "environment", "mode": mode,
           "timestamp": ISO8601DateFormatter().string(from: Date()),
           "os": ProcessInfo.processInfo.operatingSystemVersionString,
           "locale": Locale.current.identifier,
@@ -27,11 +38,16 @@ func errorRecord(_ error: Error, stage: String) {
           "supportsZhHantTW": model.supportsLocale(Locale(identifier: "zh-Hant-TW")),
           "supportsEnUS": model.supportsLocale(Locale(identifier: "en-US")),
           "supportedLanguages": model.supportedLanguages.map { $0.maximalIdentifier }.sorted()])
-    guard model.isAvailable else {
+    }
+    guard ready else {
       emit(["event": "skipped", "reason": "modelUnavailable"])
       return
     }
-    if mode == "plain" {
+    if ciSafe && !model.supportsLocale(Locale(identifier: mode == "ci-plain" ? "en-US" : "zh-Hant-TW")) {
+      emit(["event": "skipped", "reason": "languageUnsupported"])
+      return
+    }
+    if mode == "plain" || mode == "ci-plain" {
       let started = Date()
       do {
         let response = try await LanguageModelSession(model: .default).respond(to: "Reply with exactly the word OK.")

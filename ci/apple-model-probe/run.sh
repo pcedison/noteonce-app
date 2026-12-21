@@ -18,7 +18,7 @@ probe_prefix = re.search(r'let prefix = #"(.*)"#', source)
 if not query_prefix or not probe_prefix or query_prefix.group(1) != probe_prefix.group(1):
     sys.exit('Probe envelope differs from queryPort; update the synthetic fixture before testing.')
 PY_CHECK
-xcrun swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" -D DEBUG -parse-as-library -target arm64-apple-macos26.0 "$native_dir/QueryDiagnostics.swift" "$native_dir/DevicePlan.swift" "$probe_source_dir/Probe.swift" -o "$probe_dir/probe"
+xcrun swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" -D DEBUG -parse-as-library -target arm64-apple-macos26.0 "$native_dir/QueryDiagnostics.swift" "$native_dir/QueryAvailabilityDiagnostics.swift" "$native_dir/DevicePlan.swift" "$probe_source_dir/Probe.swift" -o "$probe_dir/probe"
 python3 - "$probe_dir/probe" "$mode" <<'PY'
 import json, subprocess, sys
 mode = sys.argv[2]

@@ -125,3 +125,7 @@ jobs:
       - name: Verify two simulator launches and query module registration
         if: startsWith(github.ref, 'refs/heads/feature/device-smoke') || (runner.os == 'macOS' && startsWith(github.ref, 'refs/heads/feature/device-apple'))
         run: bash ../../ci/smoke.sh
+      - name: Single host model comparison (diagnostic only)
+        if: ${{ !cancelled() && runner.os == 'macOS' && startsWith(github.ref, 'refs/heads/feature/device-apple') }}
+        continue-on-error: true
+        run: python3 ../../ci/apple-model-probe/ci-run.py
