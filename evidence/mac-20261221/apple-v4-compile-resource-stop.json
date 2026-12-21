@@ -1,0 +1,211 @@
+{
+  "actualCLIExitCode": 3,
+  "actualCompilerExitCode": -15,
+  "compilerStatus": "native-heavy",
+  "compiled": false,
+  "compileClientsStarted": 1,
+  "candidateCompiles": 0,
+  "modelClientsStarted": 0,
+  "modelGenerationAttempts": 0,
+  "modelAvailabilityChecks": 0,
+  "cleanupException": null,
+  "cleanupFaultLatched": false,
+  "cleanupOperations": [
+    {
+      "outcome": "start",
+      "stage": "poll"
+    },
+    {
+      "outcome": "live",
+      "stage": "poll"
+    },
+    {
+      "outcome": "start",
+      "stage": "TERM"
+    },
+    {
+      "outcome": "sent",
+      "stage": "TERM"
+    },
+    {
+      "outcome": "start",
+      "stage": "poll"
+    },
+    {
+      "outcome": "live",
+      "stage": "poll"
+    },
+    {
+      "outcome": "start",
+      "stage": "poll"
+    },
+    {
+      "exitCode": -15,
+      "outcome": "reaped-capability-retired",
+      "stage": "poll"
+    }
+  ],
+  "signalErrors": [],
+  "postStopReadOnlyGuard": {
+    "disk": {
+      "BASE": {
+        "availableBytes": 3142500352,
+        "freeDiskGiB": 2.926682,
+        "volumeDevice": 16777234
+      },
+      "minimumFreeDiskGiB": 2.25,
+      "reason": "clear",
+      "status": "clear",
+      "work": {
+        "availableBytes": 3142500352,
+        "freeDiskGiB": 2.926682,
+        "volumeDevice": 16777234
+      },
+      "workLocation": "active-owned-workdir"
+    },
+    "foreignNativeHeavyCount": 0,
+    "iosActiveCount": 0,
+    "pressureLevel": 1,
+    "reason": "clear",
+    "status": "clear",
+    "vmProcessCount": 0
+  },
+  "knownPIDGroupOrDirectDescendantsRemaining": [],
+  "manualSignalsAfterRun": false,
+  "historical8of12Changed": false,
+  "readonlySnapshotAllFilesUnchanged": true,
+  "resourceHandoffConfirmed": true,
+  "sourceFreezeSHA256": "793b89cf3c1f945776270870ad930b67acb9e1c72f46aca6a09db58ab981a8d2",
+  "snapshotManifestSHA256": "21c5c0d95389985f85c6d0632cda44bacf64cd112cb15e445da820b7be35d40c",
+  "sourceInputs": {
+    "DevicePlan.baseline.snapshot.swift": {
+      "actualSHA256": "b6c0e7c5a8cbdcd2790f7f8a56332911def708bd1b6d401eb71ca3df2b350a77",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "DevicePlan.topic-first.proposed.swift": {
+      "actualSHA256": "a01e97d2f961cf589e2c3834beabac573a48f7afd1b6943fb4614dba226a743d",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "Envelope.txt": {
+      "actualSHA256": "74cc85f9a62c0d293f5e4c61840d36b75a655e62e6e712dce00bf0a33bb9c5e7",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "Probe.swift": {
+      "actualSHA256": "f45032602d86e1b3214b3ee380bf40cfd85c4bf1dcce2e246ab4fafcf659c1fc",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "QueryAvailabilityDiagnostics.swift": {
+      "actualSHA256": "75d36688db25f1592b3dcdda56a19e4637d274aa9c6f01f9e5c93ce206a55bfa",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "QueryDiagnostics.swift": {
+      "actualSHA256": "3addbb348e2d9b0c8cd0bfa3858edb140e9dfd0212f304c779cbec9fe32862fa",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "fixtures.json": {
+      "actualSHA256": "7dc6738dc07fd4c7a314353e063d44285876d1022193a48e9d1607caad792a92",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "query-port.snapshot.js": {
+      "actualSHA256": "9a3a10c6911f285d5cc56dbac4b1d36763ad4791be8d7045adc336c5f8289897",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "run.sh": {
+      "actualSHA256": "9d740e147b93d0f8aa5add097b3676b4bd44916f1c6e5da63dc0aa68b2a66e37",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "runner.py": {
+      "actualSHA256": "7794cef3fd7bb6ef77b97817e5a3735929c0bc1bbdd9c8d8db5cf79979b74db3",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    },
+    "test_runner.py": {
+      "actualSHA256": "81067ae8ea94a37cbf8b99fed0b884972039e8e3bdc4982de0fc728fd486453c",
+      "byteExactToReadonly": true,
+      "matchesFreeze": true
+    }
+  },
+  "eventsSHA256": "246c097f8c532be60e4e36729a02272b63e0d117375fbe122821c4616182d82f",
+  "summarySHA256": "cd1703eae9ae93733afeb17fba7d5884df187203064eed5fc3b244d55f5aa697",
+  "binaryArtifact": {
+    "executed": false,
+    "exists": false,
+    "status": "UNVERIFIED_STOPPED_COMPILATION"
+  },
+  "workingDirectory": {
+    "automaticDeletion": false,
+    "cleanupRequiresSeparateReview": true,
+    "directoryID": "noteonce-topic-order-389m1bnd",
+    "identityMatchesPrivateOwnerReceipt": true,
+    "logicalBytes": 40479487,
+    "preserved": true,
+    "privateOwnerReceiptMode": "0o600",
+    "regularFiles": 68,
+    "symlinks": 0
+  },
+  "schema": 1,
+  "observedDriver": {
+    "basenameKind": "swift-driver",
+    "identityScope": "read-only-snapshot-not-signal-authority",
+    "pgid": 95464,
+    "pid": 95464,
+    "ppid": 95432,
+    "sid": 95464,
+    "startLocalCalendar": [
+      2026,
+      12,
+      21,
+      13,
+      38,
+      49
+    ],
+    "uid": 501
+  },
+  "observedFrontend": {
+    "basenameKind": "swift-frontend",
+    "identityScope": "read-only-snapshot-not-signal-authority",
+    "pgid": 95478,
+    "pid": 95478,
+    "ppid": 95464,
+    "sid": null,
+    "startLocalCalendar": [
+      2026,
+      12,
+      21,
+      13,
+      38,
+      49
+    ],
+    "uid": 501
+  },
+  "frontendSIDReadFailureErrno": "NOT_CAPTURED; null cannot identify cause",
+  "sameSIDEstablished": false,
+  "ownerStateAtBlockedGuard": {
+    "controlFlowInference": "Frozen supervisor had a strong pre-registered lease and had not called owned poll/wait before blocked guard.",
+    "firstPostGuardLeaseObservation": "Actual first cleanup poll live; this requires registered/unreaped/defaultSIGCHLD/returncodeNone/ownPGID assertion to have passed.",
+    "independentInstantaneousOwnershipSample": false,
+    "independentInstantaneousRegisteredSample": false,
+    "leaseWasRetiredAfterward": true,
+    "registeredAndUnreapedAtGuard": "Inferred from unchanged frozen control flow; not separately sampled at exact guard timestamp"
+  },
+  "frontendExit": {
+    "exitStatusObserved": false,
+    "explanation": "Only own driver PGID95464 was explicitly addressed; frontend later absent. No claim about natural completion versus inherited/internal effects.",
+    "explicitFrontendPIDOrNewPGIDSignalSentBySupervisor": false,
+    "naturalExitProved": false,
+    "postStopPIDAbsent": true
+  },
+  "receiptSHA256": {
+    "post-stop-verification.json": "14f22dfa9d66433ab299d7b565f008ca9df51f02d9ef2cfc0ebfcd01e76c2fba",
+    "sid-lineage-and-artifacts.json": "04cc45fbc4057693504be9bd7b49c59c33cd37838a9f91f505a7c581a50923ae"
+  }
+}

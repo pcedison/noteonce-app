@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "sourceFreezeSHA256": "793b89cf3c1f945776270870ad930b67acb9e1c72f46aca6a09db58ab981a8d2",
+  "snapshotManifestSHA256": "21c5c0d95389985f85c6d0632cda44bacf64cd112cb15e445da820b7be35d40c",
+  "status": "PASS_TWO_BOUNDED_PYTHON_LIFECYCLES",
+  "lifecycleChildrenCreated": 2,
+  "retries": 0,
+  "cases": [
+    {
+      "case": "A-natural-exit",
+      "status": "PASS",
+      "returncode": 0,
+      "initialPipeObservation": "EOF",
+      "EOFPostStop": "EOF",
+      "actualSignalCallSitesEntered": 0,
+      "actualSignalCallsReturned": [],
+      "signalAttempts": {
+        "KILL": false,
+        "TERM": false
+      },
+      "signalErrors": [],
+      "cleanupFaultLatched": false,
+      "ownedFinal": {
+        "cleanupFaultLatched": false,
+        "event": "owned-client-final",
+        "independentResourceCheckRequired": true,
+        "leaderExitConfirmed": true,
+        "ownership": "reaped",
+        "pgid": 95148,
+        "pid": 95148,
+        "registered": false,
+        "signalCapabilityRetired": true,
+        "signalUncertain": false,
+        "spawnPhase": "leased"
+      },
+      "operations": [
+        {
+          "outcome": "start",
+          "stage": "poll"
+        },
+        {
+          "exitCode": 0,
+          "outcome": "reaped-capability-retired",
+          "stage": "poll"
+        },
+        {
+          "outcome": "skipped-leader-reaped",
+          "stage": "TERM"
+        }
+      ]
+    },
+    {
+      "case": "B-live-TERM",
+      "status": "PASS",
+      "returncode": -15,
+      "initialPipeObservation": "token",
+      "EOFPostStop": "EOF",
+      "actualSignalCallSitesEntered": 1,
+      "actualSignalCallsReturned": [
+        "TERM"
+      ],
+      "signalAttempts": {
+        "KILL": false,
+        "TERM": true
+      },
+      "signalErrors": [],
+      "cleanupFaultLatched": false,
+      "ownedFinal": {
+        "cleanupFaultLatched": false,
+        "event": "owned-client-final",
+        "independentResourceCheckRequired": true,
+        "leaderExitConfirmed": true,
+        "ownership": "reaped",
+        "pgid": 95171,
+        "pid": 95171,
+        "registered": false,
+        "signalCapabilityRetired": true,
+        "signalUncertain": false,
+        "spawnPhase": "leased"
+      },
+      "operations": [
+        {
+          "outcome": "start",
+          "stage": "poll"
+        },
+        {
+          "outcome": "live",
+          "stage": "poll"
+        },
+        {
+          "outcome": "start",
+          "stage": "TERM"
+        },
+        {
+          "outcome": "sent",
+          "stage": "TERM"
+        },
+        {
+          "outcome": "start",
+          "stage": "poll"
+        },
+        {
+          "outcome": "live",
+          "stage": "poll"
+        },
+        {
+          "outcome": "start",
+          "stage": "poll"
+        },
+        {
+          "exitCode": -15,
+          "outcome": "reaped-capability-retired",
+          "stage": "poll"
+        }
+      ]
+    }
+  ],
+  "kernelInspectionSignalWrapper": false,
+  "killpgWrapper": false,
+  "handlersRestored": true,
+  "SwiftCompilerCalls": 0,
+  "modelAvailabilityChecks": 0,
+  "modelGenerationAttempts": 0,
+  "VMOperations": 0,
+  "receiptSHA256": {
+    "result.json": "d89f9fd667dd90bc83a275dfd947ce59a0f13f28408de7ae18a4b574539c7625",
+    "post-stop-verification.json": "dd855ddf032b4f401adb8fe3936428b997d73c174a08a2ceb9980dfa6f13d0cf"
+  },
+  "scope": "two fixed Python payloads only; no Swift or model result"
+}

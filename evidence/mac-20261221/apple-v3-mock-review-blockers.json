@@ -1,0 +1,83 @@
+{
+  "doesNotAuthorizeLiveTests": true,
+  "doesNotEstablishOriginalNativeFailureCause": true,
+  "findings": [
+    {
+      "finding": "P1-signal-error-interruption-allows-second-TERM",
+      "injection": "Stop after recorded killpg OSError and before signal_denied assignment",
+      "mockSignalSequence": [
+        {
+          "name": "TERM",
+          "number": 15,
+          "pgid": 777
+        },
+        {
+          "name": "TERM",
+          "number": 15,
+          "pgid": 777
+        }
+      ],
+      "mockWaitCount": 0,
+      "realSignalsSent": 0,
+      "realSupervisedChildrenSpawned": 0,
+      "reproduced": true,
+      "severity": "P1",
+      "sourceLines": [
+        535,
+        536,
+        537,
+        542
+      ],
+      "stopCalls": [
+        {
+          "closedStopReason": "interrupted",
+          "mockSignalCount": 1,
+          "registered": true,
+          "signalDenied": false,
+          "signalErrorCount": 1,
+          "stopCall": 1
+        },
+        {
+          "closedStopReason": "signal-denied",
+          "mockSignalCount": 2,
+          "registered": true,
+          "signalDenied": true,
+          "signalErrorCount": 2,
+          "stopCall": 2
+        }
+      ]
+    },
+    {
+      "closedStopReason": "interrupted",
+      "finding": "P1-Popen-return-to-registry-interruption-gap",
+      "injection": "Python trace raises Stop at first line after mocked Popen returned",
+      "mockPollCount": 0,
+      "mockSignalCount": 0,
+      "mockSpawnCount": 1,
+      "mockWaitCount": 0,
+      "realSignalsSent": 0,
+      "realSupervisedChildrenSpawned": 0,
+      "registeredChildCount": 0,
+      "reproduced": true,
+      "severity": "P1",
+      "sourceLines": [
+        443,
+        445,
+        459
+      ]
+    }
+  ],
+  "freezeSHA256": "5db5f68cf74f31ba9c42390f65d82266406d992829ceecf06e73ad23814fe9ae",
+  "frozenInputCount": 11,
+  "modelAvailabilityChecks": 0,
+  "modelGenerationAttempts": 0,
+  "nativeToolsCalled": false,
+  "realSignalsSent": 0,
+  "realSupervisedChildrenSpawned": 0,
+  "recordedAt": "2026-12-21T05:20:32.330062+00:00",
+  "runnerSHA256": "e1328b72d269f39f14f88ec4fdd49b213cd920191c38c276e7fd47e90b2a9cf1",
+  "schemaVersion": 1,
+  "snapshotAndOriginalInputsExactBeforeAfter": true,
+  "sourceDirectory": "source",
+  "status": "BOTH_P1_REPRODUCED_WITH_MOCKS_ONLY"
+}

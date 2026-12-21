@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "artifact_verified": true,
+  "runtime": false,
+  "accepted_utc": "2026-12-21T05:30:35.170608+00:00",
+  "build_base": "58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87",
+  "build_QA_hash_A": "0d975998ed0fad4685fef648a438e6bded4c0e26bba916320cd9b0ea0b05c6c9",
+  "build_frozen_SHA256": "acd301b29e29022e0242b4b4a5d610d2f31f4f21067e86a582c3f5a5602659e4",
+  "signed_APK": {
+    "sha256": "a74a3df340cd6e5c190aab853a6e272de072e7d6f03dad17eb7733c966e23e6f",
+    "bytes": 24979,
+    "package": "invalid.noteonce.lab.r110.availabilitytest",
+    "targetPackage": "invalid.noteonce.lab.r110",
+    "testOnly": true,
+    "debuggable": true,
+    "minSdk": 26,
+    "targetSdk": 36,
+    "compileSdk": 35,
+    "certificateSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+  },
+  "compiled_input_hashes": {
+    "ProbeCore.java": "7cb995b179d38cccb67421198e4ce95af2cef1c830355feb687899772d6db30c",
+    "SdkStatusInstrumentation.java": "353ae0fefd0e448dd6c771d4575db6f96876d15207996b6a332ffbf30c9a31a0",
+    "AndroidManifest.xml": "2ff83b9a2b345ad445ade1ba4250a81eaa0a4b31fe1a6255db38556026748bf3"
+  },
+  "target_APK": {
+    "sha256": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+    "source": "80922df055407cc6ad4f7185b61319ff9687feed",
+    "package": "invalid.noteonce.lab.r110"
+  },
+  "parent_failed_build_receipt": {
+    "sha256": "c6e5e348cad21f1eeb024a836fbdd288404bf11661094052300429d6c9767bc1",
+    "complete": false,
+    "nativeToolsAllExit0": true,
+    "failureWas": "Old artifact checker expected obsolete aapt syntax and rejected exact D8 metadata annotation"
+  },
+  "lineage_SHA256": {
+    "frozen.json": "acd301b29e29022e0242b4b4a5d610d2f31f4f21067e86a582c3f5a5602659e4",
+    "receipt.json": "c6e5e348cad21f1eeb024a836fbdd288404bf11661094052300429d6c9767bc1",
+    "external-postcheck.py": "fabbf23a4d951ee40648fac5200110cd2a5febb4dcbd735f4f55f06e9ddc5614",
+    "external-static-postcheck.json": "022dc28ebe8d7bb0180d1ce5d80d17d005a9ce463d6c578c269439b17bae989a",
+    "signed-dex-external-equality.json": "9ea3b16fc2a3141d917187159ac976057bd3604561c6d83619247733a1e3e47f",
+    "verify-signature.log": "3745e0e51569b8151b368243cbdce5f6f2d776d2b0c685d03d8f31ffdecbbad1",
+    "verify-manifest.log": "f1cf5579f609c901216939d28d5c08117849792b45dff6f22d3671652fd321aa",
+    "verify-dex.log": "c2095204e4674a118f11cf69889ff6e3a829ac7424483357902a76bf6a70c6c5",
+    "peer-static-review-message.json": "db47e68720958dd9ec65dabce85db0b8866475c8420aa75366417022f086ddb2"
+  },
+  "actual_DEX": {
+    "bytes": 15616,
+    "sha256": "e4f3c351f8423acf677c703f153d99cb719aa450397c2d718daeb29ba6480a6b",
+    "byteEqualDumpedOutput": true,
+    "definitions": [
+      {
+        "descriptor": "Lcom/android/tools/r8/annotations/LambdaMethod;",
+        "flags": 13825,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [
+          "Ljava/lang/annotation/Annotation;"
+        ],
+        "source": "D8$$SyntheticClass",
+        "annotationsOffset": 15120,
+        "classDataOffset": 14581,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$0;",
+        "flags": 4113,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [
+          "Ljava/util/concurrent/ThreadFactory;"
+        ],
+        "source": "D8$$SyntheticClass",
+        "annotationsOffset": 15136,
+        "classDataOffset": 14597,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$1;",
+        "flags": 4096,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15152,
+        "classDataOffset": 0,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$2;",
+        "flags": 4113,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [
+          "Ljava/util/concurrent/Callable;"
+        ],
+        "source": "D8$$SyntheticClass",
+        "annotationsOffset": 15168,
+        "classDataOffset": 14611,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Classifier;",
+        "flags": 1537,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15184,
+        "classDataOffset": 14643,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Client;",
+        "flags": 1537,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15200,
+        "classDataOffset": 14651,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Factory;",
+        "flags": 1537,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15232,
+        "classDataOffset": 14663,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Failure;",
+        "flags": 17,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15256,
+        "classDataOffset": 14671,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Observation;",
+        "flags": 16,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15272,
+        "classDataOffset": 14685,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Result;",
+        "flags": 17,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15288,
+        "classDataOffset": 14701,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore;",
+        "flags": 17,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [],
+        "source": "ProbeCore.java",
+        "annotationsOffset": 15304,
+        "classDataOffset": 14737,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/SdkStatusInstrumentation$0;",
+        "flags": 4113,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [
+          "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Factory;"
+        ],
+        "source": "D8$$SyntheticClass",
+        "annotationsOffset": 15344,
+        "classDataOffset": 14803,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/SdkStatusInstrumentation$1;",
+        "flags": 0,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [
+          "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Client;"
+        ],
+        "source": "SdkStatusInstrumentation.java",
+        "annotationsOffset": 15360,
+        "classDataOffset": 14817,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/SdkStatusInstrumentation$2;",
+        "flags": 4113,
+        "superclass": "Ljava/lang/Object;",
+        "interfaces": [
+          "Linvalid/noteonce/lab/r110/availabilitytest/ProbeCore$Classifier;"
+        ],
+        "source": "D8$$SyntheticClass",
+        "annotationsOffset": 15392,
+        "classDataOffset": 14838,
+        "staticValuesOffset": 0
+      },
+      {
+        "descriptor": "Linvalid/noteonce/lab/r110/availabilitytest/SdkStatusInstrumentation;",
+        "flags": 17,
+        "superclass": "Landroid/app/Instrumentation;",
+        "interfaces": [],
+        "source": "SdkStatusInstrumentation.java",
+        "annotationsOffset": 0,
+        "classDataOffset": 14852,
+        "staticValuesOffset": 14913
+      }
+    ],
+    "exactCompilerAnnotation": {
+      "descriptor": "Lcom/android/tools/r8/annotations/LambdaMethod;",
+      "flags": 13825,
+      "superclass": "Ljava/lang/Object;",
+      "interfaces": [
+        "Ljava/lang/annotation/Annotation;"
+      ],
+      "source": "D8$$SyntheticClass",
+      "annotationsOffset": 15120,
+      "classDataOffset": 14581,
+      "staticValuesOffset": 0
+    },
+    "annotationMembers": {
+      "staticFields": 0,
+      "instanceFields": 0,
+      "directMethods": 0,
+      "virtualMethods": [
+        {
+          "owner": "Lcom/android/tools/r8/annotations/LambdaMethod;",
+          "name": "holder",
+          "returns": "Ljava/lang/String;",
+          "parameters": [],
+          "flags": 1025,
+          "codeOffset": 0
+        },
+        {
+          "owner": "Lcom/android/tools/r8/annotations/LambdaMethod;",
+          "name": "method",
+          "returns": "Ljava/lang/String;",
+          "parameters": [],
+          "flags": 1025,
+          "codeOffset": 0
+        },
+        {
+          "owner": "Lcom/android/tools/r8/annotations/LambdaMethod;",
+          "name": "proto",
+          "returns": "Ljava/lang/String;",
+          "parameters": [],
+          "flags": 1025,
+          "codeOffset": 0
+        }
+      ]
+    },
+    "noSDK_Guava_Kotlin_RN_ExpoDefinitions": true
+  },
+  "acceptance_receipt_SHA256": "7b0f5f1862ec889a57aba81561ac6cbdebb4781fcab3b5a599f0048331b48ad6",
+  "SDK_runtime_classloader_context_state": "NOT_TESTED",
+  "runtime_controller_hash_B": null,
+  "provenance": "Artifact is the original immutable frozen A build, not any later QA controller B; parent receipt remains complete=false; no recompilation/resigning/installation.",
+  "bounds": [
+    "static artifact only; test-only lab instrumentation, not candidate delivery",
+    "no rebuild/resign; original parent complete=false unchanged",
+    "exact structured R8 LambdaMethod only, not entire namespace",
+    "certificate structure parsed independently; actual signature verification uses existing apksigner exit0",
+    "no ADB/VM/SDK/model use at this stage",
+    "ordinary target3afb/product code unchanged"
+  ]
+}

@@ -11,3 +11,16 @@
 其後獨占Java-only時段，真正JDK17 `javac --release8` exit0（0.623秒、heap256MiB），`java ProbeCoreTest` exit0（0.623秒、heap128MiB）。四個status／unknown、typed／other／factory／close失敗、單次請求／一次close、逾時／外部取消、blocking cancel及blocking close均走真Core控制流程的可控Future測試。來源／普通APK身份前後相同，自有群組已無殘留、pressure1。[去敏Java回條與原hash](android-sdk-probe-java-controls.json)
 
 這些是工具控制測試，沒有Java SDK API、ADB、VM、D8、testAPK安裝或模型呼叫，不能當Android readiness或AI通過。後續仍須審查實際封裝、持久one-shot、普通APK／testAPK／signer身份、原資料及權限／時鐘保全、正常停機與清理；UNAVAILABLE／錯誤／逾時都照實記錄，不升SDK、下載模型或改產品以求綠。原G/Q與8/12統計不變。
+
+
+## 後續靜態test APK已核實，runtime仍未執行
+
+相同Core／Instrumentation及凍結manifest、pinnedSDK，以既有工具完成aapt2／javac／D8／align／原lab debug簽署；9個native／Java命令均exit0，另2個純封裝步驟完成。產物SHA256 `a74a3df340cd6e5c190aab853a6e272de072e7d6f03dad17eb7733c966e23e6f`、24,979bytes，僅供固定ordinary lab target的testOnly Instrumentation。[去敏靜態回條與原hash](android-sdk-probe-static-artifact.json)
+
+原最後Python checker錯用舊aapt格式，並拒絕D8新產生的metadata annotation，因此該build receipt保持 **complete=false**。原frozen／所有log／APK原封保留，沒有重編或重簽求綠。其後兩份獨立純Python直接解析signed AXML／DEX及既有apksigner驗證結果，才另列 **artifact_verified=true／runtime=false**：
+
+- 實際min26／target36／compile35、debuggable與testOnly=true、唯一固定package／target／runner、0 app components／permissions；public cert與target相同fac617…33b9c。
+- signedAPK唯一DEX15,616bytes，與被dump的DEX逐字相等；15個defs精確為14個own QA與唯一 `Lcom/android/tools/r8/annotations/LambdaMethod;`。後者完整結構為flags0x3601、0fields／directmethods、3個abstract String方法holder／method／proto、code_off皆0。只接受這個編譯器metadata的完整結構，不放寬整個namespace；沒有SDK／Guava／Kotlin／RN／Expo class defs。
+- 全29個凍結輸入hash核對相同。簽章由原apksigner exit0驗證；獨立signing-block解析只核certificate，不冒稱新增密碼學驗證。未上傳APK、keystore或原始記事。
+
+build QA hash A與未來runtime controller hash B分開；新B將綁同不可變APK、三個compiled input hashes及原SDK／普通target，不重標建置來源。SDK one-shot key固定target／test APK hashes與AVD／serial，不因B改動而旁路舊claim。仍須具體adapter／身份／備份及正常關機審查，尚無ADB、SDK狀態或模型結果；原AI8/12與G/Q歷史不變。
