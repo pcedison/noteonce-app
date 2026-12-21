@@ -1,0 +1,482 @@
+{
+  "move": {
+    "html_sha256": "0109d72ebf2164e8adbdb85fa31c345d21116ff01cf4c252685dd0866f8cd8c8",
+    "scope": "Desktop Chromium, synthetic data; not native acceptance",
+    "checks": [
+      "delete undo",
+      "batch move",
+      "single move"
+    ],
+    "errors": [],
+    "observed_to_kill_ms": [
+      5.12,
+      6.45,
+      5.45
+    ]
+  },
+  "source": "d097bd87e4b06ff6eca86f1f63d9abce785cbbb2",
+  "desktop": "0109d72ebf2164e8adbdb85fa31c345d21116ff01cf4c252685dd0866f8cd8c8",
+  "embedded": "e891b7e8c628fb7626e8d6ea9c7a32ca66f7cac1f07333309bcea8c105b0f133",
+  "scope": "Synthetic desktop only. No device or native result.",
+  "browser": "140.0.7339.16",
+  "groups": {
+    "audit": [
+      "q01",
+      "q04",
+      "q05",
+      "q06",
+      "q07",
+      "q08",
+      "q09",
+      "q10",
+      "q11",
+      "q12",
+      "q13",
+      "q14",
+      "q15",
+      "q18",
+      "q19",
+      "q20",
+      "q23",
+      "q33",
+      "q35"
+    ],
+    "extended": [
+      "q19rules",
+      "q21native",
+      "q24",
+      "q25",
+      "q26",
+      "q27",
+      "q28",
+      "q29"
+    ],
+    "more": [
+      "q15daily",
+      "q16past",
+      "q11banner",
+      "qPendingReview"
+    ],
+    "safety": [
+      "q33round"
+    ]
+  },
+  "flows": [
+    [
+      320,
+      640
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      393,
+      852
+    ],
+    [
+      430,
+      932
+    ],
+    [
+      940,
+      760
+    ]
+  ],
+  "axe_checks": 10,
+  "theme_cases": 16,
+  "durability": [
+    "default Add then done: immediate owned Chromium kill/cold exact",
+    "edit: acknowledged full snapshot survives cold",
+    "batch order: acknowledged order survives cold",
+    "theme: acknowledged preference survives cold",
+    "routine edit: rule and instance survive cold",
+    "skip: rule, removed instance and skip survive cold",
+    "skip undo: exact instance restored once",
+    "failed editor save: previous library retained, full proposal retried once",
+    "stale tab: latest library preserved, explicit discard unlocks retained conflict",
+    "post-import generic done: full snapshot survives cold",
+    "import undo: original bytes survive cold after generic mutation"
+  ],
+  "resilience": [
+    "Q03 retained",
+    "Q03 once",
+    "Q03 SIGKILL and restart",
+    "Q20 SIGKILL after restore",
+    "Q20 exact undo after crash",
+    "Q14 refused read",
+    "Q14 delayed load",
+    "Q19 same file",
+    "Q19 conflict no mutation",
+    "Q19 empty merge",
+    "Q39 query in memory 10000",
+    "Q39 query in memory 50000"
+  ],
+  "scale": [
+    {
+      "rows": 1000,
+      "samples_ms": [
+        16,
+        11,
+        14,
+        16,
+        13,
+        14,
+        15,
+        14,
+        12,
+        16,
+        14,
+        17,
+        14,
+        14,
+        16,
+        15,
+        13,
+        15,
+        15,
+        16
+      ],
+      "p50_ms": 14.5,
+      "p95_ms": 16,
+      "browser_start_to_ready_ms": 149.0,
+      "snapshot_utf8_bytes": 58898,
+      "max_post_commit_js_heap_bytes": 47623872,
+      "cold_exact": true
+    },
+    {
+      "rows": 10000,
+      "samples_ms": [
+        57,
+        60,
+        63,
+        62,
+        55,
+        60,
+        58,
+        58,
+        62,
+        55,
+        60,
+        56,
+        58,
+        57,
+        61,
+        57,
+        57,
+        59,
+        57,
+        72
+      ],
+      "p50_ms": 58.0,
+      "p95_ms": 63,
+      "browser_start_to_ready_ms": 180.6,
+      "snapshot_utf8_bytes": 474325,
+      "max_post_commit_js_heap_bytes": 92316608,
+      "cold_exact": true
+    },
+    {
+      "rows": 50000,
+      "samples_ms": [
+        150,
+        166,
+        167,
+        159,
+        162,
+        169,
+        165,
+        182,
+        161,
+        160,
+        170,
+        163,
+        157,
+        159,
+        150,
+        165,
+        162,
+        153,
+        171,
+        164
+      ],
+      "p50_ms": 162.5,
+      "p95_ms": 171,
+      "browser_start_to_ready_ms": 215.8,
+      "snapshot_utf8_bytes": 2394325,
+      "max_post_commit_js_heap_bytes": 190447596,
+      "cold_exact": true
+    }
+  ],
+  "cold": [
+    {
+      "trial": 0,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.65,
+      "exact": true
+    },
+    {
+      "trial": 1,
+      "done": true,
+      "observed_ready_to_kill_ms": 6.85,
+      "exact": true
+    },
+    {
+      "trial": 2,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.0,
+      "exact": true
+    },
+    {
+      "trial": 3,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.84,
+      "exact": true
+    },
+    {
+      "trial": 4,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.6,
+      "exact": true
+    },
+    {
+      "trial": 5,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.17,
+      "exact": true
+    },
+    {
+      "trial": 6,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.5,
+      "exact": true
+    },
+    {
+      "trial": 7,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.31,
+      "exact": true
+    },
+    {
+      "trial": 8,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.75,
+      "exact": true
+    },
+    {
+      "trial": 9,
+      "done": true,
+      "observed_ready_to_kill_ms": 10.27,
+      "exact": true
+    },
+    {
+      "trial": 10,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.52,
+      "exact": true
+    },
+    {
+      "trial": 11,
+      "done": true,
+      "observed_ready_to_kill_ms": 6.15,
+      "exact": true
+    },
+    {
+      "trial": 12,
+      "done": false,
+      "observed_ready_to_kill_ms": 8.17,
+      "exact": true
+    },
+    {
+      "trial": 13,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.61,
+      "exact": true
+    },
+    {
+      "trial": 14,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.39,
+      "exact": true
+    },
+    {
+      "trial": 15,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.07,
+      "exact": true
+    },
+    {
+      "trial": 16,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.63,
+      "exact": true
+    },
+    {
+      "trial": 17,
+      "done": true,
+      "observed_ready_to_kill_ms": 7.53,
+      "exact": true
+    },
+    {
+      "trial": 18,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.63,
+      "exact": true
+    },
+    {
+      "trial": 19,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.27,
+      "exact": true
+    },
+    {
+      "trial": 20,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.31,
+      "exact": true
+    },
+    {
+      "trial": 21,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.36,
+      "exact": true
+    },
+    {
+      "trial": 22,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.35,
+      "exact": true
+    },
+    {
+      "trial": 23,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.19,
+      "exact": true
+    },
+    {
+      "trial": 24,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.48,
+      "exact": true
+    },
+    {
+      "trial": 25,
+      "done": true,
+      "observed_ready_to_kill_ms": 8.15,
+      "exact": true
+    },
+    {
+      "trial": 26,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.08,
+      "exact": true
+    },
+    {
+      "trial": 27,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.35,
+      "exact": true
+    },
+    {
+      "trial": 28,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.49,
+      "exact": true
+    },
+    {
+      "trial": 29,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.79,
+      "exact": true
+    },
+    {
+      "trial": 30,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.64,
+      "exact": true
+    },
+    {
+      "trial": 31,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.25,
+      "exact": true
+    },
+    {
+      "trial": 32,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.68,
+      "exact": true
+    },
+    {
+      "trial": 33,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.83,
+      "exact": true
+    },
+    {
+      "trial": 34,
+      "done": false,
+      "observed_ready_to_kill_ms": 4.66,
+      "exact": true
+    },
+    {
+      "trial": 35,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.49,
+      "exact": true
+    },
+    {
+      "trial": 36,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.33,
+      "exact": true
+    },
+    {
+      "trial": 37,
+      "done": true,
+      "observed_ready_to_kill_ms": 5.31,
+      "exact": true
+    },
+    {
+      "trial": 38,
+      "done": false,
+      "observed_ready_to_kill_ms": 5.05,
+      "exact": true
+    },
+    {
+      "trial": 39,
+      "done": true,
+      "observed_ready_to_kill_ms": 4.11,
+      "exact": true
+    }
+  ],
+  "migration": [
+    "I1 PASS preview / disk reload / re-export / exact undo",
+    "F1 PASS preview / disk reload / re-export / exact undo",
+    "W1 PASS preview / disk reload / re-export / exact undo"
+  ],
+  "embedded_tests": {
+    "browser": [
+      "402 PASS 23",
+      "360 PASS 23",
+      "320 PASS 23"
+    ],
+    "rapid": [
+      "320 normal PASS 5",
+      "320 delayed PASS 6",
+      "360 normal PASS 5",
+      "360 delayed PASS 6",
+      "402 normal PASS 5",
+      "402 delayed PASS 6"
+    ],
+    "entry": [
+      "Chromium 140.0.7339.16 e891b7e8c628fb7626e8d6ea9c7a32ca66f7cac1f07333309bcea8c105b0f133",
+      "320 PASS G27 Q25 and synthetic IME / route / cold reload",
+      "393 PASS G27 Q25 and synthetic IME / route / cold reload"
+    ]
+  },
+  "separate_lab": {
+    "sha256": "a6e576e5fba2121abf51bd07f896bae99937ef6610555736520c5123b5e14d89",
+    "passed": 25,
+    "scope": "Mock Q16/17, Q30/31/32 and Q38, not core OS tests"
+  }
+}

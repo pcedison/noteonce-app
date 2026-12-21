@@ -1,0 +1,58 @@
+{
+  "sha": "0109d72ebf2164e8adbdb85fa31c345d21116ff01cf4c252685dd0866f8cd8c8",
+  "engine": "140.0.7339.16",
+  "data": [
+    {
+      "size": 10000,
+      "heap": {
+        "usedSize": 1330184,
+        "totalSize": 2097152,
+        "embedderHeapUsedSize": 1206680,
+        "backingStorageSize": 278196
+      },
+      "expected": 244,
+      "missed": 0,
+      "falsePositives": 0,
+      "times": [
+        8,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "shown": 100,
+      "amount": 8540,
+      "after": "本機關鍵字 · 243 筆"
+    },
+    {
+      "size": 50000,
+      "heap": {
+        "usedSize": 2917160,
+        "totalSize": 3670016,
+        "embedderHeapUsedSize": 1707160,
+        "backingStorageSize": 313412
+      },
+      "expected": 1220,
+      "missed": 0,
+      "falsePositives": 0,
+      "times": [
+        10,
+        8,
+        8,
+        9,
+        7,
+        8,
+        7,
+        8,
+        7
+      ],
+      "shown": 100,
+      "amount": 42700,
+      "after": "本機關鍵字 · 1219 筆"
+    }
+  ]
+}
