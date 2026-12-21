@@ -8,7 +8,17 @@
 
 [#39](https://github.com/pcedison/noteonce-app/issues/39) · 候選 `927e5e06761ab047cfdad87e2a78529a41a2f5df` · Q03／Q09／Q15／Q21／Q22。完整嵌入 Hermes Android Debug APK、專用 API35 arm64 AVD，無 source hook／Metro；從未匯入的 default new r110 origin、`previousAvailable=false`、無 restore COMMIT／PENDING。真 UI 新增一筆並勾選一次，ready 等狀態與各同步讀值一致後約 547.6ms force-stop，再冷啟為 0 筆，新增與勾選未保留；未做 VM 停機／guest sync。
 
-post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，不證明 default 通過。此 P0 原因／修復尚待實證，不用同步回讀或等待30秒取代持久性；修後須同一新 SHA 重驗 default／post-import／undo、資料變更與雙平台離線／升級。**新增 fail 阻擋集中雙機驗收，以下舊候選 26／13／1、40列與38／18／4仍原樣保留，不回寫成原生通過。**
+post-import restorepoint 的 183ms 快速終止及 HOME30s 保留僅為對照，不證明 default 通過。此 P0 已進入下節的獨立修補與原生重測，尚未完成整合驗證，不用同步回讀或等待30秒取代持久性；修後須同一新 SHA 重驗 default／post-import／undo、資料變更與雙平台離線／升級。**新增 fail 阻擋集中雙機驗收，以下舊候選 26／13／1、40列與38／18／4仍原樣保留，不回寫成原生通過。**
+
+## PR #40／#41 修補增量，保留舊統計
+
+| 工作 | 已觀察結果 | 尚未通過範圍 |
+| --- | --- | --- |
+| #40，產品1d15b73／QA後續3c59758 | strict全庫checkpoint、journal head／CAS、故障與重試14受控組、Chromium11項；Android兩次獨立fresh App（cloned OS）default Add→done ACK後189.9／140.5ms force-stop，cold fullraw exact、1done，沒有guest sync／VM停機 | 最新3c同SHA兩平台離線／升級、遠端更新CI及實機。初版兩組CI browser紅燈保留；QA改等strict ACK，本機audit19／more4／三尺寸各21過，不能代替原生 |
+| #41獨立draft原型 | 33項初版合成UI；獨立24題初版route20/24/topic21/24與額外6題1/6失敗保留。保守predicate family與逗號／前綴修補後23/24、6/6，仍一題日期語法保守拒答 | 有限語法非一般語意證明，尚未原生／雙機驗。A原模型未量測，B確認／C規則／D觸發與拒答／E證據分開，原8/12與兩cold六題gate不變 |
+| iOS舊候選升級前置 | a185 old1真UI兩日期4筆／1daily／1skip，原生folder備份1090bytes逐位元核對，cold資料碼712560e842475926，唯讀SQLite與備份全等，完整容器保留 | 尚未覆蓋新修補；AppGroup查詢exit117，未證widget/group保留 |
+
+這些是 [PR40](https://github.com/pcedison/noteonce-app/pull/40)／[PR41](https://github.com/pcedison/noteonce-app/pull/41) 的未整合增量，不能相加到26／13／1或38／18／4。#39維持阻擋集中雙機驗收。正確G原始ZIP仍未取得；未新建另一套60情境取代它。
 
 ## 驗收案例
 
