@@ -1,0 +1,47 @@
+{
+  "scope": "PLAN ONLY. Same six previously measured synthetic questions, grouped original-three and fixed-additional-three. Fixed regression only, not new holdout or general accuracy.",
+  "cases": [
+    {
+      "id": "A01",
+      "group": "original-three",
+      "question": "上個月買燕麥奶一共花了多少錢？",
+      "intent": "buy",
+      "topic": "燕麥奶"
+    },
+    {
+      "id": "A02",
+      "group": "original-three",
+      "question": "下一次牙醫預約是幾點？",
+      "intent": "visit",
+      "topic": "牙醫"
+    },
+    {
+      "id": "A03",
+      "group": "original-three",
+      "question": "幫我查雨傘的記事",
+      "intent": "text",
+      "topic": "雨傘"
+    },
+    {
+      "id": "A04",
+      "group": "fixed-additional-three",
+      "question": "今年買無糖燕麥奶總共花了多少錢？",
+      "intent": "buy",
+      "topic": "無糖燕麥奶"
+    },
+    {
+      "id": "A05",
+      "group": "fixed-additional-three",
+      "question": "下次腳踏車維修預約在什麼時候？",
+      "intent": "visit",
+      "topic": "腳踏車維修"
+    },
+    {
+      "id": "A06",
+      "group": "fixed-additional-three",
+      "question": "幫我查保溫杯的記事",
+      "intent": "text",
+      "topic": "保溫杯"
+    }
+  ]
+}
