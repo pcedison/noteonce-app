@@ -1,6 +1,7 @@
 // Question-only boundary. No notes, evidence index, model confidence or write tool.
 const topicGuard=(()=>{
  const issued=new WeakSet(),pendingProofs=new WeakMap()
+ const categories=Object.freeze({buy:Object.freeze(['配方奶','配方奶粉','奶粉']),visit:Object.freeze(['牙醫','牙科','洗牙']),remind:Object.freeze(['領貨','取件','快遞','包裹'])})
  const fold=s=>s.normalize('NFKC').toLowerCase()
  const topicKey=s=>fold(s).replace(/[\s，。、！？?！,.]/g,'')
  const generic=/^(?:\d+|今年|去年|上月|本月|這個月|上個月|本週|上週|今天|昨天|前天|總計|金額|多少錢|多少|花費|消費|購買|時間|帳單)$/
@@ -40,7 +41,8 @@ const topicGuard=(()=>{
   return open?null:{one:result,outside:mask.join('')}
  }
  function specFor(parsed,candidate,source){
-  const spec=Object.freeze({question:parsed.question,intent:parsed.intent,topic:candidate?.topic||'',span:Object.freeze(candidate?{start:candidate.start,end:candidate.end}:{start:0,end:0}),period:parsed.period,limit:parsed.limit,selector:parsed.selector,source})
+  const topic=candidate?.topic||'',terms=!candidate?.quoted&&categories[parsed.intent]?.includes(topic)?categories[parsed.intent]:null
+  const spec=Object.freeze({question:parsed.question,intent:parsed.intent,topic,span:Object.freeze(candidate?{start:candidate.start,end:candidate.end}:{start:0,end:0}),period:parsed.period,limit:parsed.limit,selector:parsed.selector,source,matcherMode:terms?'category':'literal',matcherTerms:terms||Object.freeze(topic?[topic]:[])})
   issued.add(spec);return spec
  }
  const templates=[
@@ -97,7 +99,7 @@ const topicGuard=(()=>{
    if(start>=end)return false
    const from=v.starts[start],to=v.ends[end-1],topic=question.slice(from,to)
    if(!validTopic(topic))return false
-   if(!candidates.some(c=>c.start===from&&c.end===to))candidates.push(Object.freeze({topic,start:from,end:to}))
+   if(!candidates.some(c=>c.start===from&&c.end===to))candidates.push(Object.freeze({topic,start:from,end:to,quoted:!!quoted.one}))
    return true
   }
   let ambiguous=false

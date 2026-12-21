@@ -150,6 +150,48 @@ test('kernel re-reads current data and distinguishes no rows, private rows and m
  delete rows[0][1].detail.priv;delete rows[0][1].detail.fact.amount
  const ans=api.answer(spec,rows,now);assert.equal(ans.missing,1);assert.match(ans.label,/無可加總金額/);assert.equal(ans.answerComputed,true)
 })
+test('fixed whole-topic category modes preserve original answers without changing raw topic scores',()=>{
+ const rows=[buy(1,'燕麥奶','2025-12-11',300),visit(2,'預約洗牙','2026-01-13T06:00:00.000Z'),[day,{id:3,text:'雨傘'}],[day,{id:4,text:'到貨包裹',detail:{remind:'2026-01-10T12:00:00.000Z'}}]]
+ const first=api.assess('上個月買燕麥奶一共花了多少錢？',raw('buy','燕麥奶'))
+ assert.equal(first.spec.matcherMode,'literal');assert.equal(api.answer(first.spec,rows,now).amount,300)
+ const appointment=api.confirm('下一次牙醫預約是幾點？',raw('visit','牙醫預約'),'牙醫')
+ assert.equal(appointment.spec.matcherMode,'category');assert.deepEqual(appointment.spec.matcherTerms,['牙醫','牙科','洗牙'])
+ assert.deepEqual(api.answer(appointment.spec,rows,now).valid.map(x=>x[1].id),[2])
+ assert.equal(appointment.rawAssessment.topic,'牙醫預約');assert.equal(appointment.spec.topic,'牙醫')
+ const note=api.confirm('幫我查雨傘的記事',raw('text','雨傘的記事'),'雨傘')
+ assert.equal(note.spec.matcherMode,'literal');assert.deepEqual(api.answer(note.spec,rows,now).valid.map(x=>x[1].id),[3])
+ const reminder=api.assess('我最後一次被提醒領貨是何時？',raw('remind','領貨'))
+ assert.equal(reminder.spec.matcherMode,'category');assert.deepEqual(api.answer(reminder.spec,rows,now).valid.map(x=>x[1].id),[4])
+ assert.match(api.answer(reminder.spec,rows,now).label,/送達及實際完成時間未知/)
+})
+test('category vocabulary is fixed by complete topic and intent, never by model fields',()=>{
+ const groups={buy:['配方奶','配方奶粉','奶粉'],visit:['牙醫','牙科','洗牙'],remind:['領貨','取件','快遞','包裹']}
+ for(const [intent,terms] of Object.entries(groups))for(const topic of terms){
+  const q=intent==='buy'?`買${topic}花多少`:intent==='visit'?`下次${topic}預約是幾點`:`提醒${topic}是何時`
+  const r=api.assess(q,raw(intent,topic)),done=r.mode==='confirm'?api.confirm(q,raw(intent,topic),topic):r
+  assert.equal(done.spec.matcherMode,'category',q);assert.deepEqual(done.spec.matcherTerms,terms);assert.ok(Object.isFrozen(done.spec.matcherTerms))
+ }
+ const text=api.assess('幫我查牙醫',raw('text','牙醫'))
+ assert.equal(text.spec.matcherMode,'literal');assert.deepEqual(text.spec.matcherTerms,['牙醫'])
+ const malicious=api.assess('買ABC花多少',JSON.stringify({intent:'buy',topic:'ABC',matcherTerms:['奶粉'],matcherMode:'category'}))
+ assert.equal(malicious.rawAssessment.status,'invalid');assert.equal(malicious.source,'rules');assert.deepEqual(malicious.spec.matcherTerms,['ABC'])
+})
+test('prefixes, qualifiers and explicitly quoted category names retain literal terms',()=>{
+ const cases=[
+  ['下次ABC牙醫預約是幾點','visit','ABC牙醫','ABC牙科'],
+  ['買無糖配方奶粉花多少','buy','無糖配方奶粉','無糖奶粉'],
+  ['買ABC配方奶花多少','buy','ABC配方奶','ABC奶粉'],
+  ['「牙醫」預約是幾點','visit','牙醫','洗牙'],
+  ['買「奶粉」花多少','buy','奶粉','配方奶'],
+  ['提醒「領貨」是何時','remind','領貨','包裹'],
+ ]
+ for(const [q,intent,topic,other] of cases){
+  const p=raw(intent,topic),a=api.assess(q,p),r=a.mode==='confirm'?api.confirm(q,p,topic):a
+  assert.equal(r.mode,'direct',q);assert.equal(r.spec.matcherMode,'literal',q);assert.deepEqual(r.spec.matcherTerms,[topic],q)
+  const rows=intent==='buy'?[buy(1,topic,day,10),buy(2,other,day,900)]:intent==='visit'?[visit(1,topic,'2026-01-14T06:00:00.000Z'),visit(2,other,'2026-01-13T06:00:00.000Z')]:[[day,{id:1,text:topic,detail:{remind:'2026-01-10T12:00:00.000Z'}}],[day,{id:2,text:other,detail:{remind:'2026-01-11T12:00:00.000Z'}}]]
+  assert.deepEqual(api.answer(r.spec,rows,now).valid.map(x=>x[1].id),[1],q)
+ }
+})
 test('pending literal is rules-only and keeps current read/privacy boundaries',()=>{
  const items=[[day,{id:1,text:'查看進度'}],[day,{id:2,text:'已做',done:true}],[day,{id:3,text:'私人',detail:{priv:true}}],['2026-01-10',{id:4,text:'之前'}]]
  const r=api.assess('今天還有哪些事沒做完？',raw('buy','今天'))

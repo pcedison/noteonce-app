@@ -82,7 +82,17 @@
 
 核算端接收此規格，重新驗原句條件與當下資料，再使用完整 topic；**不得再執行舊的 literal replace 或讓整句 intent regex 蓋掉它**。不以改寫成另一句問題再丟進舊 parser 代替。確認不同主題必須重查，不能重用上一次命中的記事清單或金額。
 
-原字面、raw 比分與 lookup 正規化分開：現有 `norm()` 含牙醫／牙科／洗牙等同義替換，不能拿它證明完整字面相等。span 比對必須逐字；具名稱歧義的確認／引號主題，採完整主題的字面匹配（可明列通用 Unicode／大小寫正規化），不再用詞彙刪除或同義改寫縮短名稱。若要維持既有普通問句同義匹配，需另標匹配模式並有反例測試，不得用來替 raw topic 加分。記事文字包含完整關鍵字仍是本機關鍵字搜尋，不宣稱已理解名稱的所有語義。
+原字面、raw 比分與 lookup 正規化分開：現有 `norm()` 含牙醫／牙科／洗牙等同義替換，不能拿它證明完整字面相等。span 比對必須逐字。spec 額外保留固定 `matcherMode=literal|category` 與 frozen `matcherTerms`，kernel 只消費這些已簽發的詞，不重寫整句或主題。
+
+為維持既有本機能力，只有**完整、未加引號的 topic 精確是下表其中一詞，且 intent 相符**，才使用既有受限類別集；這是可稽核的既有類別對應，不是模型擴詞。模型提供 matcherMode／terms 等額外欄位仍違反 schema。所有引號名稱與帶品牌／前綴／限定詞的主題一律 literal，例如 ABC牙醫、下一次手帳、無糖配方奶粉、雨傘的記事。不能對它們做局部 alias；確認也不改 rawAssessment 或 A 分數。
+
+| intent | 完整未加引號 topic 的固定類別詞／matcherTerms |
+| --- | --- |
+| buy | 配方奶、配方奶粉、奶粉 |
+| visit | 牙醫、牙科、洗牙 |
+| remind | 領貨、取件、快遞、包裹 |
+
+literal 使用完整主題的 NFKC／大小寫匹配，不刪框架、不做詞彙替換。category 使用固定類別詞逐一做相同的文字匹配；例如 visit「牙醫」可核對原記事「預約洗牙」，但 text「牙醫」或明示引號名稱 `「牙醫」` 不會因此擴大。UI 可標示類別對應與採用原文。兩者仍是本機關鍵字匹配，不宣稱理解名稱的所有語義，也不能用類別命中替 raw topic 加分。
 
 執行只讀目前資料，仍排除私人、只核算本人確認的 fact、維持日期／事實種類／去重／缺額規則及原文證據。零筆、金額 0、未支援、待確認分開表示，例如 `answerComputed=false` 不能在 UI 被畫成 NT$0 或「沒有預約」。結果標示來源與範圍。
 
@@ -165,6 +175,6 @@
 2. UI／生命週期：由 features 的所有 asking draw 接純判斷器，新增可取消確認；device-query 統一 invalidation／request revision。測 stale callback、revoke、changed pending 以及 AI off 旁路。不改 queryPort 的模型權限或 prompt 為單題通關。
 3. 證據／驗收：A–E fixture scorer 與 host schema tests 分開；生成 HTML、內嵌內容、shaManifest 仍按原流程更新核對。測試不要將 rules 能答對算成 model topic 正確。
 
-核心進度：`topic-guard.js` 與 `facts.js` 的新 `answerQuerySpec` 已實作；舊 `localAnswer` 保留作 legacy。先固定 golden 28 題與不同主題的 held-out 10 題 route labels，再實作核心。新增 16 組 Node tests，包含上述三個實際錯答的 legacy 對照、新 kernel 證據、qualifier、數量／付款／比較／複合、未支援日期、schema、私密、事件日、去重、缺額、range、pending 與偽造 spec。觀察到缺少 API 的紅燈後完成核心；數量與未支援未來日期兩組亦先紅後修。held-out 只表示未用固定名詞編碼的 route 矩陣，沒有呼叫模型，不能當作模型泛化成績。
+核心進度：`topic-guard.js` 與 `facts.js` 的新 `answerQuerySpec` 已實作；舊 `localAnswer` 保留作 legacy。先固定 golden 28 題與不同主題的 held-out 10 題 route labels，再實作核心。新增 19 組 Node tests，包含上述三個實際錯答的 legacy 對照、新 kernel 證據、qualifier、數量／付款／比較／複合、未支援日期、schema、私密、事件日、去重、缺額、range、pending 與偽造 spec。觀察到缺少 API 的紅燈後完成核心；數量與未支援未來日期兩組亦先紅後修。另三組 matcher 測試先紅後修，核對原三題本機答案／領貨對應、固定類別集與品牌／限定詞／引號反例。held-out 只表示未用固定題目名詞編碼的 route 矩陣，沒有呼叫模型，不能當作模型泛化成績。
 
-目前 `/opt/homebrew/opt/node@24/bin/node --test R1-05/work/*.test.cjs` 為原 27＋新 16＝43/43 通過。UI callback／revoke／pending 變動的整合測試由 UI 負責人接續；本核心測試不冒稱已驗 UI。新 kernel 採完整字面匹配，未套用 legacy norm 的詞彙同義替換，這項相容性差異須明列（例如只有「包裹」文字不會自動被「領貨」查詢納入）。無原生 build、VM、模型推論或外部服務。本文件與 Node 結果不能作為新的 raw gate／runtime 通過證據。
+目前 `/opt/homebrew/opt/node@24/bin/node --test R1-05/work/*.test.cjs` 為原 27＋新 19＝46/46 通過。UI callback／revoke／pending 變動的整合測試由 UI 負責人接續；本核心測試不冒稱已驗 UI。無原生 build、VM、模型推論或外部服務。本文件與 Node 結果不能作為新的 raw gate／runtime 通過證據。

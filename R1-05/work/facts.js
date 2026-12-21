@@ -107,13 +107,14 @@ function answerQuerySpec(spec,entries,now){
  const day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
  const month=/月/.test(when)?dkey(new Date(y,m0-(when[0]==='上'?1:0),1)).slice(0,7):/年/.test(when)?String(y-(when==='去年'?1:0)):null
  const delta=({今天:0,昨天:1,前天:2})[when],week=/週|星期/.test(when)?(now.getDay()+6)%7+(when[0]==='上'?7:0):null
- // Proper names retain their whole literal subject; no noun aliases or frame deletion.
- const literal=s=>s.normalize('NFKC').toLowerCase(),topic=literal(p.topic)
+ // Only whole unquoted category words receive the guard's fixed, audited aliases.
+ // Qualified/brand/quoted subjects retain a single complete literal term.
+ const literal=s=>s.normalize('NFKC').toLowerCase(),terms=p.matcherTerms.map(literal)
  const valid=[],other=[],keys=new Set();let amount=0,missing=0
  for(const row of entries){
   if(!Array.isArray(row)||row.length<2)continue
   const [date,n]=row
-  if(!n||typeof n.text!=='string'||n.detail?.priv||(pending?n.done:!topic||!literal(n.text).includes(topic)))continue
+  if(!n||typeof n.text!=='string'||n.detail?.priv||(pending?n.done:!terms.length||!terms.some(t=>literal(n.text).includes(t))))continue
   const m=n.detail||{},f=m.fact
   const at=type==='buy'&&f?.kind==='buy'&&validFact(f)?f.at:type==='visit'&&f?.kind==='visit'&&validFact(f)?f.at:type==='remind'&&typeof m.remind==='string'&&Number.isFinite(Date.parse(m.remind))?m.remind:(type==='text'||pending)?date:null
   const d=at?.length>10?dkey(new Date(at)):at||date
