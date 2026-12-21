@@ -49,12 +49,15 @@ const topicGuard=(()=>{
   ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買|補)的?(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|支出多少|幾次|多少次)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?:我)?(?:買過|買了|購買|買)(?:幾次|多少次)(?<topic>.+?)(?:嗎|呢)?$/d],
   ['buy','purchase-summary',/^(?<topic>.+?)[，,]?(?:一共|總共|共)?(?:花了多少錢|花多少錢|花了多少|花多少|多少錢|花費多少|總計多少錢)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?:我)?(?:什麼時候|何時|哪天|哪一天)(?:買過|買了|購買|買|補)(?<topic>.+?)(?:嗎|呢)?$/d],
+  ['buy','purchase-summary',/^(?:我)?(?:上次|最後一次|最近)(?:買過|買了|購買|買|補)(?<topic>.+?)(?:是)?(?:哪天|哪一天|什麼時候|何時)(?:嗎|呢)?$/d],
   ['visit','next-appointment',/^(?<next>下一次|下次)?(?<topic>.+?)(?<op>預約|掛號)(?:是)?(?:幾點|幾號|哪一天|哪天|什麼時候|何時)(?:嗎|呢)?$/d],
   ['text','literal-text',/^(?:請)?(?:幫我查|幫我找|查詢|查看|查|找)(?<topic>.+)$/d],
   ['text','literal-text',/^(?<topic>.+?)(?:寫了什麼|有什麼內容|記了什麼)(?:嗎|呢)?$/d],
   ['text','literal-text',/^(?<topic>.+)的記事$/d],
   ['remind','reminder-record',/^(?:我)?(?:最後一次|上一次|上次)?被?提醒(?<topic>.+?)(?:是)?(?:何時|什麼時候|幾點|哪天)(?:嗎|呢)?$/d],
   ['remind','reminder-record',/^(?<topic>.+?)(?:排定提醒|提醒)(?:是)?(?:何時|幾點|什麼時候)(?:嗎|呢)?$/d],
+  ['text','bare-keyword',/^(?<topic>[\p{L}\p{N}]+)$/du],
  ]
  function assess(question,raw=null,limit=0){
   const rawAssessment=readRaw(typeof question==='string'?question:'',raw),source=rawAssessment.status==='valid'?'model':'rules'
@@ -89,6 +92,7 @@ const topicGuard=(()=>{
    if(m){parsed={question,intent,selector,period,limit};match=m;break}
   }
   if(!parsed)return stop('unsupported-syntax')
+  if(parsed.selector==='bare-keyword'&&/買|購買|多少|幾次|什麼|何時|哪天|哪一天|幾點|提醒|預約是|掛號是|最後|上次|下次|最近|一共|總共/.test(core))return stop('unsupported-syntax')
   if(parsed.intent==='visit'&&/上次|上一次|最後一次/.test(quoted.outside))return stop('unsupported-visit-order')
   if(rawAssessment.status==='valid'&&rawAssessment.intent!==parsed.intent)return stop('intent-conflict')
   let [a,b]=match.indices.groups.topic;a+=offset;b+=offset

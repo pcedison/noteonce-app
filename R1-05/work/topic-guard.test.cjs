@@ -272,3 +272,18 @@ test('a supported date after the first-person prefix remains a real period const
   assert.equal(a.amount,35);assert.deepEqual(a.valid.map(x=>x[1].id),[1])
  }
 })
+test('purchase-history time questions retain original confirmed-event lookup',()=>{
+ for(const [q,topic] of [['我什麼時候買過無糖奶粉？','無糖奶粉'],['上次補配方奶是哪天？','配方奶']])for(const plan of [null,raw('buy',topic)]){
+  const r=api.assess(q,plan)
+  assert.equal(r.mode,'direct');assert.equal(r.spec.intent,'buy');assert.equal(r.spec.topic,topic)
+ }
+})
+test('a bare keyword is literal text and never grants model-inferred purchase accounting',()=>{
+ for(const q of ['鞋帶','奶粉','ABC預約']){
+  const r=api.assess(q,null)
+  assert.equal(r.mode,'direct');assert.equal(r.spec.intent,'text');assert.equal(r.spec.topic,q);assert.equal(r.spec.matcherMode,'literal')
+  const a=api.answer(r.spec,[buy(1,q,day,999)],now)
+  assert.equal(a.amount,0);assert.match(a.label,/本機關鍵字/);assert.doesNotMatch(a.label,/NT\$/)
+ }
+ assert.equal(api.assess('奶粉',raw('buy','奶粉')).mode,'blocked')
+})

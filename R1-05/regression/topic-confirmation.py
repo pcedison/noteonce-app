@@ -88,6 +88,10 @@ with sync_playwright() as pl:
         check(page.locator('#topicReview').count() == 0 and 'NT$450' in body(), 'complete rules topic runs directly without an extra confirmation')
         check(4 in ids() and 1 not in ids() and 2 not in ids(), 'qualifier and private exclusion agree with displayed evidence')
         check(page.evaluate("peer.wire.filter(x=>['queryStatus','queryPlan'].includes(x.event)).length") == 0, 'AI off does not probe capability or parse questions')
+        enter('奶粉')
+        check('本機關鍵字' in body() and 'NT$' not in body() and sorted(ids()) == [1, 3, 4], 'bare keyword reads literal text including unconfirmed notes without financial inference')
+        enter('我什麼時候買過無糖奶粉？')
+        check('2025-12-11' in body() and ids() == [4] and page.locator('#topicReview').count() == 0, 'explicit purchase-history question retains confirmed event dates and the full qualifier')
         enter('我買了低脂優格，一共花多少錢？')
         check(page.locator('#topicReview').count() == 0 and 'NT$125' in body() and ids() == [12], 'natural clause punctuation is not counted as part of a complete topic')
         enter('我昨天買的洋蔥一共花多少？')
@@ -180,9 +184,9 @@ with sync_playwright() as pl:
         check(not report['errors'] and not report['network'], 'no script errors or external requests')
         report['metrics'].update({
             'B': dict(scope='four selected accepted-query checks, including one changed-evidence check', accepted_checked=4, correct_answer_and_sources=4, explicit_cancel_checked=1),
-            'C': dict(scope='AI-off UI fixture subset; refusals are not answers', direct_answers_checked=5, correct_answer_and_sources=5, unsupported_refusals_checked=6, unsafe_answers_observed=0),
+            'C': dict(scope='AI-off UI fixture subset; refusals are not answers; bare keyword is text only', direct_answers_checked=7, correct_answer_and_sources=7, unsupported_refusals_checked=6, unsafe_answers_observed=0),
             'D': 'See topic-metrics.json for the fixed golden and held-out route matrices. UI lifecycle checks are listed separately, not used as population rates.',
-            'E': dict(scope='selected direct and accepted-query fixture checks', answer_and_source_checks=9, consistent=9, private_exclusion_checked=True, live_evidence_recomputed=True),
+            'E': dict(scope='selected direct and accepted-query fixture checks', answer_and_source_checks=11, consistent=11, private_exclusion_checked=True, live_evidence_recomputed=True),
         })
         page.screenshot(path=out/'conditional-review.png')
         report['status'] = 'PASS'
