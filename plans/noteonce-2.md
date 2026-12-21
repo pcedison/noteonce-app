@@ -51,6 +51,17 @@ G01～G60、Q01～Q40、歷史 38/18/4 和 26/13/1 保留。新增 ID 僅對應�
 
 [隔離模擬 #51](https://github.com/pcedison/noteonce-app/pull/51) 的 658c176 以 `node --test qa/offline-v2/simulation.test.mjs` 執行 7 項測試全數通過。Q41 驗證拒絕與晚到回覆，Q42 驗證去重與雙版本保留，Q43 驗證個別開關與空白回顧，Q44 驗證取消與統計欄位限制，Q45 驗證到期、取消及帳號隔離。沒有接通供應商、同步、分享或付款。上表所列完整情境仍待驗證。[逐項未測範圍](https://github.com/pcedison/noteonce-app/blob/658c176/qa/offline-v2/README.md)
 
+## 2026-12-22 第二輪驗證
+
+[隔離模擬 0604ea7](https://github.com/pcedison/noteonce-app/blob/0604ea7/qa/offline-v2/README.md) 沿用上述命令，分別設定 Asia/Taipei、America/Los_Angeles、UTC，各 10/10。Q41 裝置替身需同意，可免登入離線。Q43 使用本地日期字串，暫定週一開始、歷年同日嚴格比對月日，已測跨年、閏日、無效與未來日期，未測時間戳轉換。Q44 曾在改為私密後仍回傳舊卡片，已改為確認前重算，同一清單改私密、刪除唯一項目或關閉開關均停止輸出。仍需驗證換帳、跨日及整份清單替換。
+
+以 Git 暫算兩個獨立合併結果，基底均為 58fc9e2，未合併分支。
+
+- [#41](https://github.com/pcedison/noteonce-app/pull/41) 4abaa75 的工作區測試同上，補齊測試標籤與 query.js 後 72/72。僅為本機邏輯驗證。
+- [#36](https://github.com/pcedison/noteonce-app/pull/36) d3a0d90 執行 `R1-05/NoteOnce-Expo-R105/modules/query/ios/tests/run.sh` 通過。涵蓋 NSError 隱私與錯誤鏈、可用性映射、模擬器 SDK 型別及 Release 排除診斷。未執行模型，未解決 notReady 或原生推論失敗。原始 8/12 仍未通過，仍需同版 App 兩次冷啟各三題。
+
+iOS 舊版升級測試副本再次啟動，在自動化連線完成前因記憶體壓力正常關機。177 個檔案與 3 筆儲存紀錄前後一致。未取得新 Widget 點擊結果，原本點擊未喚起 App 仍列失敗。
+
 ## 交付順序
 
 v1.1 先穩定資料與原生驗收。v1.2 加入外觀、習慣與每日回顧。v1.3 做智慧輸入和行程選擇。v1.4 驗證同步。v1.5 擴充模型選擇。v1.6 驗證分享與會員。v2.0 再評估長期記憶及生活洞察，擴大資料讀取須另取得授權。各期獨立 PR，只有驗證通過的變更才進入工程整合。
