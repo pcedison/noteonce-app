@@ -1,0 +1,67 @@
+{
+  "scope": "Chromium / exact embedded HTML / synthetic native parser and availability peer. No real model, OS, or phone acceptance.",
+  "html_sha256": "0aaac0cf3571396765dde3c2b582b09e895c06ac6d9da31429d5f48a5c0163a9",
+  "checks": [
+    "complete rules topic runs directly without an extra confirmation",
+    "qualifier and private exclusion agree with displayed evidence",
+    "AI off does not probe capability or parse questions",
+    "ambiguous unquoted name has no answer before confirmation",
+    "cancel leaves no hidden rules answer",
+    "detached confirmation cannot resurrect a cancelled query",
+    "confirmed complete name is not truncated by legacy fallback",
+    "confirmed result opens its actual source evidence",
+    "explicit text framing does not turn a proper name into appointment intent",
+    "ambiguous next-appointment boundary is intercepted",
+    "bounded candidate list offers an explicit way to supply a missing full name",
+    "explicit full proper name is preserved rather than an earlier short-name appointment",
+    "range change invalidates the previous topic offer",
+    "confirmation names the retained action and search scope",
+    "day rollover expires and redraws a pending confirmation",
+    "closing and reopening search cannot reuse an old topic offer",
+    "unsupported condition remains blocked: 這個月用現金買奶粉花多少",
+    "unsupported condition remains blocked: 奶粉和咖啡花多少",
+    "unsupported condition remains blocked: 今天沒有買奶粉花多少",
+    "unsupported condition remains blocked: 明年買奶粉花多少",
+    "explicit consent enabled through the UI",
+    "model request contains only the original question and routing metadata",
+    "model dropping a qualifier cannot auto-calculate",
+    "confirmed query uses the full qualifier and actual event amount",
+    "confirmation computes from current evidence rather than a pre-confirmation amount",
+    "confirmed model candidate retains the full next-prefixed name and exact source",
+    "changed question invalidates the previous confirmation",
+    "original case is preserved in the model question",
+    "late model reply cannot overwrite a new question",
+    "consent is revoked through the UI",
+    "revoke blocks new native calls and stale result adoption",
+    "model, confirmation, cancellation and source review never write notes",
+    "no script errors or external requests"
+  ],
+  "errors": [],
+  "network": [],
+  "metrics": {
+    "A": "Not measured: synthetic parser replies cannot establish model accuracy; original raw gate and 8/12 history unchanged.",
+    "B": {
+      "scope": "four selected accepted-query checks, including one changed-evidence check",
+      "accepted_checked": 4,
+      "correct_answer_and_sources": 4,
+      "explicit_cancel_checked": 1
+    },
+    "C": {
+      "scope": "AI-off UI fixture subset; refusals are not answers",
+      "direct_answers_checked": 3,
+      "correct_answer_and_sources": 3,
+      "unsupported_refusals_checked": 4,
+      "unsafe_answers_observed": 0
+    },
+    "D": "See topic-metrics.json for the fixed golden and held-out route matrices. UI lifecycle checks are listed separately, not used as population rates.",
+    "E": {
+      "scope": "selected direct and accepted-query fixture checks",
+      "answer_and_source_checks": 7,
+      "consistent": 7,
+      "private_exclusion_checked": true,
+      "live_evidence_recomputed": true
+    }
+  },
+  "browser": "140.0.7339.16",
+  "status": "PASS"
+}

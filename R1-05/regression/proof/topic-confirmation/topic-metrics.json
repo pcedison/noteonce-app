@@ -1,0 +1,308 @@
+{
+  "scope": "Finite predeclared route fixtures with synthetic parser replies. No real model inference, native runtime, phone acceptance, or population rate.",
+  "assessor_sha256": "567a00f61c6944aaec36f0cebd1a52b8aea4ee8b30e6e049a64bdc13fe4a8f59",
+  "A": "Not measured. The original raw-model gate and historical 8/12 remain unchanged and not passed.",
+  "B": "See ui-results.json: selected accepted-query checks, including explicit cancellation and changed evidence.",
+  "C": "See ui-results.json: selected AI-off direct answers and unsupported refusals are separate.",
+  "D": {
+    "golden": {
+      "total": 28,
+      "counts": {
+        "direct": 9,
+        "confirm": 6,
+        "blocked": 13
+      },
+      "confirmation_trigger_rate": 0.21428571428571427,
+      "false_confirmation_triggers": 0,
+      "missed_confirmations_with_auto_answer": 0,
+      "overblocked_direct_queries": 0,
+      "unsafe_confirmable_or_direct": 0,
+      "mismatches": 0,
+      "rows": [
+        {
+          "id": "upper-period",
+          "question": "上個月買燕麥奶一共花了多少錢？",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "full-qualifier",
+          "question": "今天買無糖燕麥奶花多少？",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "lost-qualifier",
+          "question": "今天買無糖燕麥奶花多少？",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-mismatch"
+        },
+        {
+          "id": "appointment-frame",
+          "question": "下一次牙醫預約是幾點？",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-mismatch"
+        },
+        {
+          "id": "appointment-correct-raw-still-ambiguous",
+          "question": "下一次牙醫預約是幾點？",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-boundary"
+        },
+        {
+          "id": "proper-next",
+          "question": "下一次手帳預約是幾點？",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-mismatch"
+        },
+        {
+          "id": "quoted-next",
+          "question": "「下一次手帳」預約是幾點？",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "notebook",
+          "question": "幫我查記事本",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "literal-appointment-name",
+          "question": "幫我查ABC預約",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "quoted-registration-name",
+          "question": "幫我查「ABC掛號」",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "true-book-title",
+          "question": "幫我查雨傘的記事",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-mismatch"
+        },
+        {
+          "id": "ordinary-notes-frame",
+          "question": "幫我查雨傘的記事",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-boundary"
+        },
+        {
+          "id": "quoted-book-title",
+          "question": "幫我查「雨傘的記事」",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "multi-and",
+          "question": "奶粉和咖啡花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "compound-topic"
+        },
+        {
+          "id": "multi-list",
+          "question": "奶粉、咖啡一共多少錢",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "compound-or-exclusion"
+        },
+        {
+          "id": "wagyu",
+          "question": "近30天買和牛花多少",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "quoted-and-name",
+          "question": "買「奶粉和咖啡」花多少",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "negative",
+          "question": "今天沒有買燕麥奶",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "negative-or-exclusion"
+        },
+        {
+          "id": "exclude",
+          "question": "今年買奶粉但不含運費",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "compound-or-exclusion"
+        },
+        {
+          "id": "unsupported-year",
+          "question": "明年下一次牙醫預約是幾點",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-date"
+        },
+        {
+          "id": "mixed-date",
+          "question": "上月本月雨傘的記事",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-date"
+        },
+        {
+          "id": "cash-filter",
+          "question": "這個月用現金買咖啡花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-condition"
+        },
+        {
+          "id": "shipping-filter",
+          "question": "今天買ABC含運費花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-condition"
+        },
+        {
+          "id": "unpaid-filter",
+          "question": "只算未付款的ABC花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-condition"
+        },
+        {
+          "id": "quantity-ambiguous",
+          "question": "ABC買多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-syntax"
+        },
+        {
+          "id": "quantity-unit",
+          "question": "每次買ABC幾包",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-condition"
+        },
+        {
+          "id": "past-visit",
+          "question": "上次牙醫預約是幾點",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-visit-order"
+        },
+        {
+          "id": "outside-intent-conflict",
+          "question": "買ABC花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "intent-conflict"
+        }
+      ]
+    },
+    "heldout": {
+      "total": 10,
+      "counts": {
+        "direct": 3,
+        "confirm": 2,
+        "blocked": 5
+      },
+      "confirmation_trigger_rate": 0.2,
+      "false_confirmation_triggers": 0,
+      "missed_confirmations_with_auto_answer": 0,
+      "overblocked_direct_queries": 0,
+      "unsafe_confirmable_or_direct": 0,
+      "mismatches": 0,
+      "rows": [
+        {
+          "id": "heldout-1",
+          "question": "今年買黑豆漿總共花多少",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "heldout-2",
+          "question": "本月買低咖啡因紅茶花多少",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-mismatch"
+        },
+        {
+          "id": "heldout-3",
+          "question": "幫我查小島的記事",
+          "expected": "confirm",
+          "actual": "confirm",
+          "reason": "topic-mismatch"
+        },
+        {
+          "id": "heldout-4",
+          "question": "幫我查「小島的記事」",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "heldout-5",
+          "question": "「明亮掛號」預約是幾點",
+          "expected": "direct",
+          "actual": "direct",
+          "reason": "complete-model-topic"
+        },
+        {
+          "id": "heldout-6",
+          "question": "上月買黑豆漿只計刷卡花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-condition"
+        },
+        {
+          "id": "heldout-7",
+          "question": "近90天和今年買黑豆漿花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-date"
+        },
+        {
+          "id": "heldout-8",
+          "question": "沒有買黑豆漿嗎",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "negative-or-exclusion"
+        },
+        {
+          "id": "heldout-9",
+          "question": "黑豆漿與豆花一共花多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "compound-topic"
+        },
+        {
+          "id": "heldout-10",
+          "question": "買黑豆漿平均每罐多少",
+          "expected": "blocked",
+          "actual": "blocked",
+          "reason": "unsupported-condition"
+        }
+      ]
+    }
+  },
+  "E": "See ui-results.json and kernel tests: answer/source, qualifier, event date, privacy, duplicate keys, missing amount and current-data checks."
+}

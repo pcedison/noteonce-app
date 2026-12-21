@@ -1,6 +1,6 @@
 # 條件式主題確認：設計與反例矩陣
 
-狀態：核心已依本設計實作於獨立開發分支，UI／生命週期整合及產品驗收尚未完成，未整合至 integration。基線為 `927e5e06761ab047cfdad87e2a78529a41a2f5df`。本文件只處理問一句的讀取路徑，不授權模型改記事，也不改既有 AI 驗收定義。原始 G ZIP 尚未取得，不建立或推測 G 編號對應。
+狀態：核心與條件式確認 UI 已實作於獨立開發分支，桌面合成 peer 驗證完成，獨立未見題審查進行中，未整合至 integration，未作為正式發布功能。產品基線為 `927e5e06761ab047cfdad87e2a78529a41a2f5df`，目前另依賴未整合的資料持久化修補 PR #40／`1d15b73d1257b29648f3ab093f230f8ffe281410`。本文件只處理問一句的讀取路徑，不授權模型改記事，也不改既有 AI 驗收定義。原始 G ZIP 尚未取得，不建立或推測 G 編號對應。
 
 ## 結論與取捨
 
@@ -124,7 +124,7 @@ literal 使用完整主題的 NFKC／大小寫匹配，不刪框架、不做詞�
 
 ## 五、反例與預期 route
 
-以下是待實作測試契約，不是已跑過的新功能。`direct` 含模型與純規則時須分 A/C 來源；全部題目均需驗不寫記事、不送記事至模型。
+以下是設計契約；已跑結果須以文末連結的具體測試與範圍為準，不能把整張契約視為已通過。`direct` 含模型與純規則時須分 A/C 來源；全部題目均需驗不寫記事、不送記事至模型。
 
 | # | 問題／raw 或事件 | 預期與不可發生的行為 |
 | --- | --- | --- |
@@ -178,3 +178,21 @@ literal 使用完整主題的 NFKC／大小寫匹配，不刪框架、不做詞�
 核心進度：`topic-guard.js` 與 `facts.js` 的新 `answerQuerySpec` 已實作；舊 `localAnswer` 保留作 legacy。先固定 golden 28 題與不同主題的 held-out 10 題 route labels，再實作核心。新增 19 組 Node tests，包含上述三個實際錯答的 legacy 對照、新 kernel 證據、qualifier、數量／付款／比較／複合、未支援日期、schema、私密、事件日、去重、缺額、range、pending 與偽造 spec。觀察到缺少 API 的紅燈後完成核心；數量與未支援未來日期兩組亦先紅後修。另三組 matcher 測試先紅後修，核對原三題本機答案／領貨對應、固定類別集與品牌／限定詞／引號反例。held-out 只表示未用固定題目名詞編碼的 route 矩陣，沒有呼叫模型，不能當作模型泛化成績。
 
 目前 `/opt/homebrew/opt/node@24/bin/node --test R1-05/work/*.test.cjs` 為原 27＋新 19＝46/46 通過。UI callback／revoke／pending 變動的整合測試由 UI 負責人接續；本核心測試不冒稱已驗 UI。無原生 build、VM、模型推論或外部服務。本文件與 Node 結果不能作為新的 raw gate／runtime 通過證據。
+
+## 桌面 UI 原型結果（2026-12-21）
+
+獨立來源 `work/query-search.js` 接上純判斷器與完整 spec kernel；正常關鍵字搜尋保留，問一句的 AI-off／inflight／raw reply 共用 gate。確認前沒有金額或命中原文；候選只取原句 span，可取消，列出讀取動作及日期／範圍。原生請求保留原問題大小寫且只含問題與 routing metadata。關閉、改題、範圍、同意、跨日的舊 callback／確認按鈕均失效；跨日刷新沿用既有 refreshDay，沒有另加輪詢。
+
+`regression/topic-confirmation.py` 對真正內嵌 HTML、402×874 Chromium 與虛構記事執行 33 項檢查通過，頁面錯誤與外部請求均為 0。曾以 detached 舊確認重現取消後復活問題，修正為直接忽略失效按鈕。這個測試使用合成原生 peer，不是 Apple／Gemini 模型、原生 OS 或手機驗收。依賴 PR #40 後完整 work Node 為 60/60，`ci/verify.sh` 通過。
+
+| 指標 | 此有限測試結果 |
+| --- | --- |
+| A 原始模型 | **未量測**；合成 reply 不計分，歷史 8/12 與原六題門檻維持未通過 |
+| B 確認後 | 選定的 4 次接受查詢答案與來源全符（含一次確認前證據金額變動）；另驗一次取消。不是全體使用率 |
+| C 規則 | AI-off 3 次選定直接答案與原文全符；4 次未支援條件拒答另列，不當作答對 |
+| D 確認觸發 | 固定 golden 28 題：direct 9／confirm 6／blocked 13；held-out 10 題：3／2／5。矩陣內 FP／FN／錯誤可確認／過度拒答均 0；不代表真實使用分布或任意語意保證 |
+| E 證據 | 上述 7 次直接／確認結果全符，另驗私密排除、完整專名、日期範圍、當下資料重算；更細核心反例另見 Node tests |
+
+可重跑的結果為 [UI 明細](../R1-05/regression/proof/topic-confirmation/ui-results.json)、[觸發矩陣](../R1-05/regression/proof/topic-confirmation/topic-metrics.json) 與 [畫面](../R1-05/regression/proof/topic-confirmation/conditional-review.png)。兩份結果都明列 synthetic scope；不把 route fixture 的通過率寫成模型正確率。
+
+有界候選仍有可用性限制：AI-off 的未加引號「下一次手帳預約是幾點」不一定列出所有包含框架字的專名；不會因此自動答「手帳」，介面請使用者用引號明示完整名稱，`「下一次手帳」預約是幾點` 可保留完整名稱直接查。模型提供的合法完整 span 可作有界候選，但不能用它自行擴張條件。未見自然語句的獨立審查與原生 runtime 尚待完成，這些桌面結果不能代替原始 AI 品質驗收。
