@@ -90,3 +90,59 @@ test('和牛不被當成複合條件，日期邊界包含今天',()=>{
  const list=['2025-12-13','2025-12-14','2026-01-12'].map((at,i)=>{const entry=buy(i,at,10);entry[1].text='和牛';return entry})
  assert.equal(localAnswer('近30天買和牛花多少',list,now).amount,20)
 })
+
+const framedRows=[
+ [date,{id:101,text:'燕麥奶',detail:{key:'101',fact:{kind:'buy',at:'2025-12-11',amount:300}}}],
+ [date,{id:102,text:'燕麥奶',detail:{key:'102',priv:true,fact:{kind:'buy',at:'2025-12-11',amount:999}}}],
+ [date,{id:103,text:'明天買燕麥奶'}],
+ [date,{id:104,text:'牙醫',detail:{fact:{kind:'visit',at:'2026-01-13T06:00:00.000Z'}}}],
+ [date,{id:105,text:'牙醫',detail:{priv:true,fact:{kind:'visit',at:'2026-01-13T05:00:00.000Z'}}}],
+ [date,{id:106,text:'雨傘'}],
+ [date,{id:107,text:'記事本'}],
+ [date,{id:108,text:'課本'}],
+ [date,{id:109,text:'燕麥奶',detail:{fact:{kind:'buy',at:date,amount:300}}}],
+ [date,{id:110,text:'燕麥奶',detail:{priv:true,fact:{kind:'buy',at:date,amount:999}}}],
+ [date,{id:111,text:'眼科',detail:{fact:{kind:'visit',at:'2026-01-14T06:00:00.000Z'}}}],
+ [date,{id:112,text:'下一次手帳'}],
+ [date,{id:113,text:'手帳'}],
+]
+for(const withPlan of [false,true])test('問句框架與本機答案 · '+(withPlan?'正確計畫':'無模型規則'),()=>{
+ for(const [question,intent,topic,ids,amount] of [
+  ['上個月買燕麥奶一共花了多少錢？','buy','燕麥奶',[101],300],
+  ['下一次牙醫預約是幾點？','visit','牙醫',[104],0],
+  ['幫我查雨傘的記事','text','雨傘',[106],0],
+  ['幫我查記事本的記事','text','記事本',[107],0],
+  ['請問下一次眼科掛號是幾點？','visit','眼科',[111],0],
+  ['今天買燕麥奶花了多少？','buy','燕麥奶',[109],300],
+  ['下一次手帳的記事','text','下一次手帳',[112],0],
+ ]){
+  const raw=withPlan?JSON.stringify({intent,topic}):null
+  const answer=localAnswer(question,framedRows,now,0,raw)
+  assert.deepEqual(answer.valid.map(x=>x[1].id),ids,question)
+  assert.equal(answer.amount,amount,question)
+ }
+})
+test('問句框架不抹去限定詞、複合、否定或日期條件',()=>{
+ for(const [question,intent,topic] of [
+  ['今天無糖燕麥奶花多少？','buy','燕麥奶'],
+  ['幫我查雨傘和記事本的記事','text','雨傘'],
+  ['幫我查雨傘、記事本的記事','text','雨傘'],
+  ['今天沒有買燕麥奶的記事','buy','燕麥奶'],
+  ['明年下一次牙醫預約是幾點？','visit','牙醫'],
+  ['上月本月雨傘的記事','text','雨傘'],
+ ])for(const raw of [null,JSON.stringify({intent,topic})]){
+  const answer=localAnswer(question,framedRows,now,0,raw)
+  assert.equal(answer.valid.length,0,question)
+  assert.equal(answer.amount,0,question)
+ }
+})
+test('規則答對不能證明模型主題相符',()=>{
+ const question='下一次牙醫預約是幾點？'
+ const correct=JSON.stringify({intent:'visit',topic:'牙醫'})
+ const mismatch=JSON.stringify({intent:'visit',topic:'牙醫預約'})
+ assert.notEqual(validatePlan(question,mismatch).topic,validatePlan(question,correct).topic)
+ const rule=localAnswer(question,framedRows,now)
+ const fallback=localAnswer(question,framedRows,now,0,mismatch)
+ assert.deepEqual(rule.valid.map(x=>x[1].id),[104])
+ assert.deepEqual(fallback.valid.map(x=>x[1].id),[104])
+})
