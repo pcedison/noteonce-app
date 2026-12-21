@@ -82,6 +82,12 @@ PR41新增本機獨立26題條件挑戰先封存labels後執行，rules／synthe
 每次重測附上案例編號、產品提交、環境、測試結果、證據連結與待辦。變更範圍時保留歷史結果，另記不適用原因。未授權的外部連線與交易維持關閉。
 
 
+## 新編譯與原型回歸：不回填歷史表
+
+exact integration7f已完成真正iphoneos arm64／Release未簽署App編譯、JSI實體slice與App／Widget／8framework／2dylib產物檢查；minos≤16.4、FoundationModels弱載入、逐DWARF對應、unsigned及完整檔案hash通過。前兩次工具失敗與首次postcheck暫停另保留；runtime=false，正式識別／簽署／AppGroup後台及雙機仍未驗。[去敏產物](evidence/mac-20261221/ios-generic-device-7f84.md)
+
+PR41 head4abaa759的72 work／45合成UI／ci/verify與[CI](https://github.com/pcedison/noteonce-app/actions/runs/50722274752)／[regression](https://github.com/pcedison/noteonce-app/actions/runs/50722274767)成功；原26題13/26、後續6題1/6／24題13/24失敗均保留，修後同題26/26＋30/30只能稱回歸。B4次、C直接7次／拒答11次、E11次分列，A未量測、原8/12未達標不變；原型原生／OS未驗、保持draft未整合，不當正式功能完成。文法族有有限保證及可能FP／FN，詳[固定來源設計證據](https://github.com/pcedison/noteonce-app/blob/4abaa75955c382fbaa17594d6af862da07dbd54c/docs/conditional-topic-confirmation-design.md)。CI hostdeviceNotEligible未滿Apple官方Simulator前提，仍不改原App六次生成失敗或推斷1026含義，見[界線](evidence/mac-20261221/apple-simulator-host-prerequisite.md)。
+
 ## 原生入口／實際注音追加：不回填歷史表
 
 精確3c原生包與integration7f完整App tree等值。iOS真正繁體注音軟鍵盤ㄋㄧˇ已觀察第一次Return只完成組字，第二次才新增恰一筆，cold及唯讀副本核對相符；只限軟鍵盤／此次組字，硬體鍵盤／實體雙機Q02仍未驗。iOS真Widget加入／點擊受阻、AppGroup未驗。
@@ -126,7 +132,7 @@ Android 通知驗證採 db80a21 原生 APK 加 0d5a751 JS，診斷 bridge 投遞
 
 [#38 最新授權](https://github.com/pcedison/noteonce-app/issues/38#issuecomment-7898578149)已允許有條件式主題確認在獨立 feature 分支／PR 開發驗證：可靠完整時直接查詢，僅歧義／限定詞可能遺失／不完整／不可靠時輕量可取消確認，不僅信任模型自報信心。A 原始解析、B 確認後查詢、C 規則降級、D 確認觸發／誤觸發／漏觸發、E 最終答案與證據分列；原型已推送獨立draft PR41／c00020f，CI／回歸成功但native job為skipped，原生／OS／雙機未驗；未整合／未發布，不算本表通過，也不停止原生修繕。
 
-[原 G 來源取得 #9](https://github.com/pcedison/noteonce-app/issues/9#issuecomment-7898625993)：指定 ZIP 預期 2,024,393 bytes、SHA256 `628bbd90452f78f70b6689e8eba674f7ceaf63efc489ebae257e2766308285f7`；本輪窄範圍 metadata 複查仍無可讀正確檔，尚未解壓或完整閱讀六份原規格。恢復及逐 G 差異矩陣保持受阻／未產出；不能以 P01–P60、demo 或替身補成已還原。後續依原 ID／名稱／入口／限制／預期／Q 追溯比對 927 與最新決策，D／M／H 證據分列，七類狀態見 [STATUS](STATUS.md)。去敏檢查後的衍生文件才另提獨立 PR，歷史 38／18／4 與 26／13／1 不變。
+[原 G 來源取得 #9](https://github.com/pcedison/noteonce-app/issues/9#issuecomment-7898625993)：指定 ZIP 預期 2,024,393 bytes、SHA256 `628bbd90452f78f70b6689e8eba674f7ceaf63efc489ebae257e2766308285f7`；本輪窄範圍 metadata 複查仍無可讀正確檔，尚未解壓或完整閱讀六份原規格。恢復及逐 G 差異矩陣保持受阻／未產出；不能以 P01–P60、demo 或替身補成已還原。後續依原 ID／名稱／入口／限制／預期／Q 追溯比對取得來源時最新 integration/next（目前7f84a47）與最新決策，D／M／H 證據分列，七類狀態見 [STATUS](STATUS.md)。去敏檢查後的衍生文件才另提獨立 PR，歷史 38／18／4 與 26／13／1 不變。
 
 同一 `927e5e06761ab047cfdad87e2a78529a41a2f5df` 的雙平台離線包與獨立升級測試正在進行，尚無完成宣告；其[整合 CI](https://github.com/pcedison/noteonce-app/actions/runs/50703402185)及[整合回歸](https://github.com/pcedison/noteonce-app/actions/runs/50703402207)均成功。
 

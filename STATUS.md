@@ -12,7 +12,7 @@
 
 [PR40](https://github.com/pcedison/noteonce-app/pull/40)已正常合併到 `integration/next`，最新提交 **`7f84a47cb7c1813a5fea239dca42ba85a17b1ea1`**。它與已審查 d37 的完整 Git tree 相同，App subtree亦與native來源3c相同；[整合等值紀錄](evidence/mac-20261221/durability-integration-equivalence-7f84.json)。沒有重設遠端；main／candidate-r1-05／rollback及原標籤已再次核對未動。整合 [CI 50718104746](https://github.com/pcedison/noteonce-app/actions/runs/50718104746) 與[回歸 50718104771](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均已completed success，head皆為7f84a47；此CI的native job為skipped，不補判新原生或手機驗收。
 
-PR36與PR41仍draft／未整合；原AI 8/12未達標、G01–G60正確ZIP未取得、正式識別／簽署與雙機仍未完成。不將資料修補的通過加到舊26／13／1或38／18／4。iOS generic-device尚需依上游流程真正生成預設JSI device stub，完成iphoneos編譯前不稱手機包ready；未登入／註冊／簽署或安裝實機。
+PR36與PR41仍draft／未整合；原AI 8/12未達標、G01–G60正確ZIP未取得、正式識別／簽署與雙機仍未完成。不將資料修補的通過加到舊26／13／1或38／18／4。iOS exact7f的generic-device未簽署Release已真正完成iphoneos arm64編譯／產物檢查，JSI device slice是實際編譯而非上游stub；App／Widget／8framework／2dylib的minos≤16.4、FoundationModels弱載入、unsigned與dSYM核對通過。前兩次工具sandbox失敗及首次postcheck保留，runtime=false；[去敏產物證據](evidence/mac-20261221/ios-generic-device-7f84.md)。未登入／註冊／簽署或安裝實機，不稱正式手機驗收ready。
 
 ## 最新原生入口與注音增量：R4 新 P1，Q02 仍待實機
 
@@ -33,7 +33,11 @@ PR36與PR41仍draft／未整合；原AI 8/12未達標、G01–G60正確ZIP未取
 
 PR41最新本機68 work、39項合成UI及原extended／10k、50k perf／五尺寸flows通過，A未量測、B4次／C7次／E11次選定結果與來源分開；固定及獨立挑戰樣本的初版失敗保留，修後同題回歸24/24＋6/6，不再稱新保留驗證集。資料依賴PR40已整合至7f84a47；PR41 head `c00020f599c25bdf36c07c8dba2dec46746d853b` 的[CI 50716865562](https://github.com/pcedison/noteonce-app/actions/runs/50716865562)及[回歸 50716865542](https://github.com/pcedison/noteonce-app/actions/runs/50716865542)已completed success。此CI native job為skipped；原型仍獨立draft、未整合，未完成原生／OS／雙機驗證，合成結果不計A原模型成績。
 
-PR41另有本機新增的獨立26題條件挑戰（先封存labels再執行，SHA256 `1b3b6cd2aea4df3da8288dbc7dae5eb0b750f91d1a122dd35d51d1093baab3ec`）：rules route／synthetic-raw route各13/26，退款／退貨／優惠／點數／未拆封附條件的13筆被吞成topic，屬新P1、修補中，原始失敗保留。這不是A實際模型成績，c000綠CI不代表安全門檻完成，原raw8/12仍未通過。
+PR41新增的獨立26題條件挑戰（先封存labels再執行，SHA256 `1b3b6cd2aea4df3da8288dbc7dae5eb0b750f91d1a122dd35d51d1093baab3ec`）在c000的rules／synthetic-raw route各13/26；退款／優惠／點數等13筆被吞成topic。中間補丁的review-informed同族6題僅1/6、另24題13/24，原始失敗、封存標籤與中間guard均保留，沒有改判模型成績。
+
+最新PR41 head `4abaa75955c382fbaa17594d6af862da07dbd54c` 已在buy subject候選前加時間／動作狀態／明確狀態子句邊界，quote僅完整subject才literal，未表示條件不能由確認豁免；到底／究竟由anchored問句框架消耗。相同26題及24＋6題三種raw情境回歸通過；72 work、45個exact embedded Chromium checks、ci/verify及[CI50722274752](https://github.com/pcedison/noteonce-app/actions/runs/50722274752)／[regression50722274767](https://github.com/pcedison/noteonce-app/actions/runs/50722274767)均成功。B仍4次、C直接答案7次／拒答11次、E11次；額外1次synthetic-raw拒答不算A。兩個既有記事框架預標歧義不改標求綠。這些已用於開發，只稱固定回歸，不能證任意語意可靠；原型原生／OS未驗、維持draft，raw8/12仍未通過。[設計與完整失敗／回歸證據](https://github.com/pcedison/noteonce-app/blob/4abaa75955c382fbaa17594d6af862da07dbd54c/docs/conditional-topic-confirmation-design.md)
+
+Apple一級文件另確認Simulator推論要求宿主Mac的Apple Intelligence啟用且ready；d3同次CI host卻deviceNotEligible，屬未滿環境前提，仍不證1026含義／唯一根因，原六次App生成失敗及host零次嘗試均不改判。[宿主前提與診斷界線](evidence/mac-20261221/apple-simulator-host-prerequisite.md)
 
 同來源 `927e5e0` 的 ordinary Android 離線兩次 cold 已完成，3筆虛構記事保留、AI預設關閉；完整 source APK 不靠 Metro／下載快取。Q21 Android 同ID code1→2：舊4筆／2日期／順序／1rule／1skip、native備份、new origin空、old origin真LevelDB保留、picker取消／確認／preview中斷／受控commit中斷回滾／persistent undo與cold已有分項證據，仍非手機通過。iOS old1 同等fixture、真native備份與cold、唯讀SQLite比對已完成且完整容器保留，尚未覆蓋新修補。iOS `927e5e0` 的 default 快速終止這輪未重現Android失敗，時序不同，不能否定Android P0。最終仍須用最新候選 SHA 完成同平台修後驗證，再集中安排雙機。
 
@@ -60,7 +64,7 @@ PR41另有本機新增的獨立26題條件挑戰（先封存labels再執行，SH
 
 本輪亦以同名及NoteOnce ZIP類型查詢已連接Drive，皆0筆，沒有取得其他來源取代原檔。獨立複查僅看 Downloads 至多兩層的 ZIP 名稱／大小 metadata：22 個 ZIP 中，同名或符合預期 bytes 的候選皆為 0；指定 basename 的 Spotlight 查詢也為 0，未讀原始內容。近似名稱檔案不冒用、不解壓；目前沒有核對到正確 hash，六份原規格均未讀，G01–G60 恢復與新差異矩陣保持**受阻／未產出**，不猜原 G 名稱、入口或 Q 對映。
 
-取得正確檔案後才會核對 size／SHA、檢查 archive 路徑、symlink 與解壓容量，於獨立新目錄解壓，完整閱讀 `04-Screens.md`、`03-Design.md`、`qa/screens.json`、`qa/screen-review.csv`、`qa/acceptance.csv`、`reference/NoteOnce-Green.html`。原碼只供追規格，不覆蓋目前工程；逐項保留原 G01–G60 的 ID／名稱／入口／限制／預期／Q 追溯，對照 927e5e0 與最新已確認產品決策，已廢棄功能不自動恢復，延伸只能 G61 以後。
+取得正確檔案後才會核對 size／SHA、檢查 archive 路徑、symlink 與解壓容量，於獨立新目錄解壓，完整閱讀 `04-Screens.md`、`03-Design.md`、`qa/screens.json`、`qa/screen-review.csv`、`qa/acceptance.csv`、`reference/NoteOnce-Green.html`。原碼只供追規格，不覆蓋目前工程；逐項保留原 G01–G60 的 ID／名稱／入口／限制／預期／Q 追溯，對照取得來源時最新 integration/next（目前7f84a47）與最新已確認產品決策，已廢棄功能不自動恢復，延伸只能 G61 以後。
 
 矩陣準備欄位為來源檔／版本與 hash、原 G 定義、最新決策及衝突處理、927 差異、Q 追溯、D 桌面／M 模擬器／H 實機證據與缺口。狀態依使用者要求分為：已實作且驗證通過／已實作未驗／部分完成／未實作／受阻／新版規格取代／原始展示或概念功能；demo、mock、瀏覽器替身不當原生實機。這只是取得來源後的工作準備，沒有填造 G 列。去敏與公開檢查通過的衍生規格、矩陣及來源版本紀錄，才會另開以 engineering/status 為 base 的獨立文件 PR；不上傳整包 ZIP 或未審附件。P 草案不取代原規格，38／18／4 與 26／13／1 歷史保留。
 

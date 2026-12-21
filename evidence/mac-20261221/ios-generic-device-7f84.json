@@ -1,0 +1,195 @@
+{
+  "sourceSHA": "7f84a47cb7c1813a5fea239dca42ba85a17b1ea1",
+  "appGitTree": "abf5de2d6c2d2997335bb34372865f2371e27e41",
+  "scope": "Unsigned generic iPhoneOS arm64 Release compile and artifact checks only; no installation, runtime or phone acceptance.",
+  "configuration": "Release / iphoneos27.2 / generic iOS / arm64 / jobs2 / signing disabled",
+  "compileExit": 0,
+  "status": "artifact_verified_runtime_unverified",
+  "artifactVerified": true,
+  "runtimeVerified": false,
+  "installPerformed": false,
+  "signingPerformed": false,
+  "components": [
+    {
+      "component": "app",
+      "bundle_id": "invalid.noteonce.lab.r110.upgrade",
+      "version": "1.1.0",
+      "build": "3",
+      "app_group": "group.invalid.noteonce.lab.r110.upgrade",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "712b7d6304bd1682211f16ac69f5b1d847029ba4a8fbc99d02de7c21294ce821"
+      },
+      "unsigned": true
+    },
+    {
+      "component": "widget",
+      "bundle_id": "invalid.noteonce.lab.r110.upgrade.widget",
+      "version": "1.1.0",
+      "build": "3",
+      "app_group": "group.invalid.noteonce.lab.r110.upgrade",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "99e4ea5a7c3107614fe4de246260d5d7dbe82f2f135c043a454776322e11452a"
+      },
+      "unsigned": true
+    }
+  ],
+  "frameworks": [
+    {
+      "path": "Frameworks/ExpoFileSystem.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "28d8026db84da44716687956e23cf5f78ee494876a736a6096cd10662ee706ed"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/ExpoFont.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "aeece8668d4b84a8175b5d04267da9afb85d2ab678a95bdfa756871b4bab3d23"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/ExpoModulesCore.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "14691484a3fd80508f368902e64f788d3eb12a3ef8b29a4c029cfff794c3368d"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/ExpoModulesJSI.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "17cab87e3f97970e149dac7da99939b88ca2f70053140ae3ffbae13a3b8a7cec"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/ExpoModulesWorklets.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "57ea193df22805396026fbfa7ac45427bf508f707aa3a8247a26bf60986f82bf"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/React.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "15.0",
+        "sha256": "5c44df132abd84dc0a2d3d33af3b1c288c8cb806ec4aa889fb2a31f07ff4a4d0"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/ReactNativeDependencies.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "12.0",
+        "sha256": "22714e51389ca88f44cc38ea1466e21dcb2a9f9b32123468bcd9ba615ca19c78"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "Frameworks/hermesvm.framework",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "15.1",
+        "sha256": "5c91a78e33e5303f195c6879599cd1999bdf17092e8cef7d7f7eab4ebfe20bdd"
+      },
+      "unsigned": true
+    }
+  ],
+  "embeddedDylibs": [
+    {
+      "path": "PlugIns/ExpoWidgetsTarget.appex/ExpoWidgetsTarget.debug.dylib",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "7e832e0d1b177e0d644a4cba0ea660a76a346d8986b5668147d9bba98986390d"
+      },
+      "unsigned": true
+    },
+    {
+      "path": "PlugIns/ExpoWidgetsTarget.appex/__preview.dylib",
+      "binary": {
+        "architectures": "arm64",
+        "minimum_os": "16.4",
+        "sha256": "7f9cbf4553186dade4c343eae9e912493e0565b5bd7e6fd1135d6170f076bbaa"
+      },
+      "unsigned": true
+    }
+  ],
+  "widgetSettings": {
+    "configuration": "Release",
+    "swiftOptimization": "-Onone",
+    "enableDebugDylib": true,
+    "compilationConditions": [
+      "COCOAPODS",
+      "EXPO_CONFIGURATION_RELEASE"
+    ],
+    "DEBUGCondition": false,
+    "settingsChangedForPass": false
+  },
+  "foundationModelsLoad": "LC_LOAD_WEAK_DYLIB",
+  "NSUserActivityTypeBrowsingWebProvider": "Foundation, not CoreServices; widget entry has no import",
+  "minimumOSScope": "Mach-O minos and framework-load metadata checked; no iOS16.4 runtime claim.",
+  "DSYMDWARFMapping": "App entry, Widget entry and embedded Widget payload UUIDs individually matched; extra preview binary recorded",
+  "mainJSBundleSHA256": "c918678cb096ac19d57ca074e6fd5951b806232b2789c6aab5fe99f0460f5014",
+  "appTreeManifestSHA256": "ee47ca2cd7cc587a63e00d43537aaad8cde3e30862b1b7f370029f9b0ef25897",
+  "appFileCount": 146,
+  "dsymFileCount": 14,
+  "postCleanupAppAndDSYMIdentical": true,
+  "resource": {
+    "samples": 42,
+    "intervalSeconds": 2,
+    "minimumFreeBytes": 2695020544,
+    "maximumPressure": 1,
+    "stoppedByResourceGuard": false
+  },
+  "preflight": {
+    "sourceManifestEntries": 39,
+    "nativeInputs": 535,
+    "releaseArchives": 7,
+    "copiedDependencyFiles": 23386,
+    "internalLinksChecked": 6865,
+    "sharedSourceAndCacheBytesUnchanged": true
+  },
+  "failedAttemptsPreserved": [
+    {
+      "run": 1,
+      "compileExit": 65,
+      "reason": "Additional outer Seatbelt conflicted with SwiftPM manifest sandbox",
+      "artifactVerified": false
+    },
+    {
+      "run": 2,
+      "JSIStageExit": 0,
+      "appCompileExit": 65,
+      "reason": "Additional outer Seatbelt conflicted with Swift macro/plugin sandbox",
+      "artifactVerified": false
+    }
+  ],
+  "finalBuildIsolation": "All dependencies APFS COW materialized; only added outer wrapper removed; original compiler/SwiftPM sandboxes retained.",
+  "initialPostcheckHold": "Unclassified frameworks and multi-DWARF mapping required installed SDK/primary availability review and precise verifier matching; no rebuild or binary changes.",
+  "sourceReceiptsSHA256": {
+    "final-verification.json": "efbd1638c1617c2d39d299fbb0467b597cfda0af53e096c4151d409ac420c2a8",
+    "provenance.json": "778aba4f9261fac1545dbab75644bc3362b4e44cb123d27c86797cc85e3445f4",
+    "resources.jsonl": "18f6569eb68f37a27f4c38c13d98c7f4a49443c9bb9e9cc9810786f1bb6e3f55",
+    "sdk-availability-review.json": "080f92712c106fefc52b2a2af58cbbabeb3f537e891b895aa00d79768186e47c"
+  },
+  "parentCompileReceiptSHA256": "778aba4f9261fac1545dbab75644bc3362b4e44cb123d27c86797cc85e3445f4",
+  "originalPostcheckSHA256": "778aba4f9261fac1545dbab75644bc3362b4e44cb123d27c86797cc85e3445f4",
+  "cleanupReceiptSHA256": "fe17fd23b70a528162bab903c3c89670aadebe6008eea15160b78e78e5c4124c"
+}
