@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 ci/tests/smoke-cleanup.test.py
+python3 ci/tests/select-simulator.test.py
+python3 ci/tests/apple-host-probe.test.py
 mkdir -p R1-05/out R1-05/work/r105/candidate
 node --test R1-05/work/*.test.cjs
 python3 R1-05/regression/process-check.test.py

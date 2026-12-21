@@ -11,6 +11,10 @@ public final class NoteQueryModule: Module {
       #if canImport(FoundationModels)
       if #available(iOS 26.0, *) {
         let model = SystemLanguageModel.default
+        #if DEBUG && targetEnvironment(simulator)
+        QueryAvailabilityDiagnostics.log(model.availability,
+          supportsZhHantTW: model.supportsLocale(Locale(identifier: "zh-Hant-TW")))
+        #endif
         guard model.isAvailable else { return "notReady" }
         return model.supportsLocale(Locale(identifier: "zh-Hant-TW")) ? "apple" : "language"
       }
@@ -23,9 +27,7 @@ public final class NoteQueryModule: Module {
         let model = SystemLanguageModel.default
         guard input.utf16.count <= 900, model.isAvailable,
               model.supportsLocale(Locale(identifier: "zh-Hant-TW")) else { return "" }
-        let session = LanguageModelSession(model: model)
-        let result = try await session.respond(to: input)
-        return result.content
+        return try await structuredQuery(input)
       }
       #endif
       return ""
