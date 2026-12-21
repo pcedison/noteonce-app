@@ -57,7 +57,9 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  if(/以及|還有另一|分別|加起來各|或是|不含|扣掉|扣除|不算/.test(q)||/[、+＋&＆]/.test(question))
   return stop('請一次查一個主題，複合條件請核對原文。')
  const dates=q.match(/上個月|上月|這個月|這月|本月|今年|去年|昨天|今天|前天|上週|本週|這週|上星期|這星期/g)||[]
- if(dates.length>1||windows.length&&dates.length||/[零一二兩三四五六七八九十百半]+個?(?:月|年|天|週|星期)|禮拜|最近\d|本季|月初|月底|年初|年底|前幾|這幾|\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(q))
+ // Only a final question word is exempt. Keep actual duration constraints intact.
+ const rangeText=q.replace(/哪一天$/,'哪天')
+ if(dates.length>1||windows.length&&dates.length||/[零一二兩三四五六七八九十百半]+個?(?:月|年|天|週|星期)|禮拜|最近\d|本季|月初|月底|年初|年底|前幾|這幾|\d+[年月日天週]|上上|前年|上季|本季|去年底|去年初|下月|下個月|下週|明年|近幾|過去|上個禮拜|\d{4}[-/]/.test(rangeText))
   return stop('請選一個時間範圍，例如本月、上月、今年或去年。')
  if(/沒有(?!有)|沒買|沒去|不曾|未買|不是|別算|不要|排除|除了|尚未/.test(q.replace(/有沒有|沒有完成/g,'')))
   return stop('否定或排除條件需要核對原文，請改用關鍵字搜尋。')

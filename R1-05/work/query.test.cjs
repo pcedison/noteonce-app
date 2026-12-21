@@ -146,3 +146,24 @@ test('規則答對不能證明模型主題相符',()=>{
  assert.deepEqual(rule.valid.map(x=>x[1].id),[104])
  assert.deepEqual(fallback.valid.map(x=>x[1].id),[104])
 })
+test('G27 Q25 原問句的「哪一天」查最新提醒，保留勾選及送達界線',()=>{
+ const stamp=(day,time)=>new Date('2026-01-'+day+'T'+time+':00').toISOString()
+ const detail={created:stamp('09','10:22'),remind:stamp('10','18:00'),doneAt:stamp('10','19:12')}
+ const list=[
+  ['2026-01-09',{id:11,text:'去超商拿包裹',detail,done:true}],
+  [date,{id:16,text:'舊包裹',detail:{remind:stamp('08','11:00')}}],
+  [date,{id:17,text:'私人包裹',detail:{priv:true,remind:stamp('11','08:00')}}],
+  [date,{id:18,text:'預排包裹',detail:{remind:stamp('13','08:00')}}]
+ ]
+ const q='上次提醒我去拿包裹是哪一天？'
+ for(const plan of [null,JSON.stringify({intent:'remind',topic:'包裹'})]){
+  const result=localAnswer(q,list,now,0,plan)
+  assert.deepEqual(result.valid.map(([,n])=>n.id),[11,16])
+  assert.match(result.label,/寫下 2026-01-09 10:22\n排定 2026-01-10 18:00\n勾選 2026-01-10 19:12\n送達及實際完成時間未知/)
+ }
+ for(const input of ['近一天包裹提醒','最近兩天包裹提醒是哪一天？','哪一天內有包裹提醒','上個月本月包裹提醒是哪一天？','一天包裹提醒是哪一天？']){
+  const result=localAnswer(input,list,now)
+  assert.equal(result.valid.length,0,input)
+  assert.match(result.label,/時間範圍/,input)
+ }
+})
