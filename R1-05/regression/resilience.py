@@ -1,5 +1,6 @@
 from smoke import *
 from tempfile import TemporaryDirectory
+from process_check import checked_browser_pid
 import os,signal
 result=dict(sha256=hashlib.sha256(src.read_bytes()).hexdigest(),tests=[],perf=[])
 def save():
@@ -13,8 +14,8 @@ def page(profile):
  c.set_offline(True);p=c.pages[0];p.clock.set_fixed_time('2026-12-17T01:41:00Z')
  p.set_default_timeout(4800);p.goto(src.as_uri());e=p.evaluate;assert e('window.noteOnceReady')
 def kill():
- pid=next(x['id'] for x in c.browser.new_browser_cdp_session().send('SystemInfo.getProcessInfo')['processInfo'] if x['type']=='browser')
- assert pid>1 and ('--user-data-dir='+profile).encode() in Path('/proc/'+str(pid)+'/cmdline').read_bytes().split(bytes([0]))
+ pid=checked_browser_pid(c.browser.new_browser_cdp_session().send('SystemInfo.getProcessInfo')['processInfo'],profile)
+ print('SIGKILL verified isolated Chromium pid',pid,flush=True)
  os.kill(pid,signal.SIGKILL);time.sleep(.4)
  try:c.close()
  except Exception:pass
