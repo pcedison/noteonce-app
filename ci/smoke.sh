@@ -79,7 +79,15 @@ for i in {1..60}; do
 done
 curl -fsS http://127.0.0.1:8081/status | grep -q running
 if [[ "$RUNNER_OS" == macOS ]]; then
-  sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(x["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+  xcrun simctl list devices -j > "$RUNNER_TEMP/sim-devices.json"
+  xcrun simctl list runtimes -j > "$RUNNER_TEMP/sim-runtimes.json"
+  selection="$RUNNER_TEMP/noteonce-selected-udid"
+  rm -f "$selection"
+  python3 ../../ci/select-simulator.py \
+    --devices "$RUNNER_TEMP/sim-devices.json" --runtimes "$RUNNER_TEMP/sim-runtimes.json" \
+    --sdk-version "$(xcrun --sdk iphonesimulator --show-sdk-version)" \
+    --os-version "$(sw_vers -productVersion)" --selection-output "$selection"
+  sim=$(cat "$selection")
   xcrun simctl bootstatus "$sim" -b
   start_model_log
   app=$(find "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' -print -quit)
