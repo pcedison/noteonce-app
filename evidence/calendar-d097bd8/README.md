@@ -17,3 +17,9 @@
 5. 1 千、1 萬、5 萬筆合成短文各 20 次提交，P50／P95 分別 14.5／16、58／63、162.5／171 ms。各一次新程序啟動至 ready 為 149、180.6、215.8 ms。最大提交後 JS heap 採樣 190447596 bytes。無原生或整機峰值。實驗期間有其他桌面測試，數值只供比較。
 
 [PR CI](https://github.com/pcedison/noteonce-app/actions/runs/50868534369) 與 [回歸](https://github.com/pcedison/noteonce-app/actions/runs/50868534263)。Expo 涵蓋 lab 匯出。native 跳過。仍依 [RC1 決議](../../RC1.md) 阻擋凍結。
+
+## 合併後獨立重測
+
+[26c747ebaec04ef9031ea6bd2e25bd416797aea9](https://github.com/pcedison/noteonce-app/commit/26c747ebaec04ef9031ea6bd2e25bd416797aea9) 與 d097bd8 目錄樹同為 49c53eb9648e049c47113cd4226d5932e92bc02e。PR 五項檢查通過，native 跳過。合併後另取乾淨工作樹，重跑 ci/verify.sh、ci/core_profile.py、核心版 22 項 Node 測試通過。重新產生兩份 HTML，trial 與嵌入 JSON 分別逐位元組一致。[合併版獨立冷開](merged-cold.jsonl) 新增及勾選各 20 次，40 次全庫一致，3.72～5.93 ms。仍以 PR 來源記錄分層表，兩輪不累加。
+
+合併後工作流另見 [CI](https://github.com/pcedison/noteonce-app/actions/runs/50869761003) 與 [回歸](https://github.com/pcedison/noteonce-app/actions/runs/50869761091)。沒有 APK、iOS 包、原生結果或發布授權。
