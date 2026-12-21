@@ -18,6 +18,9 @@ func structuredQuery(_ input: String) async throws -> String {
   do {
     plan = try await session.respond(to: input, generating: DevicePlan.self).content
   } catch {
+    #if DEBUG && targetEnvironment(simulator)
+    QueryDiagnostics.log(error)
+    #endif
     #if targetEnvironment(simulator)
     let category = String(describing: type(of: error)).filter { $0.isLetter }
     return "SIMERROR" + String(category.prefix(48)) + String(abs((error as NSError).code % 100000))

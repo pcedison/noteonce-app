@@ -6,8 +6,37 @@ test "${GITHUB_ACTIONS:-}" = true
 test "$GITHUB_REPOSITORY" = pcedison/noteonce-app
 id=invalid.noteonce.lab.r110
 log="$RUNNER_TEMP/metro.log"
+model_log="$RUNNER_TEMP/notequery-diagnostics.log"
+model_log_pid=''
+cleanup() {
+  local exit_status=$?
+  local child_pid
+  trap - EXIT
+  if [[ -n "$model_log_pid" ]]; then
+    # Check this shell's live children before signalling the captured PID.
+    for child_pid in $(jobs -pr); do
+      if [[ "$child_pid" == "$model_log_pid" ]]; then
+        kill "$model_log_pid" 2>/dev/null || true
+        break
+      fi
+    done
+    wait "$model_log_pid" 2>/dev/null || true
+  fi
+  cp "$RUNNER_TEMP/App.orig" App.js || true
+  if [[ -n "$model_log_pid" && -f "$model_log" ]]; then
+    grep -F 'NoteQueryDiagnostic' "$model_log" || true
+  fi
+  tail -40 "$log" || true
+  exit "$exit_status"
+}
+start_model_log() {
+  xcrun simctl spawn "$sim" log stream --style compact --level debug \
+    --predicate 'subsystem == "invalid.noteonce.lab.r110" AND category == "FoundationModels"' \
+    > "$model_log" 2>/dev/null &
+  model_log_pid=$!
+}
 cp App.js "$RUNNER_TEMP/App.orig"
-trap 'cp "$RUNNER_TEMP/App.orig" App.js; tail -40 "$log" || true' EXIT
+trap cleanup EXIT
 node <<'JS'
 const fs=require('fs'),a=require('assert/strict')
 a.equal(require('./app.json').expo.ios.bundleIdentifier,'invalid.noteonce.lab.r110')
@@ -52,6 +81,7 @@ curl -fsS http://127.0.0.1:8081/status | grep -q running
 if [[ "$RUNNER_OS" == macOS ]]; then
   sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(x["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
   xcrun simctl bootstatus "$sim" -b
+  start_model_log
   app=$(find "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' -print -quit)
   xcrun simctl install "$sim" "$app"
   proof="$(xcrun simctl get_app_container "$sim" "$id" data)/Documents/ready.txt"

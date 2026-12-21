@@ -88,6 +88,9 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund --include=dev
+      - name: Safe native query diagnostics tests
+        if: runner.os == 'macOS'
+        run: bash modules/query/ios/tests/run.sh
       - name: Android lab debug build
         if: runner.os == 'Linux'
         run: |
