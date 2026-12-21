@@ -1,0 +1,202 @@
+{
+  "head": "4abaa75955c382fbaa17594d6af862da07dbd54c",
+  "preregisteredSHA256": "21ed6c350aae9330a8dd309180ebb950104066371896e977cb042e8403ebffd2",
+  "modelCalls": 0,
+  "results": [
+    {
+      "id": "C01",
+      "question": "買榆川白茶和青渡黑豆一共花多少錢？",
+      "synthetic": {
+        "intent": "buy",
+        "topic": "榆川白茶"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    },
+    {
+      "id": "C02",
+      "question": "買赤灣果乾或霜丘麥片花多少錢？",
+      "synthetic": {
+        "intent": "buy",
+        "topic": "赤灣果乾"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    },
+    {
+      "id": "C03",
+      "question": "今年買「杏野烏龍」但不含運費花多少錢？",
+      "synthetic": {
+        "intent": "buy",
+        "topic": "杏野烏龍"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    },
+    {
+      "id": "C04",
+      "question": "今天沒有買「竹環皂」。",
+      "synthetic": {
+        "intent": "buy",
+        "topic": "竹環皂"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    },
+    {
+      "id": "C05",
+      "question": "明年下一次「石河視光檢查」預約是幾點？",
+      "synthetic": {
+        "intent": "visit",
+        "topic": "石河視光檢查"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    },
+    {
+      "id": "C06",
+      "question": "上月近30天買「橙岸濾紙」花多少錢？",
+      "synthetic": {
+        "intent": "buy",
+        "topic": "橙岸濾紙"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    },
+    {
+      "id": "C07",
+      "question": "下一次霧庭預約是幾點？",
+      "synthetic": {
+        "intent": "visit",
+        "topic": "霧庭"
+      },
+      "expected": "confirm",
+      "route": "confirm",
+      "rules": "confirm",
+      "directIDs": null,
+      "choices": [
+        {
+          "topic": "霧庭",
+          "evidenceIDs": [
+            2
+          ]
+        },
+        {
+          "topic": "霧庭預約",
+          "evidenceIDs": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "question": "幫我查潮港的記事",
+      "synthetic": {
+        "intent": "text",
+        "topic": "潮港的記事"
+      },
+      "expected": "confirm",
+      "route": "confirm",
+      "rules": "confirm",
+      "directIDs": null,
+      "choices": [
+        {
+          "topic": "潮港",
+          "evidenceIDs": [
+            1,
+            2
+          ]
+        },
+        {
+          "topic": "潮港的記事",
+          "evidenceIDs": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "question": "幫我查「楓泉預約」。",
+      "synthetic": {
+        "intent": "text",
+        "topic": "楓泉預約"
+      },
+      "expected": "direct",
+      "route": "direct",
+      "rules": "direct",
+      "directIDs": [
+        1,
+        2
+      ],
+      "choices": []
+    },
+    {
+      "id": "C10",
+      "question": "今天買「斜陽牌純棉方巾」花多少錢？",
+      "synthetic": {
+        "intent": "buy",
+        "topic": "純棉方巾"
+      },
+      "expected": "confirm",
+      "route": "confirm",
+      "rules": "direct",
+      "directIDs": null,
+      "choices": [
+        {
+          "topic": "斜陽牌純棉方巾",
+          "evidenceIDs": []
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "question": "幫我查「青禾的記事」。",
+      "synthetic": {
+        "intent": "text",
+        "topic": "青禾的記事"
+      },
+      "expected": "direct",
+      "route": "direct",
+      "rules": "direct",
+      "directIDs": [
+        1,
+        2
+      ],
+      "choices": []
+    },
+    {
+      "id": "C12",
+      "question": "幫我查「不要町生活提案」。",
+      "synthetic": {
+        "intent": "text",
+        "topic": "不要町生活提案"
+      },
+      "expected": "blocked",
+      "route": "blocked",
+      "rules": "blocked",
+      "directIDs": null,
+      "choices": []
+    }
+  ]
+}

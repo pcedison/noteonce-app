@@ -1,0 +1,95 @@
+{
+  "classification": "OBSERVED_STATUS",
+  "cleanupComplete": true,
+  "rawResult": {
+    "schema": 1,
+    "boundary": "sdk-only",
+    "sdk": "genai-prompt:1.0.0-beta4",
+    "config": "default",
+    "operation": "checkStatus",
+    "outcome": "STATUS",
+    "featureStatus": "UNAVAILABLE",
+    "featureStatusInt": 0,
+    "genAiErrorCode": null,
+    "elapsedMs": 119,
+    "closeOutcome": "CLOSED",
+    "workerTerminated": true,
+    "requestCount": 1
+  },
+  "clockCheck": {
+    "originalEpoch": 1797868887,
+    "expectedEpochPlusElapsed": 1797868901.5370407,
+    "actualEpoch": 1797868902,
+    "deltaSeconds": 0.46295928955078125,
+    "wallClockResetAttempted": false
+  },
+  "shutdown": {
+    "adbOffline": true,
+    "emulatorExit": 0,
+    "ownAdbStopped": true,
+    "guestSyncExit": 0,
+    "ownForwardsRemoved": true,
+    "guestShutdownExit": 255
+  },
+  "ownServerExitObserved": 0,
+  "targetHash": "3afb7cdec20a99fa39a9da86b0da1751a9fb879e3fcba6d2b7764c17de989251",
+  "testHash": "a74a3df340cd6e5c190aab853a6e272de072e7d6f03dad17eb7733c966e23e6f",
+  "runtimeSourceHash": "fb003980483ccc3d07421c3824600751d435d1f87b5dec67210097f4bbff27f0",
+  "buildQAHash": "0d975998ed0fad4685fef648a438e6bded4c0e26bba916320cd9b0ea0b05c6c9",
+  "ownChildrenQuiescent": true,
+  "receiptSHA256": "e3f8fa08f9832c8790d72979e0f7ac7b40c1f4ee318e9990cdd33a1fc7274a13",
+  "bindingSHA256": "a9eeeab7f5d2da13d65160acea1bcd8d59f9fa6eff42764f9bccab2cb2c2a3a0",
+  "testAbsentAfter": true,
+  "permissionsAndSettingsEqual": true,
+  "originalFilesContentEqual": 60,
+  "addedFiles": [
+    "databases/com.google.android.datatransport.events",
+    "databases/com.google.android.datatransport.events-journal"
+  ],
+  "archiveHashes": {
+    "before": {
+      "IDB": "3981946d964de755c100064e2e63a8a9c3db42e126ce412a562edf81081702e9",
+      "LS": "d4ca89e561e4b4a2a0e8de79c6ca096f421e6dda2af7c4eded6388a9a3fc8e1f",
+      "app-data": "f6152125036d2d92144f6af02790f6278ae4243de28a7b08697de600796fce07"
+    },
+    "after": {
+      "IDB": "3981946d964de755c100064e2e63a8a9c3db42e126ce412a562edf81081702e9",
+      "LS": "d4ca89e561e4b4a2a0e8de79c6ca096f421e6dda2af7c4eded6388a9a3fc8e1f",
+      "app-data": "99259b60459cdced72b3dee49c08d287d038693dcf1f2e1ef58ef428000ef5cc"
+    }
+  },
+  "priorStops": [
+    {
+      "receiptSHA256": "0b99862be25b67e0aa07522f5e15f2c5c4da9f7d6765fe027ad32e952ca61983",
+      "detail": null,
+      "attempted": false
+    },
+    {
+      "receiptSHA256": "c4783a19264940ce52000e90a640e161ce318aae08294aa9cfd71c3e87cb1522",
+      "detail": {
+        "phase": "initial-identity",
+        "exceptionClass": "GuardError",
+        "code": "UNIQUE_TARGET_UID"
+      },
+      "attempted": false
+    },
+    {
+      "receiptSHA256": "27547381b1ce033041fa461da15ef836aa3ea78f596c5cdeb5b2be0c470e1605",
+      "detail": {
+        "phase": "guest-boot",
+        "exceptionClass": "GuardError",
+        "code": "GUARD_REJECTED"
+      },
+      "attempted": false
+    },
+    {
+      "receiptSHA256": "fefd8c13879eb2f5b9c025e50142344f75c1a966f9dbaad0d514391eb678fae4",
+      "detail": {
+        "phase": "resource-preflight",
+        "exceptionClass": "OSError",
+        "code": "OS_ERROR"
+      },
+      "attempted": false
+    }
+  ]
+}

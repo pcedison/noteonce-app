@@ -4,6 +4,17 @@
 
 2026-12-19 驗收紀錄，2026-12-20 核對統計，未重新執行。電腦端 26 組通過、13 組受阻（9 組 P0）、1 組未測。通過含固定虛構資料與模擬測試，不代表原生或實機通過。Q30 僅為本機權限模擬。受阻表示缺少完整證據。
 
+## 2026-12-22 中斷後續驗
+
+整合仍為 `58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`。以下為增量紀錄，舊表與歷史統計不變。
+
+- [Android 探針 #44](https://github.com/pcedison/noteonce-app/pull/44) 在 API 35 arm64 離線模擬器首次實際呼叫 SDK。背景 checkStatus 一次，119 ms 回覆 **UNAVAILABLE（0）**，無例外、逾時或生成。先前中斷在套件識別、開機及連接埠預檢，均未呼叫 SDK。這次驗證了 Android 15 的 appId、唯一 UID 和關機說明雙串流解析。測試套件已卸載，權限、設定及停止狀態相符，模擬器與 ADB 均 exit 0。原 60 檔內容與 LocalStorage、IndexedDB 封存雜湊相同，另新增兩個 DataTransport 資料庫相關檔案。未推定寫入者、內容、網路行為或歷史 notReady 的唯一原因。[去敏結果](evidence/mac-20261221/sdk-observation-1222.json)
+- [條件確認 #41](https://github.com/pcedison/noteonce-app/pull/41) 在 4abaa759 使用預標的 12 題與合成解析結果。[路徑結果](evidence/mac-20261221/conditional-challenge-1222.json) 全符。A 未呼叫模型，歷史 8/12 未通過。B 以虛構資料驗 3 題的 5 個候選選項，均按所選字詞查詢。C 純規則為直接 3、確認 2、阻擋 7，漏品牌題由問題原文保留完整品牌。D 合成解析觸發確認 3/12，誤觸 0、漏觸 0，直接 2、阻擋 7。E 逐項核對 2 個直接與 5 個確認選項，預約取 ID 2、文字取 1 和 2，今日購買排除 12 月 8 日舊資料，未採私人 ID 3。兩個歧義題無唯一正解，未計入原始主題準確率。此為測試資料驗證，真人確認與原生驗收仍待測。
+- [Apple 實驗工具 #43](https://github.com/pcedison/noteonce-app/pull/43) 保留原始輸入，106 項離線測試通過。欄位順序不採用，未再生成。#36 最新本機 App 兩冷各三題與逐題答案仍待驗。
+- iOS Widget 再測先後因磁碟不足和記憶體壓力正常關機，均未完成點擊。第二輪前後 177 檔及 3 筆本機儲存一致。原首次冷點未啟動仍未通過。原 G01～G60 正確 ZIP 仍缺，保留 38/18/4 與 26/13/1，尚未安排雙機。
+
+## 以下保留先前階段紀錄
+
 ## iOS Widget及Apple新實驗：未通過範圍不補判
 
 同一既有3c／iOS27.2 Release build3已由真SpringBoard搜尋／預覽／加入Widget，僅顯示泛化標籤；首次cold真tap一次卻仍Home、Main PID未啟。OS確收到widgetURL action，App scheme與compiled Widget URL一致；一次普通simctl launch正控制成功，**不抵銷Widget tap未通過**，暖開／草稿未執行。根因未知，不先歸咎簽署；新Widget已真UI移除，正常shutdown0，前後r110／oldr105 raw712560…a1822、4筆／rule／skip及全部LS rows exact。[原生去敏證據](evidence/mac-20261221/ios-widget-3c.md)。 後續同包獨立I真App icon及U固定URL各一次：I成功，U須iOS系統「打開」確認後才啟App；兩者只列aux，不重測／抵銷原Widget FAIL，不證cold default today的route覆蓋。4筆／rule／skip／oldorigin與3LSrows仍exact、正常shutdown；CC582因兩個同scheme／同名包保留而不能作乾淨對照。
