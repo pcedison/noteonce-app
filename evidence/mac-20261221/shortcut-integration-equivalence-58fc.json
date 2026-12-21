@@ -36,10 +36,18 @@
     },
     "regression": {
       "run": 50728878530,
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
-    "native_and_physical_gates_not_inferred": true
+    "native_and_physical_gates_not_inferred": true,
+    "jobs": {
+      "baseline": "success",
+      "browser": "success",
+      "expo": "success",
+      "native": "skipped",
+      "chromium": "success",
+      "reliability": "success"
+    }
   },
   "bounds": [
     "older 7f iPhoneOS artifact remains labelled7f, no new runtime inference",

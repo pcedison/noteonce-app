@@ -1,0 +1,56 @@
+{
+  "CLIClosedReasons": [
+    "internal-error",
+    "cleanup-failure"
+  ],
+  "actualCLIExitCode": 4,
+  "all11FrozenInputHashesUnchanged": true,
+  "availabilityChecked": false,
+  "cleanupProtocolOutcome": "UNVERIFIED; cleanup-failure reported, current absence is independent post-stop observation",
+  "compileClientsStarted": 1,
+  "compileOutcome": "UNVERIFIED; no process-completion record was emitted",
+  "compilerBasenamesRemainingAtInspection": [],
+  "eventsSHA256": "0aa4adfcfeafc94d29f3915af549e5ce0ec24d7d7612f6e80abd760721b33851",
+  "firstPreflight": {
+    "foreignNativeHeavyCount": 0,
+    "iosActiveCount": 0,
+    "pressureLevel": 1,
+    "status": "clear",
+    "vmProcessCount": 0
+  },
+  "freezeSHA256": "5d63df79cf161b71bb95a49195ed4afd2a3796aea912cc9aa6b8ccb2b6ee3f4c",
+  "guardClassifyingProcessIdentity": "UNKNOWN; frozen log recorded only count, process had gone before inspection",
+  "historicalExpected": 12,
+  "historicalGateChanged": false,
+  "historicalTopicMatches": 8,
+  "independentScope": "Post-stop read-only verification; not an original runner summary or semantic score",
+  "knownSupervisorOrOwnedGroupRemainingAtInspection": [],
+  "lastRecordedGuard": {
+    "event": "guard",
+    "foreignNativeHeavyCount": 1,
+    "iosActiveCount": 0,
+    "label": "compile-baseline",
+    "pressureLevel": 1,
+    "reason": "native-heavy",
+    "status": "blocked",
+    "vmProcessCount": 0
+  },
+  "manualSignalSent": false,
+  "modelClientsStarted": 0,
+  "modelGenerationAttempts": 0,
+  "nativeRetry": false,
+  "oneShotMarkerRetained": true,
+  "postStopReadOnlyGuard": {
+    "foreignNativeHeavyCount": 0,
+    "iosActiveCount": 0,
+    "pressureLevel": 1,
+    "reason": "clear",
+    "status": "clear",
+    "vmProcessCount": 0
+  },
+  "recordedAt": "2026-12-21T04:44:54.357566+00:00",
+  "runId": "20261221T044315099917Z",
+  "stage": "first baseline compilation stopped; no candidate compilation or model client started",
+  "summaryJSONExists": false,
+  "underlyingExceptionClassAndErrno": "UNKNOWN; frozen CLI masked them and no trace was retained"
+}

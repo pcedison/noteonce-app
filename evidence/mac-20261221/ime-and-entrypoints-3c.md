@@ -8,7 +8,7 @@
 
 terminate/cold 後仍為2筆／1rule，資料碼 `60806662ef4224c5`。正常 Shutdown 後只在 AppData 的 APFS 副本以 SQLite mode=ro/query_only 核對：完整 raw SHA256 `60806662ef4224c5a02feb9945a5e0b9d8e6c13d6ad8218e0da36b67bcea895a`；只新增 id2「你」、done=false，原記事與 daily rule 逐欄不變，原 ordinary927 的資料 byte-exact 保留。AI與提醒關閉；Release未提供 native pending 數字，不聲稱實讀0。[去敏回條](ios-bopomofo-3c.json) · [Issue #1](https://github.com/pcedison/noteonce-app/issues/1)
 
-這只涵蓋此次實際軟鍵盤組字，不替代實體裝置、硬體鍵盤、其他組字或全 Q02 gate。iOS Widget 仍無法完成真 SpringBoard 加入／點擊，AppGroup runtime未驗；沒有以 openURL 代替。
+這只涵蓋此次實際軟鍵盤組字，不替代實體裝置、硬體鍵盤、其他組字或全 Q02 gate。此當輪iOS Widget未完成真SpringBoard加入／點擊；[後續同產物獨立增量](ios-widget-3c.md)已真加入、真tap未啟Main，原IME結果不改。AppGroup runtime仍未驗，沒有以openURL補判。
 
 簽署用語補充：此處Simulator的unsigned指未使用開發者身分；ARM64 binary實際有linker ad-hoc、無signed AppGroup entitlements。原資料／IME結果不改判，詳[簽署精確界線](ios-simulator-signature-scope.md)。
 

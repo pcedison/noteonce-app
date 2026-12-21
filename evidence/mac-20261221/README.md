@@ -1,5 +1,7 @@
 # Mac 接手增量證據
 
+最新[iOS真Widget加入／點擊](ios-widget-3c.md)：加入通過、真tap未啟Main，普通launch控制不抵銷；[Apple欄位順序首次實驗](apple-topic-order-first-attempt-stopped.md)於compile階段因guard與tooling收尾問題停止，0模型／無新分數。原始失敗與所有gate保留。
+
 最新分項另見[3c真注音與Android Launcher入口](ime-and-entrypoints-3c.md)：iOS軟Return組字範圍已有證據，硬鍵／手機未驗；Android Widget暖開保留草稿，原3c static shortcut暖開P1保留；[PR42來源809的真Launcher暖／程序冷開](android-shortcut-80922.md)已有修後增量證據與獨立複核，尚未列screen-wake／midnight及全R4通過。原失敗與歷史統計保留。
 
 exact7f已另完成[真正iphoneos未簽署Release編譯與產物檢查](ios-generic-device-7f84.md)，runtime=false；原工具失敗與postcheck暫停完整保留。Apple官方Simulator宿主前提及d3 host不符合的證據見[診斷界線](apple-simulator-host-prerequisite.md)，不推斷1026因果或改原8/12。PR41最新4abaa759的72 work／45合成UI／CI與回歸全綠，仍只有有限固定回歸、未原生／OS驗證，最新來源與失敗proof見[設計](https://github.com/pcedison/noteonce-app/blob/4abaa75955c382fbaa17594d6af862da07dbd54c/docs/conditional-topic-confirmation-design.md)。
@@ -8,7 +10,7 @@ exact7f已另完成[真正iphoneos未簽署Release編譯與產物檢查](ios-gen
 
 環境：macOS 27.3 arm64、16 GiB RAM、Xcode 27.2、iOS 27.2 runtime、Node 24.24.0、Python 3.12.14、CocoaPods 1.17.0、JDK 17；Android API35 Google APIs arm64 AVD，專用 ADB server 與空資料。這不是舊 CI 的 Xcode 26 環境。
 
-目前隔離整合為 [`58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`](https://github.com/pcedison/noteonce-app/commit/58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87)，已包含#35、#37、#34、#40、#42，complete tree與已審查809相同，native產物仍標809；[等值紀錄](shortcut-integration-equivalence-58fc.json)。合併後CI50728878531已success、regression50728878530正在執行。以下7f CI保留當輪快照：固定標籤與舊候選未變。[整合CI 50718104746](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)及[回歸50718104771](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均success，native job為skipped。以下各列為所列SHA當輪快照，最新整合／原型狀態以[STATUS](../../STATUS.md)為準，不把CI綠燈當原生或手機驗收。
+目前隔離整合為 [`58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`](https://github.com/pcedison/noteonce-app/commit/58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87)，已包含#35、#37、#34、#40、#42，complete tree與已審查809相同，native產物仍標809；[等值紀錄](shortcut-integration-equivalence-58fc.json)。合併後CI50728878531與regression50728878530均success、native job skipped。以下7f CI保留當輪快照：固定標籤與舊候選未變。[整合CI 50718104746](https://github.com/pcedison/noteonce-app/actions/runs/50718104746)及[回歸50718104771](https://github.com/pcedison/noteonce-app/actions/runs/50718104771)均success，native job為skipped。以下各列為所列SHA當輪快照，最新整合／原型狀態以[STATUS](../../STATUS.md)為準，不把CI綠燈當原生或手機驗收。
 
 | 來源 | 結果與證據層級 |
 |---|---|

@@ -4,9 +4,15 @@
 
 2026-12-19 驗收紀錄，2026-12-20 核對統計，未重新執行。電腦端 26 組通過、13 組受阻（9 組 P0）、1 組未測。通過含固定虛構資料與模擬測試，不代表原生或實機通過。Q30 僅為本機權限模擬。受阻表示缺少完整證據。
 
+## iOS Widget及Apple新實驗：未通過範圍不補判
+
+同一既有3c／iOS27.2 Release build3已由真SpringBoard搜尋／預覽／加入Widget，僅顯示泛化標籤；首次cold真tap一次卻仍Home、Main PID未啟。OS確收到widgetURL action，App scheme與compiled Widget URL一致；一次普通simctl launch正控制成功，**不抵銷Widget tap未通過**，暖開／草稿未執行。根因未知，不先歸咎簽署；新Widget已真UI移除，正常shutdown0，前後r110／oldr105 raw712560…a1822、4筆／rule／skip及全部LS rows exact。[原生去敏證據](evidence/mac-20261221/ios-widget-3c.md)。
+
+Apple topic-first最小欄位順序ABBA計畫已凍結與獨立複核；首次執行在baseline compile階段guard阻擋foreignheavy1，CLI另回internal-error／cleanup-failure，無可驗證compile結尾、availability未查、**模型0次／無新語意分數**。停後唯讀確認無自有剩餘compiler／VM；原freeze／one-shot保留、不重跑求綠。先修工具的closed diagnostics／收尾缺口，不能事後認定foreign誤判或EPERM；原8/12仍failed。[首次停止紀錄](evidence/mac-20261221/apple-topic-order-first-attempt-stopped.md)。
+
 ## Android PR42修後增量，原3c失敗保留
 
-[PR42](https://github.com/pcedison/noteonce-app/pull/42)來源80922df、離線Debug APK `3afb7cde…89251` 已完成完整assembleDebug exit0、真正All Apps靜態捷徑與Home Widget暖／程序冷開、兩日草稿與已存資料核對。獨立複核未見受影響案例的P0／P1，遠端CI／回歸全綠；已正常合併至 `58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`，整棵tree與已審查809完全相同，native產物仍如實標809。[整合等值與保護refs](evidence/mac-20261221/shortcut-integration-equivalence-58fc.json)；合併後[CI50728878531](https://github.com/pcedison/noteonce-app/actions/runs/50728878531)已completed success；[regression50728878530](https://github.com/pcedison/noteonce-app/actions/runs/50728878530)仍在執行，不提前記成功。冷開是固定App UID的一次SIGTERM，原amkill未進cached保持BLOCKED，不是Q09 force-stop或實機驗收。案例間helper訪問下一週產生一筆既有daily記事，已明列4→5筆baseline與失誤，原4筆／rule／skip不變，不聲稱整輪零寫入。後續fresh Widget id6實際Add、無credential的Asleep→Awake及guest真OS受控跨午夜均已有窄證據；時鐘／原權限復原、正常guest shutdown／wrapper exit0完成。憑證鎖屏、自然午夜、iOS入口及全R4仍未通過；[去敏證據、真入口PNG與原回條hash](evidence/mac-20261221/android-shortcut-80922.md)。
+[PR42](https://github.com/pcedison/noteonce-app/pull/42)來源80922df、離線Debug APK `3afb7cde…89251` 已完成完整assembleDebug exit0、真正All Apps靜態捷徑與Home Widget暖／程序冷開、兩日草稿與已存資料核對。獨立複核未見受影響案例的P0／P1，遠端CI／回歸全綠；已正常合併至 `58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`，整棵tree與已審查809完全相同，native產物仍如實標809。[整合等值與保護refs](evidence/mac-20261221/shortcut-integration-equivalence-58fc.json)；合併後[CI50728878531](https://github.com/pcedison/noteonce-app/actions/runs/50728878531)與[regression50728878530](https://github.com/pcedison/noteonce-app/actions/runs/50728878530)均completed success；native job skipped，不代替原生或雙機驗收。冷開是固定App UID的一次SIGTERM，原amkill未進cached保持BLOCKED，不是Q09 force-stop或實機驗收。案例間helper訪問下一週產生一筆既有daily記事，已明列4→5筆baseline與失誤，原4筆／rule／skip不變，不聲稱整輪零寫入。後續fresh Widget id6實際Add、無credential的Asleep→Awake及guest真OS受控跨午夜均已有窄證據；時鐘／原權限復原、正常guest shutdown／wrapper exit0完成。憑證鎖屏、自然午夜、iOS入口及全R4仍未通過；[去敏證據、真入口PNG與原回條hash](evidence/mac-20261221/android-shortcut-80922.md)。
 
 ## 原927 P0失敗與已整合修補（獨立增量）
 

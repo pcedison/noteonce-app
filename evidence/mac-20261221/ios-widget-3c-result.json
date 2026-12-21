@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "source_SHA": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+  "environment": "iOS27.2 / dedicated5E arm64 Simulator Release1.1.0 build3",
+  "lab_ID": "invalid.noteonce.lab.r110.upgrade",
+  "result": {
+    "UTC": "2026-12-21T04:42:46.936060+00:00",
+    "sourceSHA": "3c59758d9fb5c973c5cfcf196079403566a5ad5d",
+    "scope": "existing 5E arm64 Simulator Release, no install/sign/build",
+    "WidgetAdd": "PASS_BOUNDED_TRUE_SPRINGBOARD",
+    "WidgetColdTap": "NOT_PASSED_MAIN_NOT_LAUNCHED_CAUSE_UNRESOLVED",
+    "WidgetTapCount": 1,
+    "WidgetURL_OS_action_observed": true,
+    "app_scheme_matches_compiled_widget_URL": true,
+    "ordinary_launch_positive_control": "PASS_SEPARATE_NOT_WIDGET",
+    "ordinary_launch_PID": 87709,
+    "warm_and_draft": "NOT_RUN",
+    "own_new_Widget_removed_via_UI": true,
+    "original_library_old_origin_and_all_LS_rows_exact": true,
+    "normal_terminate_exit": 0,
+    "normal_shutdown_exit": 0,
+    "no_booted_Simulator": true,
+    "heavy_slot_returned": true,
+    "freeGiB": 3.239696502685547,
+    "pressure": 1
+  },
+  "data_verification": {
+    "UTC": "2026-12-21T04:42:14.719100+00:00",
+    "scope": "read-only SQL mode=ro/query_only on APFS clones after normal shutdown",
+    "before": {
+      "noteonce.r110.expo.device.20261220": {
+        "rawUTF8SHA256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+        "notes": 4,
+        "rules": 1,
+        "skips": 1,
+        "dayOrder": {
+          "2026-12-21": [
+            1,
+            2,
+            3
+          ],
+          "2026-12-22": [
+            5
+          ]
+        }
+      },
+      "noteonce.r105.expo.device.20261219": {
+        "rawUTF8SHA256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+        "notes": 4,
+        "rules": 1,
+        "skips": 1,
+        "dayOrder": {
+          "2026-12-21": [
+            1,
+            2,
+            3
+          ],
+          "2026-12-22": [
+            5
+          ]
+        }
+      }
+    },
+    "after": {
+      "noteonce.r110.expo.device.20261220": {
+        "rawUTF8SHA256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+        "notes": 4,
+        "rules": 1,
+        "skips": 1,
+        "dayOrder": {
+          "2026-12-21": [
+            1,
+            2,
+            3
+          ],
+          "2026-12-22": [
+            5
+          ]
+        }
+      },
+      "noteonce.r105.expo.device.20261219": {
+        "rawUTF8SHA256": "712560e842475926a724fd2d71ab6e80e9faf9cbf11bc19a9e7ed833542a1822",
+        "notes": 4,
+        "rules": 1,
+        "skips": 1,
+        "dayOrder": {
+          "2026-12-21": [
+            1,
+            2,
+            3
+          ],
+          "2026-12-22": [
+            5
+          ]
+        }
+      }
+    },
+    "library_and_old_origin_exact": true,
+    "all_LocalStorage_rows_exact": true,
+    "LS_rows_before": 3,
+    "LS_rows_after": 3,
+    "app_widget_bundle_hashes_unchanged": {
+      "app": "2c9354e316b54458052c98950bf6153dbd8d2890f4d2bae3c3f3f68038e39537",
+      "widget": "48c7d23bbf3161719df3ea8a4771c5ad46cb1240327d8daf760303f0ef1a6cef",
+      "main.jsbundle": "6ec2df1c13f8f4cc954ceecf269ee6812c21cfb3054873cae41c828725d0e416"
+    },
+    "no_VM_booted": true,
+    "pressure": 1,
+    "freeGiB": 3.2482757568359375
+  },
+  "compiled_and_registered_url": {
+    "scheme": "noteonce-r110",
+    "URL": "noteonce-r110://today",
+    "app_version": "3",
+    "widget_version": "3",
+    "extension_point": "com.apple.widgetkit-extension",
+    "OS_Widget_URL_action_observed": true,
+    "effective_container_bundle_matches_lab_ID": true,
+    "MainPID_before_tap_absent": true,
+    "MainPID_after_tap_absent": true
+  },
+  "receipt_sha256": {
+    "final-result.json": "3a7d8a74786e6df270544c3f58c906d7bdcd407847fcac9ac06d29dfcb1a6929",
+    "final-data-verification.json": "cf349e7d1be60ec42282c574d7ff49ef47a243df0ab3b21c019d0cf3bfcc5f5c",
+    "initial-widget-tap-process-before.json": "988fdfed3ac2f48f9ae1013d5d3d5d5f461939b2937872646b169317bde9ced2",
+    "post-widget-tap-native-plist-process.json": "80b749aaa6d252aae485358ec459150f82f310aa4004721c41ace2b548a7e798",
+    "own-widget-launch-log-selected.json": "589ae23dd9e869e5b3d9c0466f5f54c5b43b0b4bb478d93271ebcf52fb92e20b",
+    "ordinary-launch-positive-control.json": "82922f5cbb8336c3a58d1e29fa16d146e648fd4e2c7722326f1ed481cde3dd25",
+    "widget-initial-cold-tap.png": "5bb8c7bc6ab3cdac105ea8686833db350a97fd41f0b5d2019ba71f532fc3a1f5",
+    "widget-home-bound.png": "2d5aa3f6c23b3202acab0a1865e689cbcad841b3ddf16deed81495006ec05984",
+    "shutdown.json": "fc594d63939e7ec089d932c9295800709964773dbd502325497ffc3f9d6180e7"
+  },
+  "public_screenshot": {
+    "file": "ios-widget-3c-home-bound.png",
+    "sha256": "2d5aa3f6c23b3202acab0a1865e689cbcad841b3ddf16deed81495006ec05984",
+    "reviewed": "空白專用Simulator／泛化widget標籤／無記事或帳號，未編輯"
+  },
+  "causal_bounds": [
+    "scheme mismatch not observed",
+    "no sufficient direct evidence of untrusted/ad-hoc refusal",
+    "earlier accessoryRectangular archive bundle-version warning is a clue, not proven systemSmall/tap cause",
+    "ordinary simctl launch control success is not true Widget/icon/URL gate",
+    "AppGroup runtime and signing remain unverified",
+    "no install/sign/build/erase/OS security/model call",
+    "all historical G/Q/AI statistics unchanged"
+  ]
+}
