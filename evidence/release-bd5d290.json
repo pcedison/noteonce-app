@@ -1,0 +1,72 @@
+{
+  "commit": "bd5d290599695a35c289953543f71b1f6d8793dc",
+  "date": "2026-12-22",
+  "scope": "macOS，Node 24 及隔離 Chromium，僅虛構資料。非原生驗收。",
+  "node_passed": 42,
+  "chromium_groups": {
+    "audit": [
+      "q01",
+      "q04",
+      "q05",
+      "q06",
+      "q07",
+      "q08",
+      "q09",
+      "q10",
+      "q11",
+      "q12",
+      "q13",
+      "q14",
+      "q15",
+      "q18",
+      "q19",
+      "q20",
+      "q23",
+      "q33",
+      "q35"
+    ],
+    "extended": [
+      "q19rules",
+      "q21native",
+      "q24",
+      "q25",
+      "q26",
+      "q27",
+      "q28",
+      "q29"
+    ],
+    "more": [
+      "q15daily",
+      "q16past",
+      "q11banner",
+      "qPendingReview"
+    ],
+    "safety": [
+      "q33round"
+    ]
+  },
+  "durability": {
+    "html_sha256": "2070fc2eed1e25359a2fa7c32588d16df51aa276d918903de6fa798d7605e4a3",
+    "scope": "Desktop Chromium, synthetic data; not native acceptance",
+    "checks": [
+      "default Add then done: immediate owned Chromium kill/cold exact",
+      "edit: acknowledged full snapshot survives cold",
+      "batch order: acknowledged order survives cold",
+      "theme: acknowledged preference survives cold",
+      "routine edit: rule and instance survive cold",
+      "skip: rule, removed instance and skip survive cold",
+      "skip undo: exact instance restored once",
+      "failed editor save: previous library retained, full proposal retried once",
+      "stale tab: latest library preserved, explicit discard unlocks retained conflict",
+      "post-import generic done: full snapshot survives cold",
+      "import undo: original bytes survive cold after generic mutation"
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  "actions": [
+    50858920122,
+    50858920300
+  ],
+  "native": "skipped"
+}

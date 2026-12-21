@@ -2,7 +2,13 @@
 
 請在 Mac 的 Codex 讀取本頁後直接執行。沿用 GitHub 作為唯一進度來源，使用繁體中文。先讀 [工程進度](STATUS.md)、[驗收清單](ACCEPTANCE.md)、Issues 與相關 PR 和 Actions。以下為工程用原始碼，尚未到手機驗收。舊 ZIP、預設 main 與舊版 Expo Go 指引都不能當成本輪裝置模型基準。
 
-## 最新接續點 · 2026-12-21
+## 2026-12-22 首發收斂
+
+先讀 [首發計畫](RELEASE-PLAN.md)、[驗收清單](RELEASE-CHECKLIST.md)、[阻擋項](RELEASE-BLOCKERS.md) 與 [雙機流程](DEVICE-ACCEPTANCE.md)。#52 已整合原始規格，#53 已合入 `integration/next` 的 `bd5d290599695a35c289953543f71b1f6d8793dc`。先前 ZIP 缺失及 58fc9e2 原句失敗保留為歷史。合併後 CI 和回歸成功，native 跳過。最新[電腦檢查](evidence/release-bd5d290.json)不替代原生驗收。
+
+未凍結 RC1，先保護新庫與快速終止資料，再驗遷移及離線升級。外接工作區只完成小型試驗。保留主線、候選與回滾點，未授權部署、收費、正式同步或對外送出記事。
+
+## 歷史接續點 · 2026-12-21
 
 固定起點 `v1.1.0-dev.1`／db80a21保留；工程整合已經PR35、37、34、40、42前進至 **`58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`**。下方db80指令是原始起點紀錄，不得拿它重設新整合。接續先讀STATUS最新區段，再核對遠端差異。
 

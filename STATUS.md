@@ -2,6 +2,12 @@
 
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
+## 2026-12-22 首發收斂
+
+先讀 [首發計畫](RELEASE-PLAN.md)、[驗收清單](RELEASE-CHECKLIST.md)、[阻擋項](RELEASE-BLOCKERS.md) 與 [雙機流程](DEVICE-ACCEPTANCE.md)。#52 已整合原始規格，#53 已合入 `integration/next` 的 `bd5d290599695a35c289953543f71b1f6d8793dc`。先前 ZIP 缺失及 58fc9e2 原句失敗保留為歷史。合併後 CI 和回歸成功，native 跳過。最新[電腦檢查](evidence/release-bd5d290.json)不替代原生驗收。
+
+未凍結 RC1，先保護新庫與快速終止資料，再驗遷移及離線升級。外接工作區只完成小型試驗。保留主線、候選與回滾點，未授權部署、收費、正式同步或對外送出記事。
+
 ## 2026-12-22 原始交接包核對完成
 
 [原始 60 情境、40 案例與逐項差異](plans/green-v1/README.md) 已按指定雜湊與整合版 58fc9e2 核對。下方原包缺失屬先前紀錄，來源阻擋解除。#9 連續巡覽仍未完成。G27／Q25 本機原句失敗，G40 尚待鎖屏與冷開實測。保留 38／18／4 和 26／13／1 歷史統計，不計入新候選。
