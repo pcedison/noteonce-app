@@ -8,7 +8,7 @@ const clone=x=>structuredClone(x),tick=()=>new Promise(ok=>setImmediate(ok))
 // transaction completion persists the journal; crash creates a new JS/LS process.
 function disk(){return {ls:new Map(),idb:new Map()}}
 function environment(d){
- const memory=new Map(d.ls),elements=new Map(),timers=new Map();let nextTimer=0,chain=Promise.resolve(),failStrict=0,holdStrict=0,release=null,failReadAfterCommit=false
+ const memory=new Map(d.ls),elements=new Map(),timers=new Map();let nextTimer=0,chain=Promise.resolve(),failStrict=0,holdStrict=0,release=null,heldSignal=null,failReadAfterCommit=false
  const element=id=>{if(!elements.has(id))elements.set(id,{value:'',selectionStart:0,selectionEnd:0,selectionDirection:'none',handlers:{},addEventListener(e,fn){this.handlers[e]=fn},classList:{toggle(){},add(){},remove(){}},setSelectionRange(){},focus(){}});return elements.get(id)}
  const db={close(){},transaction(name,mode='readonly',options){
   const write=mode==='readwrite',strict=options?.durability==='strict',requests=[];let map,aborted=false,active=false,pumping=false,settled=false,end
@@ -20,7 +20,7 @@ function environment(d){
    const op=requests.shift()
    if(op){try{op.req.result=op.fn();op.req.onsuccess?.({target:op.req})}catch(e){tx.error=e;aborted=true}pump();return}
    if(write&&strict&&failStrict>0&&--failStrict===0){aborted=true;return finish()}
-   if(write&&strict&&holdStrict>0&&--holdStrict===0){release=()=>{release=null;finish()};return}
+   if(write&&strict&&holdStrict>0&&--holdStrict===0){release=()=>{release=null;finish()};heldSignal?.resolve();return}
    finish()
   })}
   const request=fn=>{const req={};requests.push({req,fn});pump();return req}
@@ -37,7 +37,15 @@ function environment(d){
  })
  vm.runInContext(storage+'\n'+change+'\n'+source.slice(source.indexOf("$('#retrySave').addEventListener('click'"),source.indexOf("$('#searchBtn').addEventListener('click'")),context)
  const run=code=>vm.runInContext(code,context)
- return {run,memory,context,retry:()=>element('#retrySave').handlers.click(),failRead(){failReadAfterCommit=true},async idle(){await chain;await tick()},fail(n=1){failStrict=n},hold(n=1){holdStrict=n},async held(){for(let i=0;i<300&&!release;i++)await tick();assert.ok(release,'strict transaction reached held completion')},async released(){await this.held();release()},async add(text='fiction'){
+ return {run,memory,context,retry:()=>element('#retrySave').handlers.click(),failRead(){failReadAfterCommit=true},async idle(){await chain;await tick()},fail(n=1){failStrict=n},hold(n=1){holdStrict=n;heldSignal=Promise.withResolvers()},async held(){
+  if(!release){
+   assert.ok(heldSignal,'a held strict transaction was requested')
+   let timeout
+   try{await Promise.race([heldSignal.promise,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('strict transaction did not reach held completion')),5000)})])}
+   finally{clearTimeout(timeout)}
+  }
+  assert.ok(release,'strict transaction reached held completion')
+ },async released(){await this.held();release()},async add(text='fiction'){
   context.newText=text;await run(`(async()=>{const old=baseline,next=withNote(dkey(today),newText),proposed=JSON.stringify(next);const receipt={before:await digest(old),after:await digest(proposed),day:dkey(today),text:newText,id:uid};if(uid===1&&old===initialRaw(dkey(today)))receipt.seedDay=dkey(today);await writeAdd(receipt,old,proposed);adopt(next,proposed);pendingAdd=null;scheduleCleanup(proposed)})()`)
  }}
 }
@@ -52,9 +60,10 @@ test('acknowledged add then generic done survives crash with stale LS disk and n
  assert.equal(reopened.run('store[dkey(today)][0].done'),true)
 })
 test('generic acknowledgement remains busy until strict journal commit completes',async()=>{
- const {h}=await fresh();await h.add();h.hold()
+ const {d,h}=await fresh();await h.add();h.hold(2)
  let finished=false;const result=Promise.resolve(h.run("store[dkey(today)][0].done=true;commitChange()")).then(v=>{finished=true;return v})
- for(let i=0;i<15;i++)await tick()
+ await h.held()
+ assert.equal(d.idb.has('!restore.pending'),true,'prepare committed; the full checkpoint transaction is still held')
  assert.equal(finished,false);assert.equal(h.run('submitting'),true)
  assert.equal(h.run('store[dkey(today)][0].done'),false,'renderers see only acknowledged state while committing')
  await h.released();assert.equal(await result,true);assert.equal(h.run('submitting'),false)
