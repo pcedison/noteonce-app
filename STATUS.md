@@ -2,6 +2,12 @@
 
 本專案以 GitHub 為唯一正式工程進度來源。[固定入口](https://github.com/pcedison/noteonce-app/blob/engineering/status/STATUS.md) · [驗收清單](ACCEPTANCE.md) · [進度異動紀錄](https://github.com/pcedison/noteonce-app/commits/engineering/status/STATUS.md)
 
+## 2026-12-22 原始交接包核對完成
+
+[原始 60 情境、40 案例與逐項差異](plans/green-v1/README.md) 已按指定雜湊與整合版 58fc9e2 核對。下方原包缺失屬先前紀錄，來源阻擋解除。#9 連續巡覽仍未完成。G27／Q25 本機原句失敗，G40 尚待鎖屏與冷開實測。保留 38／18／4 和 26／13／1 歷史統計，不計入新候選。
+
+已依授權清理三項開發快取，保留使用中的環境與測試資料，空間仍不足。暫緩大型建置與雙機排程，先處理容量，再依序驗 Widget 冷點、Apple 原解析、原生條件確認、Android 降級、雙平台離線安裝與升級、全套 G／Q 及同一候選回歸。#50、#51 保持獨立。
+
 ## 2026-12-22 中斷後續驗
 
 整合仍為 `58fc9e2ffb3ea7e51e63e897ea63fc28bbceed87`。以下為增量紀錄，舊表與歷史統計不變。
