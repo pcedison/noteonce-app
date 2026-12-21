@@ -11,6 +11,7 @@ python3 R1-05/regression/process-check.test.py
   bash -n Start-Mac.command
   bash qa/launcher.sh
   node --test qa/alerts.test.cjs qa/transfer.test.cjs
+  python3 qa/shortcut.test.py
 )
 (cd R1-05/work && python3 build.py)
 cmp R1-05/index.html R1-05/out/NoteOnce-R1-05.html

@@ -1,6 +1,6 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
  <shortcut android:shortcutId="today" android:shortcutShortLabel="@string/open_today_display_name">
   <intent android:action="android.intent.action.VIEW" android:targetPackage="invalid.noteonce.lab.r110"
-   android:targetClass="invalid.noteonce.lab.r110.MainActivity" android:data="noteonce-r110://today" />
+   android:targetClass="invalid.noteonce.lab.r110.OpenTodayShortcutActivity" android:data="noteonce-r110://today" />
  </shortcut>
 </shortcuts>
