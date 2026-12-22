@@ -43,6 +43,9 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             html = json.loads((source / 'src/r105.json').read_text())['html']
             page.goto(origin)
             assert page.evaluate('window.noteOnceReady')
+            expect(page.locator('#dBig')).to_have_text('12月17日')
+            expect(page.locator('#dWeek')).to_have_text('星期四')
+            expect(page.locator('#yearChipText')).to_have_text('2026年')
             if source == lab or not upgrade:
                 page.fill('#noteInput', '虛構茶樣')
                 page.click('#addBtn')
