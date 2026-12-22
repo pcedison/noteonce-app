@@ -30,6 +30,15 @@
     "plugins": [
       "expo-notifications",
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "backgroundColor": "#eef3e9",
+          "imageWidth": 92,
+          "resizeMode": "contain"
+        }
+      ],
+      [
         "expo-widgets",
         {
           "bundleIdentifier": "invalid.noteonce.lab.r110.widget",

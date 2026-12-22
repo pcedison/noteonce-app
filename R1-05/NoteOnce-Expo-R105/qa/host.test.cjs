@@ -9,6 +9,16 @@ const hash=v=>require('node:crypto').createHash('sha256').update(v).digest('hex'
 global.IS_REACT_ACT_ENVIRONMENT=true;
 const js=babel.transformFileSync('App.js',{babelrc:false,configFile:false,
   plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;
+test('launch storyboard has an icon, matching background and locked splash module',()=>{
+ const plugins=require('../app.json').expo.plugins;
+ const splash=plugins.find(p=>Array.isArray(p)&&p[0]==='expo-splash-screen');
+ a.ok(splash,'missing native launch screen');
+ a.equal(splash[1].backgroundColor,'#eef3e9');
+ a.equal(splash[1].image,'./assets/icon.png');
+ a.ok(require('node:fs').existsSync(splash[1].image));
+ a.equal(require('../package-lock.json').packages['node_modules/expo-splash-screen'].version,
+         require('../package.json').dependencies['expo-splash-screen']);
+});
 test('frozen W1 source, separate namespace, no PWA registration',()=>{
  a.equal(hash(bundle.html),bundle.sha256);
  a.equal(hash(require('node:fs').readFileSync('source/trial.html')),bundle.original);
@@ -29,7 +39,16 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
   './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io')
  };
- const mod={};new Function('exports','require',js)(mod,key=>{a.ok(fake[key],key);return fake[key]});
+ let timeout;
+ const clock=(fn,ms)=>{
+  if(ms!==25000)return setTimeout(fn,ms);
+  timeout=fn;
+  return fn;
+ };
+ const cancel=id=>{if(id===timeout)timeout=null;else clearTimeout(id)};
+ const mod={};
+ new Function('exports','require','setTimeout','clearTimeout',js)(
+   mod,key=>{a.ok(fake[key],key);return fake[key]},clock,cancel);
  await act(async()=>{root=create(React.createElement(mod.default),{createNodeMock:e=>{
   if(e.type==='WebView'){mounts++;return {injectJavaScript(x){sent.push(x)}}}return {}
  }})});
@@ -38,8 +57,18 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  const press=async label=>act(async()=>{const b=root.root.findAllByType('Pressable').find(v=>v.findByType('Text').children[0]===label);a.ok(b&&!b.props.disabled);b.props.onPress()});
  try{
   a.equal(web().source.baseUrl,origin);a.equal(web().source.html,bundle.html);
+  const panel=()=>root.root.findAllByProps({testID:'startup-state'});
+  a.equal(panel().length,1,'loading must be visible before the page replies');
+  a.equal(web().pointerEvents,'none');
+  await post({event:'ready',hash:'bad',count:0,rules:0});
+  a.equal(panel().length,1);
+  await act(async()=>timeout());
+  a.equal(panel()[0].props.accessibilityRole,'alert');
+  a.equal(web().pointerEvents,'none');
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
+  a.equal(panel().length,0);
+  a.equal(web().pointerEvents,'auto');
   const reminder=when=>({notification:{request:{identifier:'noteonce-r110-one-1',content:{data:{day:'2026-12-10',when}}}}});
   const first=last=reminder(1);
   await act(async()=>visit(first));
@@ -93,5 +122,16 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   await post({...receipt,event:'ready'});a.equal(alerts.at(-1)[0],'重開核對一致');
   await press('重開記事');await post({...receipt,event:'reopen',token:1});await post({...receipt,hash:'1'.repeat(64),event:'ready'});
   a.equal(alerts.at(-1)[0],'重開資料不同');
+  await act(async()=>web().onContentProcessDidTerminate());
+  a.equal(panel().length,1);
+  a.equal(web().pointerEvents,'none');
+  await press('重新載入');
+  const retry=alerts.at(-1)[2];
+  a.equal(retry[0].style,'cancel');
+  await act(async()=>retry[1].onPress());
+  a.equal(panel().length,1);
+  await post({event:'unconfirmed'});
+  a.equal(panel().length,0,'allow access to storage recovery controls');
+  a.equal(web().pointerEvents,'auto');
  }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
 });

@@ -12,7 +12,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     core = Path(folder) / 'app'
     subprocess.run(['python3', root / 'core_profile.py', core], check=True)
     config = json.loads((core / 'app.json').read_text())['expo']
-    assert config['plugins'] == ['expo-notifications'], 'widget target still enabled'
+    assert config['plugins'] == ['expo-notifications', ['expo-splash-screen', {
+        'image': './assets/icon.png', 'imageWidth': 92,
+        'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
+    }]], 'widget target still enabled'
     assert 'scheme' not in config and not (core / 'modules').exists()
     assert not (core / 'native').exists()
     assert 'expo-widgets' not in json.loads((core / 'package.json').read_text())['dependencies']
