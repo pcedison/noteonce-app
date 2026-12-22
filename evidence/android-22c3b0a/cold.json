@@ -1,0 +1,318 @@
+{
+  "source": "22c3b0a44427a808539c186c8bcab59ddd1c8f84",
+  "apk_sha256": "a02bc7292f255e80d72173a20160f3bd7f4556099ec9132d34f35ce1353477d0",
+  "results": [
+    {
+      "num": "0",
+      "mode": "check",
+      "hash": "8d2c9716b00bb61b009065b8e83b9865708f3120427ee2df36aae7d65258a903",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002375000000029104,
+      "stopDurationMs": 215.34266599999955,
+      "status": "pass"
+    },
+    {
+      "num": "1",
+      "mode": "add",
+      "hash": "1057b18256332761b2c673ef71c12f7892af23124d2be3b28b59ad500abd00cf",
+      "checkpoint": {
+        "mutation": false,
+        "receipt": true
+      },
+      "ackToStopMs": 0.002290999999786436,
+      "stopDurationMs": 54.21225000000004,
+      "status": "pass"
+    },
+    {
+      "num": "2",
+      "mode": "check",
+      "hash": "80925eedbeb951ed1f66287bfbad3f090f3bb3c6da6914ce6b22d61b4c5f7fac",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002167000000099506,
+      "stopDurationMs": 58.59666700000025,
+      "status": "pass"
+    },
+    {
+      "num": "3",
+      "mode": "check",
+      "hash": "3b40791e93aa99d6143d009293efed4d30052a0951efb62a9de5997e68dc078a",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002250000000003638,
+      "stopDurationMs": 61.63587499999994,
+      "status": "pass"
+    },
+    {
+      "num": "4",
+      "mode": "check",
+      "hash": "d444057ee3aaccadd3d34544ce32c0ef3c2de88c73d77d0f57f26609acb9aba3",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002458000000387983,
+      "stopDurationMs": 51.475625000000036,
+      "status": "pass"
+    },
+    {
+      "num": "5",
+      "mode": "check",
+      "hash": "e7fac0dc623b97e7ed687d74dace4376dfa13ad28ddbf95d59a4f4e3cdea146c",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.004500000000007276,
+      "stopDurationMs": 57.990542000000005,
+      "status": "pass"
+    },
+    {
+      "num": "6",
+      "mode": "check",
+      "hash": "fdf23e5aafd82b2bd73a420d28c3145e4d35905b16489579b64fdaf9e5a3ae5b",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0023340000002463057,
+      "stopDurationMs": 44.28166599999986,
+      "status": "pass"
+    },
+    {
+      "num": "7",
+      "mode": "check",
+      "hash": "55f706657447d9d65accfcdebeb0d3752529113c92218504cf493550ca790ecf",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0026670000002013694,
+      "stopDurationMs": 59.37220799999977,
+      "status": "pass"
+    },
+    {
+      "num": "8",
+      "mode": "check",
+      "hash": "8dc6a951d46656cb1482e738fbf875163691f0cf15b5f2d1f1410e2a0f05181c",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002207999999882304,
+      "stopDurationMs": 34.610375000000204,
+      "status": "pass"
+    },
+    {
+      "num": "9",
+      "mode": "check",
+      "hash": "0b948ef54adfe9f89e032849d93912b6f4423839ff24bd57a7a86757e466ea42",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.003749999999854481,
+      "stopDurationMs": 66.56454100000019,
+      "status": "pass"
+    },
+    {
+      "num": "10",
+      "mode": "check",
+      "hash": "3330ed0bf2beffef8fb50c11243139e60b30de433d2bbef2f592a677bee9b377",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002292000000124972,
+      "stopDurationMs": 54.6006669999997,
+      "status": "pass"
+    },
+    {
+      "num": "11",
+      "mode": "check",
+      "hash": "2fb350ab0167e1d22595ce43a1fef8e19810af6292670d9e811b34410b6d808e",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0036660000000665605,
+      "stopDurationMs": 111.20658400000002,
+      "status": "pass"
+    },
+    {
+      "num": "12",
+      "mode": "check",
+      "hash": "5c90588b869a14e7e5f0d30db29c8e50a24506329ed44e5430e1cb14613633f8",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0025000000000545697,
+      "stopDurationMs": 65.01495900000009,
+      "status": "pass"
+    },
+    {
+      "num": "13",
+      "mode": "check",
+      "hash": "b6b1488da19af5cef06ccbb406f05092175999d0d624aea6b6f706a825155ad4",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0020829999998568383,
+      "stopDurationMs": 53.56920900000023,
+      "status": "pass"
+    },
+    {
+      "num": "14",
+      "mode": "check",
+      "hash": "d3d168d52258245853fc0e16ab54526092a937349dd3627effc5e0c6c603e5aa",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0019999999999527063,
+      "stopDurationMs": 50.593374999999924,
+      "status": "pass"
+    },
+    {
+      "num": "15",
+      "mode": "check",
+      "hash": "6c2bd9b0364d74f5ea0c974bf832b36b8618c6dcee438e47330acfc7c57e6dd1",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002375000000029104,
+      "stopDurationMs": 53.89495799999986,
+      "status": "pass"
+    },
+    {
+      "num": "16",
+      "mode": "check",
+      "hash": "3feebe630591f8f49a9bd06ab915b9c59efc4fb87ecb06a9b2df585a198ab468",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.003750000000309228,
+      "stopDurationMs": 59.73720800000001,
+      "status": "pass"
+    },
+    {
+      "num": "17",
+      "mode": "check",
+      "hash": "63681a61c729b01f15802316987681109ded442e3e8a0bfdda81fb8cc42934fe",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0024170000001504377,
+      "stopDurationMs": 47.34879200000023,
+      "status": "pass"
+    },
+    {
+      "num": "18",
+      "mode": "check",
+      "hash": "cb13ceeca9d2e6d5e6255105de42fa2a0a012d2cad6e403b204c96b474c3805e",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002124999999978172,
+      "stopDurationMs": 43.13483300000007,
+      "status": "pass"
+    },
+    {
+      "num": "19",
+      "mode": "check",
+      "hash": "029c80dffb78e71517b0ea09791c19162225e0b22300ad4bb41a3a74a3fdad8c",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0030419999998230196,
+      "stopDurationMs": 93.87112500000012,
+      "status": "pass"
+    },
+    {
+      "num": "20",
+      "mode": "check",
+      "hash": "ee9ce45c0eb815567a1dbf56fd61283f183989575eb3e34a152679690a1c7070",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.0025420000001759036,
+      "stopDurationMs": 56.018125000000055,
+      "status": "pass"
+    },
+    {
+      "num": "21",
+      "mode": "add",
+      "hash": "7ae2dddb3177103b49e33810cae88d8c1662f5d9de7381f525a129c29643b142",
+      "checkpoint": {
+        "mutation": false,
+        "receipt": true
+      },
+      "ackToStopMs": 0.0024170000001504377,
+      "stopDurationMs": 54.38291699999991,
+      "status": "pass"
+    },
+    {
+      "num": "22",
+      "mode": "add",
+      "hash": "4f50fd3c7bb520143acf405f487a5a82e6f98e44f85807c339b5e8ea5a5976ae",
+      "checkpoint": {
+        "mutation": false,
+        "receipt": true
+      },
+      "ackToStopMs": 0.0018749999999272404,
+      "stopDurationMs": 43.74629099999993,
+      "status": "pass"
+    },
+    {
+      "num": "23",
+      "mode": "edit",
+      "hash": "3b8660604b2db7d31f6ee08e969571e48d80407007760d5162de03af7bd87e23",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.00429100000019389,
+      "stopDurationMs": 34.964750000000095,
+      "status": "pass"
+    },
+    {
+      "num": "24",
+      "mode": "edit",
+      "hash": "0b73852da1c5182970d97652dda3c6681f2a2870e11b362dec6a77aa636c77c5",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.002375000000029104,
+      "stopDurationMs": 37.56008299999985,
+      "status": "pass"
+    },
+    {
+      "num": "25",
+      "mode": "move",
+      "hash": "85a70f7ba68837857670c42afd333a8be2fdb0fe5add73d59fa415bdd4f66290",
+      "checkpoint": {
+        "mutation": true,
+        "receipt": false
+      },
+      "ackToStopMs": 0.006832999999915046,
+      "stopDurationMs": 59.68758399999979,
+      "status": "pass"
+    }
+  ]
+}
