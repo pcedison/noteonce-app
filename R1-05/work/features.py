@@ -1,3 +1,9 @@
+# The immutable template contains a sample date. Never paint it before boot.
+edit('id="dBig">7月23日</span>', 'id="dBig">載入中…</span>')
+edit('id="dWeek">星期四</span>', 'id="dWeek"></span>')
+for label in ('yearChipText', 'zYearText', 'mYearText'):
+ edit(f'id="{label}">2026年</span>', f'id="{label}">選擇年份</span>')
+edit('id="zMonthText">7月</span>', 'id="zMonthText">選擇月份</span>')
 edit('function validateDetails(x){', Path('facts.js').read_text()+'\nfunction validateDetails(x){')
 edit("if(k==='key'){","if(k==='legacyOrder'||k==='legacyCount'){if(!Number.isSafeInteger(v)||k==='legacyCount'&&v<0)bad()}else if(k==='fact'){if(!m.key||!validFact(v))bad()}else if(k==='key'){")
 edit('profile:"noteonce.r104.1"','profile:everyRow(state).some(n=>n.detail?.fact||n.detail?.legacyCount!=null||n.detail?.legacyOrder!=null)?"noteonce.r105.1":"noteonce.r104.1"')
@@ -134,7 +140,7 @@ edit("if (total > 6) inner += '<div class=\"dc-more\">還有 ' + (total - 6)", "
 edit('<div class="wrow m-wrow"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>',
      '<div class="wrow m-wrow">'+''.join('<span>'+day+'</span>' for day in '一二三四五六日')+'</div>')
 edit('const lead = new Date(mY, mM, 1).getDay();','const lead = (new Date(mY, mM, 1).getDay()+6)%7;')
-edit('<b id="mLabel">7月</b>', '<button id="mLabel" aria-haspopup="dialog">7月</button>')
+edit('<b id="mLabel">7月</b>', '<button id="mLabel" aria-haspopup="dialog">選擇月份</button>')
 edit("    let dots = '';\n    for (let j = 0; j < Math.min(3, total); j++) dots += '<i class=\"' + (j < Math.min(3, undone) ? '' : 'dim') + '\"></i>';",
      """    const count = total ? (total>999?'999+':total) : '';""")
 edit("""'<span class="m-dots">' + dots + '</span></button>'""",

@@ -423,7 +423,7 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
           <div id="brand"><button id="home104">noteonce<span>.</span></button><button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button></div>
           <div class="row1">
             <button class="year-chip" id="yearChip" aria-label="編輯年份">
-              <span id="yearChipText">2026年</span>
+              <span id="yearChipText">選擇年份</span>
               <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
             </button>
             <span class="spacer"></span>
@@ -438,8 +438,8 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
           </div>
           <div class="masthead" aria-hidden="true"><b>今日未完</b></div>
           <button class="date-line" id="dateChip" title="開啟月曆">
-            <span class="d-big" id="dBig">7月23日</span>
-            <span class="d-week" id="dWeek">星期四</span>
+            <span class="d-big" id="dBig">載入中…</span>
+            <span class="d-week" id="dWeek"></span>
             <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
           </button>
           <button id="calendar104">月曆</button><div id="week104"></div><div id="tools104"><button id="backToday">回今天</button><button id="more104" aria-label="更多">•••</button></div><div class="d-meta" id="dayMeta"></div>
@@ -488,11 +488,11 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
     <div class="zoom-view" id="zoomView">
       <div class="zoom-head">
         <button class="zchip" id="zYear">
-          <span id="zYearText">2026年</span>
+          <span id="zYearText">選擇年份</span>
           <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
         </button>
         <button class="zchip" id="zMonth">
-          <span id="zMonthText">7月</span>
+          <span id="zMonthText">選擇月份</span>
           <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
         </button>
       </div>
@@ -511,13 +511,13 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
     <div class="month-view" id="monthView">
       <div class="m-head">
         <button class="zchip" id="mYearBtn">
-          <span id="mYearText">2026年</span>
+          <span id="mYearText">選擇年份</span>
           <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
         </button>
       </div>
       <div class="m-nav">
         <button class="rnd" id="mPrev" aria-label="上個月"><svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 1.5L1.5 6l5 4.5"/></svg></button>
-        <button id="mLabel" aria-haspopup="dialog">7月</button>
+        <button id="mLabel" aria-haspopup="dialog">選擇月份</button>
         <button class="rnd" id="mNext" aria-label="下個月"><svg viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 4.5-5 4.5"/></svg></button>
       </div>
       <div class="wrow m-wrow"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
