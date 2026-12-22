@@ -9,6 +9,7 @@ function setup(enabled=false){
  ${source}
  return {notifySync,alertPlan,enable:v=>{alertConfig.enabled=v}}
  `)(window,{getItem:()=>JSON.stringify({enabled,evening:false,time:'21:00'})},{addEventListener(){}},fn=>{timer=fn},()=>{timer=null})
+ ctx.enable(enabled) // The synchronous scheduler fixture bypasses asynchronous startup.
  return {...ctx,flush:()=>timer?.(),messages}
 }
 test('關閉後若又觸發同步，仍須取消系統排程',()=>{

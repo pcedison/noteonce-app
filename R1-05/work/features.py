@@ -143,3 +143,4 @@ edit("""'<span class="m-dots">' + dots + '</span></button>'""",
 edit('<span class="m-count', '<span aria-hidden="true" class="m-count')
 edit("b.ariaLabel=b.dataset.d+' 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆';",
      """b.querySelector('.m-count').insertAdjacentHTML('beforebegin','<span class="sr-month"> 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆</span>');""")
+edit("window.noteOnceReady = boot();","window.noteOnceReady = loadAlertConfig().then(()=>boot());")

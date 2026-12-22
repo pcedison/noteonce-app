@@ -88,6 +88,29 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.reload()
         assert page.evaluate('window.noteOnceReady')
         assert page.evaluate("Object.values(store).flat().map(n=>n.text).sort()")==sorted(['虛構茶樣','重試只存一次'])
+        def wait_event(condition):
+            for _ in range(100):
+                if page.evaluate(condition):
+                    return
+                page.wait_for_timeout(25)
+            raise AssertionError(condition)
+        # Model a WebView crash that lost the latest localStorage update.
+        page.click('#prefs104')
+        page.click('#alerts105')
+        page.click('#enable105')
+        wait_event("events.some(x=>x.event==='alerts'&&x.ask&&x.enabled)")
+        page.evaluate("window.r105AlertResult('denied')")
+        page.click('#disable105')
+        wait_event("events.some(x=>x.event==='alerts'&&!x.enabled)")
+        page.evaluate("""() => {
+          window.r105AlertResult('off');
+          localStorage.setItem(alertKey, JSON.stringify({enabled:true,evening:false,time:'21:00'}));
+        }""")
+        page.reload()
+        assert page.evaluate('window.noteOnceReady')
+        assert page.evaluate('alertConfig.enabled') is False
+        wait_event("events.some(x=>x.event==='alerts'&&!x.enabled)")
+        assert not page.evaluate("events.some(x=>x.event==='alerts'&&(x.ask||x.enabled))")
         assert not errors and not external, (errors, external)
         page.close()
         print('PASS', 'upgrade' if upgrade else 'fresh')
