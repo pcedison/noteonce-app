@@ -3251,7 +3251,44 @@ updateLayers();
 
 const alertKey=LS_KEY+'.notifications';
 let alertStatus='off',alertTimer,alertConfig={enabled:false,evening:false,time:'21:00'};
-try{const x=JSON.parse(localStorage.getItem(alertKey));if(x&&typeof x.enabled==='boolean'&&typeof x.evening==='boolean'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time))alertConfig=x}catch{}
+function validAlertConfig(x){
+ return x&&typeof x.enabled==='boolean'&&typeof x.evening==='boolean'&&typeof x.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)
+}
+// Keep settings separate from backup and note journals. Resolve only on commit.
+function alertPreference(value){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open(alertKey,1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('settings');
+  let blocked=false;
+  open.onerror=open.onblocked=()=>{blocked=true;reject(Error('storage'))};
+  open.onsuccess=()=>{
+   const db=open.result;
+   if(blocked){db.close();return}
+   try{
+    const tx=db.transaction('settings',value?'readwrite':'readonly',value?{durability:'strict'}:undefined);
+    const table=tx.objectStore('settings');
+    const request=value?table.put(value,'local'):table.get('local');
+    tx.oncomplete=()=>resolve(request.result);
+    tx.onabort=()=>reject(Error('storage'))
+   }catch(e){reject(e)}finally{db.close()}
+  }
+ })
+}
+async function loadAlertConfig(){
+ if(!window.ReactNativeWebView)return;
+ try{
+  let saved=await alertPreference();
+  if(saved===undefined){
+   saved=JSON.parse(localStorage.getItem(alertKey));
+   if(saved===null)return;
+   if(!validAlertConfig(saved))throw Error('invalid');
+   await alertPreference(saved)
+  }
+  if(!validAlertConfig(saved))throw Error('invalid');
+  alertConfig=saved;
+  if(!saved.enabled)notifySync(false,true)
+ }catch{alertStatus='error'}
+}
 function alertPlan(state,now,config){
  const items=[],day=dkey(now);
  if(!config.enabled)return items;
@@ -3289,10 +3326,15 @@ function reminders(){
  const ready=!!window.ReactNativeWebView;
  $('#evening').checked=alertConfig.evening;$('#nightTime').value=alertConfig.time;
  $('#enable105').disabled=$('#disable105').disabled=!ready;
- function change(enabled){
+ async function change(enabled){
   if(!$('#nightTime').value&&enabled)return;
   const x={enabled,evening:$('#evening').checked,time:$('#nightTime').value||'21:00'};
-  try{localStorage.setItem(alertKey,JSON.stringify(x))}catch{$('#alertStatus').textContent='設定未存，請檢查可用空間。';return}
+  const on=$('#enable105'),off=$('#disable105'),status=$('#alertStatus');
+  on.disabled=off.disabled=true;
+  try{await alertPreference(x)}
+  catch{status.textContent='設定未存，請檢查可用空間。';return}
+  finally{on.disabled=off.disabled=false}
+  try{localStorage.setItem(alertKey,JSON.stringify(x))}catch{}
   alertConfig=x;window.r105AlertResult('waiting');notifySync(enabled,true)
  }
  listen('enable105',()=>change(true));listen('disable105',()=>change(false));
@@ -3381,7 +3423,7 @@ function purchaseDemo(){
  ;['cancel','failure','offline','success','reinstall','restore'].forEach((v,i)=>listen('testBuy'+i,()=>{fakePurchase.apply(v,'fictional');show()}));show()
 }
 
-window.noteOnceReady = boot();
+window.noteOnceReady = loadAlertConfig().then(()=>boot());
 focusInputOnOpen();
 
 sheet.addEventListener('keydown',e=>{
