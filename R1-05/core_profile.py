@@ -40,7 +40,10 @@ def stage(target):
     expo = config['expo']
     expo.pop('scheme')
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
-    if expo['plugins'] != ['expo-notifications']:
+    if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
+        'image': './assets/icon.png', 'imageWidth': 92,
+        'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
+    }]]:
         raise ValueError('Review plugins')
     package = json.loads((APP / 'package.json').read_text())
     lock = json.loads((APP / 'package-lock.json').read_text())

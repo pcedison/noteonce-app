@@ -189,6 +189,8 @@ function Host({previous,restart}){
        '請檢查檔案、空間與資料夾權限。請使用本機的 UTF-8 JSON。若無法寫入資料夾，可另選系統分享面板。');return;
    }
  }
+ // Keep the WebView mounted so it can finish opening or show storage recovery.
+ const covered=!loaded||error;
  return <SafeAreaView style={s.safe}>
    <StatusBar style="dark"/>
    <View style={s.top}>
@@ -218,12 +220,21 @@ function Host({previous,restart}){
      <Text style={s.action}>取消前往</Text>
     </Pressable>
    </View>}
-   <WebView ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
-    domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
-    javaScriptCanOpenWindowsAutomatically={false} thirdPartyCookiesEnabled={false} mixedContentMode="never"
-    allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
-    automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
-    bounces={false} onError={fail} onRenderProcessGone={fail} onContentProcessDidTerminate={fail} style={s.web}/>
+   <View style={s.page}>
+     <WebView pointerEvents={covered?'none':'auto'} accessibilityElementsHidden={covered}
+      importantForAccessibility={covered?'no-hide-descendants':'auto'} ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
+      domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
+      javaScriptCanOpenWindowsAutomatically={false} thirdPartyCookiesEnabled={false} mixedContentMode="never"
+      allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
+      automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
+      bounces={false} onError={fail} onRenderProcessGone={fail} onContentProcessDidTerminate={fail} style={s.web}/>
+     {covered&&<View testID="startup-state" style={s.cover} accessible
+        accessibilityRole={error?'alert':'progressbar'} accessibilityLiveRegion="polite"
+        accessibilityLabel={error?'記事頁未回應。請按上方重新載入。':'正在開啟本機記事'}>
+       <Text style={s.brand}>noteonce.</Text>
+       <Text style={s.message}>{error?'記事頁未回應，請按上方「重新載入」。':'正在開啟本機記事…'}</Text>
+     </View>}
+   </View>
  </SafeAreaView>
 }
 export default function App(){
@@ -233,6 +244,11 @@ export default function App(){
  </SafeAreaProvider>
 }
 const s=StyleSheet.create({
+ page:{flex:1},
+ cover:{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',
+   justifyContent:'center',backgroundColor:'#eef3e9',padding:24},
+ brand:{fontSize:32,fontWeight:'700',color:'#164331'},
+ message:{fontSize:16,marginTop:12,textAlign:'center',color:'#365a48'},
  safe:{flex:1,backgroundColor:'#eef3e9'},web:{flex:1,backgroundColor:'transparent'},
  top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
  heading:{flex:1,paddingLeft:3},small:{color:'#54725d',fontSize:10,fontWeight:'700',letterSpacing:1},
