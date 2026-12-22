@@ -1,0 +1,385 @@
+{
+  "source": "7e4541234dd3f568185f4cbc4f7cc60915517125",
+  "html": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+  "browser": "Chromium 140.0.7339.16",
+  "audit": {
+    "sha": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "tests": {
+      "q01": "PASS",
+      "q04": "PASS",
+      "q05": "PASS",
+      "q06": "PASS",
+      "q07": "PASS",
+      "q08": "PASS",
+      "q09": "PASS",
+      "q10": "PASS",
+      "q11": "PASS",
+      "q12": "PASS",
+      "q13": "PASS",
+      "q14": "PASS",
+      "q15": "PASS",
+      "q18": "PASS",
+      "q19": "PASS",
+      "q20": "PASS",
+      "q23": "PASS",
+      "q33": "PASS",
+      "q35": "PASS"
+    }
+  },
+  "more": {
+    "sha": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "tests": {
+      "q15daily": "PASS",
+      "q16past": "PASS",
+      "q11banner": "PASS",
+      "qPendingReview": "PASS"
+    }
+  },
+  "extended": {
+    "sha": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "tests": {
+      "q19rules": "PASS",
+      "q21native": "PASS",
+      "q24": "PASS",
+      "q25": "PASS",
+      "q26": "PASS",
+      "q27": "PASS",
+      "q28": "PASS",
+      "q29": "PASS"
+    }
+  },
+  "safety": {
+    "sha": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "tests": {
+      "q33round": "PASS"
+    },
+    "logCheck": {
+      "dialogs": 0,
+      "consoleCount": 0,
+      "httpRequests": 0,
+      "markerInConsoleOrError": false
+    }
+  },
+  "durability": {
+    "html_sha256": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "scope": "Desktop Chromium, synthetic data; not native acceptance",
+    "checks": [
+      "default Add then done: immediate owned Chromium kill/cold exact",
+      "edit: acknowledged full snapshot survives cold",
+      "batch order: acknowledged order survives cold",
+      "theme: acknowledged preference survives cold",
+      "routine edit: rule and instance survive cold",
+      "skip: rule, removed instance and skip survive cold",
+      "skip undo: exact instance restored once",
+      "failed editor save: previous library retained, full proposal retried once",
+      "stale tab: latest library preserved, explicit discard unlocks retained conflict",
+      "post-import generic done: full snapshot survives cold",
+      "import undo: original bytes survive cold after generic mutation"
+    ],
+    "errors": [],
+    "status": "PASS"
+  },
+  "move": {
+    "html_sha256": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "scope": "Desktop Chromium, synthetic data; not native acceptance",
+    "checks": [
+      "delete undo",
+      "batch move",
+      "single move"
+    ],
+    "errors": [],
+    "observed_to_kill_ms": [
+      8.18,
+      6.49,
+      5.67
+    ]
+  },
+  "resilience": [
+    "Q03 retained",
+    "Q03 once",
+    "Q03 SIGKILL and restart",
+    "Q20 SIGKILL after restore",
+    "Q20 exact undo after crash",
+    "Q14 refused read",
+    "Q14 delayed load",
+    "Q19 same file",
+    "Q19 conflict no mutation",
+    "Q19 empty merge",
+    "Q39 query in memory 10000",
+    "Q39 query in memory 50000"
+  ],
+  "axe": {
+    "320home": [],
+    "320editor": [],
+    "320month": [],
+    "320settings": [],
+    "320search": [],
+    "390home": [],
+    "390editor": [],
+    "390month": [],
+    "390settings": [],
+    "390search": []
+  },
+  "themes": {
+    "sha": "bc4a573c27f632d566c4788b32f2365f61f06d68b23838c037e5cc1bca118d99",
+    "tabFocus": true,
+    "cases": {
+      "green light home": [],
+      "green light prefs": [],
+      "green dark home": [],
+      "green dark prefs": [],
+      "newspaper light home": [],
+      "newspaper light prefs": [],
+      "newspaper dark home": [],
+      "newspaper dark prefs": [],
+      "minimal light home": [],
+      "minimal light prefs": [],
+      "minimal dark home": [],
+      "minimal dark prefs": [],
+      "paper light home": [],
+      "paper light prefs": [],
+      "paper dark home": [],
+      "paper dark prefs": []
+    }
+  },
+  "independent": [
+    "I1 PASS preview / disk reload / re-export / exact undo",
+    "F1 PASS preview / disk reload / re-export / exact undo",
+    "W1 PASS preview / disk reload / re-export / exact undo"
+  ],
+  "verify_entry": [
+    "Chromium 140.0.7339.16 5997f3dd2b407a223ec83f676c999e0004f406991ce082c979c1bde24cf12a79",
+    "320 PASS G27 Q25 and synthetic IME / route / cold reload",
+    "393 PASS G27 Q25 and synthetic IME / route / cold reload"
+  ],
+  "atomic62v2": [
+    "malformed 無法解析 JSON。請確認檔案已完整下載。",
+    "future 請選擇 W1 第 1 版、R1-03 或 R1-05 備份。其他版本、示範檔及不明來源檔案無法套用。",
+    "date 記事日期或清單無效。請檢查原始備份。",
+    "orphan 記事連不到對應的重複規則。請選完整備份。",
+    "sample 請選擇 W1 第 1 版、R1-03 或 R1-05 備份。其他版本、示範檔及不明來源檔案無法套用。",
+    "rollback PASS",
+    "interrupt PASS"
+  ],
+  "boundary62v4": [
+    "2",
+    "20000 852160 52315d314aa9526215583126081df8da87d01309bac2e51a3eb712c7591738a5 PASS",
+    "2",
+    "20001 852217 717dbca1fba37a43477c900a90f01ba37da1f275b4fe048a312ec998148107f0 PASS"
+  ],
+  "flows": [
+    {
+      "size": [
+        320,
+        640
+      ],
+      "passed": [
+        "new",
+        "restart",
+        "home",
+        "retrieved",
+        "settings",
+        "about",
+        "backup",
+        "search",
+        "source",
+        "month",
+        "night",
+        "large",
+        "retry",
+        "done"
+      ]
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "passed": [
+        "new",
+        "restart",
+        "home",
+        "retrieved",
+        "settings",
+        "about",
+        "backup",
+        "search",
+        "source",
+        "month",
+        "night",
+        "large",
+        "retry",
+        "done"
+      ]
+    },
+    {
+      "size": [
+        393,
+        852
+      ],
+      "passed": [
+        "new",
+        "restart",
+        "home",
+        "retrieved",
+        "settings",
+        "about",
+        "backup",
+        "search",
+        "source",
+        "month",
+        "night",
+        "large",
+        "retry",
+        "done"
+      ]
+    },
+    {
+      "size": [
+        430,
+        932
+      ],
+      "passed": [
+        "new",
+        "restart",
+        "home",
+        "retrieved",
+        "settings",
+        "about",
+        "backup",
+        "search",
+        "source",
+        "month",
+        "night",
+        "large",
+        "retry",
+        "done"
+      ]
+    },
+    {
+      "size": [
+        940,
+        760
+      ],
+      "passed": [
+        "new",
+        "restart",
+        "home",
+        "retrieved",
+        "settings",
+        "about",
+        "backup",
+        "search",
+        "source",
+        "month",
+        "night",
+        "large",
+        "retry",
+        "done"
+      ]
+    }
+  ],
+  "labOnly": {
+    "sha": "290a221a653b8dab0e869c45b2c2f0f7c621ae9174457cb580f67878ff4616cb",
+    "passed": [
+      "Q30 30 10/13",
+      "Q30 90 11/15",
+      "Q30 365 11/16",
+      "Q30 evidence",
+      "Q30 filter synthetic 5",
+      "Q30 filter synthetic 6",
+      "Q30 filter synthetic 7",
+      "Q30 filter synthetic 8",
+      "Q31 stale/replay 12",
+      "Q31 stale/replay 14",
+      "Q31 stale/replay 16",
+      "Q31 stale/replay 18",
+      "Q31 stale/replay 20",
+      "Q31 stale/replay 22",
+      "Q31 no raw or mutation",
+      "Q32 failure",
+      "Q32 cancel",
+      "Q32 offline",
+      "Q32 restore mock",
+      "Q16+17 separate blind",
+      "Q17 done",
+      "Q17 private",
+      "Q17 off",
+      "Q30 Q32 UI navigation",
+      "Q38 midnight today bridge"
+    ]
+  },
+  "node": {
+    "work": [
+      "關閉後若又觸發同步，仍須取消系統排程",
+      "只有本人明確請求才要求權限，連續同步不能吃掉要求",
+      "私人、已完成、過期不排通知，內容不外流",
+      "啟用後快速關閉不應彈出授權或留下排程",
+      "acknowledged add then generic done survives crash with stale LS disk and no restorepoint",
+      "generic acknowledgement remains busy until strict journal commit completes",
+      "full checkpoint preserves edit, order, routine, skip, delete and preferences after stale-LS crash",
+      "prepare/commit transaction failures retain previous data and a single full retry proposal",
+      "LS write failure rolls back the prepared journal without losing the acknowledged Add",
+      "retry reconciles an already durable commit once and restores operable UI",
+      "crash between strict pending and strict committed returns the previous complete library",
+      "post-import mutation and exact undo preserve original COMMIT.before and checkpoint ancestry",
+      "unrelated valid libraries and missing unknown existing libraries are never replaced with defaults",
+      "stale tabs cannot replace a later checkpoint or acknowledge an Add on an obsolete branch",
+      "an import head rejects stale generic mutations and stale Add acknowledgements",
+      "stale import previews cannot clear a later acknowledged Add or generic checkpoint",
+      "prepare CAS metadata is never nested into committed imports or undo snapshots",
+      "stale absent-library initialization checks the durable head before touching LS",
+      "上個月跨年、去重及私人排除",
+      "今年不得加總去年消費",
+      "自然改寫與未見品項",
+      "否定問句不推論消費",
+      "交易日和顯示日期分離",
+      "不從待辦捏造購買",
+      "拒絕模型回傳答案、指令及杜撰品項",
+      "模型只抽取問題中的詞，重讀最新事實",
+      "上週及日期歧義",
+      "五萬筆含重送及私密事件",
+      "逾時、無裝置、拒絕、重入都不傳記事",
+      "待辦清單限本人未完成、依指定日期，模型不能擴權",
+      "明確年份不允許被忽略，混合期間回報不確定",
+      "原有提醒與未來預約採證分離",
+      "裝置能力不等於模型推論，檢查過程不傳問題",
+      "近 30 天與 90 天依事件日，不能用文字擴張已選範圍",
+      "模型不可擅自改成單項或忽略限定條件",
+      "裝置不能把數量或期間當成品項",
+      "和牛不被當成複合條件，日期邊界包含今天",
+      "問句框架與本機答案 · 無模型規則",
+      "問句框架與本機答案 · 正確計畫",
+      "問句框架不抹去限定詞、複合、否定或日期條件",
+      "規則答對不能證明模型主題相符",
+      "G27 Q25 原問句的「哪一天」查最新提醒，保留勾選及送達界線",
+      "離線「寫了什麼」保留完整品項、私人限制與日期"
+    ],
+    "transfer": [
+      "local scheduling / ios",
+      "local scheduling / android",
+      "iOS replaces stale private payloads once without touching unrelated reminders",
+      "iOS opt-out supersedes queued permission request",
+      "Android replaces stale private payloads once without touching unrelated reminders",
+      "Android opt-out supersedes queued permission request",
+      "Android opt-out during channel setup prevents prompt",
+      "a passive refresh preserves an explicit opt-in",
+      "20,001 rows and 5,001+ units cross both bridges with exact UTF-8, no script execution",
+      "UTF-8 BOM resolves and invalid UTF-8 rejects without substitution",
+      "cancel and callback failures remain distinguishable",
+      "overlapping request refused until the active picker resolves",
+      "malformed chunk, missing chunk and bad byte length cannot save",
+      "device limit is checked before dispatching an oversize save",
+      "WebView navigation stays on isolated content",
+      "folder save creates one distinct file and reads back bytes",
+      "folder cancellation, denied permission and partial write never report success",
+      "share dismissal must be followed by explicit matching re-selection",
+      "picker cancellation, declared oversize and truncated cache copies"
+    ],
+    "host": [
+      "frozen W1 source, separate namespace, no PWA registration",
+      "ios host with stubbed native UI, picker, reload protection and comparison",
+      "android host with stubbed native UI, picker, reload protection and comparison"
+    ]
+  }
+}

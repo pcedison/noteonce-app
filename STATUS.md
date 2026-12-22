@@ -1,5 +1,7 @@
 # NoteOnce 工程進度
 
+> 2026-12-22 [既有包補驗](evidence/rc1-7e45412/README.md)　7e45412 桌面補驗拒寫、雙頁衝突、匯入中斷、20,001 筆往返及回歸。Android 074501e 十次快速停止冷開相符。iOS 7e45412 回復後勾選冷開相符。分版記錄，#39 與 RC1 仍待驗。
+
 > 2026-12-22 [原生補驗](evidence/rt62/README.md)　iOS Simulator 7e45412 完成 #39 空庫快速終止冷開 20／20、同版覆蓋與本機備份往返。Android 備份往返使用同樹的 074501e，仍需同 SHA 重驗。#39 保留，RC1 尚未凍結。
 
 > 2026-12-22 更新　[PR #62](https://github.com/pcedison/noteonce-app/pull/62) 已合併至 7e4541234dd3f568185f4cbc4f7cc60915517125。Android 本機測試包已驗證安裝、離線冷開、快速終止與提醒停用修復。見 [分版本證據](evidence/android-22c3b0a/README.md) 及 [分層表](RC1.csv)。#39 尚缺 iOS 與同提交雙端核對。RC1 未凍結。以下舊紀錄保留供追溯。

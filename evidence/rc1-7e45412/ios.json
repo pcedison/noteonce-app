@@ -1,0 +1,16 @@
+{
+  "source": "7e4541234dd3f568185f4cbc4f7cc60915517125",
+  "bundle": "31224f4e024f730c8707c6a8426ebbf1a5f623bb8cfa2802cae6faa830d71c47",
+  "checks": [
+    {
+      "case": "undoCheck4",
+      "tapReturnToStopMs": 1303.16,
+      "terminateMs": 780.16,
+      "changed": true,
+      "sha256": "936ad986c8f33592a73cf9de408992fbaeb7d557080e8afa4492277b0e85273e",
+      "committed": true,
+      "coldCommitted": true,
+      "equal": true
+    }
+  ]
+}

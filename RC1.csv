@@ -1,209 +1,209 @@
 Q,等級,案例,首發範圍,層級,狀態,來源SHA,子項,環境與包摘要,預期,實際,證據,失敗,重測或決議
-Q01,P1,乾淨首次,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,空庫、空白不新增,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q01,P1,乾淨首次,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,空庫、空白不新增,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q01,P1,乾淨首次,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,全新安裝、空庫無復原點,API 35 arm64 Debug 本機測試簽署，APK 摘要見報告,無假成功或遺失，按子項核對,已驗子項符合預期,evidence/android-22c3b0a/README.md,,仍缺全項驗收，合併版須另記
 Q01,P1,乾淨首次,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,乾淨首次啟動,iPhone 16 iOS 27.2 Release，摘要見報告,空庫可寫,20 個獨立測試容器均能新增,evidence/rt62/README.md,,仍缺首次引導及其他邊界
 Q01,P1,乾淨首次,首發必須完成,Android 實機,未測,,,,,,,,
 Q01,P1,乾淨首次,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q01,P1,乾淨首次,首發必須完成,人工,未測,,,,,,,,
-Q02,P0,中文輸入,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,合成組字與送出，非真注音,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 embedded_tests.entry,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q02,P0,中文輸入,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,合成組字與送出，非真注音,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q02,P0,中文輸入,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q02,P0,中文輸入,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,模擬器注音選字,iPhone 16 iOS 27.2 Release，摘要見報告,選字後可新增並保留文字,螢幕鍵盤輸入後冷開文字一致,evidence/rt62/README.md,,仍缺組字中斷與實體輸入
 Q02,P0,中文輸入,首發必須完成,Android 實機,未測,,,,,,,,
 Q02,P0,中文輸入,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q02,P0,中文輸入,首發必須完成,人工,未測,,,,,,,,
-Q03,P0,落地與重試,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,冷開、配額拒寫與重試，原生待測,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 cold、durability,evidence/calendar-d097bd8/README.md,#39,同版原生與實機待補
-Q03,P0,落地與重試,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,新增後終止，冷開原文及回條一致,API 35 arm64 Debug 本機測試簽署，APK 摘要見報告,無假成功或遺失，按子項核對,已驗子項符合預期,evidence/android-22c3b0a/README.md,,仍缺全項驗收，合併版須另記
+Q03,P0,落地與重試,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,兩筆後拒寫，保稿重試一次，冷開三筆；編輯失敗及雙頁衝突,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#39,同版原生、實機及其餘子項待補
+Q03,P0,落地與重試,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,兩筆後拒寫保稿、重試及強制停止後三筆,API 35 arm64，APK 摘要見 android.json,依 plans/green-v1/acceptance.csv 對應子項,完整快照與冷開相符，見報告,evidence/rc1-7e45412/README.md,,仍缺同 SHA 及其他子項
 Q03,P0,落地與重試,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,空庫新增勾選後快速終止,iPhone 16 iOS 27.2 Release，摘要見報告,快照與提交紀錄完整,20／20 冷開一致,evidence/rt62/README.md,,仍缺拒寫、重試及中斷
 Q03,P0,落地與重試,首發必須完成,Android 實機,未測,,,,,,,,
 Q03,P0,落地與重試,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q03,P0,落地與重試,首發必須完成,人工,未測,,,,,,,,
-Q04,P0,跨日草稿,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,跨午夜游標及目標日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q04,P0,跨日草稿,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,跨午夜游標及目標日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q04,P0,跨日草稿,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q04,P0,跨日草稿,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q04,P0,跨日草稿,首發必須完成,Android 實機,未測,,,,,,,,
 Q04,P0,跨日草稿,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q04,P0,跨日草稿,首發必須完成,人工,未測,,,,,,,,
-Q05,P1,週與日,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,日週切換,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q05,P1,週與日,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,日週切換,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q05,P1,週與日,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q05,P1,週與日,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q05,P1,週與日,首發必須完成,Android 實機,未測,,,,,,,,
 Q05,P1,週與日,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q05,P1,週與日,首發必須完成,人工,未測,,,,,,,,
-Q06,P1,月與年,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,週一首欄、筆數、十二月及閏日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,#59 修前不符,d097bd8 桌面子項修後通過，原生待補
-Q06,P1,月與年,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
+Q06,P1,月與年,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,週一首欄、筆數、十二月及閏日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#59 修前不符,同版原生、實機及其餘子項待補
+Q06,P1,月與年,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,週一起始、12 月份及跨年預覽,API 35 arm64，APK 摘要見 android.json,依 plans/green-v1/acceptance.csv 對應子項,完整快照與冷開相符，見報告,evidence/rc1-7e45412/README.md,,仍缺同 SHA 及其他子項
 Q06,P1,月與年,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q06,P1,月與年,首發必須完成,Android 實機,未測,,,,,,,,
 Q06,P1,月與年,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q06,P1,月與年,首發必須完成,人工,未測,,,,,,,,
-Q07,P1,附近日期,首發建議完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,附近日期限四筆,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,#59 修前不符,d097bd8 桌面子項修後通過，原生待補
+Q07,P1,附近日期,首發建議完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,附近日期限四筆,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#59 修前不符,同版原生、實機及其餘子項待補
 Q07,P1,附近日期,首發建議完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q07,P1,附近日期,首發建議完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q07,P1,附近日期,首發建議完成,Android 實機,未測,,,,,,,,
 Q07,P1,附近日期,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q07,P1,附近日期,首發建議完成,人工,未測,,,,,,,,
-Q08,P1,設定與回顧,首發建議完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,設定與回顧,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q08,P1,設定與回顧,首發建議完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,設定與回顧,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q08,P1,設定與回顧,首發建議完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q08,P1,設定與回顧,首發建議完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q08,P1,設定與回顧,首發建議完成,Android 實機,未測,,,,,,,,
 Q08,P1,設定與回顧,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q08,P1,設定與回顧,首發建議完成,人工,未測,,,,,,,,
-Q09,P1,勾選與印章,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,勾選與取消,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
-Q09,P1,勾選與印章,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,20 次新增勾選後強制停止，冷開已完成,API 35 arm64 Debug 本機測試簽署，APK 摘要見報告,無假成功或遺失，按子項核對,已驗子項符合預期,evidence/android-22c3b0a/README.md,,仍缺全項驗收，合併版須另記
-Q09,P1,勾選與印章,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,單筆勾選,iPhone 16 iOS 27.2 Release，摘要見報告,完成狀態與時間保留,20／20 保留且無重複,evidence/rt62/README.md,,仍缺取消、跨日與印章邊界
+Q09,P1,勾選與印章,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,勾選與取消,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
+Q09,P1,勾選與印章,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,回復後勾選、匯入後勾選、回復及取消勾選,API 35 arm64，APK 摘要見 android.json,依 plans/green-v1/acceptance.csv 對應子項,完整快照與冷開相符，見報告,evidence/rc1-7e45412/README.md,,仍缺同 SHA 及其他子項
+Q09,P1,勾選與印章,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,空庫 20 次勾選及回復庫週期記事勾選,iPhone 16 iOS 27.2 Release,依 plans/green-v1/acceptance.csv 對應子項,20／20 空庫另見 rt62，回復庫冷開 2／3，完整快照相符,evidence/rc1-7e45412/README.md,,取消、跨日與印章邊界
 Q09,P1,勾選與印章,首發必須完成,Android 實機,未測,,,,,,,,
 Q09,P1,勾選與印章,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q09,P1,勾選與印章,首發必須完成,人工,未測,,,,,,,,
-Q10,P0,文字與日期,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,編輯及移日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 move,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q10,P0,文字與日期,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,編輯及移日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q10,P0,文字與日期,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,編輯及移日至明天，冷開完整快照相符,API 35 arm64 Debug 本機測試簽署，APK 摘要見報告,無假成功或遺失，按子項核對,已驗子項符合預期,evidence/android-22c3b0a/README.md,,仍缺全項驗收，合併版須另記
 Q10,P0,文字與日期,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q10,P0,文字與日期,首發必須完成,Android 實機,未測,,,,,,,,
 Q10,P0,文字與日期,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q10,P0,文字與日期,首發必須完成,人工,未測,,,,,,,,
-Q11,P0,跨日整理,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,跨日整理,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q11,P0,跨日整理,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,跨日整理,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q11,P0,跨日整理,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q11,P0,跨日整理,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q11,P0,跨日整理,首發必須完成,Android 實機,未測,,,,,,,,
 Q11,P0,跨日整理,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q11,P0,跨日整理,首發必須完成,人工,未測,,,,,,,,
-Q12,P0,批次動作,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,批次順序,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 move,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
-Q12,P0,批次動作,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
+Q12,P0,批次動作,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,批次順序,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
+Q12,P0,批次動作,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,第 3 筆上移後強制停止,API 35 arm64，APK 摘要見 android.json,依 plans/green-v1/acceptance.csv 對應子項,完整快照與冷開相符，見報告,evidence/rc1-7e45412/README.md,,仍缺同 SHA 及其他子項
 Q12,P0,批次動作,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q12,P0,批次動作,首發必須完成,Android 實機,未測,,,,,,,,
 Q12,P0,批次動作,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q12,P0,批次動作,首發必須完成,人工,未測,,,,,,,,
-Q13,P0,刪除與復原,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,刪除復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 move,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q13,P0,刪除與復原,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,刪除復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q13,P0,刪除與復原,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q13,P0,刪除與復原,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q13,P0,刪除與復原,首發必須完成,Android 實機,未測,,,,,,,,
 Q13,P0,刪除與復原,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q13,P0,刪除與復原,首發必須完成,人工,未測,,,,,,,,
-Q14,P0,重新載入失敗,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,壞庫、拒讀與延遲,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q14,P0,重新載入失敗,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,壞庫、拒讀與延遲,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q14,P0,重新載入失敗,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q14,P0,重新載入失敗,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q14,P0,重新載入失敗,首發必須完成,Android 實機,未測,,,,,,,,
 Q14,P0,重新載入失敗,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q14,P0,重新載入失敗,首發必須完成,人工,未測,,,,,,,,
-Q15,P0,重複實例,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,週期、例外及復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
-Q15,P0,重複實例,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
+Q15,P0,重複實例,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,週期、例外及復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
+Q15,P0,重複實例,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,每日規則、略過、復原與快速停止,API 35 arm64，APK 摘要見 android.json,依 plans/green-v1/acceptance.csv 對應子項,完整快照與冷開相符，見報告,evidence/rc1-7e45412/README.md,,仍缺同 SHA 及其他子項
 Q15,P0,重複實例,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q15,P0,重複實例,首發必須完成,Android 實機,未測,,,,,,,,
 Q15,P0,重複實例,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q15,P0,重複實例,首發必須完成,人工,未測,,,,,,,,
-Q16,P0,單筆通知,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,過期時間及導航，未驗 OS,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups.more、宿主測試,evidence/calendar-d097bd8/README.md,#56,同版原生與實機待補
+Q16,P0,單筆通知,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,過期時間及導航，未驗 OS,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#56,同版原生、實機及其餘子項待補
 Q16,P0,單筆通知,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,拒絕通知權限後關閉提醒，快速重開維持關閉，未驗實際送達,API 35 arm64 Debug 本機測試簽署，APK 摘要見報告,無假成功或遺失，按子項核對,已驗子項符合預期,evidence/android-22c3b0a/README.md,舊版關閉後回到啟用,仍缺全項驗收，合併版須另記
 Q16,P0,單筆通知,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q16,P0,單筆通知,首發必須完成,Android 實機,未測,,,,,,,,
 Q16,P0,單筆通知,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q16,P0,單筆通知,首發必須完成,人工,未測,,,,,,,,
-Q17,P0,晚間與鎖屏,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,僅 lab 晚間條件，不含鎖屏,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 separate_lab,evidence/calendar-d097bd8/README.md,,僅隔離 lab 模擬，安全子項仍待核對
+Q17,P0,晚間與鎖屏,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,晚間與單筆分離、私人和完成不排程,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,仍缺核心版及原生安全回歸
 Q17,P0,晚間與鎖屏,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q17,P0,晚間與鎖屏,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q17,P0,晚間與鎖屏,首發必須完成,Android 實機,未測,,,,,,,,
 Q17,P0,晚間與鎖屏,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q17,P0,晚間與鎖屏,首發必須完成,人工,未測,,,,,,,,
-Q18,P0,備份往返,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,備份往返與選檔替身,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q18,P0,備份往返,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,"20,000／20,001 筆下載至第二空庫，重開逐欄相符",Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q18,P0,備份往返,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,本機選檔、取代、回復及取消,API 35 Debug，見 android.json,預覽不動原庫，取代及回復後冷開一致,1、2 筆兩份全庫逐位元吻合,evidence/rt62/README.md,,未涵蓋其他供應者、實機與超大檔
 Q18,P0,備份往返,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,本機 JSON 往返,iPhone 16 iOS 27.2 Release，摘要見報告,取代與回復可冷開、取消不改資料,兩次冷開快照逐位元組相符、兩種取消均保留資料,evidence/rt62/README.md,,仍缺故障及其他檔案提供者
 Q18,P0,備份往返,首發必須完成,Android 實機,未測,,,,,,,,
 Q18,P0,備份往返,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q18,P0,備份往返,首發必須完成,人工,未測,,,,,,,,
-Q19,P0,合併與衝突,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,同檔衝突與重送,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q19,P0,合併與衝突,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,同檔衝突與重送,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q19,P0,合併與衝突,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q19,P0,合併與衝突,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q19,P0,合併與衝突,首發必須完成,Android 實機,未測,,,,,,,,
 Q19,P0,合併與衝突,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q19,P0,合併與衝突,首發必須完成,人工,未測,,,,,,,,
-Q20,P0,失敗原子性,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,還原中斷與復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
-Q20,P0,失敗原子性,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
+Q20,P0,失敗原子性,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,五類壞檔拒絕、寫入後回滾、最終提交前強制終止回復,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
+Q20,P0,失敗原子性,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,還原故障回滾後冷開,API 35 arm64，APK 摘要見 android.json,依 plans/green-v1/acceptance.csv 對應子項,完整快照與冷開相符，見報告,evidence/rc1-7e45412/README.md,,仍缺同 SHA 及其他子項
 Q20,P0,失敗原子性,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q20,P0,失敗原子性,首發必須完成,Android 實機,未測,,,,,,,,
 Q20,P0,失敗原子性,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q20,P0,失敗原子性,首發必須完成,人工,未測,,,,,,,,
-Q21,P0,跨版遷移,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,I1、F1、W1 合成檔預覽與復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 migration,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q21,P0,跨版遷移,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,I1、F1、W1 合成檔預覽與復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q21,P0,跨版遷移,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q21,P0,跨版遷移,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q21,P0,跨版遷移,首發必須完成,Android 實機,未測,,,,,,,,
 Q21,P0,跨版遷移,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q21,P0,跨版遷移,首發必須完成,人工,未測,,,,,,,,
-Q22,P0,離線與更新,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,僅離線重開，未驗原生覆蓋,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 cold（僅重開）,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q22,P0,離線與更新,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,離線重啟與完整快照，未驗跨版覆蓋,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q22,P0,離線與更新,首發必須完成,Android Emulator,部分通過,074501e3d21b2f63d4b3804cd56e8a28957f9e20,同識別同版號從 #61 覆蓋至 #62，保留兩筆測試資料，未驗正式升版,API 35 arm64 Debug 本機測試簽署，APK 摘要見報告,無假成功或遺失，按子項核對,已驗子項符合預期,evidence/android-22c3b0a/README.md,,仍缺全項驗收，合併版須另記
 Q22,P0,離線與更新,首發必須完成,iOS Simulator,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,同版覆蓋,iPhone 16 iOS 27.2 Release，摘要見報告,無 Metro 且資料保留,覆蓋後快照與核對碼一致,evidence/rt62/README.md,,仍缺跨版本及飛航模式
 Q22,P0,離線與更新,首發必須完成,Android 實機,未測,,,,,,,,
 Q22,P0,離線與更新,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q22,P0,離線與更新,首發必須完成,人工,未測,,,,,,,,
-Q23,P1,本機關鍵字,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,關鍵字 6/4/5,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,#57,同版原生與實機待補
+Q23,P1,本機關鍵字,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,關鍵字 6/4/5,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#57,同版原生、實機及其餘子項待補
 Q23,P1,本機關鍵字,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q23,P1,本機關鍵字,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q23,P1,本機關鍵字,首發必須完成,Android 實機,未測,,,,,,,,
 Q23,P1,本機關鍵字,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q23,P1,本機關鍵字,首發必須完成,人工,未測,,,,,,,,
-Q24,P0,購買證據,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,購買原文與修改,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q24,P0,購買證據,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,購買原文與修改,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q24,P0,購買證據,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q24,P0,購買證據,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q24,P0,購買證據,首發必須完成,Android 實機,未測,,,,,,,,
 Q24,P0,購買證據,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q24,P0,購買證據,首發必須完成,人工,未測,,,,,,,,
-Q25,P0,取件時間線,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,原句、時間線及回原日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 embedded_tests.entry,evidence/calendar-d097bd8/README.md,#53,同版原生與實機待補
+Q25,P0,取件時間線,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,原句、時間線及回原日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#53,同版原生、實機及其餘子項待補
 Q25,P0,取件時間線,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q25,P0,取件時間線,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q25,P0,取件時間線,首發必須完成,Android 實機,未測,,,,,,,,
 Q25,P0,取件時間線,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q25,P0,取件時間線,首發必須完成,人工,未測,,,,,,,,
-Q26,P0,預約,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,預約過期,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q26,P0,預約,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,預約過期,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q26,P0,預約,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q26,P0,預約,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q26,P0,預約,首發必須完成,Android 實機,未測,,,,,,,,
 Q26,P0,預約,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q26,P0,預約,首發必須完成,人工,未測,,,,,,,,
-Q27,P0,金額,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,金額及缺額,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q27,P0,金額,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,金額及缺額,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q27,P0,金額,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q27,P0,金額,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q27,P0,金額,首發必須完成,Android 實機,未測,,,,,,,,
 Q27,P0,金額,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q27,P0,金額,首發必須完成,人工,未測,,,,,,,,
-Q28,P0,缺證與否定,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,否定與缺證,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q28,P0,缺證與否定,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,否定與缺證,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q28,P0,缺證與否定,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q28,P0,缺證與否定,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q28,P0,缺證與否定,首發必須完成,Android 實機,未測,,,,,,,,
 Q28,P0,缺證與否定,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q28,P0,缺證與否定,首發必須完成,人工,未測,,,,,,,,
-Q29,P1,語意與降級,基本必驗，進階延後,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,離線問答及無模型，未驗原生 AI,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,#38,同版原生與實機待補
+Q29,P1,語意與降級,基本必驗，進階延後,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,離線問答及無模型，未驗原生 AI,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#38,同版原生、實機及其餘子項待補
 Q29,P1,語意與降級,基本必驗，進階延後,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q29,P1,語意與降級,基本必驗，進階延後,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q29,P1,語意與降級,基本必驗，進階延後,Android 實機,未測,,,,,,,,
 Q29,P1,語意與降級,基本必驗，進階延後,iPhone 實機,未測,,,,,,,,
 Q29,P1,語意與降級,基本必驗，進階延後,人工,未測,,,,,,,,
-Q30,P0,權限邊界,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,lab 權限模擬與核心頁請求檢查,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 separate_lab、宿主測試,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q30,P0,權限邊界,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,30／90／365 天及金額切換,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,仍缺核心版及原生安全回歸
 Q30,P0,權限邊界,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q30,P0,權限邊界,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q30,P0,權限邊界,首發必須完成,Android 實機,未測,,,,,,,,
 Q30,P0,權限邊界,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q30,P0,權限邊界,首發必須完成,人工,未測,,,,,,,,
-Q31,P0,撤銷與隔離,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,lab 舊引用、撤銷與隔離,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 separate_lab,evidence/calendar-d097bd8/README.md,,僅隔離 lab 模擬，安全子項仍待核對
+Q31,P0,撤銷與隔離,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,舊引用、撤銷與查詢競態,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,仍缺核心版及原生安全回歸
 Q31,P0,撤銷與隔離,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q31,P0,撤銷與隔離,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q31,P0,撤銷與隔離,首發必須完成,Android 實機,未測,,,,,,,,
 Q31,P0,撤銷與隔離,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q31,P0,撤銷與隔離,首發必須完成,人工,未測,,,,,,,,
-Q32,P0,交易,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,lab 模擬交易及恢復，核心無商店展示,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 separate_lab,evidence/calendar-d097bd8/README.md,,僅隔離 lab 模擬，安全子項仍待核對
+Q32,P0,交易,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,取消、離線、失敗、重送和恢復,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,仍缺核心版及原生安全回歸
 Q32,P0,交易,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q32,P0,交易,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q32,P0,交易,首發必須完成,Android 實機,未測,,,,,,,,
 Q32,P0,交易,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q32,P0,交易,首發必須完成,人工,未測,,,,,,,,
-Q33,P0,文字安全與失敗,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,文字、日誌及還原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 groups,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q33,P0,文字安全與失敗,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,文字、日誌及還原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q33,P0,文字安全與失敗,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q33,P0,文字安全與失敗,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q33,P0,文字安全與失敗,首發必須完成,Android 實機,未測,,,,,,,,
 Q33,P0,文字安全與失敗,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q33,P0,文字安全與失敗,首發必須完成,人工,未測,,,,,,,,
-Q34,P1,60 情境巡覽,首發建議完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,五尺寸流程，未完成 60 項原生走查,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 flows,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q34,P1,60 情境巡覽,首發建議完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,五種尺寸完整流程，未驗原生 60 項,Chromium 140.0.7339.16 離線核心,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,完整原生巡覽待補
 Q34,P1,60 情境巡覽,首發建議完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q34,P1,60 情境巡覽,首發建議完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q34,P1,60 情境巡覽,首發建議完成,Android 實機,未測,,,,,,,,
 Q34,P1,60 情境巡覽,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q34,P1,60 情境巡覽,首發建議完成,人工,未測,,,,,,,,
-Q35,P1,外觀與可達性,首發必須完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,外觀、鍵盤與 axe，真機讀屏待驗,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 axe_checks、theme_cases,evidence/calendar-d097bd8/README.md,#59 2472963 axe,d097bd8 桌面子項修後通過，原生待補
+Q35,P1,外觀與可達性,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,兩尺寸 axe、16 組外觀、焦點及深色模式,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#59 2472963 axe,同版原生、實機及其餘子項待補
 Q35,P1,外觀與可達性,首發必須完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q35,P1,外觀與可達性,首發必須完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q35,P1,外觀與可達性,首發必須完成,Android 實機,未測,,,,,,,,
@@ -221,13 +221,13 @@ Q37,P0,Android 候選,首發必須完成,iOS Simulator,未測,,,,,,,,本列非�
 Q37,P0,Android 候選,首發必須完成,Android 實機,未測,,,,,,,,
 Q37,P0,Android 候選,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q37,P0,Android 候選,首發必須完成,人工,未測,,,,,,,,
-Q38,P1,系統入口,安全必驗，未過入口延後,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,核心來源移除舊設定，系統殘留待驗,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 核心版產生與舊入口限制,evidence/calendar-d097bd8/README.md,#13,同版原生與實機待補
+Q38,P1,系統入口,安全必驗，未過入口延後,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,跨午夜 today 路由,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,#13,仍缺核心版及原生安全回歸
 Q38,P1,系統入口,安全必驗，未過入口延後,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q38,P1,系統入口,安全必驗，未過入口延後,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q38,P1,系統入口,安全必驗，未過入口延後,Android 實機,未測,,,,,,,,
 Q38,P1,系統入口,安全必驗，未過入口延後,iPhone 實機,未測,,,,,,,,
 Q38,P1,系統入口,安全必驗，未過入口延後,人工,未測,,,,,,,,
-Q39,P1,大量跨期,首發建議完成,桌面,部分通過,d097bd87e4b06ff6eca86f1f63d9abce785cbbb2,合成查詢及短文快照量測,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應判準,本輪已驗子項符合預期，範圍見 scale、perf.json,evidence/calendar-d097bd8/README.md,,同版原生與實機待補
+Q39,P1,大量跨期,首發建議完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,1 萬及 5 萬筆合成庫查詢及修改後筆數,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
 Q39,P1,大量跨期,首發建議完成,Android Emulator,未測,,,,,,,,本輪未驗本子項，先前證據不累加
 Q39,P1,大量跨期,首發建議完成,iOS Simulator,未測,,,,,,,,尚未驗證此案例
 Q39,P1,大量跨期,首發建議完成,Android 實機,未測,,,,,,,,
