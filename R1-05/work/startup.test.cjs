@@ -16,7 +16,7 @@ for (const [name, html] of [
     assert.equal(text('dBig'),'載入中…');
     assert.equal(text('dWeek'),'');
     for (const id of ['yearChipText','zYearText','zMonthText','mYearText','mLabel']) {
-      assert.equal(text(id),'');
+      assert.equal(text(id),id.toLowerCase().includes('year')?'選擇年份':'選擇月份');
     }
   });
 }
