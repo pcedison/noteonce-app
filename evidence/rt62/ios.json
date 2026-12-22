@@ -1,0 +1,13 @@
+{
+  "source": "7e4541234dd3f568185f4cbc4f7cc60915517125",
+  "package": "invalid.noteonce.lab.r110",
+  "bundle": "31224f4e024f730c8707c6a8426ebbf1a5f623bb8cfa2802cae6faa830d71c47",
+  "appManifest": "f1177b928632a310c85619024cc55936ca89cca5ecc3f9c9940472c6047f0283",
+  "rawSha256": "d0e23a83f7bd3f85376c3249c16e5836d757745770531c7d6cccf0060f65e8ec",
+  "timingSeconds": {
+    "touchToStop": 2.266918791,
+    "tapReturnToStop": 0.7252385830000001,
+    "terminate": 0.28782137500000005
+  },
+  "coldVerified": false
+}
