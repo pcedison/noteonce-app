@@ -1,0 +1,187 @@
+{
+  "source": "7e4541234dd3f568185f4cbc4f7cc60915517125",
+  "bundle_sha256": "31224f4e024f730c8707c6a8426ebbf1a5f623bb8cfa2802cae6faa830d71c47",
+  "units": "seconds",
+  "trials": [
+    {
+      "touchToStop": 2.266918791,
+      "tapReturnToStop": 0.7252385830000001,
+      "terminate": 0.28782137500000005,
+      "sha256": "d0e23a83f7bd3f85376c3249c16e5836d757745770531c7d6cccf0060f65e8ec",
+      "round": 1,
+      "passCold": true,
+      "reboot": true
+    },
+    {
+      "round": 2,
+      "touchToStop": 1.3191340409999999,
+      "tapReturnToStop": 0.44206466600000005,
+      "terminate": 0.12416512499999999,
+      "sha256": "334ce97dfcf95cb631d3436a7138fcb8992b24b4606283cd62c9eeb2a8795fea",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 3,
+      "touchToStop": 1.3050387079999997,
+      "tapReturnToStop": 0.44290516699999927,
+      "terminate": 0.11699516700000068,
+      "sha256": "e2ca291dc2a290de0853b3c271f6c701aac4eeda6d4bea7921b0adc6020fdfd3",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 4,
+      "touchToStop": 1.32545,
+      "tapReturnToStop": 0.4535397909999972,
+      "terminate": 0.10864375000000237,
+      "sha256": "faf0c803102d0741fd5de863f49e553fe277584c28c10319c7a7c8fa1d44293b",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 5,
+      "touchToStop": 1.4442952079999998,
+      "tapReturnToStop": 0.4545173329999983,
+      "terminate": 0.1476705000000038,
+      "sha256": "18911dfb0a2d9f796e95850958ca24b177caf96aeae6d5aa9e89fe6d0525d2e1",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 6,
+      "touchToStop": 1.4981714170000018,
+      "tapReturnToStop": 0.48761474999999876,
+      "terminate": 0.15693404099999952,
+      "sha256": "f64a77d0de07c140082cbce636e64e7ed245302d974a14cf35d6cc3b75db1e3c",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 7,
+      "touchToStop": 1.276047124999991,
+      "tapReturnToStop": 0.4022540829999883,
+      "terminate": 0.11367533400000696,
+      "sha256": "3040751b857b8272e35611357e8267e0d5d23f5306f72f398b45cdc41804f95c",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 8,
+      "touchToStop": 1.3457906249999922,
+      "tapReturnToStop": 0.4561295839999957,
+      "terminate": 0.11840450000001113,
+      "sha256": "c527f07997006331755f97232d3db029abfdd2ec688f5ee286f49c0e0b5b5694",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 9,
+      "touchToStop": 1.2926912920000007,
+      "tapReturnToStop": 0.41336904199999935,
+      "terminate": 0.1149016659999944,
+      "sha256": "1e326588ced1fc5188042b2bbae2274002088d692b4ddae3df20055576636f85",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 10,
+      "touchToStop": 1.3227342499999963,
+      "tapReturnToStop": 0.4460397909999898,
+      "terminate": 0.11474029200000757,
+      "sha256": "baa35f4ae5a0dd929eb2ae5e4b70e2eaebe94d9554453b7d92b818ed17555b9c",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 11,
+      "touchToStop": 1.3369598750000051,
+      "tapReturnToStop": 0.454704250000006,
+      "terminate": 0.12151816600000132,
+      "sha256": "2b90451a805e4530ad102858af7eee932f95da65e5403691191f27cfdbdcdbe3",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 12,
+      "touchToStop": 1.3089626249999924,
+      "tapReturnToStop": 0.4398687919999986,
+      "terminate": 0.11428979100000447,
+      "sha256": "89eb31bd487f2def49d59dbd3766374ccc5fc304bfe0355e300b799bdbcdbe08",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 13,
+      "touchToStop": 1.328827541999999,
+      "tapReturnToStop": 0.45162045800000783,
+      "terminate": 0.11717729200000804,
+      "sha256": "26ed93076a3d8aa0878e39f5c35915449593d2b9c1c9765c4e791f611a977822",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 14,
+      "touchToStop": 1.2996879159999821,
+      "tapReturnToStop": 0.44262895800000024,
+      "terminate": 0.12235958400000868,
+      "sha256": "cc7f149decb7c7326d66d17a5fea9a70f33fe30f2e57275b8c7bed5173a8bd5b",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 15,
+      "touchToStop": 1.3238601249999817,
+      "tapReturnToStop": 0.4514791659999844,
+      "terminate": 0.12069704200001752,
+      "sha256": "bac6b3f86fcedcf6b0f15c5b8f3e95616b12cd46201ac75f98988473d12c9309",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 16,
+      "touchToStop": 1.297387083000018,
+      "tapReturnToStop": 0.4327750410000135,
+      "terminate": 0.11387183400000822,
+      "sha256": "5627d0e03029b0e9bdbea551dece6fdc74e74748acd1de649592f4ec650c8bd6",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 17,
+      "touchToStop": 1.2788630000000012,
+      "tapReturnToStop": 0.44187737500001845,
+      "terminate": 0.10983066599999347,
+      "sha256": "560050dc8c5e0d2fdf7e5d5e20a51e76989eb6f8d9801439abfb8aced322753d",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 18,
+      "touchToStop": 1.3712716250000199,
+      "tapReturnToStop": 0.4956140840000103,
+      "terminate": 0.13264187499999025,
+      "sha256": "1f34189ec956336b9db9959cf308708f4e466855f5dfd550489f4e708846c0a8",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 19,
+      "touchToStop": 1.350184167000009,
+      "tapReturnToStop": 0.42871033299999795,
+      "terminate": 0.11266895800000043,
+      "sha256": "345d736ed77fdcb275aa89c58f2e96f841aa32ca494a61460fbdb59f680487ac",
+      "passCold": true,
+      "reboot": false
+    },
+    {
+      "round": 20,
+      "touchToStop": 1.2975452919999952,
+      "tapReturnToStop": 0.4294852920000096,
+      "terminate": 0.11549545799999805,
+      "sha256": "40111b44d355ed1118f3bd349564d8be561b259e1cb49fb01cfedfc42ff47d20",
+      "passCold": true,
+      "reboot": false
+    }
+  ]
+}
