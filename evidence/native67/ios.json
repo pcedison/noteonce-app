@@ -1,0 +1,170 @@
+{
+  "source": "7e4541234dd3f568185f4cbc4f7cc60915517125",
+  "bundle": "31224f4e024f730c8707c6a8426ebbf1a5f623bb8cfa2802cae6faa830d71c47",
+  "trials": [
+    {
+      "case": "import",
+      "tapReturnToStopMs": 440.9,
+      "terminateMs": 271.18,
+      "changed": true,
+      "sha256": "40111b44d355ed1118f3bd349564d8be561b259e1cb49fb01cfedfc42ff47d20",
+      "committed": true,
+      "coldCommitted": true,
+      "equal": true,
+      "done": true
+    },
+    {
+      "case": "uncheck2",
+      "tapReturnToStopMs": 1288.92,
+      "terminateMs": 1529.05,
+      "changed": true,
+      "sha256": "13c4e4df1fbbc59136700c35a49d7dc4f138e0857577d3f058dec8cee3771255",
+      "committed": true,
+      "coldCommitted": true,
+      "equal": true,
+      "done": false
+    },
+    {
+      "case": "recheck2",
+      "tapReturnToStopMs": 1736.41,
+      "terminateMs": 1077.43,
+      "changed": true,
+      "sha256": "955bc3f703c66170b224943ebb0c0c5d92fc4a4ed94966e1c890465846819d5a",
+      "committed": true,
+      "done": true,
+      "coldCommitted": true,
+      "equal": true
+    }
+  ],
+  "recheckTimeline": {
+    "launchMs": 10467,
+    "frames": [
+      {
+        "frame": 0,
+        "startMs": 21,
+        "endMs": 1344,
+        "pressure": 1,
+        "pixels": [
+          19257,
+          0,
+          243660,
+          0,
+          5330,
+          0,
+          690,
+          0
+        ],
+        "stage": "simulator boot",
+        "sha256": "1a2985f1ac9c0fe98838de36228258ac0dd7881e7f61a63ad2dedc95c1b1f8d4"
+      },
+      {
+        "frame": 1,
+        "startMs": 1807,
+        "endMs": 2540,
+        "pressure": 1,
+        "pixels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stage": "white",
+        "sha256": "191072f5b259806301be5d01bba8f16c3c29492ccc5f093f6bc65b0e27e645fe"
+      },
+      {
+        "frame": 2,
+        "startMs": 2999,
+        "endMs": 3825,
+        "pressure": 1,
+        "pixels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stage": "white",
+        "sha256": "5a8631449a1cead4c639ba2c0281749e093965e95d4110f502cfca5d68b16dec"
+      },
+      {
+        "frame": 3,
+        "startMs": 4283,
+        "endMs": 4953,
+        "pressure": 1,
+        "pixels": [
+          1087,
+          766,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stage": "opening",
+        "sha256": "3fc92fc3a516076e7bec838d7e7905ee230a8d18aa1c1e8e2f2c675961f167eb"
+      },
+      {
+        "frame": 4,
+        "startMs": 5406,
+        "endMs": 6211,
+        "pressure": 1,
+        "pixels": [
+          1087,
+          766,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stage": "opening",
+        "sha256": "3fc92fc3a516076e7bec838d7e7905ee230a8d18aa1c1e8e2f2c675961f167eb"
+      },
+      {
+        "frame": 5,
+        "startMs": 6768,
+        "endMs": 9293,
+        "pressure": 1,
+        "pixels": [
+          1087,
+          766,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stage": "opening",
+        "sha256": "3fc92fc3a516076e7bec838d7e7905ee230a8d18aa1c1e8e2f2c675961f167eb"
+      },
+      {
+        "frame": 6,
+        "startMs": 9810,
+        "endMs": 12154,
+        "pressure": 1,
+        "pixels": [
+          1639,
+          1293,
+          10024,
+          4922,
+          1878,
+          1878,
+          440,
+          440
+        ],
+        "stage": "note visible",
+        "sha256": "8afd1314c9995fae26fd34d52982c6a6454e55ec27b0e580fdabd2b2cc63da78"
+      }
+    ]
+  }
+}

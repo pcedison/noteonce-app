@@ -1,0 +1,27 @@
+{
+  "source": "074501e3d21b2f63d4b3804cd56e8a28957f9e20",
+  "apk": "eedca4a84078a5f2e962266854d071b1b735c0abc873e3d4452840228ad7b6ab",
+  "snapshotSha256": "055b06ecff2e67266820e8e7ee0e4055290c1c7ec83d6461bd9806454ede1cbe",
+  "search": [
+    "search unchanged",
+    "search cold PASS",
+    "055b06ecff2e67266820e8e7ee0e4055290c1c7ec83d6461bd9806454ede1cbe",
+    "repeat PASS"
+  ],
+  "rangesAndPast": [
+    "counts [ 1, 1, 1 ]",
+    "counts [ 1, 0, 0 ]",
+    "counts [ 0, 0, 0 ]",
+    "counts [ 0, 0, 0 ]",
+    "range unchanged",
+    "range cold PASS",
+    "past unchanged",
+    "past cold PASS"
+  ],
+  "cancel": [
+    "deleteCancel unchanged",
+    "deleteCancel cold PASS",
+    "mergeCancel unchanged",
+    "mergeCancel cold PASS"
+  ]
+}
