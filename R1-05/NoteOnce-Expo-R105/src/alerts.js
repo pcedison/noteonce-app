@@ -1,9 +1,19 @@
 // No title, note text, or account identifiers can enter the OS payload.
 const ns='noteonce-r110-',channel=ns+'quiet';
+function contentFor(x){
+ return {title:'noteonce',body:x.id==='evening'?'今晚，留一點時間整理。':'有一則記事提醒。',data:{when:x.time,day:x.day}}
+}
+function matches(content,x){
+ const expected=contentFor(x),d=content?.data;
+ return content?.title===expected.title&&content.body===expected.body&&!content.subtitle&&
+  d?.when===x.time&&d.day===x.day&&Object.keys(d).length===2
+}
 function scheduler(api,android){
- let tail=Promise.resolve(),revision=0;
+ let tail=Promise.resolve(),revision=0,lastOptOut=0;
  return (msg)=>{
   const seq=++revision;
+  // A passive refresh must not suppress a tap on Allow. An opt-out must.
+  if(msg?.enabled===false)lastOptOut=seq;
   async function work(){
    const {enabled,ask,items}=msg;
    if(typeof enabled!=='boolean'||typeof ask!=='boolean'||!Array.isArray(items)||items.length>48)throw Error('invalid');
@@ -12,14 +22,16 @@ function scheduler(api,android){
     if(!/^(?:one-[1-9][0-9]*|evening)$/.test(x.id)||!/^\d{4}-\d\d-\d\d$/.test(x.day)||!Number.isSafeInteger(x.time)||plan.has(ns+x.id))throw Error('invalid');
     if(enabled&&x.time>Date.now())plan.set(ns+x.id,x)
    }
+   if(seq<lastOptOut)return 'stale';
    if(android&&enabled)await api.setNotificationChannelAsync(channel,{name:'記事提醒',importance:3,lockscreenVisibility:0});
+   if(seq<lastOptOut)return 'stale';
    const granted=enabled&&(await (ask?api.requestPermissionsAsync():api.getPermissionsAsync())).granted;
    if(seq!==revision)return 'stale';
    const pending=await api.getAllScheduledNotificationsAsync();
    for(const r of pending){
     if(!r.identifier.startsWith(ns))continue;
-    const x=plan.get(r.identifier),d=r.content.data;
-    if(granted&&x&&d?.when===x.time&&d?.day===x.day){plan.delete(r.identifier);continue}
+    const x=plan.get(r.identifier);
+    if(granted&&x&&matches(r.content,x)){plan.delete(r.identifier);continue}
     await api.cancelScheduledNotificationAsync(r.identifier)
    }
    if(!enabled)return 'off';
@@ -27,7 +39,7 @@ function scheduler(api,android){
    for(const [identifier,x] of plan){
     if(seq!==revision)return 'stale';
     if(x.time<=Date.now())continue;
-    await api.scheduleNotificationAsync({identifier,content:{title:'noteonce',body:x.id==='evening'?'今晚，留一點時間整理。':'有一則記事提醒。',data:{when:x.time,day:x.day}},trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
+    await api.scheduleNotificationAsync({identifier,content:contentFor(x),trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
    }
    return 'ready'
   }
