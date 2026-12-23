@@ -6,7 +6,7 @@
 
 ## 判定
 
-RC1 **阻擋**。內容正確性的提交協定可信，但接手時的版本在寫入中斷後可能永久無法再寫，恢復路徑也不完整。修補已送審，仍缺雙端同一提交的原生驗證。
+RC1 **阻擋**。內容正確性的提交協定可信，但接手時的版本在寫入中斷後可能永久無法再寫，恢復路徑也不完整。修補已合併，仍缺雙端同一提交的原生驗證。
 
 ## 獨立重現
 
@@ -18,18 +18,29 @@ RC1 **阻擋**。內容正確性的提交協定可信，但接手時的版本在
 
 | 等級 | 問題 | 修補 | 狀態 |
 | --- | --- | --- | --- |
-| P0 | 新增在提交前中斷，之後整個庫永久唯讀，匯入也被擋 | [#73](https://github.com/pcedison/noteonce-app/pull/73) | 待審 |
-| P1 | 未來週期首筆前移後停止重複，永遠存不進去，而且沒有出口 | [#74](https://github.com/pcedison/noteonce-app/pull/74) | 待審 |
-| P1 | 空間持續不足時，失敗的修改鎖住搜尋、匯出與刪除 | [#74](https://github.com/pcedison/noteonce-app/pull/74) | 待審 |
-| P1 | 重開記事會無聲丟掉未儲存的變更 | [#74](https://github.com/pcedison/noteonce-app/pull/74) | 待審 |
-| P2 | 移到指定日期後面板不關，可能再搬一次 | [#75](https://github.com/pcedison/noteonce-app/pull/75) | 待審 |
-| P1 | 儲存連線失效後無法恢復，草稿只在記憶體 | [#76](https://github.com/pcedison/noteonce-app/pull/76) | 待審，iOS 待重現 |
-| P1 | 兩份內容並存、主庫遺失或損毀時沒有取回方式，舊庫升級後有保護空窗 | [#77](https://github.com/pcedison/noteonce-app/pull/77) | 待審 |
-| P1 | #39 核心回歸未列入 CI，瀏覽器回歸只測 lab 頁面 | [#78](https://github.com/pcedison/noteonce-app/pull/78) | 待審 |
+| P0 | 新增在提交前中斷，之後整個庫永久唯讀，匯入也被擋 | [#73](https://github.com/pcedison/noteonce-app/pull/73) | 已合併 |
+| P1 | 未來週期首筆前移後停止重複，永遠存不進去，而且沒有出口 | [#74](https://github.com/pcedison/noteonce-app/pull/74) | 已合併 |
+| P1 | 空間持續不足時，失敗的修改鎖住搜尋、匯出與刪除 | [#74](https://github.com/pcedison/noteonce-app/pull/74) | 已合併 |
+| P1 | 重開記事會無聲丟掉未儲存的變更 | [#74](https://github.com/pcedison/noteonce-app/pull/74) | 已合併 |
+| P2 | 移到指定日期後面板不關，可能再搬一次 | [#75](https://github.com/pcedison/noteonce-app/pull/75) | 已合併 |
+| P1 | 儲存連線失效後無法恢復，草稿只在記憶體 | [#76](https://github.com/pcedison/noteonce-app/pull/76) | 已合併 |
+| P1 | 兩份內容並存、主庫遺失或損毀時沒有取回方式，舊庫升級後有保護空窗 | [#77](https://github.com/pcedison/noteonce-app/pull/77) | 已合併 |
+| P1 | #39 核心回歸未列入 CI，瀏覽器回歸只測 lab 頁面 | [#78](https://github.com/pcedison/noteonce-app/pull/78) | 已合併 |
 | P1 | 離線核心仍含遠端推播權限、網路權限，Release 使用除錯金鑰 | [#79](https://github.com/pcedison/noteonce-app/pull/79) | 草稿，須先過模擬器 |
-| P2 | 匯入 schema 1 備份時，順延天數一律變成一天 | [#80](https://github.com/pcedison/noteonce-app/pull/80) | 待審 |
+| P2 | 匯入 schema 1 備份時，順延天數一律變成一天 | [#80](https://github.com/pcedison/noteonce-app/pull/80) | 已合併 |
 
-合併順序為 #73 → #74 → #75 → #76 → #77 → #78 → #80，#79 等模擬器結果。每支 PR 的基底是前一支，前一支合併後須把基底改為 `integration/next`。
+2026-12-23 經專案負責人同意，依 #73 → #74 → #75 → #76 → #77 → #78 → #80 逐支合併。每支合併後的樹與審查過的提交相同，並等整合分支兩組工作都通過才合併下一支。整合分支現為 `4d679f5f00b26096d726f8f6a4b6fa17504a6d3a`。#76 的 iOS 情況仍待重現。
+
+之後新增，待審：
+
+| 等級 | 問題 | 修補 |
+| --- | --- | --- |
+| P1 | 系統清掉網頁儲存時，記事與日誌一起消失，App 誤認成第一次使用並寫入空庫 | [#82](https://github.com/pcedison/noteonce-app/pull/82) App 內副本 |
+| P2 | 日期面板週日開始、提醒不顯示時間、部分按鈕小於 44 點 | [#83](https://github.com/pcedison/noteonce-app/pull/83)，基底為 #82 |
+
+#82 在桌面以真實檔案與正式宿主模組執行 9 個情境，首發版與實驗版各一次，加上 60 輪隨機清除、中斷與重開，0 失敗。拿掉任一關鍵判斷，測試都會失敗。檔案介面是替身，原生未執行。
+
+[60 張設計逐一比對](design-review.md)
 
 ## 修補後
 
@@ -60,11 +71,11 @@ RC1 **阻擋**。內容正確性的提交協定可信，但接手時的版本在
 - 所有原生結果。iOS 與 Android 需以合併後的同一完整 SHA 重新建置。
 - iOS 真正回收儲存程序後的恢復。做法是 App 在背景時終止 WebKit 網路程序，再回前景新增與修改。
 - WebKit 儲存區容量上限。若以 5 MiB、UTF-16 計算，約可存 1.3 萬至 1.6 萬則短記事，低於 Q18 的 20,001 筆與 Q39 的 50,000 筆。這是推算，須在模擬器實測。
-- 系統空間不足時，WebKit 可能清除整個來源的資料。記事目前沒有原生副本，清除後會被當成首次開啟。
+- 系統空間不足時，WebKit 可能清除整個來源的資料。清除後會被當成首次開啟。#82 已補上 App 內副本，原生效果待驗。
 
 ## 下一步
 
-1. 依序審查並合併上列 PR，每次合併後確認 CI。
+1. 審查並合併 #82、#83。
 2. 從合併後的完整 SHA 產生離線核心，建 iOS Simulator Release，先測啟動，再測 #39 快速終止 20 次。
 3. 同一 SHA 建 Android，重複相同項目，並驗 #79。
 4. 兩端都通過後，依 [雙機程序](../../DEVICE-ACCEPTANCE.md) 評估凍結。
