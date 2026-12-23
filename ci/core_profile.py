@@ -153,6 +153,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert '18:30' in page.locator('.note-card').nth(1).inner_text()
         # The primary actions on the day page keep a 44 point target.
         expect(page.locator('#rbGo')).to_be_visible()
+        # Labels are narrower with some fonts. The target must not depend on the text.
+        page.add_style_tag(content='#dayView button{letter-spacing:-5px!important}')
         for query in ('.check', '#rbGo', '#rbKeep', '#addBtn', '#find104', '#prefs104', '#calendar104', '#more104'):
             box = page.locator(query).first.bounding_box()
             assert box['width'] >= 44 and box['height'] >= 44, (query, box)
