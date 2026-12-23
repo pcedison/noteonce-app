@@ -1,7 +1,7 @@
 from pathlib import Path
 import hashlib, sys
 s=Path('base.html').read_text()
-assert hashlib.sha256(s.encode()).hexdigest()=='13bbd6ce16763c92ecc833ba6afcb408382f093f3802128df423f32ab23d5366'
+assert hashlib.sha256(s.encode()).hexdigest()=='8ce340f79a186a3913166e6ace8de1bed718f0fe2881e7293037faced7e0d8e8'
 s=s.replace('R1-04','R1-05').replace('1.0.4 ·','1.0.5 ·').replace('noteonce.r104.sandbox','noteonce.r110.sandbox').replace("noteonce.r110.sandbox.20261219","noteonce.r110.sandbox.20261220")
 def edit(a,b):
  global s

@@ -1064,7 +1064,10 @@ function showStorage() {
   $('#dropSave').hidden = submitting || !pendingMutation || !['ready','write'].includes(storageState);
   $('#dayView').classList.toggle('has-status', !!message);
   $('#dayView').classList.toggle('locked', blocked);
-  for (const id of ['dayPage','rollBanner','zoomView','monthView','toast']) $('#'+id).inert = blocked;
+  for (const id of ['dayPage','rollBanner','toast']) $('#'+id).inert = blocked;
+  // 沒有顯示的頁面一律不能被讀屏或鍵盤走到，存檔後也一樣。
+  $('#zoomView').inert = blocked || !inZoom || sheetOpen;
+  $('#monthView').inert = blocked || !inMonth || sheetOpen;
   $('#searchBtn').disabled = blocked;
   $('#addBtn').disabled = blocked || !!divergence;
   input.readOnly = submitting || !!pendingAdd || !!pendingMutation;
