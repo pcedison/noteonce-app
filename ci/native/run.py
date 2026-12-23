@@ -70,16 +70,19 @@ class Phone:
         raise AssertionError('畫面沒有出現「' + wanted + '」：' + ' | '.join(n.label[:40] for n in self.nodes())[:1200])
 
     def steady(self, wanted, timeout=30, exact=False):
-        """鍵盤收起或面板移動時座標會變。連續兩次位置相同才算數，避免點到別的東西。"""
-        end, before = time.time() + timeout, None
+        """鍵盤收起或面板移動時，畫面可能先回報舊座標。同一位置維持一段時間才算數，避免點到別的東西。"""
+        end, before, since = time.time() + timeout, None, 0
         while True:
             node = self.wait(wanted, max(1, end - time.time()), exact)
-            if before and abs(node.x - before.x) + abs(node.y - before.y) < 2:
+            if not before or abs(node.x - before.x) + abs(node.y - before.y) >= 2:
+                before, since = node, time.time()
+            elif time.time() - since >= .8:
                 return node
-            before = node
 
     def press(self, wanted, timeout=30, exact=False):
-        self.tap(*self.steady(wanted, timeout, exact).center)
+        node = self.steady(wanted, timeout, exact)
+        self.trail = (getattr(self, 'trail', []) + ['按「%s」%d,%d' % (wanted, *node.center)])[-14:]
+        self.tap(*node.center)
 
     def write(self, text):
         self.press(self.field)
@@ -547,20 +550,33 @@ def evicted_store(p, report):
     p.synced(p.code()[1])
 
 
+def has_copy(p, text, seconds):
+    """回傳副本出現這一筆花了幾毫秒。沒有出現則回傳 None。"""
+    started = time.time()
+    while time.time() - started < seconds:
+        if any(text == x for x, _ in (p.copies() or [(0, 0, [])])[0][2]):
+            return round((time.time() - started) * 1000)
+        time.sleep(.05)
+    return None
+
+
 def background_flush(p, report):
-    """新增後立刻回主畫面，副本必須在背景完成最後一次更新。"""
-    total = p.code()[0] + 1
-    p.add('BG', total)
-    p.home()
-    end, found = time.time() + 15, False
-    while time.time() < end and not found:
-        found = any('BG' == text for text, _ in (p.copies() or [(0, 0, [])])[0][2])
-        time.sleep(.3)
-    report['背景中已更新'] = found
-    p.foreground()
-    p.wait('/ ' + str(total), 60)
-    p.synced(p.code()[1])
-    assert found, '進背景後副本沒有更新，回到前景才補上'
+    """新增後立刻回主畫面，副本必須在背景完成最後一次更新。先量前景要多久，再做三次進背景。"""
+    total = p.code()[0]
+    total += 1
+    p.add('FG', total)
+    report['前景毫秒'] = has_copy(p, 'FG', 15)
+    report['背景毫秒'] = []
+    for n in range(3):
+        total += 1
+        p.add('BG%d' % n, total)
+        p.home()
+        report['背景毫秒'].append(has_copy(p, 'BG%d' % n, 15))
+        p.foreground()
+        p.wait('/ ' + str(total), 60)
+        p.synced(p.code()[1])
+    print('副本更新毫秒 前景 %s 背景 %s' % (report['前景毫秒'], report['背景毫秒']), flush=True)
+    assert None not in report['背景毫秒'], '進背景後副本沒有更新，回到前景才補上'
 
 
 def main():
@@ -584,6 +600,8 @@ def main():
             except Exception as error:
                 failed += 1
                 entry['結果'], entry['原因'] = '未通過', clean(str(error))[:4500]
+                entry['最後操作'] = getattr(phone, 'trail', [])
+                print('最後操作 ' + ' → '.join(entry['最後操作']), flush=True)
                 phone.shot('failed-' + case.__name__)
                 try:
                     (proof / ('failed-' + case.__name__ + '.txt')).write_text('\n'.join(repr((n.text, n.x, n.y, n.w, n.h)) for n in phone.nodes()))
