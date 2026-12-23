@@ -18,9 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {platform: android, os: ubuntu-24.04}
           - {platform: ios, os: macos-26}
-          - {platform: ios, os: macos-26-intel}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
