@@ -214,7 +214,7 @@ class IOS(Phone):
 
 class Android(Phone):
     home_dir = '/data/user/0/' + ID
-    field = 'noteInput'
+    field = '輸入欄'
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -255,8 +255,8 @@ class Android(Phone):
                 rows = []
                 for x in ET.fromstring(raw[raw.index('<?xml'):raw.rindex('</hierarchy>') + 12]).iter('node'):
                     a, b, c, d = map(int, re.findall(r'-?\d+', x.get('bounds')))
-                    # 空白輸入欄的名稱只出現在 hint。網頁元素另有 id，兩者都列入比對。
-                    extra = ' '.join(v for v in (x.get('hint'), x.get('resource-id')) if v)
+                    # 空白輸入欄在這份輸出裡沒有名稱，只能由類別辨認。
+                    extra = '輸入欄' if x.get('class') == 'android.widget.EditText' else ''
                     if x.get('text') or x.get('content-desc') or extra:
                         rows.append(Node(x.get('content-desc') or x.get('text'), x.get('text'), a, b, c - a, d - b, extra))
                 return rows
