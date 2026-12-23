@@ -104,6 +104,11 @@ window.r105Back=()=>{
  else if(document.activeElement===input)input.blur();
  else if(dkey(current)!==dkey(today))gotoDate(today,true);
  else if(!input.value&&!drafts.size)window.ReactNativeWebView?.postMessage(JSON.stringify({v:2,event:'exitHome'}));
- else panel('草稿還沒送出','<p>請先儲存或清除各日期草稿後再離開。</p>')
+ else {
+  // 草稿會跨程序保留，這裡要能直接走到每一份，不能只叫人去找。
+  panel('草稿還沒送出','<p>草稿會留在原日期。可以先處理，或直接離開。</p>'+draftDays().map(day=>'<button class="xbtn" data-draft="'+day+'">'+day+'</button>').join('')+btn('leaveNow','離開'));
+  for(const el of sheet.querySelectorAll('[data-draft]'))el.onclick=()=>{closeSheet();gotoDate(parseKey(el.dataset.draft),true)};
+  listen('leaveNow',()=>{closeSheet();window.ReactNativeWebView?.postMessage(JSON.stringify({v:2,event:'exitHome'}))})
+ }
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)notifySync()});

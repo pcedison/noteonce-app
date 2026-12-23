@@ -63,13 +63,19 @@ function Host({previous,restart}){
    Keyboard.dismiss();
    Alert.alert('v1.1.0-dev.1 實機驗收','只用虛構資料。每支手機各自儲存。\n\n1　先新增兩筆虛構記事，再至設定 → 驗收工具，按模擬寫入失敗，用注音輸入「記得寄文件」，選字後按 ＋。切換 App、鎖屏再返回，確認草稿還在。重試只按一次，成功按鈕即消失。\n\n2　到資料與備份匯出 JSON，存到手機本機。加一筆「只在本機」後選回檔案、預覽並取代。請勿選雲端或傳給他人，檔案上限 16 MiB。\n\n3　按「核對」抄下資料碼。確認無草稿後，完整關閉此測試 App，再重新開啟並比對。');
  }
+ // Drafts are kept by the page. This is the last exit when the page cannot reach its storage.
+ function offerReload(reason){
+   Alert.alert('先保留目前的畫面',reason+'\n\n若重試一直沒有作用，可以重新載入記事頁。已存好的記事和草稿會保留，未存成的修改會取消。',[
+     {text:'先保留',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
+   ]);
+ }
  function requestCheck(event){
    if(busy||checking||!loaded||error||timer.current)return;
    Keyboard.dismiss();
    setChecking(true);
    purpose.current=event;
    const token=++request.current;
-   timer.current=setTimeout(()=>{timer.current=null;purpose.current=null;setChecking(false);setStatus('無法核對，先保留畫面')},10000);
+   timer.current=setTimeout(()=>{timer.current=null;purpose.current=null;setChecking(false);setStatus('無法核對，先保留畫面');if(event==='reopen')offerReload('記事頁沒有回應。')},10000);
    web.current?.injectJavaScript((event==='reopen'?'window.r105Reopen?.(':'window.r105Review?.(')+token+');true;');
  }
  function reopen(){requestCheck('reopen')}
@@ -173,13 +179,16 @@ function Host({previous,restart}){
      setLoaded(true);setError(false);setStatus('暫時無法核對，請看記事頁');return;
     case 'blocked':case 'review':case 'reopen':{
      if(!timer.current||r.token!==request.current||(r.event!=='blocked'&&r.event!==purpose.current))return;
+     const wanted=purpose.current;
      clearTimeout(timer.current);timer.current=null;purpose.current=null;setChecking(false);
      if(!busy&&r.event==='review'&&check(r)){
        Alert.alert('v1.1.0-dev.1 本機核對','啟動碼 '+launch+'　回到前景 '+transitions.current+' 次\n已存 '+r.count+' 筆，'+r.rules+' 條規則\n資料碼 '+r.hash.slice(0,16)+'\n\n'+(r.draft?'還有草稿，請勿關閉。':'資料碼只涵蓋已存內容和設定。')+'\n完整關閉此測試 App 再開啟後，核對同一份資料的筆數、原文及資料碼。');
        return;
      }
      if(busy||r.event!=='reopen'||!check(r)){
-       Alert.alert('先保留目前的畫面','請先關閉面板、處理草稿及待確認的寫入，再重開記事。');return;
+       const reason='請先關閉面板、處理草稿及待確認的寫入，再重開記事。';
+       if(busy||wanted!=='reopen')Alert.alert('先保留目前的畫面',reason);else offerReload(reason);
+       return;
      }
      restart({hash:r.hash,count:r.count,rules:r.rules});return;
     }
@@ -205,7 +214,7 @@ function Host({previous,restart}){
      <Text maxFontSizeMultiplier={1.25} style={s.action}>核對</Text>
     </Pressable>
     <Pressable accessibilityRole="button" disabled={busy||checking||(!error&&!loaded)}
-       onPress={error?()=>Alert.alert('重新載入？','尚未送出的草稿可能消失。',[
+       onPress={error?()=>Alert.alert('重新載入？','已存好的記事和草稿會保留，未存成的修改會取消。',[
          {text:'取消',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
        ]):reopen} style={[s.button,s.reopen,(busy||checking||(!error&&!loaded))&&s.dim]}>
      <Text maxFontSizeMultiplier={1.25} style={s.action}>{error?'重新載入':'重開記事'}</Text>

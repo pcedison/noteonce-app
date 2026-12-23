@@ -118,7 +118,16 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   await press('重開記事');a.match(sent.at(-1),/r105Reopen/);
   await post({...receipt,event:'reopen',token:1});a.equal(mounts,initial);
   await post({event:'blocked',token:2});a.equal(mounts,initial);a.ok(alerts.at(-1)[0].includes('保留'));
-  await press('重開記事');await post({...receipt,event:'reopen',token:3});a.ok(mounts>initial);
+  // A page that lost its storage process cannot recover by itself. Offer, never force, a reload.
+  const exits=alerts.at(-1)[2];
+  a.deepEqual(exits.map(b=>b.text),['先保留','重新載入']);a.equal(exits[0].onPress,undefined);
+  await act(async()=>exits[1].onPress());
+  a.ok(mounts>initial);a.equal(panel().length,1);
+  await post({event:'unconfirmed'});
+  await press('核對');await post({event:'blocked',token:1});
+  a.equal(alerts.at(-1)[2],undefined,'a review never offers to discard anything');
+  const reloaded=mounts;
+  await press('重開記事');await post({...receipt,event:'reopen',token:2});a.ok(mounts>reloaded);
   await post({...receipt,event:'ready'});a.equal(alerts.at(-1)[0],'重開核對一致');
   await press('重開記事');await post({...receipt,event:'reopen',token:1});await post({...receipt,hash:'1'.repeat(64),event:'ready'});
   a.equal(alerts.at(-1)[0],'重開資料不同');

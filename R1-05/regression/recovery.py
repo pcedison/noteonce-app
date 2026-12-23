@@ -64,6 +64,44 @@ def q10move_sheet_closes():
  assert e("peek(parseKey('2026-12-25')).length===1&&peek(today).length===0")
  assert not e('sheetOpen') and e('pendingMove===null') and '已移到' in p.inner_text('#toastMsg')
  writable()
+def lose_server():
+ # WebKit 的儲存程序被回收時，已開啟的連線仍在，但每筆交易都會中止。
+ e("""()=>{const dead=journal,real=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...a){
+  const t=real.apply(this,a);if(this===dead)queueMicrotask(()=>{try{t.abort()}catch{}});return t}}""")
+def retry_until_saved():
+ for i in range(2):
+  if p.locator('#retrySave').is_visible():tap('#retrySave');idle();p.wait_for_timeout(300)
+def q14closed_connection():
+ add('既有');e('journal.close()');add('背景回來後新增')
+ e('journal.close()');tap('.check');idle();retry_until_saved()
+ assert e("peek(today).map(n=>[n.text,n.done])")==[['既有',True],['背景回來後新增',False]];writable()
+def q14lost_server_add_once():
+ add('既有');lose_server();p.fill('#noteInput','只能有一筆');tap('#addBtn');idle()
+ retry_until_saved()
+ assert e("peek(today).map(n=>n.text)")==['既有','只能有一筆'] and e("input.value")=='';writable()
+def q14lost_server_change_once():
+ add('既有');lose_server();tap('.check');idle();retry_until_saved()
+ assert e("peek(today).map(n=>[n.text,n.done])")==[['既有',True]];writable()
+def q04draft_survives_process():
+ # 頁面程序被回收或 App 被關閉時，草稿與所屬日期都要留著，送出後才清除
+ p.fill('#noteInput','寫到一半');go('2026-12-20');p.fill('#noteInput','另一天的草稿')
+ p.on('dialog',lambda d:d.accept());p.reload();assert e('window.noteOnceReady')
+ assert e('input.value')=='寫到一半' and e("Object.values(store).flat().length")==0,'a draft is never stored as a note'
+ tap('#addBtn');wait("!submitting&&input.value===''")
+ go('2026-12-20');assert e('input.value')=='另一天的草稿'
+ p.fill('#noteInput','');p.reload();assert e('window.noteOnceReady');assert not e('drafts.size') and e("peek(today).map(n=>n.text)")==['寫到一半']
+ assert '草稿' not in e("JSON.stringify(buildExport(snapshot(),new Date().toISOString()))");writable()
+def q04other_day_draft_is_reachable():
+ e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>sent.push(JSON.parse(x))}}")
+ go('2026-12-15');p.fill('#noteInput','前天寫到一半');go('2026-12-17')
+ p.on('dialog',lambda d:d.accept());p.reload();assert e('window.noteOnceReady')
+ p.wait_for_timeout(400);assert '12月15日還有草稿' in p.inner_text('#toastMsg');tap('#toastBtn');p.wait_for_timeout(350)
+ assert e("dkey(current)==='2026-12-15'&&input.value==='前天寫到一半'")
+ e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>sent.push(JSON.parse(x))};gotoDate(today,false);document.activeElement.blur();r105Back()}")
+ assert p.locator('[data-draft="2026-12-15"]').count()==1 and not e('sent.length')
+ p.wait_for_timeout(400);tap('#leaveNow');assert e("sent.at(-1).event==='exitHome'") and e('drafts.size')==1
+ p.wait_for_timeout(400);e('r105Back()');p.wait_for_timeout(400);tap('[data-draft]');p.wait_for_timeout(350);assert e("dkey(current)==='2026-12-15'")
+ p.fill('#noteInput','');e("()=>{delete window.ReactNativeWebView}");writable()
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl

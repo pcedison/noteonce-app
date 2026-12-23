@@ -875,6 +875,26 @@ function adopt(d, raw) {
   themePref = mode || null; noteTheme = normalizeNoteTheme(theme);
   hintShown = !!hint; lastRollAsk = roll || null;
 }
+// 草稿另存一個鍵，不進記事庫、備份或統計。程序被回收後仍可接著寫，送出或清空即移除。
+const DRAFT_KEY = LS_KEY + '.drafts';
+function saveDrafts() {
+  const rows = [...drafts].map(([day,x]) => [day,x.value,x.start,x.end]);
+  try {
+    if (rows.length) localStorage.setItem(DRAFT_KEY,JSON.stringify(rows));
+    else if (localStorage.getItem(DRAFT_KEY) !== null) localStorage.removeItem(DRAFT_KEY);
+  } catch { /* 空間不足時仍保留在畫面 */ }
+}
+function loadDrafts() {
+  try {
+    for (const [day,value,start,end] of JSON.parse(localStorage.getItem(DRAFT_KEY)) || []) {
+      if (isValidKey(day) && typeof value === 'string' && value && !drafts.has(day))
+        drafts.set(day,{value,start:+start||0,end:+end||0,direction:'none',failed:false});
+    }
+  } catch { /* 無法辨識的草稿不影響記事 */ }
+  if (!input.value) restoreDraft();
+}
+const draftDays = () => [...drafts.keys()].sort();
+function clearDraft(day) { drafts.delete(day); saveDrafts(); }
 function rememberDraft() {
   const day = dkey(current);
   const old = drafts.get(day);
@@ -882,6 +902,7 @@ function rememberDraft() {
     drafts.set(day, { value:input.value, start:input.selectionStart, end:input.selectionEnd,
       direction:input.selectionDirection, failed:old?.failed || false });
   } else drafts.delete(day);
+  if (!composing || document.hidden) saveDrafts();
 }
 function restoreDraft() {
   const draft = drafts.get(dkey(current));
@@ -894,7 +915,7 @@ function showStorage() {
   const messages = {
     loading:'正在讀取記事，可以先寫草稿。',
     restore:'上次還原尚未核對。請檢查空間與權限，再按重試以復原。',
-    journal:'無法開啟重啟保護，已暫停寫入。請檢查儲存權限後重試。',
+    journal:'無法開啟重啟保護，已暫停寫入。請重試，仍無法使用時重新載入記事頁。',
     read:'讀不到記事，已暫停儲存。請確認瀏覽器權限後重試。',
     invalid:'記事格式無法辨識，原始資料已保留。請先保留原檔再重試。',
     changed:'資料已在其他頁面變更。請重試以讀取最新內容。',
@@ -932,17 +953,32 @@ function pauseStorage(reason) {
 // localStorage 的同步回讀無法證明瀏覽器程序已把內容寫到磁碟。
 // 新增回條與完整變更快照共用 strict journal，以摘要與交易版本守住庫的前後關係。
 let journal, cleanupTimer;
+// 系統可能在背景回收儲存程序。舊連線看似存在，交易卻一律中止，因此失敗後必須換新連線。
+function dropJournal() {
+  try { journal?.close(); } catch { /* 已失效 */ }
+  journal = null;
+}
 function openJournal() {
-  if (journal) return Promise.resolve(journal);
+  if (journal) {
+    try { journal.transaction('adds'); return Promise.resolve(journal); }
+    catch { journal = null; }
+  }
   return new Promise((resolve,reject) => {
+    let late = false;
+    const fail = () => { late = true; reject(new Error('journal')); };
+    const timer = setTimeout(fail,10000);
     const request = indexedDB.open(LS_KEY + '.add-recovery',1);
     request.onupgradeneeded = () => request.result.createObjectStore('adds');
     request.onsuccess = () => {
-      journal = request.result;
-      journal.onversionchange = () => { journal.close(); journal = null; };
-      resolve(journal);
+      const db = request.result;
+      clearTimeout(timer);
+      if (late) { db.close(); return; }
+      journal = db;
+      db.onversionchange = () => { db.close(); if (journal === db) journal = null; };
+      db.onclose = () => { if (journal === db) journal = null; };
+      resolve(db);
     };
-    request.onerror = request.onblocked = () => reject(new Error('journal'));
+    request.onerror = request.onblocked = () => { clearTimeout(timer); fail(); };
   });
 }
 async function digest(raw) {
@@ -1131,7 +1167,7 @@ async function recoverRestore(raw) {
 }
 function checkReplaceable(before) {
   if(storageState!=='ready'||pendingAdd||pendingMutation||submitting||composing||input.value||drafts.size)
-    issue('還有未送出草稿或儲存尚未完成。請先回記事處理後再試。');
+    issue('還有未送出草稿或儲存尚未完成。請先回記事處理後再試。'+(drafts.size?'草稿在 '+draftDays().join('、')+'。':''));
   if(baseline!==before||localStorage.getItem(LS_KEY)!==before)
     issue('預覽後原庫已變更。請重新載入並再選擇檔案。');
 }
@@ -1327,6 +1363,7 @@ async function persist() {
     // Keep all render/read paths on the acknowledged version while I/O is pending.
     if(original!==null)adopt(readLibrary(original),original);
     if (localStorage.getItem(LS_KEY) !== baseline) throw Error('changed');
+    await openJournal();
     await exclusiveRestore(async()=>{
       if(localStorage.getItem(LS_KEY)!==original)throw Error('changed');
       // Fresh initialization also reserves/validates the durable journal BEFORE
@@ -1369,7 +1406,8 @@ async function persist() {
     return true;
   }catch(err){
     if(original!==null)pendingMutation={before:original,proposed};
-    try{if(prepared)await rollbackSlot(slot);}catch{return pauseStorage('restore')}
+    try{if(prepared)await rollbackSlot(slot);}catch{dropJournal();return pauseStorage('restore')}
+    if(err.message!=='changed')dropJournal();
     return pauseStorage(err.message==='changed'?'changed':'write');
   }finally{submitting=false;showStorage()}
 }
@@ -1383,6 +1421,7 @@ async function boot() {
   if (raw === null && baseline != null) return pauseStorage('missing');
   try {
     if (!window.crypto?.subtle) throw Error('permissions');
+    dropJournal();
     await openJournal();
     await exclusiveRestore(async()=>{
       if(localStorage.getItem(LS_KEY)!==raw) throw Error('changed');
@@ -1416,7 +1455,7 @@ async function boot() {
         });
         scheduleCleanup(raw);
       } catch { return pauseStorage('unknown'); }
-      drafts.delete(pendingAdd.day);
+      clearDraft(pendingAdd.day);
       input.value = '';
     } else if (raw !== baseline) return pauseStorage('unknown');
     pendingAdd = null;
@@ -1430,7 +1469,14 @@ async function boot() {
   showStorage();
   if (raw === null && !(await persist())) return false;
   await renderDay(0);
-  if (storageState === 'ready') checkRollover();
+  if (storageState === 'ready') {
+    checkRollover();
+    const other = draftDays().find(day => day !== dkey(current));
+    if (other && !input.value) {
+      const day = parseKey(other);
+      toast((day.getFullYear() === today.getFullYear() ? fmtMD(day) : fmtFull(day)) + '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
+    }
+  }
   return storageState === 'ready';
 }
 
@@ -1654,16 +1700,18 @@ async function addNote() {
     const [before,after] = await Promise.all([digest(old),digest(proposed)]);
     const receipt = {before,after,day,text,id:uid,detail};
     if (uid === 1 && old === initialRaw(dkey(today))) receipt.seedDay = dkey(today);
+    await openJournal();
     await writeAdd(receipt,old,proposed);
     adopt(next,proposed);
     pendingAdd = null;
     scheduleCleanup(proposed);
-    drafts.delete(day);
+    clearDraft(day);
     input.value = '';
   } catch (err) {
     drafts.get(day).failed = true;
+    if (err.message !== 'changed') dropJournal();
     if (pendingAdd) pauseStorage('unknown');
-    else if (err.message === 'read' || err.message === 'changed') pauseStorage(err.message);
+    else if (['read','changed','journal'].includes(err.message)) pauseStorage(err.message);
     return;
   } finally { submitting = false; showStorage(); }
   input.focus({preventScroll:true});
@@ -2641,7 +2689,7 @@ function guardImeSubmit() {
   imeGuard = true;
   setTimeout(() => { imeGuard = false; }, 0);
 }
-input.addEventListener('compositionend', () => { composing = false; guardImeSubmit(); });
+input.addEventListener('compositionend', () => { composing = false; guardImeSubmit(); rememberDraft(); });
 input.addEventListener('keydown', e => {
   if (e.isComposing || e.keyCode === 229 || composing) {
     guardImeSubmit(); // 不阻止 IME 的選字
@@ -2998,6 +3046,7 @@ new MutationObserver(updateLayers).observe($('#app'),{attributes:true,attributeF
 new MutationObserver(updateLayers).observe(sheet,{attributes:true,attributeFilter:['class'],childList:true});
 updateLayers();
 
+loadDrafts();
 window.noteOnceReady = boot();
 focusInputOnOpen();
 
