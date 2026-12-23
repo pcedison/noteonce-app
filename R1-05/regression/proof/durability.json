@@ -1,5 +1,5 @@
 {
-  "html_sha256": "d25e6077371cdab28f458cf992a8fd447d0d1c718349f5e3bec1044152275839",
+  "html_sha256": "85967b69016027da09da316702c9e4d260185d4fb01a440089c71c2ba11cf0bf",
   "scope": "Desktop Chromium, synthetic data; not native acceptance",
   "checks": [
     "default Add then done: immediate owned Chromium kill/cold exact",
@@ -12,7 +12,8 @@
     "failed editor save: previous library retained, full proposal retried once",
     "stale tab: latest library preserved, explicit discard unlocks retained conflict",
     "post-import generic done: full snapshot survives cold",
-    "import undo: original bytes survive cold after generic mutation"
+    "import undo: original bytes survive cold after generic mutation",
+    "renderer lost before Add receipt commit: library stays writable and exact"
   ],
   "errors": [],
   "status": "PASS"
