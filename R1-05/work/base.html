@@ -292,6 +292,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 #saveStatus{position:absolute;bottom:calc(100% + 10px);left:0;right:0;display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border:1px solid var(--sep);border-radius:16px;padding:9px 10px 9px 14px;box-shadow:var(--shadow);font-size:14px;line-height:1.5}
 #saveMessage{flex:1;overflow-wrap:anywhere}
 #retrySave{font-weight:700;font-size:14px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:13px;padding:0 16px;min-height:44px;flex:none}
+#dropSave{font-weight:600;font-size:14px;background:none;color:var(--text-2);border:0;padding:0 6px;min-width:44px;min-height:44px;flex:none}
 #addBtn:disabled{opacity:.45;cursor:default}
 #dayView.has-status .roll-banner{visibility:hidden}
 #dayView.has-status .list{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 204px)}
@@ -439,6 +440,7 @@ body[data-theme=light] .sub104{color:#516451;opacity:1}
         <button id="searchBtn" type="button" aria-label="搜尋"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.7 10.7L14.2 14.2"/></svg></button>
         <div id="saveStatus" class="hidden">
           <span role="status" aria-live="polite" id="saveMessage"></span>
+          <button type="button" id="dropSave" hidden>放棄</button>
           <button type="button" id="retrySave" hidden>重試</button>
         </div>
         <input id="noteInput" aria-label="新增記事" aria-describedby="saveMessage" placeholder="記一筆…" autocomplete="off" enterkeyhint="done">
@@ -907,6 +909,7 @@ function showStorage() {
   $('#saveMessage').textContent = message;
   $('#saveStatus').classList.toggle('hidden', !message);
   $('#retrySave').hidden = submitting || storageState === 'loading' || !(blocked || draft?.failed);
+  $('#dropSave').hidden = submitting || !pendingMutation || !['ready','write'].includes(storageState);
   $('#dayView').classList.toggle('has-status', !!message);
   $('#dayView').classList.toggle('locked', blocked);
   for (const id of ['dayPage','rollBanner','zoomView','monthView','toast']) $('#'+id).inert = blocked;
@@ -1937,7 +1940,11 @@ function openEditSheet(id) {
     delete f.note.generated;
     if(original&&!original.until){
       const cutoff=f.k>dkey(today)?f.k:dkey(today);
-      if(editFreq==='none')original.until=cutoff;
+      if(editFreq==='none'){
+        original.until=cutoff;
+        // 首筆可被移到規則開始日之前。結束日不得早於開始日，否則整庫驗證不過，永遠存不進去。
+        if(original.since>cutoff)original.since=original.until=f.k;
+      }
       else {original.freq=editFreq; original.text=f.note.text;}
       // 僅撤去本版自動產生且從未編輯／勾選的未來項目。舊資料及手動記事不刪除。
       for(const [day,rows] of Object.entries(store))if(day>dkey(today)){
@@ -2643,13 +2650,17 @@ $('#retrySave').addEventListener('click', async () => {
   if (storageState !== 'ready' && !(await boot())) return;
   if(pendingMutation){
     const retry=pendingMutation;
-    if(baseline===retry.proposed){pendingMutation=null;showStorage();await renderDay(0);toast('已確認儲存');return}
+    if(await confirmedMutation())return;
     if(baseline!==retry.before){
-      panel('資料已變更','<p>已讀取其他頁面的最新資料，這次保留的變更沒有套用。請取消這次變更後重新編輯。</p>'+btn('discardMutation','保留最新資料，取消這次變更'));
-      listen('discardMutation',()=>{pendingMutation=null;closeSheet();showStorage();renderDay(0)});
+      offerDiscard('資料已變更','已讀取其他頁面的最新資料，這次保留的變更沒有套用。請取消這次變更後重新編輯。','保留最新資料，取消這次變更');
       return;
     }
-    adopt(readLibrary(retry.proposed),baseline);
+    let next;
+    try{next=readLibrary(retry.proposed)}catch{
+      offerDiscard('這次變更無法儲存','內容不符合儲存規則，重試也不會成功。已存好的記事沒有變動，請放棄後重新編輯。','放棄這次變更');
+      return;
+    }
+    adopt(next,baseline);
     if(await commitChange()){await renderDay(0);toast('已儲存保留的變更')}
     return;
   }
@@ -2658,6 +2669,22 @@ $('#retrySave').addEventListener('click', async () => {
   } else if (input.value === retryText && drafts.get(dkey(current))?.failed) {
     addNote();
   } else input.focus();
+});
+// 保留的變更一定要有出口。空間持續不足時，使用者必須能放棄它，才有機會刪減或匯出。
+async function confirmedMutation(){
+  if(baseline!==pendingMutation?.proposed)return false;
+  pendingMutation=null;showStorage();await renderDay(0);toast('已確認儲存');return true;
+}
+function offerDiscard(title,text,label,keep=''){
+  panel(title,'<p>'+text+'</p>'+keep+btn('discardMutation',label));
+  if(keep)listen('keepMutation',closeSheet);
+  listen('discardMutation',()=>{pendingMutation=null;closeSheet();showStorage();renderDay(0)});
+}
+$('#dropSave').addEventListener('click',async()=>{
+  if(submitting||!pendingMutation)return;
+  if(storageState!=='ready'&&!(await boot()))return;
+  if(!pendingMutation||await confirmedMutation())return;
+  offerDiscard('放棄這次變更？','只取消剛才沒有存成的修改。已存好的記事不會變動。','放棄這次變更',btn('keepMutation','先保留'));
 });
 $('#searchBtn').addEventListener('click', search104);
 $('#dataBtn').addEventListener('click', openDataSheet);

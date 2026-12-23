@@ -1,0 +1,74 @@
+"""Every interrupted change must leave a way back to a writable library. Synthetic data only."""
+import smoke as S
+from smoke import *
+import traceback
+name='recovery'
+root=Path('proof')/name;root.mkdir(exist_ok=True)
+report={'sha':hashlib.sha256(src.read_bytes()).hexdigest(),'tests':{}}
+def wait(js):
+ for i in range(100):
+  if e(js):return
+  p.wait_for_timeout(40)
+ raise AssertionError(js)
+def tap(q):p.locator(q).first.tap()
+def idle():wait('!submitting')
+def add(text):p.fill('#noteInput',text);tap('#addBtn');wait("!submitting&&input.value===''")
+def writable():
+ idle();assert e("storageState==='ready'&&!pendingMutation&&!pendingAdd"),e('storageState')
+ before=e("Object.values(store).flat().length");e("gotoDate(today,false)");add('之後仍可新增')
+ assert e("Object.values(store).flat().length")==before+1
+ p.reload();assert e('window.noteOnceReady') and e("Object.values(store).flat().some(n=>n.text==='之後仍可新增')")
+def go(day):e("gotoDate(parseKey('%s'),false)"%day);idle()
+def frequency(choice):
+ tap('.note-text');p.wait_for_timeout(400);tap('#freqOpen');tap(choice);tap('#freqApply');tap('#editSave');idle();p.wait_for_timeout(400)
+def full(on=True):
+ # Only this page object refuses writes to the main library.
+ p.evaluate("on=>{window.realSet??=Storage.prototype.setItem;const real=window.realSet;Storage.prototype.setItem=on?function(k,v){if(k===LS_KEY)throw new DOMException('synthetic','QuotaExceededError');return real.call(this,k,v)}:real}",on)
+def q15stop_before_start():
+ # 未來才開始的週期，把首筆移到更早的日子後停止重複
+ go('2026-12-22');add('澆水');frequency('#freqDaily')
+ e("moveNote(peek(current)[0].id,parseKey('2026-12-18'))");idle();go('2026-12-18')
+ frequency('#freqNone')
+ assert e("storageState==='ready'&&!pendingMutation"),e("document.querySelector('#saveMessage').textContent")
+ assert e("peek(parseKey('2026-12-18')).length")==1
+ for day in ('2026-12-17','2026-12-19','2026-12-22','2026-12-23'):
+  go(day);assert e('peek(current).length')==0,day
+ e("readLibrary(baseline)");writable()
+def q03discard_when_storage_stays_full():
+ add('原本的內容');full()
+ tap('.note-text');p.fill('#editTa','改到一半');tap('#editSave');idle()
+ before=e('baseline');wait('!!pendingMutation')
+ tap('#retrySave');idle();p.wait_for_timeout(300);assert e('!!pendingMutation'),'retry still fails while storage is full'
+ tap('#dropSave');p.wait_for_selector('#keepMutation');p.wait_for_timeout(400);tap('#keepMutation');assert e('!!pendingMutation'),'closing the question keeps the change'
+ p.wait_for_timeout(400);tap('#dropSave');p.wait_for_selector('#discardMutation');p.wait_for_timeout(400);tap('#discardMutation');idle();p.wait_for_timeout(400)
+ assert e("storageState==='ready'&&!pendingMutation") and e('baseline')==before
+ assert not e("document.querySelector('#find104').disabled") and p.locator('#dropSave').is_hidden()
+ full(False);writable()
+def q14unusable_proposal_has_exit():
+ # 任何日後才發現不合規的保留內容，都不能讓重試按鈕失去作用
+ add('原本的內容');before=e('baseline')
+ e("()=>{const x=JSON.parse(baseline);x.store[dkey(today)][0].id=0;pendingMutation={before:baseline,proposed:JSON.stringify(x)};showStorage()}")
+ tap('#retrySave');p.wait_for_selector('#discardMutation');p.wait_for_timeout(400);tap('#discardMutation');idle();p.wait_for_timeout(400)
+ assert e('baseline')==before;writable()
+def q14layout():
+ add('一則');full();tap('.note-text');p.fill('#editTa','改');tap('#editSave');idle();wait('!!pendingMutation');p.wait_for_timeout(400)
+ for w in (320,393):
+  p.set_viewport_size({'width':w,'height':720});p.wait_for_timeout(250);p.screenshot(path=root/('pending%d.png'%w))
+  assert e("document.documentElement.scrollWidth<=innerWidth")
+  for q in ('#retrySave','#dropSave'):
+   box=p.locator(q).bounding_box();assert box['height']>=44 and box['x']>=0 and box['x']+box['width']<=w,(q,box)
+tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
+with sync_playwright() as pl:
+ S.pl=pl
+ for key,fn in tasks.items():
+  if len(sys.argv)>2 and key not in sys.argv[2:]:continue
+  p=S.start();e=p.evaluate;errors=[];p.on('pageerror',lambda err:errors.append(str(err)))
+  try:
+   fn();assert not errors,errors;report['tests'][key]='PASS'
+  except Exception:
+   report['tests'][key]=traceback.format_exc()[-700:]
+   try:p.screenshot(path=root/(key+'-failure.png'))
+   except Exception:pass
+  print(key,report['tests'][key][-240:],flush=True);S.b.close()
+  (root/'results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+if any(v!='PASS' for v in report['tests'].values()):raise SystemExit(1)
