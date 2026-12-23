@@ -135,6 +135,19 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert page.evaluate('alertConfig.enabled') is False
         wait_event("events.some(x=>x.event==='alerts'&&!x.enabled)")
         assert not page.evaluate("events.some(x=>x.event==='alerts'&&(x.ask||x.enabled))")
+        # Pages that are not on screen stay out of reach of VoiceOver and TalkBack, also after a save.
+        layers = "()=>['dayView','zoomView','monthView'].map(id=>document.getElementById(id).inert)"
+        page.locator('.check').first.click()
+        wait_event("!submitting&&storageState==='ready'")
+        assert page.evaluate(layers) == [False, True, True], page.evaluate(layers)
+        page.click('#calendar104')
+        page.wait_for_timeout(700)
+        assert page.evaluate(layers) == [True, True, False], page.evaluate(layers)
+        page.evaluate('showStorage()')
+        assert page.evaluate(layers) == [True, True, False], page.evaluate(layers)
+        page.evaluate('exitMonth()')
+        page.wait_for_timeout(700)
+        assert page.evaluate(layers) == [False, True, True], page.evaluate(layers)
         # Every calendar starts on Monday. 2026-12-01 is a Tuesday, so exactly one blank cell leads.
         page.wait_for_timeout(400)
         page.evaluate("openDateSheet('goto',current)")
