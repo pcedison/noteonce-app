@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 external.append(route.request.url)
                 route.abort()
         page.route('**/*', intercept)
-        page.add_init_script("""window.events=[];window.ReactNativeWebView={postMessage:x=>events.push(JSON.parse(x))}""")
+        page.add_init_script("""window.events=[];window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);x.copy?queueMicrotask(()=>window.noteOnceCopyReply({id:x.id,state:x.last?'saved':'ok',items:[],damaged:0})):events.push(x)}}""")
         for source in ([lab, core] if upgrade else [core]):
             html = json.loads((source / 'src/r105.json').read_text())['html']
             page.goto(origin)

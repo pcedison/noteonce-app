@@ -66,7 +66,7 @@ def stage(target):
         html = json.loads((build / 'src/r105.json').read_text())['html']
         if any(x in html for x in ('deviceAsk','queryStatus','queryPlan','consent110','fakeService','fakePurchase','demo105')):
             raise ValueError('Unexpected optional page entry')
-        for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/alerts.js','src/transport.js'):
+        for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js'):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
