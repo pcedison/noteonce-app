@@ -1979,8 +1979,13 @@ function renderCal() {
   g.onclick = e => {
     const b = e.target.closest('.dcell'); if (!b || b.classList.contains('blank')) return;
     const dt = new Date(calY, calM, +b.dataset.d);
-    if (calMode === 'move' && pendingMove) moveNote(pendingMove.id, dt);
-    else applyDate(dt);
+    if (calMode === 'move' && pendingMove) {
+      // 寫入期間面板不能關閉，先收起再搬，避免留在原處被再點一次。
+      const {id} = pendingMove;
+      closeSheet(); moveNote(id, dt);
+      return;
+    }
+    applyDate(dt);
     closeSheet();
   };
 }

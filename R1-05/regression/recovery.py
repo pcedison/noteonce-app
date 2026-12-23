@@ -57,6 +57,13 @@ def q14layout():
   assert e("document.documentElement.scrollWidth<=innerWidth")
   for q in ('#retrySave','#dropSave'):
    box=p.locator(q).bounding_box();assert box['height']>=44 and box['x']>=0 and box['x']+box['width']<=w,(q,box)
+def q10move_sheet_closes():
+ # 拖到「選日期」後點選日期，移動完成即回到記事頁，下一次點擊不得再搬一次
+ add('只搬一次');e("()=>{pendingMove=peek(current)[0];openDateSheet('move',current)}");p.wait_for_timeout(400)
+ tap('#dgrid .dcell[data-d="25"]');idle();p.wait_for_timeout(500)
+ assert e("peek(parseKey('2026-12-25')).length===1&&peek(today).length===0")
+ assert not e('sheetOpen') and e('pendingMove===null') and '已移到' in p.inner_text('#toastMsg')
+ writable()
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl
