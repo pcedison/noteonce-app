@@ -216,6 +216,8 @@ class Android(Phone):
     def __init__(self, out, proof):
         self.proof = proof
         image = 'system-images;android-35;google_apis;x86_64'
+        os.environ['ANDROID_AVD_HOME'] = str(Path(os.environ['RUNNER_TEMP']) / 'avd')
+        Path(os.environ['ANDROID_AVD_HOME']).mkdir(exist_ok=True)
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
         subprocess.run(['avdmanager', 'create', 'avd', '-f', '-n', 'core', '-k', image, '-d', 'pixel_5'], input='no\n', text=True, check=True, timeout=120)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')

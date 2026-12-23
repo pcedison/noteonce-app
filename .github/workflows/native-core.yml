@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+      - uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae
         id: package
         with:
           path: ${{ runner.temp }}/package
@@ -49,6 +49,11 @@ jobs:
           fi
           if [ "$RUNNER_OS" = Linux ]; then ls -l /dev/kvm; "$ANDROID_HOME/emulator/emulator" -accel-check || true; df -h / /mnt; fi
           if [ ! -s "$RUNNER_TEMP/package/source.json" ]; then bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"; fi
+      - uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        if: steps.package.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/package
+          key: ${{ steps.package.outputs.cache-primary-key }}
       - name: Twenty forced stops, interrupted writes, and a wiped web store
         run: |
           export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
