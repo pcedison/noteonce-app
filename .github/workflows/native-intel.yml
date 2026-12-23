@@ -1,0 +1,64 @@
+# 對要出貨的離線核心建 Release 測試包，在 GitHub 主機的模擬器上操作真實畫面。
+# 沒有憑證、正式簽署、部署或發布。結果不是使用者 Mac 或實機的結果。
+# 單支 PR 要跑時加上 native 標籤。
+name: NoteOnce native core (Intel trial)
+on:
+  push:
+    branches: ['ci/native-**']
+    paths: ['R1-05/**', 'ci/**', '.github/workflows/native-core.yml']
+permissions:
+  contents: read
+jobs:
+  core:
+    name: ${{ matrix.platform }} (${{ matrix.os }})
+    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: ios, os: macos-26-intel}
+    concurrency:
+      group: native-core-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.ref }}
+      cancel-in-progress: false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    env:
+      XCODE_JOBS: '2'
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        id: package
+        with:
+          path: ${{ runner.temp }}/package
+          key: native-${{ matrix.os }}-${{ hashFiles('R1-05/work/**', 'R1-05/NoteOnce-Expo-R105/**', 'R1-05/core_profile.py', 'ci/native/build.sh') }}
+      - name: Build the offline core as a standalone Release package
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ "$RUNNER_OS" = Linux ]; then ls -l /dev/kvm; "$ANDROID_HOME/emulator/emulator" -accel-check || true; df -h / /mnt; fi
+          if [ ! -s "$RUNNER_TEMP/package/source.json" ]; then bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"; fi
+      - uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        if: steps.package.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/package
+          key: ${{ steps.package.outputs.cache-primary-key }}
+      - name: Twenty forced stops, interrupted writes, and a wiped web store
+        run: |
+          export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
+          python3 ci/native/run.py ${{ matrix.platform }} "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: native-${{ matrix.os }}-${{ env.SOURCE_SHA }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
