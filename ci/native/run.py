@@ -221,10 +221,11 @@ class Android(Phone):
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')
         self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
-        sh('adb', 'wait-for-device', timeout=400)
-        end = time.time() + 400
+        end = time.time() + 500
         while sh('adb', 'shell', 'getprop', 'sys.boot_completed', check=False).strip() != '1':
-            assert time.time() < end, '模擬器沒有開機'
+            if time.time() > end or self.emulator.poll() is not None:
+                self.log.flush()
+                raise RuntimeError('模擬器沒有開機，結束碼 %s\n' % self.emulator.poll() + Path(self.log.name).read_text()[-3000:])
             time.sleep(3)
         # 只有拋棄式模擬器能取得 root，用來讀副本檔與模擬儲存被清掉。App 本身不可除錯。
         sh('adb', 'root')

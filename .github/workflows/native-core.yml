@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        id: package
+        with:
+          path: ${{ runner.temp }}/package
+          key: native-${{ matrix.platform }}-${{ hashFiles('R1-05/work/**', 'R1-05/NoteOnce-Expo-R105/**', 'R1-05/core_profile.py', 'ci/native/build.sh') }}
       - name: Build the offline core as a standalone Release package
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
@@ -42,7 +47,8 @@ jobs:
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
           fi
-          bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"
+          if [ "$RUNNER_OS" = Linux ]; then ls -l /dev/kvm; "$ANDROID_HOME/emulator/emulator" -accel-check || true; df -h / /mnt; fi
+          if [ ! -s "$RUNNER_TEMP/package/source.json" ]; then bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"; fi
       - name: Twenty forced stops, interrupted writes, and a wiped web store
         run: |
           export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
