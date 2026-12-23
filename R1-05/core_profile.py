@@ -45,6 +45,8 @@ def stage(target):
         'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
     }]]:
         raise ValueError('Review plugins')
+    # First in the list means last to run, so remote-push defaults cannot come back.
+    expo['plugins'].insert(0, './local-only.cjs')
     package = json.loads((APP / 'package.json').read_text())
     lock = json.loads((APP / 'package-lock.json').read_text())
     package['dependencies'].pop('expo-widgets')
@@ -69,6 +71,7 @@ def stage(target):
         for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/alerts.js','src/transport.js'):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
+        shutil.copyfile(ROOT / 'core/local-only.cjs', build / 'local-only.cjs')
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
             (build / (name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
         (build / 'App.js').write_text(host)
