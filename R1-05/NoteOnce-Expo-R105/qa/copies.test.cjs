@@ -47,6 +47,17 @@ test('a version that moved during the transfer is noticed at the last block',asy
  a.equal((await s.ask({copy:'data',index:0,data:text.toString('base64'),last:true})).state,'conflict');
  a.deepEqual(s.files(),before);
 });
+test('blocks sent without waiting for replies are still handled in order',async t=>{
+ const s=setup(t),text='葉🌿'.repeat(60000),bytes=Buffer.from(text),block=49152,all=[];
+ const messages=[{copy:'begin',hash:sha(text),size:bytes.length,replaces:null,keep:false}];
+ for(let i=0;i*block<bytes.length;i++)messages.push({copy:'data',index:i,data:bytes.subarray(i*block,(i+1)*block).toString('base64'),last:(i+1)*block>=bytes.length});
+ const port=copyStore({...disk(path.dirname(s.folder)),send:js=>all.push(JSON.parse(js.match(/\((.*)\);true;$/)[1]))});
+ await Promise.all(messages.map((m,i)=>port.handle({v:2,id:i+1,...m})));
+ a.deepEqual(all.map(r=>r.id),messages.map((_,i)=>i+1));a.equal(all.at(-1).state,'saved');a.equal(await s.read((await s.list())[0]),text);
+ // A refused start must not let the following blocks write anything.
+ all.length=0;const before=s.files();await Promise.all(messages.map((m,i)=>port.handle({v:2,id:i+1,...m})));
+ a.equal(all[0].state,'conflict');a.ok(all.slice(1).every(r=>r.state==='error'));a.deepEqual(s.files(),before);
+});
 test('a torn write leaves the previous copy and is never offered',async t=>{
  const s=setup(t);await s.save('完整內容',null);
  s.faults.torn=5;a.equal(await s.save('寫到一半就沒有空間',sha('完整內容')),'error');delete s.faults.torn;
