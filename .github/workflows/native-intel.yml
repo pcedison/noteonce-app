@@ -17,6 +17,7 @@ jobs:
       matrix:
         include:
           - {platform: ios, os: macos-26-intel}
+          - {platform: android, os: ubuntu-24.04}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false

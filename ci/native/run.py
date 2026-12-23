@@ -37,6 +37,10 @@ def clean(text):
     return re.sub(r'[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}', '<id>', text)
 
 
+class ToolLost(RuntimeError):
+    """操作畫面的工具中斷。不是 App 的結果，該輪作廢重做並記下次數。"""
+
+
 class Node:
     def __init__(self, label, value, x, y, w, h, extra=''):
         self.text = '\n'.join(dict.fromkeys(x for x in (label, value, extra) if x))
@@ -80,8 +84,16 @@ class Phone:
 
     def code(self):
         """App 自己的「核對」畫面：已存筆數與資料碼。資料碼是主庫 SHA-256 的前 16 碼。"""
-        self.press('核對', exact=True)
-        shown = self.wait('資料碼', 20).text
+        for last in (False, False, True):
+            self.press('核對', exact=True)
+            try:
+                shown = self.wait('資料碼', 12).text
+                break
+            except AssertionError:
+                # 主機忙碌時偶有點擊沒有送達。狀態列沒有變成錯誤才再按一次。
+                if last or self.find('無法核對'):
+                    raise
+                print('「核對」沒有反應，再按一次', flush=True)
         count, code = re.search(r'已存 (\d+) 筆', shown), re.search(r'資料碼 ([0-9a-f]{16})', shown)
         self.press('OK', exact=True)
         return int(count[1]), code[1]
@@ -155,16 +167,19 @@ class IOS(Phone):
     def ready(self):
         # 操作程式若已結束，換一個新的再做下一項，不讓一次中斷吃掉後面的測試。
         try:
-            return self.ask(do='ping')
-        except (OSError, RuntimeError):
+            self.ask(do='ping')
+        except ToolLost:
             self.runner.kill()
             self.connect()
 
     def ask(self, **message):
-        self.wire.sendall((json.dumps(message) + '\n').encode())
-        line = self.reader.readline()
+        try:
+            self.wire.sendall((json.dumps(message) + '\n').encode())
+            line = self.reader.readline()
+        except OSError:
+            line = ''
         if not line:
-            raise RuntimeError('畫面操作程式已結束' + self.why())
+            raise ToolLost('畫面操作程式已結束' + self.why())
         return json.loads(line)
 
     def nodes(self):
@@ -371,42 +386,63 @@ def cold_start(p, report):
         for n in p.nodes():
             print(repr(n.text), round(n.x), round(n.y), round(n.w), round(n.h))
     assert p.code()[0] == 0
+    # 沒有打開的日期輪播與月曆不能出現在讀屏的範圍內。
+    assert not p.find('返回日頁') and not p.find('上個月'), '看不見的頁面仍可被讀屏走到'
 
 
 def confirmed_kills(p, report):
     """每輪都從空庫開始：新增一筆、勾選、畫面確認後立刻終止，冷開後必須仍是同一筆且已完成。"""
-    rows = report['逐輪'] = []
-    attempt = 0
+    rows, attempt = [], 0
+    report['逐輪'], report['工具中斷重做'] = rows, 0
     while len([r for r in rows if r['終止前已確認']]) < ROUNDS:
         attempt += 1
-        assert attempt <= ROUNDS + 10, '太多輪在終止前沒有確認'
-        text, harsh = 'R%02d' % attempt, attempt % 2 == 0
-        p.reset()
-        p.launch()
-        p.wait('已完成 0 / 0', 120)
-        p.add(text, 1)
-        box = p.wait('完成', 30, exact=True)
-        p.aim(harsh)
-        started = time.time()
-        if isinstance(p, Android):
-            seen = p.confirm_and_kill(box, .5 + .1 * (attempt % 6))
-        else:
-            p.tap(*box.center)
-            p.wait('已完成 1 / 1', 30)
-            seen = True
-            p.kill()
-        spent = round((time.time() - started) * 1000)
-        p.launch()
-        p.wait('/ 1', 120)
-        done, kept = bool(p.find('已完成 1 / 1')), bool(p.find(text))
-        count, code = p.code()
-        rows.append({'輪': attempt, '方式': p.ways[harsh], '終止前已確認': seen,
-                     '點擊至終止毫秒含命令往返': spent, '冷開後筆數': count, '文字相符': kept, '仍為已完成': done, '資料碼': code})
+        assert attempt <= ROUNDS + 12, '太多輪沒有完成'
+        try:
+            rows.append(confirmed_round(p, attempt))
+        except ToolLost as lost:
+            report['工具中斷重做'] += 1
+            print('工具中斷，第 %d 輪作廢重做：%s' % (attempt, str(lost).split('error:')[-1][:200]), flush=True)
+            p.ready()
+            if p.acknowledged:
+                # 終止前畫面已經確認，工具斷了也要查結果，不能當成沒發生。
+                p.stop()
+                p.launch()
+                p.wait('已完成 1 / 1', 120)
+                assert p.code()[0] == 1 and p.find(p.acknowledged), '工具中斷的那一輪，已確認的記事不見了'
+            continue
         print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
-        assert count == 1 and kept, '已確認的記事不見了'
-        assert done or not seen, '已確認的勾選不見了'
-        if attempt in (1, 2):
-            p.shot('02-after-kill-%d' % attempt)
+        kept = rows[-1]
+        assert kept['冷開後筆數'] == 1 and kept['文字相符'], '已確認的記事不見了'
+        assert kept['仍為已完成'] or not kept['終止前已確認'], '已確認的勾選不見了'
+
+
+def confirmed_round(p, attempt):
+    text, harsh = 'R%02d' % attempt, attempt % 2 == 0
+    p.acknowledged = None
+    p.reset()
+    p.launch()
+    p.wait('已完成 0 / 0', 120)
+    p.add(text, 1)
+    box = p.wait('完成', 30, exact=True)
+    p.aim(harsh)
+    started = time.time()
+    if isinstance(p, Android):
+        seen = p.confirm_and_kill(box, .5 + .1 * (attempt % 6))
+        p.acknowledged = text if seen else None
+    else:
+        p.tap(*box.center)
+        p.wait('已完成 1 / 1', 30)
+        seen, p.acknowledged = True, text
+        p.kill()
+    spent = round((time.time() - started) * 1000)
+    p.launch()
+    p.wait('/ 1', 120)
+    done, kept = bool(p.find('已完成 1 / 1')), bool(p.find(text))
+    count, code = p.code()
+    if attempt in (1, 2):
+        p.shot('02-after-kill-%d' % attempt)
+    return {'輪': attempt, '方式': p.ways[harsh], '終止前已確認': seen, '點擊至終止毫秒含命令往返': spent,
+            '冷開後筆數': count, '文字相符': kept, '仍為已完成': done, '資料碼': code}
 
 
 def unconfirmed_kills(p, report):
@@ -414,41 +450,52 @@ def unconfirmed_kills(p, report):
 
     終止時機逐輪逼近「剛好存成」與「剛好沒存成」的交界，兩種結果都要出現過，才算真的打斷到寫入。"""
     rows, chance = [], random.Random(20261223)
-    report['逐輪'] = rows
+    report['逐輪'], report['工具中斷重做'] = rows, 0
     p.reset()
     p.launch()
     p.wait('已完成 0 / 0', 120)
     p.add('START', 1)
-    total, low, high = 1, 0.0, 1.2
+    total, low, high, tries = 1, 0.0, 1.2, 0
     while len(rows) < UNCONFIRMED or not {True, False} <= {r['有存成'] for r in rows}:
-        n = len(rows) + 1
-        if n > UNCONFIRMED * 2:
-            raise AssertionError('終止時機沒有跨過寫入，這一項沒有測到')
-        text = 'U%02d' % n
-        p.write(text)
-        button = p.wait('送出記事')
-        p.aim(True)
-        delay = round((low + high) / 2 + chance.uniform(-.01, .01), 3)
-        p.tap_and_kill(button, max(0, delay))
-        time.sleep(.5)
-        p.stop()
-        p.launch()
-        p.wait('已完成 0 / ', 120)
-        count, _ = p.code()
-        saved = count == total + 1
-        rows.append({'輪': n, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count, '有存成': saved})
-        print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
-        assert count in (total, total + 1), '筆數不合理'
-        low, high = (low, delay) if saved else (delay, high)
-        if high - low < .02:
-            low, high = max(0, low - .04), high + .04
-        total = count
-        # 草稿還在就接著寫並送出，不在就另寫一筆。兩者都證明仍可寫入。
-        p.press(p.field)
-        p.type('W%02d' % n)
-        p.press('送出記事')
-        total += 1
-        p.wait('/ ' + str(total), 60)
+        tries += 1
+        assert tries <= UNCONFIRMED * 2 + 6, '終止時機沒有跨過寫入，這一項沒有測到'
+        try:
+            text = 'U%02d' % tries
+            p.write(text)
+            button = p.wait('送出記事')
+            p.aim(True)
+            delay = round(max(0, (low + high) / 2 + chance.uniform(-.01, .01)), 3)
+            p.tap_and_kill(button, delay)
+            time.sleep(.5)
+            p.stop()
+            p.launch()
+            p.wait('已完成 0 / ', 120)
+            count, _ = p.code()
+            saved = count == total + 1
+            row = {'輪': tries, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count, '有存成': saved}
+            print(json.dumps(row, ensure_ascii=False), flush=True)
+            assert count in (total, total + 1), '筆數不合理'
+            low, high = (low, delay) if saved else (delay, high)
+            if high - low < .02:
+                low, high = max(0, low - .04), high + .04
+            total = count
+            # 草稿還在就接著寫並送出，不在就另寫一筆。兩者都證明仍可寫入。
+            p.press(p.field)
+            p.type('W%02d' % tries)
+            p.press('送出記事')
+            p.wait('/ ' + str(total + 1), 60)
+            total += 1
+            rows.append(row)
+        except ToolLost as lost:
+            report['工具中斷重做'] += 1
+            print('工具中斷，第 %d 輪作廢重做：%s' % (tries, str(lost).split('error:')[-1][:200]), flush=True)
+            p.ready()
+            p.stop()
+            p.launch()
+            p.wait('已完成 0 / ', 120)
+            count = p.code()[0]
+            assert count >= total, '工具中斷後，已確認的記事變少'
+            total = count
     count, code = p.code()
     assert count == total
     report['最後筆數'], report['有存成'], report['沒有存成'] = count, sum(r['有存成'] for r in rows), sum(not r['有存成'] for r in rows)

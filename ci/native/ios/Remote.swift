@@ -11,6 +11,8 @@ final class Remote: XCTestCase {
         let port = try XCTUnwrap(UInt16(ProcessInfo.processInfo.environment["DRIVER_PORT"] ?? ""))
         try connect(port)
         let app = XCUIApplication(bundleIdentifier: "invalid.noteonce.lab.r110")
+        // 座標以主畫面程式為準。點擊前就不必等待測 App 回報畫面，主機忙碌時才不會逾時中斷。
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         while let message = nextMessage(), let action = message["do"] as? String {
             var answer: [String: Any] = ["ok": true]
             switch action {
@@ -20,7 +22,7 @@ final class Remote: XCTestCase {
             case "home": XCUIDevice.shared.press(.home)
             case "tap":
                 let point = CGVector(dx: message["x"] as? Double ?? 0, dy: message["y"] as? Double ?? 0)
-                app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+                screen.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
             case "type": app.typeText(message["text"] as? String ?? "")
             case "nodes":
                 var rows = [[Any]]()
