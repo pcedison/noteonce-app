@@ -55,6 +55,9 @@ def q21native():
  x['routines']=[dict(uuid=rid,text='一三五',daysMask=42)];x['notes'][0].update(rolledCount=3,rolled=True,routineUUID=rid)
  d=p.evaluate("x=>legacyImport(JSON.stringify(x))",x)
  assert d['routines'][0]['freq']==[1,3,5] and d['store']['2026-12-17'][1]['detail']['legacyCount']==3
+ # 順延天數以原始日計算，轉換後不得變成固定一天
+ y=json.loads(json.dumps(x));y['notes'][0].update(dayKey='2026-12-17',originalDayKey='2026-12-12',rolled=True,done=False)
+ assert p.evaluate("async x=>{const d=await legacyImport(JSON.stringify(x));const n=d.store['2026-12-17'].find(n=>n.detail.orig==='2026-12-12');return rollAgeDays(n,'2026-12-17')}",y)==5
  s=state();p.evaluate('d=>previewBackup(d)',d);tap('#importGo');p.wait_for_selector('#restoreSuccess');reload();assert e('snapshot()')==d
  assert e("JSON.stringify(asLibrary(parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString())))))===baseline")
  e('openDataSheet()');tap('#undoRestore');tap('#importGo');p.wait_for_selector('#restoreSuccess');reload();assert state()==s

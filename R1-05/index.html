@@ -3449,7 +3449,7 @@ async function legacyImport(text){
   if(n.originalDayKey!=null)m.orig=n.originalDayKey;
   const v={id:uid++,text:n.text,done:n.done,detail:m};
   if(ios&&n.routineUUID!=null){need(uuid(n.routineUUID)&&ruleIds.has(n.routineUUID.toLowerCase()));v.rid=n.routineUUID.toLowerCase()}
-  if(ios)v.rolled=n.rolled;else if(n.rolledFrom!=null){v.rolled=true;v.rolledFrom=n.rolledFrom}
+  if(ios){v.rolled=n.rolled;if(n.rolled&&n.originalDayKey&&n.originalDayKey<n.dayKey)v.rolledFrom=n.originalDayKey}else if(n.rolledFrom!=null){v.rolled=true;v.rolledFrom=n.rolledFrom}
   (store[n.dayKey]??=[]).push(v)
  }
  const d={uid,store,routines:rules,themePref:null,noteTheme:doc.theme||'green',hintShown:true,lastRollAsk:null};
