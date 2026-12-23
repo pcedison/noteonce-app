@@ -69,8 +69,17 @@ class Phone:
                 return node
         raise AssertionError('畫面沒有出現「' + wanted + '」：' + ' | '.join(n.label[:40] for n in self.nodes())[:1200])
 
+    def steady(self, wanted, timeout=30, exact=False):
+        """鍵盤收起或面板移動時座標會變。連續兩次位置相同才算數，避免點到別的東西。"""
+        end, before = time.time() + timeout, None
+        while True:
+            node = self.wait(wanted, max(1, end - time.time()), exact)
+            if before and abs(node.x - before.x) + abs(node.y - before.y) < 2:
+                return node
+            before = node
+
     def press(self, wanted, timeout=30, exact=False):
-        self.tap(*self.wait(wanted, timeout, exact).center)
+        self.tap(*self.steady(wanted, timeout, exact).center)
 
     def write(self, text):
         self.press(self.field)
@@ -259,6 +268,8 @@ class IOS(Phone):
 
 class Android(Phone):
     home_dir = '/data/user/0/' + ID
+    # uiautomator 本身會等畫面靜止才輸出，不必再讀一次。
+    steady = Phone.wait
     field = '輸入欄'
     ways = 'force-stop', 'SIGKILL'
 
@@ -423,7 +434,7 @@ def confirmed_round(p, attempt):
     p.launch()
     p.wait('已完成 0 / 0', 120)
     p.add(text, 1)
-    box = p.wait('完成', 30, exact=True)
+    box = p.steady('完成', 30, exact=True)
     p.aim(harsh)
     started = time.time()
     if isinstance(p, Android):
@@ -462,7 +473,7 @@ def unconfirmed_kills(p, report):
         try:
             text = 'U%02d' % tries
             p.write(text)
-            button = p.wait('送出記事')
+            button = p.steady('送出記事')
             p.aim(True)
             delay = round(max(0, (low + high) / 2 + chance.uniform(-.01, .01)), 3)
             p.tap_and_kill(button, delay)
