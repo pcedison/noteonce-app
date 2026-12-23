@@ -38,8 +38,8 @@ def clean(text):
 
 
 class Node:
-    def __init__(self, label, value, x, y, w, h):
-        self.text = (label or '') + ('\n' + value if value and value != label else '')
+    def __init__(self, label, value, x, y, w, h, extra=''):
+        self.text = '\n'.join(dict.fromkeys(x for x in (label, value, extra) if x))
         self.label, self.x, self.y, self.w, self.h = label or value or '', x, y, w, h
 
     @property
@@ -66,7 +66,7 @@ class Phone:
         self.tap(*self.wait(wanted, timeout, exact).center)
 
     def write(self, text):
-        self.press('輸入記事')
+        self.press(self.field)
         self.type(text)
         self.wait(text)
 
@@ -104,6 +104,8 @@ class Phone:
 
 
 class IOS(Phone):
+    field = '輸入記事'
+
     def __init__(self, out, proof):
         self.proof = proof
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
@@ -212,6 +214,7 @@ class IOS(Phone):
 
 class Android(Phone):
     home_dir = '/data/user/0/' + ID
+    field = 'noteInput'
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -252,8 +255,10 @@ class Android(Phone):
                 rows = []
                 for x in ET.fromstring(raw[raw.index('<?xml'):raw.rindex('</hierarchy>') + 12]).iter('node'):
                     a, b, c, d = map(int, re.findall(r'-?\d+', x.get('bounds')))
-                    if x.get('text') or x.get('content-desc'):
-                        rows.append(Node(x.get('content-desc') or x.get('text'), x.get('text'), a, b, c - a, d - b))
+                    # 空白輸入欄的名稱只出現在 hint。網頁元素另有 id，兩者都列入比對。
+                    extra = ' '.join(v for v in (x.get('hint'), x.get('resource-id')) if v)
+                    if x.get('text') or x.get('content-desc') or extra:
+                        rows.append(Node(x.get('content-desc') or x.get('text'), x.get('text'), a, b, c - a, d - b, extra))
                 return rows
             time.sleep(.5)
         return []
@@ -328,6 +333,9 @@ def cold_start(p, report):
     p.wait('已完成 0 / 0', 240)
     report['首次可見秒數'] = round(time.time() - started, 1)
     p.shot('01-first')
+    if os.environ.get('SHOW_TREE'):
+        for n in p.nodes():
+            print(repr(n.text), round(n.x), round(n.y), round(n.w), round(n.h))
     assert p.code()[0] == 0
 
 
@@ -394,7 +402,7 @@ def unconfirmed_kills(p, report):
         if p.find(text) and count == total and p.find('草稿'):
             p.shot('03-draft-%02d' % n)
         # 草稿還在就直接送出，不在就另寫一筆。兩者都證明仍可寫入。
-        p.press('輸入記事')
+        p.press(p.field)
         p.type('W%02d' % n)
         p.press('送出記事')
         total += 1
