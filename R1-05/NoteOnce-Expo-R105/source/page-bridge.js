@@ -65,7 +65,7 @@
       throw Error('limit');
     })
   };
-  function locked(){return transfer||sheetOpen||pendingImport||restoreBusy||pendingAdd||drafts.size||
+  function locked(){return transfer||sheetOpen||pendingImport||restoreBusy||pendingAdd||pendingMutation||drafts.size||
     input.value||submitting||composing||storageState!=='ready'}
   async function report(event,token=0) {
     if(busyCheck)return;
@@ -77,7 +77,7 @@
       const hash=await digest(raw);
       if(raw!==localStorage.getItem(LS_KEY)||raw!==baseline||(event==='reopen'&&locked()))throw Error('changed');
       const db=JSON.parse(raw);
-      send({event,token,hash,count:Object.values(db.store).reduce((n,a)=>n+a.length,0),rules:db.routines.length,draft:!!(drafts.size||input.value||composing)});
+      send({event,token,hash,count:Object.values(db.store).reduce((n,a)=>n+a.length,0),rules:db.routines.length,draft:!!(drafts.size||input.value||composing||pendingMutation)});
     }catch{send({event:event==='ready'?'unconfirmed':'blocked',token})}
     finally{busyCheck=false}
   }

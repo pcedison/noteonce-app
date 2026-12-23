@@ -1,5 +1,5 @@
 {
-  "html_sha256": "85967b69016027da09da316702c9e4d260185d4fb01a440089c71c2ba11cf0bf",
+  "html_sha256": "ffae88a82040f234e0da98adb96f68937f4bcb8dc96440fa32cf54e288877dc1",
   "scope": "Desktop Chromium, synthetic data; not native acceptance",
   "checks": [
     "default Add then done: immediate owned Chromium kill/cold exact",

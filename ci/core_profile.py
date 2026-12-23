@@ -100,6 +100,24 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                     return
                 page.wait_for_timeout(25)
             raise AssertionError(condition)
+        # A retained change is still unsaved. Reopening the host would drop it silently.
+        page.evaluate("""()=>{const real=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
+          if(k===LS_KEY){Storage.prototype.setItem=real;throw new DOMException('synthetic','QuotaExceededError')}return real.call(this,k,v)}}""")
+        page.locator('.check').first.click()
+        wait_event("!!pendingMutation&&!submitting")
+        page.evaluate("r105Review(21)")
+        wait_event("events.some(x=>x.token===21)")
+        assert page.evaluate("(x=>x.event==='blocked'||x.draft===true)(events.find(x=>x.token===21))")
+        page.click('#retrySave')
+        wait_event("!pendingMutation&&!submitting&&storageState==='ready'")
+        page.evaluate("pendingMutation={before:baseline,proposed:baseline+' '};showStorage()")
+        page.evaluate("r105Reopen(22)")
+        wait_event("events.some(x=>x.token===22)")
+        assert page.evaluate("events.find(x=>x.token===22).event")=='blocked'
+        page.evaluate("r105Review(23)")
+        wait_event("events.some(x=>x.token===23)")
+        assert page.evaluate("events.find(x=>x.token===23).draft") is True
+        page.evaluate("pendingMutation=null;showStorage()")
         # Model a WebView crash that lost the latest localStorage update.
         page.click('#prefs104')
         page.click('#alerts105')
