@@ -1,0 +1,491 @@
+"""在模擬器上操作未修改的離線核心 Release 包，核對強制關閉與儲存被清掉後的結果。
+
+畫面操作與判讀都走系統無障礙樹，App 內沒有任何測試掛鉤。資料全部虛構。
+結果只代表 GitHub 主機上的模擬器，不是使用者的 Mac，也不是實機。
+用法：python3 ci/native/run.py ios|android <build.sh 的輸出目錄> <證據目錄>
+"""
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ID = 'invalid.noteonce.lab.r110'
+HERE = Path(__file__).resolve().parent
+ROUNDS = int(os.environ.get('KILL_ROUNDS', '20'))
+UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
+
+
+def sh(*args, timeout=120, check=True, text=True):
+    done = subprocess.run([str(a) for a in args], capture_output=True, timeout=timeout, text=text)
+    if check and done.returncode:
+        raise RuntimeError(' '.join(map(str, args))[:200] + ' → ' + str(done.stderr)[-600:])
+    return done.stdout
+
+
+def clean(text):
+    # 證據不留裝置識別碼。
+    return re.sub(r'[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}', '<id>', text)
+
+
+class Node:
+    def __init__(self, label, value, x, y, w, h):
+        self.text = (label or '') + ('\n' + value if value and value != label else '')
+        self.label, self.x, self.y, self.w, self.h = label or value or '', x, y, w, h
+
+    @property
+    def center(self):
+        return self.x + self.w / 2, self.y + self.h / 2
+
+
+class Phone:
+    def find(self, wanted, exact=False):
+        for n in self.nodes():
+            if n.w > 0 and n.h > 0 and (n.label.strip() == wanted if exact else wanted in n.text):
+                return n
+        return None
+
+    def wait(self, wanted, timeout=60, exact=False):
+        end = time.time() + timeout
+        while time.time() < end:
+            node = self.find(wanted, exact)
+            if node:
+                return node
+        raise AssertionError('畫面沒有出現「' + wanted + '」：' + ' | '.join(n.label[:40] for n in self.nodes())[:1200])
+
+    def press(self, wanted, timeout=30, exact=False):
+        self.tap(*self.wait(wanted, timeout, exact).center)
+
+    def write(self, text):
+        self.press('輸入記事')
+        self.type(text)
+        self.wait(text)
+
+    def add(self, text, total):
+        self.write(text)
+        self.press('送出記事')
+        self.wait('/ ' + str(total))
+
+    def code(self):
+        """App 自己的「核對」畫面：已存筆數與資料碼。資料碼是主庫 SHA-256 的前 16 碼。"""
+        self.press('核對', exact=True)
+        shown = self.wait('資料碼', 20).text
+        count, code = re.search(r'已存 (\d+) 筆', shown), re.search(r'資料碼 ([0-9a-f]{16})', shown)
+        self.press('OK', exact=True)
+        return int(count[1]), code[1]
+
+    def copies(self):
+        """App 內副本由外部唯讀核對：檔名中的大小與摘要必須和內容相同。新到舊。"""
+        found = []
+        for name, data in self.files():
+            m = re.fullmatch(r'copy-(\d{4})-(\d{10})-([a-f0-9]{64})-(\d+)\.json', name)
+            if m and len(data) == int(m[4]) and hashlib.sha256(data).hexdigest() == m[3]:
+                rows = [n for day in json.loads(data)['store'].values() for n in day]
+                found.append((m[1] + m[2], m[3], sorted((n['text'], n['done']) for n in rows)))
+        return sorted(found, reverse=True)
+
+    def synced(self, code, timeout=20):
+        end = time.time() + timeout
+        while time.time() < end:
+            top = self.copies()[:1]
+            if top and top[0][1].startswith(code):
+                return top[0]
+            time.sleep(.3)
+        raise AssertionError('App 內副本沒有追上主庫 ' + code + '：' + str([c[1][:16] for c in self.copies()]))
+
+
+class IOS(Phone):
+    def __init__(self, out, proof):
+        self.proof = proof
+        runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
+        runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
+        kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in ('iPhone 16', 'iPhone 17'))
+        self.sim = sh('xcrun', 'simctl', 'create', 'noteonce-core', kind['identifier'], runtime['identifier']).strip()
+        sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
+        sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
+        self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
+        self.data = Path(sh('xcrun', 'simctl', 'get_app_container', self.sim, ID, 'data').strip())
+        self.info = {'os': 'iOS ' + runtime['version'], 'device': kind['name'], 'xcode': sh('xcodebuild', '-version').split('\n')[0]}
+        build = Path(os.environ['RUNNER_TEMP']) / 'driver'
+        sh('xcodebuild', '-project', HERE / 'ios/Driver.xcodeproj', '-scheme', 'Driver', '-destination', 'id=' + self.sim,
+           '-derivedDataPath', build, 'build-for-testing', '-quiet', timeout=900)
+        server = socket.create_server(('127.0.0.1', 0))
+        server.settimeout(300)
+        self.log = open(Path(os.environ['RUNNER_TEMP']) / 'driver.log', 'w')
+        self.runner = subprocess.Popen(['xcodebuild', '-project', str(HERE / 'ios/Driver.xcodeproj'), '-scheme', 'Driver', '-destination', 'id=' + self.sim,
+                                        '-derivedDataPath', str(build), 'test-without-building'], stdout=self.log, stderr=subprocess.STDOUT,
+                                       env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1])})
+        self.wire = server.accept()[0]
+        self.wire.settimeout(180)
+        self.reader = self.wire.makefile('r', encoding='utf-8')
+
+    def ask(self, **message):
+        self.wire.sendall((json.dumps(message) + '\n').encode())
+        line = self.reader.readline()
+        if not line:
+            raise RuntimeError('畫面操作程式已結束')
+        return json.loads(line)
+
+    def nodes(self):
+        return [Node(*row) for row in self.ask(do='nodes').get('nodes', [])]
+
+    def launch(self):
+        self.ask(do='launch')
+
+    def tap(self, x, y):
+        self.ask(do='tap', x=x, y=y)
+
+    def type(self, text):
+        self.ask(do='type', text=text)
+
+    def home(self):
+        self.ask(do='home')
+
+    def foreground(self):
+        self.ask(do='activate')
+
+    def pids(self, *patterns):
+        found = []
+        for pattern in patterns:
+            found += [int(x) for x in sh('pgrep', '-f', pattern, check=False).split()]
+        return [p for p in dict.fromkeys(found) if p != os.getpid()]
+
+    def aim(self, harsh):
+        # 先查好程序編號，按下後才能立刻終止。harsh 連同網頁的儲存程序一起終止。
+        self.targets = self.pids('/'.join(Path(self.bundle).parts[-2:]).replace('.', '[.]') + '/', *(['CoreSimulator.*com.apple.WebKit'] if harsh else []))
+        assert self.targets, 'App 沒有在執行'
+
+    def kill(self):
+        for pid in self.targets:
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
+
+    def stop(self):
+        sh('xcrun', 'simctl', 'terminate', self.sim, ID, check=False)
+        time.sleep(1)
+
+    def tap_and_kill(self, node, delay):
+        timer = threading.Timer(delay, self.kill)
+        timer.start()
+        self.tap(*node.center)
+        timer.join()
+
+    def reset(self):
+        self.stop()
+        for area in ('Documents', 'Library/Caches', 'Library/Preferences', 'Library', 'tmp'):
+            for item in (self.data / area).glob('*'):
+                if area == 'Library' and item.name in ('Caches', 'Preferences'):
+                    continue
+                shutil.rmtree(item) if item.is_dir() and not item.is_symlink() else item.unlink()
+
+    def evict(self):
+        store = self.data / 'Library/WebKit'
+        assert any(store.rglob('*')), '找不到網頁儲存'
+        shutil.rmtree(store)
+
+    def files(self):
+        folder = self.data / 'Documents/noteonce-copies'
+        return [(f.name, f.read_bytes()) for f in folder.iterdir()] if folder.exists() else []
+
+    def shot(self, name):
+        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', self.proof / (name + '.png'), check=False)
+
+    def close(self):
+        try:
+            self.ask(do='quit')
+            self.runner.wait(60)
+        except Exception:
+            self.runner.kill()
+        sh('xcrun', 'simctl', 'shutdown', self.sim, check=False)
+
+
+class Android(Phone):
+    home_dir = '/data/user/0/' + ID
+
+    def __init__(self, out, proof):
+        self.proof = proof
+        image = 'system-images;android-35;google_apis;x86_64'
+        subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
+        subprocess.run(['avdmanager', 'create', 'avd', '-f', '-n', 'core', '-k', image, '-d', 'pixel_5'], input='no\n', text=True, check=True, timeout=120)
+        self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')
+        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072'],
+                                         stdout=self.log, stderr=subprocess.STDOUT)
+        sh('adb', 'wait-for-device', timeout=400)
+        end = time.time() + 400
+        while sh('adb', 'shell', 'getprop', 'sys.boot_completed', check=False).strip() != '1':
+            assert time.time() < end, '模擬器沒有開機'
+            time.sleep(3)
+        # 只有拋棄式模擬器能取得 root，用來讀副本檔與模擬儲存被清掉。App 本身不可除錯。
+        sh('adb', 'root')
+        time.sleep(3)
+        sh('adb', 'wait-for-device')
+        for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
+            self.adb('settings put global ' + setting + ' 0')
+        self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
+        sh('adb', 'install', '-r', out / 'app.apk', timeout=300)
+        self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS', check=False)
+        view = re.search(r'\(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
+        self.info = {'os': 'Android ' + self.adb('getprop ro.build.version.release').strip(), 'device': 'pixel_5 x86_64',
+                     'webview': view[1] if view else '', 'network': '飛航模式 ' + self.adb('settings get global airplane_mode_on').strip()}
+
+    def adb(self, command, **options):
+        return sh('adb', 'shell', command, **options)
+
+    def nodes(self):
+        for _ in range(8):
+            raw = sh('adb', 'exec-out', 'uiautomator', 'dump', '/dev/tty', check=False, timeout=60)
+            if '<hierarchy' in raw:
+                rows = []
+                for x in ET.fromstring(raw[raw.index('<?xml'):raw.rindex('</hierarchy>') + 12]).iter('node'):
+                    a, b, c, d = map(int, re.findall(r'-?\d+', x.get('bounds')))
+                    if x.get('text') or x.get('content-desc'):
+                        rows.append(Node(x.get('content-desc') or x.get('text'), x.get('text'), a, b, c - a, d - b))
+                return rows
+            time.sleep(.5)
+        return []
+
+    def launch(self):
+        self.adb('am start -W -n ' + ID + '/.MainActivity', timeout=180)
+
+    foreground = launch
+
+    def tap(self, x, y):
+        self.adb('input tap %d %d' % (x, y))
+
+    def type(self, text):
+        self.adb('input text ' + text)
+
+    def home(self):
+        self.adb('input keyevent HOME')
+
+    def aim(self, harsh):
+        self.end = 'kill -9 $(pidof ' + ID + ')' if harsh else 'am force-stop ' + ID
+
+    def kill(self):
+        self.adb(self.end)
+
+    def stop(self):
+        self.adb('am force-stop ' + ID)
+        time.sleep(1)
+
+    def tap_and_kill(self, node, delay):
+        self.adb('input tap %d %d & sleep %.2f; %s' % (*node.center, delay, self.end))
+
+    def confirm_and_kill(self, node, delay):
+        """按下、等待、截圖、立刻終止都在同一個 shell 內。回傳截圖中勾選圈是否已填滿，證明終止前畫面已確認。"""
+        self.adb('input tap %d %d; sleep %.2f; screencap /data/local/tmp/ack.raw; %s' % (*node.center, delay, self.end))
+        raw = sh('adb', 'exec-out', 'cat', '/data/local/tmp/ack.raw', text=False)
+        w, h = struct.unpack('<II', raw[:8])
+        pixels, x = raw[len(raw) - w * h * 4:], int(node.center[0])
+        top, filled = int(node.y - node.h), 0
+        for y in range(max(0, top), min(h, int(top + node.h * 6))):
+            for dx in range(-24, 25, 4):
+                at = (y * w + x + dx) * 4
+                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], (33, 99, 58))) < 24
+        return filled > 120
+
+    def reset(self):
+        self.adb('pm clear ' + ID)
+        self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS', check=False)
+
+    def evict(self):
+        assert self.adb('ls ' + self.home_dir + '/app_webview', check=False).strip(), '找不到網頁儲存'
+        self.adb('rm -rf ' + self.home_dir + '/app_webview')
+
+    def files(self):
+        folder = self.home_dir + '/files/noteonce-copies'
+        names = self.adb('ls ' + folder + ' 2>/dev/null', check=False).split()
+        return [(n, sh('adb', 'exec-out', 'cat', folder + '/' + n, text=False)) for n in names]
+
+    def shot(self, name):
+        (self.proof / (name + '.png')).write_bytes(sh('adb', 'exec-out', 'screencap', '-p', text=False, check=False))
+
+    def close(self):
+        sh('adb', 'emu', 'kill', check=False)
+        try:
+            self.emulator.wait(60)
+        except subprocess.TimeoutExpired:
+            self.emulator.kill()
+
+
+def cold_start(p, report):
+    started = time.time()
+    p.launch()
+    p.wait('已完成 0 / 0', 240)
+    report['首次可見秒數'] = round(time.time() - started, 1)
+    p.shot('01-first')
+    assert p.code()[0] == 0
+
+
+def confirmed_kills(p, report):
+    """每輪都從空庫開始：新增一筆、勾選、畫面確認後立刻終止，冷開後必須仍是同一筆且已完成。"""
+    rows = report['逐輪'] = []
+    attempt = 0
+    while len([r for r in rows if r['終止前已確認']]) < ROUNDS:
+        attempt += 1
+        assert attempt <= ROUNDS + 10, '太多輪在終止前沒有確認'
+        text, harsh = 'R%02d' % attempt, attempt % 2 == 0
+        p.reset()
+        p.launch()
+        p.wait('已完成 0 / 0', 120)
+        p.add(text, 1)
+        box = p.wait('完成', 30, exact=True)
+        p.aim(harsh)
+        started = time.time()
+        if isinstance(p, Android):
+            seen = p.confirm_and_kill(box, .5 + .1 * (attempt % 6))
+        else:
+            p.tap(*box.center)
+            p.wait('已完成 1 / 1', 30)
+            seen = True
+            p.kill()
+        spent = round((time.time() - started) * 1000)
+        p.launch()
+        p.wait('/ 1', 120)
+        done, kept = bool(p.find('已完成 1 / 1')), bool(p.find(text))
+        count, code = p.code()
+        rows.append({'輪': attempt, '方式': '連同儲存程序 SIGKILL' if harsh else ('SIGKILL' if isinstance(p, IOS) else 'force-stop'), '終止前已確認': seen,
+                     '點擊至終止毫秒': spent, '冷開後筆數': count, '文字相符': kept, '仍為已完成': done, '資料碼': code})
+        print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
+        assert count == 1 and kept, '已確認的記事不見了'
+        assert done or not seen, '已確認的勾選不見了'
+        if attempt in (1, 2):
+            p.shot('02-after-kill-%d' % attempt)
+
+
+def unconfirmed_kills(p, report):
+    """送出後在確認之前終止。結果可以是有或沒有，但不得重複、不得鎖住，之後必須能繼續寫。"""
+    rows, chance = [], random.Random(20261223)
+    report['逐輪'] = rows
+    p.reset()
+    p.launch()
+    p.wait('已完成 0 / 0', 120)
+    p.add('START', 1)
+    total = 1
+    for n in range(1, UNCONFIRMED + 1):
+        text, delay = 'U%02d' % n, round(chance.uniform(.02, .5), 2)
+        p.write(text)
+        button = p.wait('送出記事')
+        p.aim(n % 2 == 0)
+        p.tap_and_kill(button, delay)
+        time.sleep(.5)
+        p.stop()
+        p.launch()
+        p.wait('已完成 0 / ', 120)
+        count, _ = p.code()
+        rows.append({'輪': n, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count})
+        print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
+        assert count in (total, total + 1), '筆數不合理'
+        total = count
+        if p.find(text) and count == total and p.find('草稿'):
+            p.shot('03-draft-%02d' % n)
+        # 草稿還在就直接送出，不在就另寫一筆。兩者都證明仍可寫入。
+        p.press('輸入記事')
+        p.type('W%02d' % n)
+        p.press('送出記事')
+        total += 1
+        p.wait('/ ' + str(total), 60)
+    count, code = p.code()
+    assert count == total
+    report['最後筆數'] = count
+    p.synced(code)
+
+
+def evicted_store(p, report):
+    """清掉整個網頁儲存。不得開成空庫，必須詢問，同意後逐位元還原。"""
+    p.reset()
+    p.launch()
+    p.wait('已完成 0 / 0', 120)
+    for n, text in enumerate(('E1', 'E2', 'E3'), 1):
+        p.add(text, n)
+    p.press('完成', exact=True)
+    p.wait('已完成 1 / 3')
+    before = p.code()
+    copy = p.synced(before[1])
+    report['清除前'] = {'筆數': before[0], '資料碼': before[1], '副本': copy[2]}
+    p.stop()
+    p.evict()
+    p.launch()
+    try:
+        p.wait('找到一份保護副本', 120)
+    finally:
+        p.shot('04-evicted')
+    assert p.find('3 則記事') and not p.find('已完成 1 / 3')
+    p.press('用保護副本重建')
+    p.wait('已完成 1 / 3', 60)
+    assert p.code() == before, '還原後的內容和清除前不同'
+    p.shot('05-restored')
+    p.stop()
+    p.launch()
+    p.wait('已完成 1 / 3', 120)
+    after = p.code()
+    report['還原並冷開後'] = {'筆數': after[0], '資料碼': after[1]}
+    assert after == before
+    p.add('E4', 4)
+    p.synced(p.code()[1])
+
+
+def background_flush(p, report):
+    """新增後立刻回主畫面，副本必須在背景完成最後一次更新。"""
+    total = p.code()[0] + 1
+    p.add('BG', total)
+    p.home()
+    end, found = time.time() + 15, False
+    while time.time() < end and not found:
+        found = any('BG' == text for text, _ in (p.copies() or [(0, 0, [])])[0][2])
+        time.sleep(.3)
+    report['背景中已更新'] = found
+    p.foreground()
+    p.wait('/ ' + str(total), 60)
+    p.synced(p.code()[1])
+    assert found, '進背景後副本沒有更新，回到前景才補上'
+
+
+def main():
+    platform, out, proof = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    proof.mkdir(parents=True, exist_ok=True)
+    package = out / ('app.apk' if platform == 'android' else 'NoteOnce.app/main.jsbundle')
+    report = {'commit': os.environ.get('SOURCE_SHA', ''), 'platform': platform, 'page_sha256': json.loads((out / 'source.json').read_text())['page'],
+              ('apk_sha256' if platform == 'android' else 'jsbundle_sha256'): hashlib.sha256(package.read_bytes()).hexdigest(),
+              'scope': 'GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料', 'results': {}}
+    phone, failed = None, 0
+    try:
+        phone = (Android if platform == 'android' else IOS)(out, proof)
+        report['environment'] = phone.info
+        for name, case in (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store), ('進背景時更新副本', background_flush)):
+            entry = report['results'][name] = {}
+            began = time.time()
+            try:
+                case(phone, entry)
+                entry['結果'] = '通過'
+            except Exception as error:
+                failed += 1
+                entry['結果'], entry['原因'] = '未通過', clean(str(error))[:1500]
+                phone.shot('failed-' + case.__name__)
+                try:
+                    (proof / ('failed-' + case.__name__ + '.txt')).write_text('\n'.join(repr((n.text, n.x, n.y, n.w, n.h)) for n in phone.nodes()))
+                except Exception:
+                    pass
+            entry['耗時秒數'] = round(time.time() - began)
+            print(('PASS ' if entry['結果'] == '通過' else 'FAIL ') + name, entry.get('原因', ''), flush=True)
+    finally:
+        (proof / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1))
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+        if phone:
+            phone.close()
+    return 1 if failed or len(report['results']) < 5 else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

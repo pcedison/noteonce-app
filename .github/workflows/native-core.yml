@@ -1,0 +1,55 @@
+# 對要出貨的離線核心建 Release 測試包，在 GitHub 主機的模擬器上操作真實畫面。
+# 沒有憑證、正式簽署、部署或發布。結果不是使用者 Mac 或實機的結果。
+# 單支 PR 要跑時加上 native 標籤。
+name: NoteOnce native core
+on:
+  push:
+    branches: ['integration/next', 'ci/native-**']
+    paths: ['R1-05/**', 'ci/**', '.github/workflows/native-core.yml']
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+concurrency:
+  group: native-core-${{ github.event.pull_request.head.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/integration/next' }}
+jobs:
+  core:
+    name: ${{ matrix.platform }}
+    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: android, os: ubuntu-24.04}
+          - {platform: ios, os: macos-26}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Build the offline core as a standalone Release package
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"
+      - name: Twenty forced stops, interrupted writes, and a wiped web store
+        run: |
+          export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
+          python3 ci/native/run.py ${{ matrix.platform }} "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: native-${{ matrix.platform }}-${{ env.SOURCE_SHA }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
