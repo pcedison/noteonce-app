@@ -53,3 +53,4 @@ jobs:
           name: native-${{ matrix.os }}-${{ env.SOURCE_SHA }}
           path: ${{ runner.temp }}/evidence
           retention-days: 30
+          overwrite: true
