@@ -102,6 +102,39 @@ def q04other_day_draft_is_reachable():
  p.wait_for_timeout(400);tap('#leaveNow');assert e("sent.at(-1).event==='exitHome'") and e('drafts.size')==1
  p.wait_for_timeout(400);e('r105Back()');p.wait_for_timeout(400);tap('[data-draft]');p.wait_for_timeout(350);assert e("dkey(current)==='2026-12-15'")
  p.fill('#noteInput','');e("()=>{delete window.ReactNativeWebView}");writable()
+def other_version(uid):
+ # 另一個版本直接改寫主庫，日誌不知情
+ p.evaluate("uid=>{const x={v:1,uid,store:{'2026-12-17':[{id:uid-1,text:'另一版寫的',done:false}]},routines:[],themePref:null,noteTheme:'green',hintShown:true,lastRollAsk:null};localStorage.setItem(LS_KEY,JSON.stringify(x))}",uid)
+ p.reload();assert e('window.noteOnceReady')
+def texts():return e("Object.values(store).flat().map(n=>n.text).sort()")
+def undo_last():
+ e('openDataSheet()');tap('#undoRestore');p.wait_for_selector('#importGo');p.wait_for_timeout(400);tap('#importGo');p.wait_for_selector('#restoreSuccess')
+def q21two_libraries():
+ p.on('dialog',lambda d:d.accept())
+ for uid,pick,chosen,other in ((30,'#keepScreen',['另一版寫的'],['受保護','受保護二']),(40,'#useCopy',['受保護','受保護二'],['另一版寫的'])):
+  e("async()=>{const n=structuredClone(snapshot());n.store={};const r=JSON.stringify(n);const d=await replaceVerified({before:baseline,proposed:r,data:readLibrary(r)});if(d)applyRestored(d,r)}")
+  add('受保護');add('受保護二');other_version(uid)
+  assert texts()==['另一版寫的'],texts();assert '兩份' in p.inner_text('#saveMessage');assert e("document.querySelector('#addBtn').disabled")
+  tap('.check');p.wait_for_timeout(200);assert not e('peek(today)[0].done') and not e("document.querySelector('#find104').disabled")
+  tap('#retrySave');p.wait_for_timeout(450);p.screenshot(path=root/'two-libraries.png')
+  assert '1 則記事' in p.inner_text('#sheet') and '2 則記事' in p.inner_text('#sheet')
+  tap('#xclose');p.wait_for_timeout(400);assert texts()==['另一版寫的'],'deciding later changes nothing'
+  tap('#retrySave');p.wait_for_timeout(400);tap(pick);idle();p.wait_for_timeout(500)
+  assert texts()==chosen,texts();undo_last();assert texts()==other;writable()
+def q14missing_library():
+ p.on('dialog',lambda d:d.accept())
+ e("()=>{const x={v:1,uid:2,store:{'2026-12-17':[{id:1,text:'舊版既有',done:false}]},routines:[],themePref:null,noteTheme:'green',hintShown:true,lastRollAsk:null};indexedDB.deleteDatabase(LS_KEY+'.add-recovery');localStorage.setItem(LS_KEY,JSON.stringify(x));journal.close()}")
+ p.wait_for_timeout(200);p.reload();assert e('window.noteOnceReady');add('升級後新增');e("localStorage.removeItem(LS_KEY)");p.reload()
+ assert not e('window.noteOnceReady') and e("storageState==='missing'&&localStorage.getItem(LS_KEY)===null"),'never replaced without consent'
+ tap('#retrySave');p.wait_for_selector('#rebuildCopy');p.wait_for_timeout(400);assert '2 則記事' in p.inner_text('#sheet')
+ tap('#rebuildCopy');wait("storageState==='ready'");p.wait_for_timeout(400);assert texts()==['升級後新增','舊版既有'],texts();writable()
+def q14damaged_library():
+ p.on('dialog',lambda d:d.accept());add('保護中');p.evaluate("x=>localStorage.setItem(LS_KEY,x)",'{"v":9,壞掉');p.reload()
+ assert not e('window.noteOnceReady') and e("storageState==='invalid'")
+ tap('#retrySave');p.wait_for_selector('#rebuildCopy');p.wait_for_timeout(400);p.screenshot(path=root/'damaged.png');tap('#rebuildCopy');wait("storageState==='ready'");p.wait_for_timeout(400)
+ assert texts()==['保護中'];e('openDataSheet()');p.wait_for_selector('#damagedBtn');p.wait_for_timeout(400)
+ with p.expect_download() as d:tap('#damagedBtn')
+ assert json.load(open(d.value.path()))['damaged']==['{"v":9,壞掉'];tap('#dataBack');p.wait_for_timeout(400);writable()
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl
