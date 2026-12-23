@@ -154,4 +154,10 @@ edit("""'<span class="m-dots">' + dots + '</span></button>'""",
 edit('<span class="m-count', '<span aria-hidden="true" class="m-count')
 edit("b.ariaLabel=b.dataset.d+' 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆';",
      """b.querySelector('.m-count').insertAdjacentHTML('beforebegin','<span class="sr-month"> 日，'+dkey(dt)+'，'+(peek(dt).length+ghostRoutines(dt).length)+' 筆</span>');""")
+# Measured against G05, G10 and G38. The date sheet now starts on Monday like the week strip and the month.
+edit("""'<div class="wrow">' + WD.map(w => '<span>' + w + '</span>').join('') + '</div>' +""","""'<div class="wrow">' + [...WD.slice(1),WD[0]].map(w => '<span>' + w + '</span>').join('') + '</div>' +""")
+edit("const lead = new Date(calY, calM, 1).getDay();","const lead = (new Date(calY, calM, 1).getDay()+6)%7;")
+# The pinned label already says how many days. A reminder shows its time, and is called a record until alerts are on.
+edit("(age ? '<span class=\"tag roll\">","(age && !pinned ? '<span class=\"tag roll\">")
+edit("m.remind?'提醒紀錄':''].filter(Boolean).join(' · ');","m.remind?(alertConfig.enabled?'提醒 ':'提醒紀錄 ')+when(m.remind):''].filter(Boolean).join(' · ');")
 edit("window.noteOnceReady = boot();","window.noteOnceReady = loadAlertConfig().then(()=>boot()).then(ok=>{if(copyOffer)offerCopy();return ok});")

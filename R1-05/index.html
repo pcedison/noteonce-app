@@ -411,6 +411,11 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
 .sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.check{width:44px;height:44px;margin:-7px -5px -7px -7px}
+#rbGo,#rbKeep{min-height:44px}
+#prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
+#nextWeek:before{inset:0 -9px 0 0}
+body[data-theme=dark][data-note-theme=green]{--bg:#152320;--surface:#20332e;--surface-2:#2b473d;--surface-3:#4a6159;--text:#eff5ec;--text-2:#b9c9c3;--sep:#344942;--accent:#97ddc7;--accent-ink:#10231d;--accent-soft:rgba(151,221,199,.14)}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #89998d;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="paper">
@@ -1826,7 +1831,7 @@ function cardHTML(n, pinnedId) {
       '<button class="check" aria-label="完成"><span class="ring">' + SVG_TICK + '</span></button>' +
       '<div class="note-text">' + (pinned ? '<span class="pin-label">最久順延 · ' + age + ' 天</span>' : '') + esc(n.text) +
         (n.rid ? '<span class="tag rep">' + SVG_REP + '重複</span>' : '') +
-        (age ? '<span class="tag roll">順延' + (age > 1 ? ' ' + age + ' 天' : '') + '</span>' : '') + '</div>' +
+        (age && !pinned ? '<span class="tag roll">順延' + (age > 1 ? ' ' + age + ' 天' : '') + '</span>' : '') + '</div>' +
     '</div></div>';
 }
 /* 今日回顧／回憶：只在今天這一頁、且已有完成時出現 */
@@ -2117,7 +2122,7 @@ function openDateSheet(mode, base) {
       '<button class="cal-title" id="calTitle" style="background:none;border:none;padding:8px 10px"></button>' +
       '<button class="cal-nav" id="calNext" aria-label="下個月">' + SVG_R + '</button>' +
     '</div>' +
-    '<div class="wrow">' + WD.map(w => '<span>' + w + '</span>').join('') + '</div>' +
+    '<div class="wrow">' + [...WD.slice(1),WD[0]].map(w => '<span>' + w + '</span>').join('') + '</div>' +
     '<div class="sheet-scroll"><div class="dgrid" id="dgrid"></div></div>'
   );
   $('#calPrev').addEventListener('click', () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); });
@@ -2131,7 +2136,7 @@ function openDateSheet(mode, base) {
 function renderCal() {
   $('#calTitle').textContent = calY + '年' + (calM + 1) + '月';
   const days = new Date(calY, calM + 1, 0).getDate();
-  const lead = new Date(calY, calM, 1).getDay();
+  const lead = (new Date(calY, calM, 1).getDay()+6)%7;
   const selBase = inZoom ? zCurrent : current;
   let html = '';
   for (let i = 0; i < lead; i++) html += '<span class="dcell blank"></span>';
@@ -3143,7 +3148,7 @@ function paint104(){
   const n=map.get(+card.dataset.id),m=n.detail||{},text=card.querySelector('.note-text');
   const ch=card.querySelector('.check');ch.setAttribute('aria-pressed',String(n.done));ch.ariaLabel=n.done?'取消完成':'完成';
   text.tabIndex=0;text.setAttribute('role','button');text.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEditSheet(n.id)}};
-  const label=[m.priv?'私人':'',m.created?when(m.created):'',m.remind?'提醒紀錄':''].filter(Boolean).join(' · ');
+  const label=[m.priv?'私人':'',m.created?when(m.created):'',m.remind?(alertConfig.enabled?'提醒 ':'提醒紀錄 ')+when(m.remind):''].filter(Boolean).join(' · ');
   if(label){const el=document.createElement('small');el.className='sub104';el.textContent=label;text.append(el)}
  }
  const first=$('#list .note-card.done');

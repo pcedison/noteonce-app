@@ -15,3 +15,8 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
 .sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.check{width:44px;height:44px;margin:-7px -5px -7px -7px}
+#rbGo,#rbKeep{min-height:44px}
+#prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
+#nextWeek:before{inset:0 -9px 0 0}
+body[data-theme=dark][data-note-theme=green]{--bg:#152320;--surface:#20332e;--surface-2:#2b473d;--surface-3:#4a6159;--text:#eff5ec;--text-2:#b9c9c3;--sep:#344942;--accent:#97ddc7;--accent-ink:#10231d;--accent-soft:rgba(151,221,199,.14)}
