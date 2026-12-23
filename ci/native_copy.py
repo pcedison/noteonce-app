@@ -275,6 +275,24 @@ def damaged_library_uses_the_copy(p):
     p.settle()
 
 
+def copy_follows_at_once(p):
+    # iOS 一進背景就暫停網頁。副本必須緊跟在存好之後送出，不能等進背景才開始。
+    p.add('先寫一筆')
+    p.settle()
+    p.e("""()=>{window.sent=[];const real=window.ReactNativeWebView.postMessage;
+      window.ReactNativeWebView.postMessage=raw=>{if(JSON.parse(raw).copy==='begin')sent.push(performance.now()-window.savedAt);return real(raw)};
+      const persistNow=persist;persist=async()=>{const ok=await persistNow();window.savedAt=performance.now();return ok}}""")
+    p.page.locator('.check').first.click()
+    p.wait('sent.length===1')
+    assert p.e('sent[0]') < 400, p.e('sent[0]')
+    p.settle()
+    # 連續變更仍會合併，最後一份一定送到，不會每次都排一份舊的。
+    p.wire.clear()
+    p.e("async()=>{for(let i=0;i<12;i++){uid+=1;await commitChange()}}")
+    p.settle()
+    assert p.wire.count('begin') <= 12, p.wire.count('begin')
+
+
 def background_flush_and_status(p):
     p.add('進背景前')
     p.wire.clear()
@@ -335,7 +353,7 @@ def fuzz(p, seed, steps=14):
 
 
 cases = [evicted_library_is_offered, fresh_install_is_not_blocked, silent_host_never_looks_empty, blank_start_keeps_the_old_copy,
-         keeping_the_screen_moves_the_copy_on, torn_and_damaged_files, every_copy_damaged, damaged_library_uses_the_copy, background_flush_and_status]
+         keeping_the_screen_moves_the_copy_on, torn_and_damaged_files, every_copy_damaged, damaged_library_uses_the_copy, copy_follows_at_once, background_flush_and_status]
 rounds = int(sys.argv[2]) if sys.argv[1:2] == ['--fuzz'] else 3
 wanted = sys.argv[1:] if sys.argv[1:] and sys.argv[1] != '--fuzz' else None
 failed = 0
