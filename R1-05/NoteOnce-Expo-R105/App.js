@@ -17,6 +17,7 @@ import * as Picker from 'expo-document-picker';
 import * as Share from 'expo-sharing';
 import {transport,navigation,origin,CHARS} from './src/transport';
 import {makeIO} from './src/io';
+import {copyStore} from './src/copies';
 const source={html:require('./src/r105.json').html,baseUrl:origin};
 const check=r=>typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash)&&
   [r.count,r.rules].every(x=>Number.isSafeInteger(x)&&x>=0);
@@ -26,7 +27,7 @@ function reminder(response){
  return {day,key:JSON.stringify([req.identifier,day,req.content.data.when,n.date,response.actionIdentifier])};
 }
 function Host({previous,restart}){
- const web=useRef(null),port=useRef(null),timer=useRef(null),alive=useRef(true);
+ const web=useRef(null),port=useRef(null),copies=useRef(null),timer=useRef(null),alive=useRef(true);
 // BEGIN OPTIONAL LAB
  const parser=useRef(null);
  if(!parser.current)parser.current=queryPort(
@@ -52,7 +53,8 @@ function Host({previous,restart}){
    alive.current=true;
    const io=makeIO({File,Directory,Paths,Picker,Share,Alert,idle:()=>new Promise(ok=>setTimeout(ok,360)),notify:s=>{if(alive.current)setStatus(s)}});
    port.current=transport({io,busy:setBusy,send:js=>web.current?.injectJavaScript(js)});
-   return ()=>{alive.current=false;port.current?.dispose();clearTimeout(timer.current)};
+   copies.current=copyStore({File,Directory,Paths,send:js=>web.current?.injectJavaScript(js)});
+   return ()=>{alive.current=false;port.current?.dispose();copies.current?.dispose();clearTimeout(timer.current)};
  },[]);
  useEffect(()=>{
    if(loaded||error)return;
@@ -156,6 +158,7 @@ function Host({previous,restart}){
      const tell=value=>{if(alive.current&&value!=='stale')web.current?.injectJavaScript('window.r105AlertResult?.('+JSON.stringify(value)+');true;')};
      schedule(r).then(tell,()=>tell('error'));return
    }
+   if(r.copy){void copies.current?.handle(r);return}
    if(r.op){port.current?.handle(r);return}
    switch(r.event){
     case 'dayRoute':{

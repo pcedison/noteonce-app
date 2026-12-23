@@ -92,12 +92,12 @@ def q04draft_survives_process():
  p.fill('#noteInput','');p.reload();assert e('window.noteOnceReady');assert not e('drafts.size') and e("peek(today).map(n=>n.text)")==['寫到一半']
  assert '草稿' not in e("JSON.stringify(buildExport(snapshot(),new Date().toISOString()))");writable()
 def q04other_day_draft_is_reachable():
- e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>sent.push(JSON.parse(x))}}")
+ e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);if(!x.copy)sent.push(x)}}}")
  go('2026-12-15');p.fill('#noteInput','前天寫到一半');go('2026-12-17')
  p.on('dialog',lambda d:d.accept());p.reload();assert e('window.noteOnceReady')
  p.wait_for_timeout(400);assert '12月15日還有草稿' in p.inner_text('#toastMsg');tap('#toastBtn');p.wait_for_timeout(350)
  assert e("dkey(current)==='2026-12-15'&&input.value==='前天寫到一半'")
- e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>sent.push(JSON.parse(x))};gotoDate(today,false);document.activeElement.blur();r105Back()}")
+ e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);if(!x.copy)sent.push(x)}};gotoDate(today,false);document.activeElement.blur();r105Back()}")
  assert p.locator('[data-draft="2026-12-15"]').count()==1 and not e('sent.length')
  p.wait_for_timeout(400);tap('#leaveNow');assert e("sent.at(-1).event==='exitHome'") and e('drafts.size')==1
  p.wait_for_timeout(400);e('r105Back()');p.wait_for_timeout(400);tap('[data-draft]');p.wait_for_timeout(350);assert e("dkey(current)==='2026-12-15'")

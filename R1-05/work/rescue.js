@@ -20,14 +20,16 @@ function chooseCopy(){
 }
 async function offerCopy(){
  const state=storageState;
+ if(state==='copy'){offerBlank();return}
  if(!['missing','invalid'].includes(state))return;
- const copy=await findCopy();
+ let copy=await findCopy(),native=false;
+ if(copy===null)try{copy=await nativeCopy();native=true}catch{}
  if(storageState!==state||copy===null)return;
  panel(state==='missing'?'找到一份保護副本':'記事檔無法辨識','<p>'+(state==='missing'?'主要的記事庫不見了。':'主要的記事庫無法讀取，也可能來自較新的版本。原始內容會另外保留，可到「資料與備份」匯出。')+'</p><p class="brief">保護副本　'+describeCopy(copy)+'</p><p>這是最後一次確認存好的完整內容。確認後才會用它重建。</p>'+btn('rebuildCopy','用保護副本重建')+'<p id="copyStatus" role="status"></p>');
  $('#xclose').textContent='先不處理';
  listen('rebuildCopy',async()=>{
   $('#rebuildCopy').disabled=true;
-  if(await rebuildFromCopy(copy)){closeSheet();toast('已用保護副本重建');return}
+  if(await (native?rebuildFromNative(copy):rebuildFromCopy(copy))){closeSheet();toast('已用保護副本重建');return}
   if($('#copyStatus')){$('#rebuildCopy').disabled=false;$('#copyStatus').textContent='沒有完成，保護副本仍在。請確認空間後再試。'}
  })
 }

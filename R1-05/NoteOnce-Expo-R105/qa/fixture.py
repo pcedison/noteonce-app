@@ -19,6 +19,7 @@ const port=module.exports.transport({
 });
 window.ReactNativeWebView={postMessage:raw=>{
  const evt=JSON.parse(raw);
+ if(evt.copy){queueMicrotask(()=>window.noteOnceCopyReply({id:evt.id,state:evt.last?'saved':'ok',items:[],damaged:0}));return}
  if(evt.event){test.events.push(evt);return}
  test.wire.push([evt.op,evt.index]);
  queueMicrotask(()=>port.handle(evt));

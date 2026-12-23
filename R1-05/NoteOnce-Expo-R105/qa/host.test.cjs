@@ -37,7 +37,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe'},
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
-  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io')
+  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
  };
  let timeout;
  const clock=(fn,ms)=>{
@@ -114,6 +114,8 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.match(alerts.at(-1)[1],/回到前景 1 次/);a.match(alerts.at(-1)[1],/還有草稿/);
   a.match(alerts.at(-1)[1],/資料碼 0000000000000000/);a.equal(mounts,initial);
   await post({op:'pick',id:3,index:0});a.ok(sent.at(-1).includes('"canceled"'));
+  // An unreadable folder must be reported to the page. Silence or a crash would look like a first launch.
+  await post({copy:'list',id:9});a.ok(sent.at(-1).includes('noteOnceCopyReply')&&sent.at(-1).includes('"id":9,"state":"error"'));
   await post({...receipt,event:'reopen'});a.equal(mounts,initial);
   await press('重開記事');a.match(sent.at(-1),/r105Reopen/);
   await post({...receipt,event:'reopen',token:1});a.equal(mounts,initial);
