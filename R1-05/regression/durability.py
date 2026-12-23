@@ -66,6 +66,19 @@ with sync_playwright() as pl,TemporaryDirectory(prefix='noteonce-durable-') as p
   crash_reopen(p.evaluate('baseline'));record('post-import generic done: full snapshot survives cold')
   p.click('#prefs104');p.click('#data104');p.click('#undoRestore');p.click('#importGo');p.locator('#restoreSuccess').wait_for();ready(p)
   assert p.evaluate('baseline')==previous;crash_reopen(previous);record('import undo: original bytes survive cold after generic mutation')
+  # The page process can die after LS accepted an Add but before its strict receipt
+  # commits. Widen that window, end only this browser's renderer, then keep writing.
+  p.evaluate("""()=>{const real=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){const r=real.call(this,k,v);if(k===LS_KEY){const t=performance.now();while(performance.now()-t<4000);}return r}}""")
+  confirmed=p.evaluate("peek(today).map(n=>n.text)")
+  p.fill('#noteInput','fiction unconfirmed');p.evaluate("()=>{setTimeout(()=>document.querySelector('#addBtn').click(),50)}");time.sleep(1.2)
+  session=c.browser.new_browser_cdp_session();info=session.send('SystemInfo.getProcessInfo')['processInfo'];checked_browser_pid(info,profile)
+  for x in info:
+   if x['type']=='renderer':os.kill(x['id'],signal.SIGKILL)
+  time.sleep(.5);p=c.new_page();p.set_default_timeout(7000);p.goto(src.as_uri());assert p.evaluate('window.noteOnceReady');ready(p)
+  assert p.evaluate("peek(today).map(n=>n.text)")==confirmed+['fiction unconfirmed']
+  add('fiction after renderer loss');p.locator('.check').first.click();ready(p)
+  assert p.evaluate("peek(today).map(n=>n.text)")==confirmed+['fiction unconfirmed','fiction after renderer loss']
+  crash_reopen(p.evaluate('baseline'));record('renderer lost before Add receipt commit: library stays writable and exact')
   assert not report['errors'],report['errors'];report['status']='PASS'
  finally:
   if c:

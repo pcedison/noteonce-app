@@ -1238,6 +1238,38 @@ async function recoverAdds(raw) {
   scheduleCleanup(proposed);
   return proposed;
 }
+// writeAdd 在 strict 交易提交前就寫入主庫。交易中止或程序恰好終止時，主庫會比日誌多一筆，
+// 之後每次版本核對都會失敗，庫便永久唯讀。只有逐位元證明「主庫＝日誌末端＋一筆新增」時
+// 才補上那張回條。主庫一個位元都不改寫；無法證明者維持原狀。
+async function reconcileAdd(raw) {
+  if (raw === null) return;
+  const records = (await slotOperation(false,table=>table.getAll())).result;
+  let head;
+  try { head = journalHead(records); } catch { return; }
+  const after = await digest(raw);
+  if (head === null || head === after) return;
+  const d = readLibrary(raw), id = d.uid-1;
+  const hit = Object.entries(d.store).find(([,rows]) => rows.at(-1)?.id === id);
+  if (!hit) return;
+  const [day,rows] = hit, {text,detail} = rows.at(-1);
+  // 當天原本可能沒有鍵，也可能留有空陣列，兩種前身都要各自核對。
+  const sources = [{...d.store,[day]:rows.slice(0,-1)}];
+  if (rows.length === 1) { const {[day]:only,...others} = d.store; sources.push(others); }
+  for (const store of sources) {
+    const source = {...d,uid:id,store}, before = JSON.stringify(source);
+    if (await digest(before) !== head || JSON.stringify(withNote(day,text,source,detail)) !== raw) continue;
+    const expected = JSON.stringify(records);
+    await slotOperation(true,(table,pending,abort)=>{
+      table.getAll().onsuccess = e => {
+        try {
+          if (JSON.stringify(e.target.result) !== expected || localStorage.getItem(LS_KEY) !== raw) throw Error('changed');
+          table.put({before:head,after,day,text,id,...(detail?{detail}:{})},head);
+        } catch(err) { abort(err); }
+      };
+    });
+    return;
+  }
+}
 // 寫入回條未成功時不碰主庫。交易仍可中止時再核對主庫及寫入結果。
 function writeAdd(receipt, before, proposed) {
   return new Promise((resolve,reject) => {
@@ -1358,6 +1390,7 @@ async function boot() {
       }
       const restored=await recoverAdds(raw);
       if(restored!==raw){raw=restored;data=readLibrary(raw);}
+      await reconcileAdd(raw);
       if(raw!==localStorage.getItem(LS_KEY))throw Error('changed');
     });
   } catch(err) { return pauseStorage(['missing','changed','invalid'].includes(err.message)?err.message:'journal'); }

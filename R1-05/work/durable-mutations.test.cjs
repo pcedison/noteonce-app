@@ -173,3 +173,89 @@ test('stale absent-library initialization checks the durable head before touchin
  assert.equal(stale.memory.has(stale.run('LS_KEY')),false)
  assert.equal((await cold(d)).run('store[dkey(today)][0].text'),'acknowledged elsewhere')
 })
+// writeAdd 在 strict 交易提交前就寫入主庫。交易中止或程序在提交前終止時，主庫會比日誌多一筆。
+async function addAhead(){
+ const {d,h}=await fresh();await h.add('confirmed');h.fail(1)
+ await assert.rejects(h.add('unconfirmed'));await h.idle()
+ const c=disk();c.ls=new Map(h.memory);c.idb=clone(d.idb)
+ return c
+}
+test('an Add that reached LS without its strict receipt stays writable after a cold boot',async()=>{
+ const c=await addAhead(),raw=c.ls.values().next().value,x=environment(c)
+ assert.equal(await x.run('boot()'),true)
+ assert.equal(x.run('baseline'),raw,'the main library is never rewritten')
+ assert.equal(await x.run('store[dkey(today)][0].done=true;commitChange()'),true)
+ await x.add('next')
+ const y=await cold(c)
+ assert.deepEqual(clone(y.run('store[dkey(today)].map(n=>[n.text,n.done])')),[['confirmed',true],['unconfirmed',false],['next',false]])
+})
+test('the repaired receipt itself survives a second crash that loses the LS write',async()=>{
+ const c=await addAhead(),older=new Map(c.ls),x=environment(c)
+ assert.equal(await x.run('boot()'),true);await x.idle()
+ const previous=JSON.parse(older.values().next().value);previous.store['2026-12-21'].pop();previous.uid--
+ c.ls.set(x.run('LS_KEY'),JSON.stringify(previous))
+ assert.equal((await cold(c)).run('baseline'),x.run('baseline'))
+})
+test('content that is not exactly one Add ahead is never claimed by the journal',async()=>{
+ for(const alter of [v=>{v.store['2026-12-21'][0].text='changed elsewhere'},v=>{v.store['2026-12-21'].at(-1).done=true},v=>{v.noteTheme='paper'}]){
+  const c=await addAhead(),key=c.ls.keys().next().value,value=JSON.parse(c.ls.get(key));alter(value)
+  const raw=JSON.stringify(value);c.ls.set(key,raw)
+  const count=c.idb.size,x=environment(c)
+  assert.equal(await x.run('boot()'),true);assert.equal(x.run('baseline'),raw);assert.equal(c.idb.size,count)
+  assert.equal(await x.run('store[dkey(today)][0].done=true;commitChange()'),false)
+  assert.equal(x.memory.get(key),raw,'an unproven library is left untouched')
+ }
+})
+// 隨機崩潰模型。IDB 只保留已完成的 strict 交易；LS 可能停在本程序寫過的任一版，也可能領先日誌。
+// 每次冷開都要同時成立：內容等於最後確認版（或進行中的那一筆），而且仍可寫入。
+function random(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const modelAdd=text=>`(async()=>{const old=baseline,detail={created:'2026-12-21T00:00:00.000Z',orig:dkey(today),key:crypto.randomUUID()},next=withNote(dkey(today),'${text}',snapshot(),detail),proposed=JSON.stringify(next);inflight=proposed;
+ const receipt={before:await digest(old),after:await digest(proposed),day:dkey(today),text:'${text}',id:uid,detail};if(uid===1&&old===initialRaw(dkey(today)))receipt.seedDay=dkey(today);
+ submitting=true;try{await writeAdd(receipt,old,proposed);adopt(next,proposed);pendingAdd=null;return true}catch(e){if(pendingAdd)storageState='unknown';else if(e.message==='changed')storageState='changed';return false}finally{submitting=false}})()`
+const modelChange=code=>`(async()=>{${code};const p=JSON.stringify(snapshot());inflight=p;return p===baseline||commitChange()})()`
+const modelReplace=source=>`(async()=>{${source};inflight=proposed;try{const data=await exclusiveRestore(()=>replaceVerified({before:baseline,proposed,data:readLibrary(proposed)}));if(!data)return false;adopt(data,proposed);return true}catch{return false}})()`
+const modelOperations=[
+ n=>['add',modelAdd('n'+n)],n=>['add',modelAdd('n'+n)],n=>['add',modelAdd('n'+n)],
+ ()=>['done',modelChange("{const r=store[dkey(today)]?.[0];if(r)r.done=!r.done}")],
+ n=>['edit',modelChange(`{const r=store[dkey(today)]?.at(-1);if(r)r.text='e${n}'}`)],
+ ()=>['delete',modelChange("store[dkey(today)]?.shift()")],
+ ()=>['theme',modelChange("noteTheme=noteTheme==='paper'?'green':'paper'")],
+ ()=>['move',modelChange("{const n=store[dkey(today)]?.shift();if(n)(store['2026-12-25']??=[]).push(n)}")],
+ n=>['routine',modelChange(`{const n=store[dkey(today)]?.[0];if(n&&!n.rid){routines.push({id:'r${n}',text:n.text,freq:'daily'});n.rid='r${n}'}}`)],
+ ()=>['import',modelReplace("const d=structuredClone(snapshot());(d.store['2026-12-22']??=[]).push({id:d.uid,text:'import',done:false});d.uid++;const proposed=JSON.stringify(d)")],
+ ()=>['undo',modelReplace("const s=await getRestoreSlot(COMMIT_KEY);if(!s)return true;const proposed=s.before")],
+]
+test('random crashes keep the acknowledged library and never leave it read-only',async()=>{
+ for(let seed=1;seed<=160;seed++){
+  const r=random(seed),log=['seed '+seed];let {d,h}=await fresh(),history,acknowledged
+  const watch=()=>{const key=h.run('LS_KEY'),set=h.memory.set.bind(h.memory);history=[h.memory.get(key)??null];h.memory.set=(k,v)=>{if(k===key&&history.at(-1)!==v)history.push(v);return set(k,v)}}
+  const settle=async()=>{
+   const now=h.run('baseline');assert.ok(now===acknowledged||now===h.context.inflight,'content: '+log.join(' | '))
+   assert.equal(await h.run(modelChange("noteTheme=noteTheme==='paper'?'green':'paper'")),true,'read-only: '+log.join(' | '))
+   acknowledged=h.run('baseline')
+  }
+  acknowledged=h.run('baseline');watch()
+  for(let step=0;step<12;step++){
+   const [name,code]=modelOperations[Math.floor(r()*modelOperations.length)](step),fault=r()
+   h.context.inflight=null
+   if(fault<.15)h.fail(1+Math.floor(r()*2));else if(fault<.2)h.context.failLS=true
+   const crash=r()<.35?Math.floor(r()*70):-1
+   let done=false,result
+   const running=Promise.resolve(h.run(code)).then(v=>{done=true;result=v})
+   if(crash<0)await running;else for(let i=0;i<crash&&!done;i++)await tick()
+   if(done&&result===true){acknowledged=h.run('baseline');h.context.inflight=null}
+   if(crash>=0){
+    const next=disk(),saved=history[r()<.4?history.length-1:Math.floor(r()*history.length)],inflight=h.context.inflight
+    log.push(name+' crash@'+crash);next.idb=clone(d.idb);if(saved!==null)next.ls.set(h.run('LS_KEY'),saved)
+    await running;d=next;h=environment(d);h.context.inflight=inflight
+    assert.equal(await h.run('boot()'),true,'blocked: '+log.join(' | '));await settle();watch();continue
+   }
+   h.fail(0);h.context.failLS=false;log.push(name+(result===true?'':' failed'))
+   if(result!==true){
+    h.run('pendingMutation=null')
+    if(h.run("storageState!=='ready'||!!pendingAdd"))assert.equal(await h.run('boot()'),true,'blocked: '+log.join(' | '))
+    await settle()
+   }
+  }
+ }
+})
