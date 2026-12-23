@@ -135,6 +135,29 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert page.evaluate('alertConfig.enabled') is False
         wait_event("events.some(x=>x.event==='alerts'&&!x.enabled)")
         assert not page.evaluate("events.some(x=>x.event==='alerts'&&(x.ask||x.enabled))")
+        # Every calendar starts on Monday. 2026-12-01 is a Tuesday, so exactly one blank cell leads.
+        page.wait_for_timeout(400)
+        page.evaluate("openDateSheet('goto',current)")
+        assert page.locator('#sheet .wrow span').all_inner_texts() == list('一二三四五六日')
+        assert page.locator('#dgrid .blank').count() == 1
+        page.evaluate('closeSheet()')
+        page.wait_for_timeout(400)
+        # A postponed note states its age once, and a reminder states its time.
+        page.evaluate("""async()=>{store={'2026-12-17':[
+          {id:1,text:'順延的事',done:false,rolled:true,rolledFrom:'2026-12-15'},
+          {id:2,text:'有提醒的事',done:false,detail:{remind:'2026-12-17T10:30:00.000Z'}}],
+          '2026-12-16':[{id:3,text:'昨天沒做完',done:false}]};uid=4;extras.lastRollAsk=null;lastRollAsk=null;
+          if(!(await commitChange()))throw Error('seed');gotoDate(parseKey('2026-12-17'),false)}""")
+        card = page.locator('.note-card').first
+        assert card.inner_text().count('2 天') == 1 and card.inner_text().count('順延') == 2, card.inner_text()
+        assert '18:30' in page.locator('.note-card').nth(1).inner_text()
+        # The primary actions on the day page keep a 44 point target.
+        expect(page.locator('#rbGo')).to_be_visible()
+        # Labels are narrower with some fonts. The target must not depend on the text.
+        page.add_style_tag(content='#dayView button{letter-spacing:-5px!important}')
+        for query in ('.check', '#rbGo', '#rbKeep', '#addBtn', '#find104', '#prefs104', '#calendar104', '#more104'):
+            box = page.locator(query).first.bounding_box()
+            assert box['width'] >= 44 and box['height'] >= 44, (query, box)
         assert not errors and not external, (errors, external)
         page.close()
         print('PASS', 'upgrade' if upgrade else 'fresh')
