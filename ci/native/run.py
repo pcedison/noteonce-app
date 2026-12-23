@@ -105,6 +105,7 @@ class Phone:
 
 class IOS(Phone):
     field = '輸入記事'
+    ways = 'SIGKILL App', 'SIGKILL App 與網頁儲存程序'
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -215,6 +216,7 @@ class IOS(Phone):
 class Android(Phone):
     home_dir = '/data/user/0/' + ID
     field = '輸入欄'
+    ways = 'force-stop', 'SIGKILL'
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -241,7 +243,7 @@ class Android(Phone):
         self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
         sh('adb', 'install', '-r', out / 'app.apk', timeout=300)
         self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS', check=False)
-        view = re.search(r'\(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
+        view = re.search(r': \(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
         self.info = {'os': 'Android ' + self.adb('getprop ro.build.version.release').strip(), 'device': 'pixel_5 x86_64',
                      'webview': view[1] if view else '', 'network': '飛航模式 ' + self.adb('settings get global airplane_mode_on').strip()}
 
@@ -278,7 +280,10 @@ class Android(Phone):
         self.adb('input keyevent HOME')
 
     def aim(self, harsh):
-        self.end = 'kill -9 $(pidof ' + ID + ')' if harsh else 'am force-stop ' + ID
+        # am 指令本身要數百毫秒，要精準打斷時先查好程序編號直接終止。
+        pid = self.adb('pidof ' + ID).split()
+        assert pid, 'App 沒有在執行'
+        self.end = 'kill -9 ' + pid[0] if harsh else 'am force-stop ' + ID
 
     def kill(self):
         self.adb(self.end)
@@ -366,8 +371,8 @@ def confirmed_kills(p, report):
         p.wait('/ 1', 120)
         done, kept = bool(p.find('已完成 1 / 1')), bool(p.find(text))
         count, code = p.code()
-        rows.append({'輪': attempt, '方式': '連同儲存程序 SIGKILL' if harsh else ('SIGKILL' if isinstance(p, IOS) else 'force-stop'), '終止前已確認': seen,
-                     '點擊至終止毫秒': spent, '冷開後筆數': count, '文字相符': kept, '仍為已完成': done, '資料碼': code})
+        rows.append({'輪': attempt, '方式': p.ways[harsh], '終止前已確認': seen,
+                     '點擊至終止毫秒含命令往返': spent, '冷開後筆數': count, '文字相符': kept, '仍為已完成': done, '資料碼': code})
         print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
         assert count == 1 and kept, '已確認的記事不見了'
         assert done or not seen, '已確認的勾選不見了'
@@ -376,32 +381,40 @@ def confirmed_kills(p, report):
 
 
 def unconfirmed_kills(p, report):
-    """送出後在確認之前終止。結果可以是有或沒有，但不得重複、不得鎖住，之後必須能繼續寫。"""
+    """送出後在確認之前終止。結果可以是有或沒有，但不得重複、不得鎖住，之後必須能繼續寫。
+
+    終止時機逐輪逼近「剛好存成」與「剛好沒存成」的交界，兩種結果都要出現過，才算真的打斷到寫入。"""
     rows, chance = [], random.Random(20261223)
     report['逐輪'] = rows
     p.reset()
     p.launch()
     p.wait('已完成 0 / 0', 120)
     p.add('START', 1)
-    total = 1
-    for n in range(1, UNCONFIRMED + 1):
-        text, delay = 'U%02d' % n, round(chance.uniform(.02, .5), 2)
+    total, low, high = 1, 0.0, 1.2
+    while len(rows) < UNCONFIRMED or not {True, False} <= {r['有存成'] for r in rows}:
+        n = len(rows) + 1
+        if n > UNCONFIRMED * 2:
+            raise AssertionError('終止時機沒有跨過寫入，這一項沒有測到')
+        text = 'U%02d' % n
         p.write(text)
         button = p.wait('送出記事')
-        p.aim(n % 2 == 0)
-        p.tap_and_kill(button, delay)
+        p.aim(True)
+        delay = round((low + high) / 2 + chance.uniform(-.01, .01), 3)
+        p.tap_and_kill(button, max(0, delay))
         time.sleep(.5)
         p.stop()
         p.launch()
         p.wait('已完成 0 / ', 120)
         count, _ = p.code()
-        rows.append({'輪': n, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count})
+        saved = count == total + 1
+        rows.append({'輪': n, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count, '有存成': saved})
         print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
         assert count in (total, total + 1), '筆數不合理'
+        low, high = (low, delay) if saved else (delay, high)
+        if high - low < .02:
+            low, high = max(0, low - .04), high + .04
         total = count
-        if p.find(text) and count == total and p.find('草稿'):
-            p.shot('03-draft-%02d' % n)
-        # 草稿還在就直接送出，不在就另寫一筆。兩者都證明仍可寫入。
+        # 草稿還在就接著寫並送出，不在就另寫一筆。兩者都證明仍可寫入。
         p.press(p.field)
         p.type('W%02d' % n)
         p.press('送出記事')
@@ -409,7 +422,7 @@ def unconfirmed_kills(p, report):
         p.wait('/ ' + str(total), 60)
     count, code = p.code()
     assert count == total
-    report['最後筆數'] = count
+    report['最後筆數'], report['有存成'], report['沒有存成'] = count, sum(r['有存成'] for r in rows), sum(not r['有存成'] for r in rows)
     p.synced(code)
 
 

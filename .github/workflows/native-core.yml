@@ -27,7 +27,6 @@ jobs:
     timeout-minutes: 100
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      SHOW_TREE: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -65,3 +64,13 @@ jobs:
           name: native-${{ matrix.platform }}-${{ env.SOURCE_SHA }}
           path: ${{ runner.temp }}/evidence
           retention-days: 30
+  probe:
+    if: github.ref == 'refs/heads/ci/native-core'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26-intel, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: uname -m; sw_vers; ls /Applications | grep Xcode; xcodebuild -version; xcrun simctl list runtimes available
