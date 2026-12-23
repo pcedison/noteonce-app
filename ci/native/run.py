@@ -4,9 +4,11 @@
 結果只代表 GitHub 主機上的模擬器，不是使用者的 Mac，也不是實機。
 用法：python3 ci/native/run.py ios|android <build.sh 的輸出目錄> <證據目錄>
 """
+import atexit
 import hashlib
 import json
 import os
+import plistlib
 import random
 import re
 import shutil
@@ -21,6 +23,7 @@ from pathlib import Path
 
 ID = 'invalid.noteonce.lab.r110'
 HERE = Path(__file__).resolve().parent
+LOCAL = os.environ.get('NOTEONCE_LOCAL') == '1'
 ROUNDS = int(os.environ.get('KILL_ROUNDS', '20'))
 UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
 
@@ -33,8 +36,15 @@ def sh(*args, timeout=120, check=True, text=True):
 
 
 def clean(text):
-    # 證據不留裝置識別碼。
-    return re.sub(r'[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}', '<id>', text)
+    # 證據不留裝置識別碼與個人資料夾路徑。
+    return re.sub(r'[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}', '<id>', text).replace(str(Path.home()), '~')
+
+
+def sim_children(listing, sim, name):
+    """只挑出屬於這一台模擬器的程序。每台模擬器各有一個 launchd_sim，其餘程序都是它的子程序。"""
+    rows = [m.groups() for m in re.finditer(r'^\s*(\d+)\s+(\d+)\s+(.*)$', listing, re.M)]
+    roots = {pid for pid, _, command in rows if 'launchd_sim' in command and '/Devices/' + sim + '/' in command}
+    return [int(pid) for pid, parent, command in rows if parent in roots and name in command]
 
 
 class ToolLost(RuntimeError):
@@ -139,11 +149,23 @@ class IOS(Phone):
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
         runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
         kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in ('iPhone 16', 'iPhone 17'))
-        self.sim = sh('xcrun', 'simctl', 'create', 'noteonce-core', kind['identifier'], runtime['identifier']).strip()
+        # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
+        name = 'noteonce-core-lab'
+        owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]
+        self.sim = owned[0] if owned else sh('xcrun', 'simctl', 'create', name, kind['identifier'], runtime['identifier']).strip()
+        atexit.register(lambda: sh('xcrun', 'simctl', 'shutdown', self.sim, check=False))
+        if not owned:
+            # 固定英文鍵盤，輸入測試文字時才不會進入注音組字。只寫這台新裝置自己的設定檔。
+            prefs = Path.home() / 'Library/Developer/CoreSimulator/Devices' / self.sim / 'data/Library/Preferences/.GlobalPreferences.plist'
+            prefs.parent.mkdir(parents=True, exist_ok=True)
+            prefs.write_bytes(plistlib.dumps({'AppleLanguages': ['en-US'], 'AppleLocale': 'en_US', 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
         sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
+        sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
         self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
         self.data = Path(sh('xcrun', 'simctl', 'get_app_container', self.sim, ID, 'data').strip())
+        # 之後會清空與刪除這個資料夾，先確認它屬於專用裝置。
+        assert '/Devices/' + self.sim + '/' in str(self.data) and '/Containers/Data/Application/' in str(self.data)
         self.info = {'os': 'iOS ' + runtime['version'], 'device': kind['name'], 'xcode': sh('xcodebuild', '-version').split('\n')[0]}
         self.build = Path(os.environ['RUNNER_TEMP']) / 'driver'
         sh('xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', self.build, 'build-for-testing', '-quiet', timeout=1200)
@@ -162,7 +184,7 @@ class IOS(Phone):
         while self.wire is None:
             try:
                 self.wire = server.accept()[0]
-            except TimeoutError:
+            except (TimeoutError, socket.timeout):
                 if time.time() > end or self.runner.poll() is not None:
                     raise RuntimeError('畫面操作程式沒有連上' + self.why())
         server.close()
@@ -212,16 +234,13 @@ class IOS(Phone):
     def foreground(self):
         self.ask(do='activate')
 
-    def pids(self, *patterns):
-        found = []
-        for pattern in patterns:
-            found += [int(x) for x in sh('pgrep', '-f', pattern, check=False).split()]
-        return [p for p in dict.fromkeys(found) if p != os.getpid()]
-
     def aim(self, harsh):
         # 先查好程序編號，按下後才能立刻終止。harsh 連同網頁的儲存程序一起終止。
-        self.targets = self.pids('/'.join(Path(self.bundle).parts[-2:]).replace('.', '[.]') + '/', *(['CoreSimulator.*com.apple.WebKit'] if harsh else []))
-        assert self.targets, 'App 沒有在執行'
+        listing = sh('ps', '-axo', 'pid=,ppid=,command=')
+        app = sim_children(listing, self.sim, '/'.join(Path(self.bundle).parts[-2:]) + '/')
+        web = sim_children(listing, self.sim, 'com.apple.WebKit') if harsh else []
+        assert app and (web or not harsh), 'App 或它的網頁程序沒有在執行'
+        self.targets = app + web
 
     def kill(self):
         for pid in self.targets:
@@ -585,7 +604,7 @@ def main():
     package = out / ('app.apk' if platform == 'android' else 'NoteOnce.app/main.jsbundle')
     report = {'commit': os.environ.get('SOURCE_SHA', ''), 'platform': platform, 'page_sha256': json.loads((out / 'source.json').read_text())['page'],
               ('apk_sha256' if platform == 'android' else 'jsbundle_sha256'): hashlib.sha256(package.read_bytes()).hexdigest(),
-              'scope': 'GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料', 'results': {}}
+              'scope': ('本機 Mac' if LOCAL else 'GitHub 主機') + '模擬器、離線核心 Release、無測試掛鉤、虛構資料', 'results': {}}
     phone, failed = None, 0
     try:
         phone = (Android if platform == 'android' else IOS)(out, proof)

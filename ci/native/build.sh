@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 由目前提交產生離線核心，建置可獨立執行的 Release 測試包。只在拋棄式 CI 主機執行。
+# 由目前提交產生離線核心，建置可獨立執行的 Release 測試包。在拋棄式 CI 主機執行，本機只能經 local.py 建 iOS。
 # 用法：ci/native/build.sh ios|android <輸出目錄>
 set -euo pipefail
 platform="$1" out="$2"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-test "${GITHUB_ACTIONS:-}" = true
+test "${GITHUB_ACTIONS:-}" = true || { test "${NOTEONCE_LOCAL:-}" = 1 && test "$platform" = ios; }
 export EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 CI=1
 stage="$RUNNER_TEMP/core"
 rm -rf "$stage" "$out"; mkdir -p "$out"
