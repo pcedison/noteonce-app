@@ -4,7 +4,7 @@
 const {LIMIT,CHARS,sizeOfBase64}=require('./transport');
 const NAME=/^copy-(\d{4})-(\d{10})-([a-f0-9]{64})-(\d{1,8})\.json$/,HASH=/^[a-f0-9]{64}$/;
 function copyStore({File,Directory,Paths,send}){
- let live=true,work=null,reading=null;
+ let live=true,work=null,reading=null,line=Promise.resolve();
  const folder=()=>new Directory(Paths.document,'noteonce-copies');
  function entries(){
   const dir=folder();
@@ -75,6 +75,13 @@ function copyStore({File,Directory,Paths,send}){
  }
  async function handle(r){
   if(!live||r?.v!==2||!Number.isSafeInteger(r.id))return;
+  // The page hands over every block at once and may be suspended right after. Keep strict order.
+  const turn=line.then(()=>respond(r));
+  line=turn;
+  return turn
+ }
+ async function respond(r){
+  if(!live)return;
   let out;
   try{out=await answer(r)}
   catch(e){out={state:['conflict','limit'].includes(e?.message)?e.message:'error'}}

@@ -1,5 +1,6 @@
 """網頁儲存被整個清掉後，記事必須能由 App 內副本找回。使用正式頁面與正式 src/copies.js，檔案介面為真實磁碟上的替身。
 這是桌面 Chromium 的證據，不代表 iOS 或 Android 已執行。用法：python ci/native_copy.py [--fuzz 次數]"""
+import hashlib
 import json
 from pathlib import Path
 import random
@@ -293,6 +294,25 @@ def copy_follows_at_once(p):
     assert p.wire.count('begin') <= 12, p.wire.count('begin')
 
 
+def page_frozen_after_sending(p):
+    """iOS 進背景後網頁被暫停，宿主還會多跑一小段。網頁一次交齊，收不到任何回覆也要能存成。"""
+    p.add('先寫一筆')
+    p.settle()
+    p.e("window.noteOnceCopyReply=()=>{}")
+    p.add('暫停前的最後一筆 🌿')
+    for _ in range(60):
+        if '暫停前的最後一筆 🌿'.encode() in p.copies()[-1].read_bytes():
+            break
+        p.page.wait_for_timeout(25)
+    newest = p.copies()[-1]
+    data = newest.read_bytes()
+    assert '暫停前的最後一筆 🌿'.encode() in data, 'the copy stopped half way'
+    assert hashlib.sha256(data).hexdigest() == newest.name.split('-')[3]
+    p.reload()
+    p.settle()
+    assert len(p.texts()) == 2 and not p.e('!!divergence')
+
+
 def background_flush_and_status(p):
     p.add('進背景前')
     p.wire.clear()
@@ -353,7 +373,7 @@ def fuzz(p, seed, steps=14):
 
 
 cases = [evicted_library_is_offered, fresh_install_is_not_blocked, silent_host_never_looks_empty, blank_start_keeps_the_old_copy,
-         keeping_the_screen_moves_the_copy_on, torn_and_damaged_files, every_copy_damaged, damaged_library_uses_the_copy, copy_follows_at_once, background_flush_and_status]
+         keeping_the_screen_moves_the_copy_on, torn_and_damaged_files, every_copy_damaged, damaged_library_uses_the_copy, copy_follows_at_once, page_frozen_after_sending, background_flush_and_status]
 rounds = int(sys.argv[2]) if sys.argv[1:2] == ['--fuzz'] else 3
 wanted = sys.argv[1:] if sys.argv[1:] and sys.argv[1] != '--fuzz' else None
 failed = 0

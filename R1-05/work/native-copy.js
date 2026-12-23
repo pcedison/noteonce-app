@@ -1,13 +1,13 @@
 // App 內副本。主庫與日誌都在網頁儲存裡，系統清掉時會一起消失，開機便分不出「第一次使用」和「資料不見了」。
 // 每次確認存好後，由宿主把同一份完整內容另存到 App 自己的檔案區。主庫永遠優先，副本只在使用者同意後使用。
 // 等待只為了併入同一次操作。iOS 一進背景就暫停網頁，不能把送出留到那時才開始。
-const COPY_BLOCK=49152,COPY_WAIT=40;
+const COPY_BLOCK=49152,COPY_WAIT=10;
 let copyId=Date.now(),copyTurn=Promise.resolve(),copyQueued=false,copyTimer,copyHead,copyState='waiting',startBlank=false,copyOffer=false;
 const copyWaiting=new Map(),hosted=()=>!!window.ReactNativeWebView;
 window.noteOnceCopyReply=r=>{copyWaiting.get(r?.id)?.(r)};
-function askCopies(message){
+function askCopies(message,limit=10000){
  return new Promise((resolve,reject)=>{
-  const id=++copyId,timer=setTimeout(()=>finish(),10000);
+  const id=++copyId,timer=setTimeout(()=>finish(),limit);
   function finish(r){
    clearTimeout(timer);copyWaiting.delete(id);
    if(['ok','saved'].includes(r?.state))resolve(r);else reject(Error(r?.state||'timeout'))
@@ -53,13 +53,15 @@ async function knownHashes(){
  return known
 }
 async function sendCopy(raw,hash,replaces,keep){
- const bytes=new TextEncoder().encode(raw);
- await askCopies({copy:'begin',hash,size:bytes.length,replaces,keep});
+ // 一次交齊，不逐段等回覆。網頁隨後就算被系統暫停，宿主手上已有全部內容。
+ const bytes=new TextEncoder().encode(raw),limit=10000+bytes.length/50;
+ const replies=[askCopies({copy:'begin',hash,size:bytes.length,replaces,keep},limit)];
  for(let index=0,start=0;start<bytes.length;index++,start+=COPY_BLOCK){
   let part='';
   for(let i=start;i<Math.min(start+COPY_BLOCK,bytes.length);i+=8192)part+=String.fromCharCode(...bytes.subarray(i,Math.min(i+8192,start+COPY_BLOCK)));
-  await askCopies({copy:'data',index,data:btoa(part),last:start+COPY_BLOCK>=bytes.length})
+  replies.push(askCopies({copy:'data',index,data:btoa(part),last:start+COPY_BLOCK>=bytes.length},limit))
  }
+ await Promise.all(replies)
 }
 // 前一份還在傳時只排一次，輪到時才讀最新內容，連續變更因此自然合併。
 function pushNow(){
