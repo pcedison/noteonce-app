@@ -19,11 +19,15 @@ npm ci --ignore-scripts --no-audit --no-fund
 if [ "$platform" = android ]; then
   cd android
   args=(:app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --max-workers=2 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease)
-  if ! ./gradlew "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/gradle.log" | tail -40; then
-    # 只對下載失敗重試一次。編譯錯誤直接失敗。
-    grep -Eq 'could not resolve|Read timed out|Connection reset|HTTP (429|5[0-9]{2})|status code (429|5[0-9]{2})' "$RUNNER_TEMP/gradle.log" || exit 1
-    sleep 20; ./gradlew "${args[@]}" 2>&1 | tail -40
-  fi
+  # 只對下載失敗重試，逐次拉長間隔。編譯錯誤直接失敗。
+  for pause in 30 90 180 0; do
+    if ./gradlew "${args[@]}" > "$RUNNER_TEMP/gradle.log" 2>&1; then break; fi
+    tail -40 "$RUNNER_TEMP/gradle.log"
+    [ "$pause" != 0 ] || exit 1
+    grep -Eiq 'could not (resolve|get)|timed out|Connection reset|(HTTP|status code) (429|5[0-9]{2})' "$RUNNER_TEMP/gradle.log" || exit 1
+    sleep "$pause"
+  done
+  tail -4 "$RUNNER_TEMP/gradle.log"
   apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
   tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
   # 金鑰當場產生、用後即丟，只供模擬器安裝。不使用範本的除錯金鑰。
