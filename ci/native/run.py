@@ -122,12 +122,18 @@ class IOS(Phone):
         sh('xcodebuild', '-project', HERE / 'ios/Driver.xcodeproj', '-scheme', 'Driver', '-destination', 'id=' + self.sim,
            '-derivedDataPath', build, 'build-for-testing', '-quiet', timeout=900)
         server = socket.create_server(('127.0.0.1', 0))
-        server.settimeout(300)
+        server.settimeout(5)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'driver.log', 'w')
         self.runner = subprocess.Popen(['xcodebuild', '-project', str(HERE / 'ios/Driver.xcodeproj'), '-scheme', 'Driver', '-destination', 'id=' + self.sim,
-                                        '-derivedDataPath', str(build), 'test-without-building'], stdout=self.log, stderr=subprocess.STDOUT,
+                                        '-derivedDataPath', str(build), '-parallel-testing-enabled', 'NO', 'test-without-building'], stdout=self.log, stderr=subprocess.STDOUT,
                                        env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1])})
-        self.wire = server.accept()[0]
+        end, self.wire = time.time() + 900, None
+        while self.wire is None:
+            try:
+                self.wire = server.accept()[0]
+            except TimeoutError:
+                if time.time() > end or self.runner.poll() is not None:
+                    raise RuntimeError('畫面操作程式沒有連上，結束碼 %s\n' % self.runner.poll() + clean(Path(self.log.name).read_text())[-5000:])
         self.wire.settimeout(180)
         self.reader = self.wire.makefile('r', encoding='utf-8')
 
