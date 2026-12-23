@@ -942,6 +942,7 @@ let storageState = 'loading';
 let baseline; // 最後一次成功讀取的原字串。null 僅表示確認無此鍵。
 let pendingAdd = null;
 let pendingMutation = null;
+let divergence = null; // 主庫與日誌末端都有效但無法銜接。兩份都保留，由使用者選。
 let submitting = false, composing = false, imeGuard = false;
 let extras = {};
 function snapshot() {
@@ -1045,18 +1046,20 @@ function showStorage() {
     write:'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'
   };
   let message = messages[storageState] || (submitting ? '正在儲存…' : '');
+  if (storageState==='ready' && !submitting && divergence) message = '這台裝置上有兩份不同的記事，已暫停寫入。兩份都還在，請選擇要用哪一份。';
   if(storageState==='ready'&&!submitting&&pendingMutation)message='已保留未儲存的變更。按重試先核對原庫。';
   if (!blocked && draft?.failed) message = '還沒存好，文字已保留。確認空間和權限後按一次重試。';
   if (input.value && (message || !sameDay(current,today))) message += (message ? ' ' : '') + '草稿日期 ' + key;
   $('#saveMessage').textContent = message;
   $('#saveStatus').classList.toggle('hidden', !message);
-  $('#retrySave').hidden = submitting || storageState === 'loading' || !(blocked || draft?.failed);
+  $('#retrySave').hidden = submitting || storageState === 'loading' || !(blocked || divergence || draft?.failed);
+  $('#retrySave').textContent = storageState === 'ready' && divergence ? '選擇' : '重試';
   $('#dropSave').hidden = submitting || !pendingMutation || !['ready','write'].includes(storageState);
   $('#dayView').classList.toggle('has-status', !!message);
   $('#dayView').classList.toggle('locked', blocked);
   for (const id of ['dayPage','rollBanner','zoomView','monthView','toast']) $('#'+id).inert = blocked;
   $('#searchBtn').disabled = blocked;
-  $('#addBtn').disabled = blocked;
+  $('#addBtn').disabled = blocked || !!divergence;
   input.readOnly = submitting || !!pendingAdd || !!pendingMutation;
   $('#sheet').inert = !sheetOpen || submitting || restoreBusy;
 }
@@ -1249,6 +1252,8 @@ async function rollbackSlot(slot,observed) {
       localStorage.setItem(LS_KEY,slot.before);
       if(localStorage.getItem(LS_KEY)!==slot.before)throw Error('rollback');
     }
+    // 選擇未完成時不留逆向核對點，否則另一份會被當成已淘汰。
+    if(slot.choosing){table.delete(PENDING_KEY);return;}
     // 復原本身也可能還沒落盤就被終止，保留逆向核對點。
     table.put({phase:'reverted',target:slot.before,targetHash:slot.oldHash,
       roots:[...affected],initial:slot.initial},REVERT_KEY);
@@ -1286,23 +1291,24 @@ async function recoverRestore(raw) {
   if(raw===null&&(saved||undo))throw Error('missing');
   return raw;
 }
-function checkReplaceable(before) {
-  if(storageState!=='ready'||pendingAdd||pendingMutation||submitting||composing||input.value||drafts.size)
+function checkReplaceable(before,choosing=false) {
+  if(divergence&&!choosing)issue('請先選擇要保留哪一份記事，再匯入或還原。');
+  if(storageState!=='ready'||pendingAdd||pendingMutation||submitting||!choosing&&(composing||input.value||drafts.size))
     issue('還有未送出草稿或儲存尚未完成。請先回記事處理後再試。'+(drafts.size?'草稿在 '+draftDays().join('、')+'。':''));
   if(baseline!==before||localStorage.getItem(LS_KEY)!==before)
     issue('預覽後原庫已變更。請重新載入並再選擇檔案。');
 }
 async function replaceVerified(plan) {
-  const {before,proposed}=plan;
-  checkReplaceable(before);
+  const {before,proposed,choosing}=plan;
+  checkReplaceable(before,choosing);
   if(before===proposed) return readLibrary(before);
   const slot={phase:'pending',tag:crypto.randomUUID(),before,proposed,
     oldHash:await digest(before),newHash:await digest(proposed),days:[dkey(today),dkey(current)]};
   const all=await slotOperation(false,table=>table.getAll());
-  checkJournalHead(all.result,slot.oldHash);
+  if(choosing)slot.choosing=true;else checkJournalHead(all.result,slot.oldHash);
   slot.expectedJournal=JSON.stringify(all.result);
   await restoreHistory(slot);
-  checkReplaceable(before);
+  checkReplaceable(before,choosing);
   clearTimeout(cleanupTimer);
   let prepared=false, written=false, observed;
   try {
@@ -1310,7 +1316,7 @@ async function replaceVerified(plan) {
     prepared=true;
     const pending=await getRestoreSlot(PENDING_KEY);
     if(!pending||pending.tag!==slot.tag||pending.before!==before||pending.proposed!==proposed) throw Error('copy');
-    checkReplaceable(before);
+    checkReplaceable(before,choosing);
     try { localStorage.setItem(LS_KEY,proposed); }
     catch(e){
       const actual=localStorage.getItem(LS_KEY);
@@ -1402,15 +1408,34 @@ async function recoverAdds(raw) {
 // 之後每次版本核對都會失敗，庫便永久唯讀。只有逐位元證明「主庫＝日誌末端＋一筆新增」時
 // 才補上那張回條。主庫一個位元都不改寫；無法證明者維持原狀。
 async function reconcileAdd(raw) {
+  divergence = null;
   if (raw === null) return;
   const records = (await slotOperation(false,table=>table.getAll())).result;
   let head;
   try { head = journalHead(records); } catch { return; }
   const after = await digest(raw);
+  if (head === null && !records.length) {
+    // 沒有日誌的舊庫第一次開啟，先存一份完整副本，之後主庫遺失才有得還原。存不成不影響使用。
+    try {
+      await slotOperation(true,(table,pending,abort)=>{
+        table.getAll().onsuccess = e => {
+          try {
+            if (e.target.result.length || localStorage.getItem(LS_KEY) !== raw) throw Error('changed');
+            table.put({kind:'mutation',phase:'committed',before:raw,proposed:raw,oldHash:after,newHash:after,roots:[after],initial:false,days:[]},MUTATION_KEY);
+          } catch(err) { abort(err); }
+        };
+      });
+    } catch { /* 下次開啟再試 */ }
+    return;
+  }
   if (head === null || head === after) return;
+  const unresolved = async () => {
+    const copy = await protectedCopy(records);
+    if (copy !== null) divergence = {raw,copy,records:JSON.stringify(records)};
+  };
   const d = readLibrary(raw), id = d.uid-1;
   const hit = Object.entries(d.store).find(([,rows]) => rows.at(-1)?.id === id);
-  if (!hit) return;
+  if (!hit) return unresolved();
   const [day,rows] = hit, {text,detail} = rows.at(-1);
   // 當天原本可能沒有鍵，也可能留有空陣列，兩種前身都要各自核對。
   const sources = [{...d.store,[day]:rows.slice(0,-1)}];
@@ -1429,6 +1454,97 @@ async function reconcileAdd(raw) {
     });
     return;
   }
+  return unresolved();
+}
+// 日誌末端的完整內容。逐步核對摘要，任何一步不符就視為沒有副本。
+async function protectedCopy(records) {
+  try {
+    const head = journalHead(records), adds = records.filter(x=>!x.phase);
+    if (!head) return null;
+    let raw = records.find(x=>x.phase==='reverted')?.target
+      ?? records.find(x=>x.kind==='mutation'&&x.phase==='committed')?.proposed
+      ?? records.find(x=>x.kind!=='mutation'&&x.phase==='committed')?.proposed;
+    if (raw === undefined) {
+      const first = adds.filter(x=>isValidKey(x.seedDay));
+      if (first.length !== 1) return null;
+      raw = initialRaw(first[0].seedDay);
+    }
+    const next = new Map(adds.map(x=>[x.before,x]));
+    let hash = await digest(raw);
+    while (hash !== head) {
+      const r = next.get(hash);
+      if (!r) return null;
+      next.delete(hash);
+      raw = JSON.stringify(withNote(r.day,r.text,readLibrary(raw),r.detail));
+      hash = await digest(raw);
+      if (hash !== r.after) return null;
+    }
+    readLibrary(raw);
+    return raw;
+  } catch { return null; }
+}
+// 沒選的那份一律留作復原點，選擇因此可以反悔。
+async function settleDivergence(useCopy) {
+  if (!divergence || storageState !== 'ready' || submitting || restoreBusy) return false;
+  const {raw,copy,records} = divergence;
+  try {
+    await openJournal();
+    await exclusiveRestore(async () => {
+      if (useCopy) {
+        const data = await replaceVerified({before:raw,proposed:copy,data:readLibrary(copy),choosing:true});
+        if (!data) throw Error('changed');
+        adopt(data,copy);
+        return;
+      }
+      const oldHash = await digest(copy), newHash = await digest(raw), known = JSON.parse(records);
+      const slot = {phase:'committed',tag:crypto.randomUUID(),before:copy,proposed:raw,oldHash,newHash,
+        days:[dkey(today),dkey(current)],roots:[...new Set([oldHash,...known.flatMap(x=>x.roots||[])])].filter(x=>x!==newHash),initial:known.some(x=>x.initial)};
+      await slotOperation(true,(table,pending,abort)=>{
+        table.getAll().onsuccess = e => {
+          try {
+            if (JSON.stringify(e.target.result) !== records || localStorage.getItem(LS_KEY) !== raw) throw Error('changed');
+            table.clear(); table.put(slot,COMMIT_KEY);
+          } catch(err) { abort(err); }
+        };
+      });
+      previousAvailable = true;
+    });
+    divergence = null;
+    return true;
+  } catch { dropJournal(); return false; }
+}
+// 主庫消失或無法辨識時，只有使用者同意才以保護副本重建。無法辨識的原文先另存，不會被覆蓋掉。
+async function findCopy() {
+  try { await openJournal(); return await protectedCopy((await slotOperation(false,table=>table.getAll())).result); }
+  catch { return null; }
+}
+async function rebuildFromCopy(copy) {
+  if (!['missing','invalid'].includes(storageState)) return false;
+  const live = localStorage.getItem(LS_KEY);
+  if (storageState === 'invalid' ? live === null : live !== null) return boot();
+  try {
+    if (live !== null) await damagedCopy(live);
+    if (localStorage.getItem(LS_KEY) !== live) return boot();
+    localStorage.setItem(LS_KEY,copy);
+  } catch { return false; }
+  return boot();
+}
+function damagedCopy(value) {
+  return new Promise((resolve,reject)=>{
+    const open = indexedDB.open(LS_KEY+'.damaged',1);
+    open.onupgradeneeded = () => open.result.createObjectStore('copies');
+    open.onerror = open.onblocked = () => reject(Error('storage'));
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        const tx = db.transaction('copies',value===undefined?'readonly':'readwrite',value===undefined?undefined:{durability:'strict'});
+        const table = tx.objectStore('copies');
+        const request = value===undefined ? table.getAll() : table.put(value,new Date().toISOString());
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(Error('storage'));
+      } catch(e) { reject(e); } finally { db.close(); }
+    };
+  });
 }
 // 寫入回條未成功時不碰主庫。交易仍可中止時再核對主庫及寫入結果。
 function writeAdd(receipt, before, proposed) {
@@ -1475,7 +1591,7 @@ async function recoverMutation(raw){
   return saved.proposed;
 }
 async function persist() {
-  if (storageState !== 'ready' || submitting || pendingAdd || restoreBusy) return false;
+  if (storageState !== 'ready' || divergence || submitting || pendingAdd || restoreBusy) return false;
   if (!Number.isSafeInteger(uid+1)) return pauseStorage('write');
   const original=baseline,proposed=JSON.stringify(snapshot());
   submitting=true;showStorage();
@@ -1607,7 +1723,7 @@ function routineMatches(r,d) {
   if ((r.since && key<r.since) || (r.until && key>r.until) || r.movedDays?.includes(key) || r.skips?.some(x=>x.day===key)) return false;
   return r.freq==='daily'||(Array.isArray(r.freq)?r.freq.includes(d.getDay()):d.getDay()===r.freq);
 }
-function canChange() {return storageState==='ready' && !submitting && !pendingAdd && !pendingMutation && !restoreBusy;}
+function canChange() {return storageState==='ready' && !divergence && !submitting && !pendingAdd && !pendingMutation && !restoreBusy;}
 // 變更以一份完整快照提交。寫入未確認時退回上次所見並保留停寫狀態。
 async function commitChange() {
   if(await persist())return true;
@@ -1807,7 +1923,7 @@ function findNote(id) {
   return null;
 }
 async function addNote() {
-  if (restoreBusy || submitting || composing || imeGuard || storageState !== 'ready' || pendingAdd || pendingMutation) return;
+  if (restoreBusy || submitting || composing || imeGuard || storageState !== 'ready' || divergence || pendingAdd || pendingMutation) return;
   const text = input.value.trim();
   if (!text) return;
   const day = dkey(current);
@@ -2327,7 +2443,7 @@ function openDataSheet() {
       previewBackup(asLibrary(parseBackup(JSON.stringify(buildExport(demo,new Date().toISOString())))));
     } catch(e) {backupError(e);}
   };
-  if($('#undoRestore'))$('#undoRestore').onclick=undoRestore;
+  if($('#undoRestore'))$('#undoRestore').onclick=undoRestore;showDamaged();
 }
 
 /* ---- 搜尋 ---- */
@@ -2830,9 +2946,11 @@ $('#addBtn').addEventListener('click',e=>{
 $('#inputBar').addEventListener('submit', e => { e.preventDefault(); addNote(); });
 $('#retrySave').addEventListener('click', async () => {
   if (submitting || composing || $('#retrySave').hidden) return;
+  if (storageState === 'ready' && divergence) { chooseCopy(); return; }
   const wasUnknown = !!pendingAdd, retryText = input.value;
   rememberDraft();
-  if (storageState !== 'ready' && !(await boot())) return;
+  if (storageState !== 'ready' && !(await boot())) { await offerCopy(); return; }
+  if (divergence) { chooseCopy(); return; }
   if(pendingMutation){
     const retry=pendingMutation;
     if(await confirmedMutation())return;
@@ -3477,6 +3595,52 @@ window.r105Back=()=>{
  }
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)notifySync()});
+
+// 兩份內容並存或主庫遺失時的選擇畫面。只描述與詢問，實際寫入由儲存層逐位元核對。
+function describeCopy(raw){
+ const rows=Object.values(readLibrary(raw).store).flat(),last=rows.map(n=>n.detail?.created).filter(Boolean).sort().at(-1);
+ return rows.length+' 則記事'+(last?'，最後寫下 '+when(last):'')
+}
+function chooseCopy(){
+ if(!divergence)return;
+ const {raw,copy}=divergence,change=compareImport(readLibrary(copy),readLibrary(raw)).notes;
+ panel('要用哪一份記事？','<p>這台裝置上有兩份完整但不同的記事，可能是舊版寫入或還原造成。沒有選的那份會留作復原點，可到「資料與備份」回復。</p><p class="brief">目前畫面　'+describeCopy(raw)+'<br>保護副本　'+describeCopy(copy)+'</p><p>只在目前畫面 '+change.new+' 則，只在保護副本 '+change.removed+' 則，內容或位置不同 '+change.conflict+' 則。</p>'+btn('keepScreen','保留目前畫面')+btn('useCopy','改用保護副本')+'<p id="copyStatus" role="status"></p>');
+ $('#xclose').textContent='先不決定';
+ async function choose(useCopy){
+  const buttons=[$('#keepScreen'),$('#useCopy'),$('#xclose')];buttons.forEach(b=>b.disabled=true);
+  if(!(await settleDivergence(useCopy))){
+   if($('#copyStatus')){buttons.forEach(b=>b.disabled=false);$('#copyStatus').textContent='沒有完成，兩份都還在。請再試一次。'}
+   return
+  }
+  closeSheet();applyRestored(readLibrary(baseline),baseline);toast(useCopy?'已改用保護副本':'已保留目前畫面')
+ }
+ listen('keepScreen',()=>choose(false));listen('useCopy',()=>choose(true))
+}
+async function offerCopy(){
+ const state=storageState;
+ if(!['missing','invalid'].includes(state))return;
+ const copy=await findCopy();
+ if(storageState!==state||copy===null)return;
+ panel(state==='missing'?'找到一份保護副本':'記事檔無法辨識','<p>'+(state==='missing'?'主要的記事庫不見了。':'主要的記事庫無法讀取，也可能來自較新的版本。原始內容會另外保留，可到「資料與備份」匯出。')+'</p><p class="brief">保護副本　'+describeCopy(copy)+'</p><p>這是最後一次確認存好的完整內容。確認後才會用它重建。</p>'+btn('rebuildCopy','用保護副本重建')+'<p id="copyStatus" role="status"></p>');
+ $('#xclose').textContent='先不處理';
+ listen('rebuildCopy',async()=>{
+  $('#rebuildCopy').disabled=true;
+  if(await rebuildFromCopy(copy)){closeSheet();toast('已用保護副本重建');return}
+  if($('#copyStatus')){$('#rebuildCopy').disabled=false;$('#copyStatus').textContent='沒有完成，保護副本仍在。請確認空間後再試。'}
+ })
+}
+async function showDamaged(){
+ let copies=[];try{copies=await damagedCopy()}catch{}
+ if(!copies.length||!sheetOpen||!$('#exportStatus')||$('#damagedBtn'))return;
+ const b=document.createElement('button');b.id='damagedBtn';b.className='act soft bkFull';b.textContent='匯出保留的原始內容（'+copies.length+' 份）';$('#exportStatus').before(b);
+ b.onclick=async()=>{
+  const text=JSON.stringify({app:'noteonce',damaged:copies}),name='noteonce-original-'+dkey(today).replace(/-/g,'')+'.json';
+  try{
+   if(window.noteOnceFiles)$('#exportStatus').textContent=await window.noteOnceFiles.save(name,text)?'檔案已核對。':'未確認存檔。請在檔案中核對。';
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('#exportStatus').textContent='已要求下載。請到下載資料夾確認檔案。'}
+  }catch{$('#exportStatus').textContent='無法確認輸出。原始內容仍保留。'}
+ }
+}
 
 // Isolated, in-memory demonstrations only. No API, purchase or external tokens.
 function consentLab(read,clock){

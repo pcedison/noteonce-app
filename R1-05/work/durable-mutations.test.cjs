@@ -259,3 +259,60 @@ test('random crashes keep the acknowledged library and never leave it read-only'
   }
  }
 })
+test('a library from a version without a journal is protected from its first boot',async()=>{
+ const d=disk(),old={v:1,uid:3,store:{'2026-12-21':[{id:1,text:'existing',done:false},{id:2,text:'second',done:true}]},routines:[],themePref:null,noteTheme:'green',hintShown:true,lastRollAsk:null}
+ const probe=environment(d),key=probe.run('LS_KEY'),raw=JSON.stringify(old);d.ls.set(key,raw)
+ const h=await cold(d);assert.equal(h.memory.get(key),raw,'the library itself is untouched');await h.add('only an Add')
+ const head=h.run('baseline');d.ls.clear();const x=environment(d);assert.equal(await x.run('boot()'),false);assert.equal(x.run('storageState'),'missing')
+ assert.equal(await x.run('findCopy()'),head)
+})
+// 主庫與日誌末端都有效卻無法銜接，例如降版寫入後再升級。
+async function diverged(){
+ const {d,h}=await fresh();await h.add('protected');await h.run('store[dkey(today)][0].done=true;commitChange()');await h.add('protected later')
+ const key=h.run('LS_KEY'),copy=h.run('baseline'),value=JSON.parse(copy)
+ value.store={'2026-12-20':[{id:7,text:'written by another version',done:false}]};value.uid=8
+ const raw=JSON.stringify(value);d.ls=new Map([[key,raw]]);return {d,key,raw,copy}
+}
+test('two unrelated valid libraries stay readable and untouched until the owner chooses',async()=>{
+ const {d,key,raw,copy}=await diverged(),before=clone(d.idb),x=await cold(d)
+ assert.equal(x.run('baseline'),raw);assert.equal(x.run('divergence.copy'),copy,'Adds after the checkpoint are replayed')
+ assert.equal(await x.run("noteTheme='paper';commitChange()"),false);await assert.rejects(replaceAt2(x))
+ assert.equal(x.memory.get(key),raw);assert.deepEqual(clone(d.idb),before)
+})
+async function replaceAt2(h){return h.run("(async()=>{const data=structuredClone(readLibrary(baseline));data.noteTheme='paper';const r=await replaceVerified({before:baseline,proposed:JSON.stringify(data),data});if(!r)throw Error('blocked')})()")}
+for(const useCopy of [false,true])test('choosing '+(useCopy?'the protected copy':'the screen')+' is writable, reversible and survives a stale LS',async()=>{
+ const {d,key,raw,copy}=await diverged(),x=await cold(d),chosen=useCopy?copy:raw,other=useCopy?raw:copy
+ assert.equal(await x.run(`settleDivergence(${useCopy})`),true);assert.equal(x.memory.get(key),chosen)
+ assert.equal(await x.run('(async()=>(await getRestoreSlot(COMMIT_KEY)).before)()'),other)
+ const y=await cold(d);assert.equal(y.run('baseline'),chosen);assert.equal(y.run('divergence'),null)
+ assert.equal(await y.run("noteTheme='paper';commitChange()"),true)
+})
+test('an interrupted choice never loses either library',async()=>{
+ for(const useCopy of [false,true])for(const flushed of [false,true])for(let steps=0;steps<60;steps+=3){
+  const {d,key,raw,copy}=await diverged(),x=environment(d);await x.run('boot()')
+  let done=false;const running=x.run(`settleDivergence(${useCopy})`).then(()=>done=true)
+  for(let i=0;i<steps&&!done;i++)await tick()
+  const next=disk();next.idb=clone(d.idb);next.ls.set(key,flushed?x.memory.get(key):raw);await running
+  const y=await cold(next),now=y.run('baseline'),kept=[now,y.run('divergence&&divergence.copy'),await y.run('(async()=>(await getRestoreSlot(COMMIT_KEY))?.before)()')]
+  assert.ok(kept.includes(raw)&&kept.includes(copy),`lost a library: copy=${useCopy} flushed=${flushed} step=${steps}`)
+ }
+})
+test('a failed choice leaves both libraries to choose from again',async()=>{
+ for(const n of [1,2]){
+  const {d,raw,copy}=await diverged(),x=await cold(d);x.fail(n);assert.equal(await x.run('settleDivergence(true)'),false)
+  const y=await cold(d);assert.equal(y.run('baseline'),raw);assert.equal(y.run('divergence.copy'),copy)
+ }
+})
+test('a missing or unreadable library is rebuilt only on request, and unreadable bytes are kept first',async()=>{
+ for(const live of [null,'{"v":2']){
+  const seeded=disk(),old={v:1,uid:2,store:{'2026-12-21':[{id:1,text:'existing',done:false}]},routines:[],themePref:null,noteTheme:'green',hintShown:true,lastRollAsk:null}
+  const h=environment(seeded),key=h.run('LS_KEY');seeded.ls.set(key,JSON.stringify(old));const o=await cold(seeded)
+  assert.equal(await o.run('store[dkey(today)][0].done=true;commitChange()'),true);await o.add('after');const head=o.run('baseline')
+  if(live===null)seeded.ls.clear();else seeded.ls.set(key,live)
+  const x=environment(seeded);assert.equal(await x.run('boot()'),false);assert.equal(x.memory.get(key)??null,live,'nothing is replaced on its own')
+  const kept=[];x.context.damagedCopy=async v=>{kept.push(v)}
+  assert.equal(await x.run('(async()=>rebuildFromCopy(await findCopy()))()'),true)
+  assert.equal(x.run('baseline'),head);assert.deepEqual(kept,live===null?[]:[live])
+  assert.equal(await x.run("noteTheme='paper';commitChange()"),true)
+ }
+})
