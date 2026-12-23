@@ -48,6 +48,9 @@ class Node:
 
 
 class Phone:
+    def ready(self):
+        pass
+
     def find(self, wanted, exact=False):
         for n in self.nodes():
             if n.w > 0 and n.h > 0 and (n.label.strip() == wanted if exact else wanted in n.text):
@@ -118,30 +121,50 @@ class IOS(Phone):
         self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
         self.data = Path(sh('xcrun', 'simctl', 'get_app_container', self.sim, ID, 'data').strip())
         self.info = {'os': 'iOS ' + runtime['version'], 'device': kind['name'], 'xcode': sh('xcodebuild', '-version').split('\n')[0]}
-        build = Path(os.environ['RUNNER_TEMP']) / 'driver'
-        sh('xcodebuild', '-project', HERE / 'ios/Driver.xcodeproj', '-scheme', 'Driver', '-destination', 'id=' + self.sim,
-           '-derivedDataPath', build, 'build-for-testing', '-quiet', timeout=900)
+        self.build = Path(os.environ['RUNNER_TEMP']) / 'driver'
+        sh('xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', self.build, 'build-for-testing', '-quiet', timeout=1200)
+        self.connect()
+
+    driver = '-project', str(HERE / 'ios/Driver.xcodeproj'), '-scheme', 'Driver'
+
+    def connect(self):
         server = socket.create_server(('127.0.0.1', 0))
         server.settimeout(5)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'driver.log', 'w')
-        self.runner = subprocess.Popen(['xcodebuild', '-project', str(HERE / 'ios/Driver.xcodeproj'), '-scheme', 'Driver', '-destination', 'id=' + self.sim,
-                                        '-derivedDataPath', str(build), '-parallel-testing-enabled', 'NO', 'test-without-building'], stdout=self.log, stderr=subprocess.STDOUT,
-                                       env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1])})
+        self.runner = subprocess.Popen(['xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', str(self.build),
+                                        '-parallel-testing-enabled', 'NO', '-test-timeouts-enabled', 'NO', 'test-without-building'],
+                                       stdout=self.log, stderr=subprocess.STDOUT, env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1])})
         end, self.wire = time.time() + 900, None
         while self.wire is None:
             try:
                 self.wire = server.accept()[0]
             except TimeoutError:
                 if time.time() > end or self.runner.poll() is not None:
-                    raise RuntimeError('畫面操作程式沒有連上，結束碼 %s\n' % self.runner.poll() + clean(Path(self.log.name).read_text())[-5000:])
+                    raise RuntimeError('畫面操作程式沒有連上' + self.why())
+        server.close()
         self.wire.settimeout(180)
         self.reader = self.wire.makefile('r', encoding='utf-8')
+
+    def why(self):
+        try:
+            code = self.runner.wait(20)
+        except subprocess.TimeoutExpired:
+            code = None
+        return '，結束碼 %s\n' % code + clean(Path(self.log.name).read_text(errors='replace'))[-4000:]
+
+    def ready(self):
+        # 操作程式若已結束，換一個新的再做下一項，不讓一次中斷吃掉後面的測試。
+        try:
+            return self.ask(do='ping')
+        except (OSError, RuntimeError):
+            self.runner.kill()
+            self.connect()
 
     def ask(self, **message):
         self.wire.sendall((json.dumps(message) + '\n').encode())
         line = self.reader.readline()
         if not line:
-            raise RuntimeError('畫面操作程式已結束')
+            raise RuntimeError('畫面操作程式已結束' + self.why())
         return json.loads(line)
 
     def nodes(self):
@@ -497,11 +520,12 @@ def main():
             entry = report['results'][name] = {}
             began = time.time()
             try:
+                phone.ready()
                 case(phone, entry)
                 entry['結果'] = '通過'
             except Exception as error:
                 failed += 1
-                entry['結果'], entry['原因'] = '未通過', clean(str(error))[:1500]
+                entry['結果'], entry['原因'] = '未通過', clean(str(error))[:4500]
                 phone.shot('failed-' + case.__name__)
                 try:
                     (proof / ('failed-' + case.__name__ + '.txt')).write_text('\n'.join(repr((n.text, n.x, n.y, n.w, n.h)) for n in phone.nodes()))

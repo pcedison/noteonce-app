@@ -14,6 +14,7 @@ final class Remote: XCTestCase {
         while let message = nextMessage(), let action = message["do"] as? String {
             var answer: [String: Any] = ["ok": true]
             switch action {
+            case "ping": break
             case "launch": app.launch()
             case "activate": app.activate()
             case "home": XCUIDevice.shared.press(.home)
