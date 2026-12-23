@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   core:
-    name: ${{ matrix.platform }}
+    name: ${{ matrix.platform }} (${{ matrix.os }})
     if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
     strategy:
       fail-fast: false
@@ -20,8 +20,9 @@ jobs:
         include:
           - {platform: android, os: ubuntu-24.04}
           - {platform: ios, os: macos-26}
+          - {platform: ios, os: macos-26-intel}
     concurrency:
-      group: native-core-${{ matrix.platform }}-${{ github.event.pull_request.head.sha || github.ref }}
+      group: native-core-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
     runs-on: ${{ matrix.os }}
     timeout-minutes: 100
@@ -39,7 +40,7 @@ jobs:
         id: package
         with:
           path: ${{ runner.temp }}/package
-          key: native-${{ matrix.platform }}-${{ hashFiles('R1-05/work/**', 'R1-05/NoteOnce-Expo-R105/**', 'R1-05/core_profile.py', 'ci/native/build.sh') }}
+          key: native-${{ matrix.os }}-${{ hashFiles('R1-05/work/**', 'R1-05/NoteOnce-Expo-R105/**', 'R1-05/core_profile.py', 'ci/native/build.sh') }}
       - name: Build the offline core as a standalone Release package
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
@@ -61,6 +62,6 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
-          name: native-${{ matrix.platform }}-${{ env.SOURCE_SHA }}
+          name: native-${{ matrix.os }}-${{ env.SOURCE_SHA }}
           path: ${{ runner.temp }}/evidence
           retention-days: 30
