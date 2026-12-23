@@ -1546,7 +1546,7 @@ function damagedCopy(value) {
       try {
         const tx = db.transaction('copies',value===undefined?'readonly':'readwrite',value===undefined?undefined:{durability:'strict'});
         const table = tx.objectStore('copies');
-        const request = value===undefined ? table.getAll() : table.put(value,new Date().toISOString());
+        const request = value===undefined ? table.getAll() : table.add(value,new Date().toISOString()+'-'+crypto.randomUUID());
         tx.oncomplete = () => resolve(request.result);
         tx.onabort = () => reject(Error('storage'));
       } catch(e) { reject(e); } finally { db.close(); }

@@ -263,11 +263,15 @@ def damaged_library_uses_the_copy(p):
     p.reload()
     assert p.e('storageState') == 'invalid'
     p.page.click('#retrySave')
+    expect(p.page.locator('#rebuildCopy')).to_be_visible()
+    # 兩份原文在同一毫秒存入也不能互相覆蓋。
+    p.page.clock.set_fixed_time('2026-12-17T02:00:00Z')
     p.page.click('#rebuildCopy')
     p.wait("storageState==='ready'&&!submitting")
     assert p.texts() == ['原本的記事']
     p.add('仍可寫入')
-    assert '{broken' in p.e('damagedCopy()')
+    kept = p.e('damagedCopy()')
+    assert '{broken' in kept and len(kept) == 2, kept
     p.settle()
 
 
