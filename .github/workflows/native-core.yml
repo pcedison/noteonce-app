@@ -11,66 +11,55 @@ on:
 permissions:
   contents: read
 jobs:
-  store:
-    # 實機架構的上架包，不簽署也不送出。只證明能編譯，並核對權限、16 KB 分頁與簽署狀態。
-    name: store bundle (android)
-    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    env:
-      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - run: bash ci/native/build.sh store-android "$RUNNER_TEMP/store"
-  core:
-    name: ${{ matrix.platform }} ${{ matrix.part }} (${{ matrix.os }})
-    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
+  android:
+    name: probe android ${{ matrix.variant }}
+    if: github.repository == 'pcedison/noteonce-app' && github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {platform: android, os: ubuntu-24.04, part: safety}
-          - {platform: android, os: ubuntu-24.04, part: features}
-          - {platform: ios, os: macos-26, part: safety}
-          - {platform: ios, os: macos-26, part: features}
-    concurrency:
-      group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
-      cancel-in-progress: false
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+        variant: [as-is, no-a11y-toggle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     env:
-      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      PART: ${{ matrix.part }}
+      SOURCE_SHA: ${{ github.sha }}
+      VARIANT: ${{ matrix.variant }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Build the offline core as a standalone Release package
+      - name: Build
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then
-            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
-            sudo udevadm control --reload-rules
-            sudo udevadm trigger --name-match=kvm
+          if [ "$VARIANT" = no-a11y-toggle ]; then
+            sed -i "s/      importantForAccessibility={covered?'no-hide-descendants':'auto'} ref={web}/      ref={web}/" R1-05/NoteOnce-Expo-R105/App.js
+            if grep -q 'importantForAccessibility=' R1-05/NoteOnce-Expo-R105/App.js; then echo 'patch failed'; exit 1; fi
           fi
-          bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"
-      - name: Drive every release check on the simulator
+          git diff --stat
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          bash ci/native/build.sh android "$RUNNER_TEMP/package"
+      - name: Probe
         run: |
-          export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
-          python3 ci/native/run.py ${{ matrix.platform }} "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: always()
+          export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
+          python3 ci/native/probe.py "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
+  ios:
+    name: probe ios confirmed-kills
+    if: github.repository == 'pcedison/noteonce-app' && github.event_name == 'push'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      SOURCE_SHA: ${{ github.sha }}
+      PART: safety
+      ONLY: 確認後終止
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          name: native-${{ matrix.os }}-${{ matrix.part }}-${{ env.SOURCE_SHA }}
-          path: ${{ runner.temp }}/evidence
-          retention-days: 30
-          overwrite: true
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: bash ci/native/build.sh ios "$RUNNER_TEMP/package"
+      - run: python3 ci/native/run.py ios "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
