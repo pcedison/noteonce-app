@@ -338,13 +338,14 @@ class IOS(Phone):
     ways = 'SIGKILL App', 'SIGKILL App 與網頁儲存程序'
     chinese = True
     remind_after, settled_first = 110, True
-    prepare, apart = 360, 90
+    prepare, apart = 360, 120  # 提醒只到分鐘，間隔要是整分
     # 模擬器沿用主機的時區。
     zone = None
     springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
     # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
     words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的 iPhone'),
-             'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許')}
+             'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許'),
+             'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月')}
 
     def __init__(self, out, proof):
         self.proof, self.began = proof, time.time()
@@ -547,8 +548,8 @@ class IOS(Phone):
     def pick_day(self, was, day):
         """打開提醒時間的系統月曆，只改日期，時刻不動。點了日期就寫回欄位。"""
         def cells(at):
-            # 每一格的名稱是星期與日期，例如「Friday, December 25」。
-            name = re.compile(r'(^|[ ,])%s %d$' % (at.strftime('%B'), at.day))
+            # 每一格的名稱是星期與日期，例如「Friday, December 25」或「12月25日星期五」，今天那格前面多了「今天, 」。
+            name = re.compile(r'(^|[ ,])(%s %d|%d月%d日(星期.)?)$' % (at.strftime('%B'), at.day, at.month, at.day))
             return [n for n in self.nodes() if name.search(n.label.strip()) and n.w > 0 and 0 <= n.center[0] <= self.size[0]]
 
         self.open_picker(lambda: cells(was))
