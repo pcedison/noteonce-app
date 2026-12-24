@@ -74,6 +74,17 @@ function Host({previous,restart,recover}){
      {text:'先保留',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
    ]);
  }
+ // Android 15 起內容一路延伸到螢幕底部，系統不再替鍵盤縮小畫面，輸入列會被鍵盤蓋住。
+ // 量出實際重疊的高度再讓開。系統已經縮小畫面的機型，重疊是 0，不會重複讓。
+ const page=useRef(null),[lift,setLift]=useState(0);
+ useEffect(()=>{
+   if(Platform.OS!=='android')return;
+   const shown=Keyboard.addListener('keyboardDidShow',event=>page.current?.measureInWindow((x,y,width,height)=>{
+     if(alive.current)setLift(Math.max(0,y+height-event.endCoordinates.screenY));
+   }));
+   const hidden=Keyboard.addListener('keyboardDidHide',()=>setLift(0));
+   return ()=>{shown.remove();hidden.remove()};
+ },[]);
  function askReload(){
    Alert.alert('重新載入？','已存好的記事和草稿會保留，未存成的修改會取消。',[
      {text:'取消',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
@@ -231,7 +242,7 @@ function Host({previous,restart,recover}){
      <Text style={s.action}>取消前往</Text>
     </Pressable>
    </View>}
-   <View style={s.page}>
+   <View ref={page} collapsable={false} style={[s.page,lift>0&&{paddingBottom:lift}]}>
      <WebView pointerEvents={covered?'none':'auto'} accessibilityElementsHidden={covered}
       importantForAccessibility={covered?'no-hide-descendants':'auto'} ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
       domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
