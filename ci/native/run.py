@@ -96,14 +96,20 @@ class Phone:
 
     def write(self, text):
         self.press(self.field)
+        before = self.typed(raw=True)
+        if before and not before.strip():
+            print('輸入前欄位內已有空白 %r' % before, flush=True)
         self.type(text)
         end = time.time() + 15
-        while self.typed() != text:
+        # 前後空白不計：Android 鍵盤回到前景後會自動補空格，App 送出時會去掉。存進去的文字另外要求完全相同。
+        while self.typed().strip() != text:
             # 只要多一個字就不算。建議字或殘留草稿混進來時，後面的判定都會失準。
             assert time.time() < end, '輸入欄應該是「%s」，實際是「%s」' % (text, self.typed())
 
-    def typed(self):
+    def typed(self, raw=False):
         node = self.find(self.field)
+        if raw:
+            return node.value if node and node.value != '記一筆…' else ''
         return '' if not node or node.value.strip() in ('', '記一筆…', self.field) else node.value
 
     def add(self, text, total):
