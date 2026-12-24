@@ -38,7 +38,7 @@ class Desk(run.Phone):
     ways = '關閉頁面', '關閉頁面'
     chinese = True
     size = 402, 874
-    remind_after = 45
+    remind_after, settled_first = 45, True
     asks_after_second_loss = False
 
     def __init__(self, pw, folder):
@@ -175,11 +175,10 @@ class Desk(run.Phone):
         self.press('Allow Notifications')
         return '替身'
 
-    def notice(self, text, timeout):
-        return self.wait(text, timeout).label
-
-    def open_notice(self, text):
+    def arrive(self, text, timeout):
+        label = self.wait(text, timeout).label
         self.press(text)
+        return label
 
     def scheduled(self):
         return len(self.pending)
@@ -227,7 +226,8 @@ class Desk(run.Phone):
         for x in (self.home_folder, self.folder / 'profile'):
             shutil.rmtree(x, ignore_errors=True)
         self.home_folder.mkdir()
-        self.permission, self.pending, self.notices = 'unset', {}, []
+        # 與 iOS 相同，清掉資料不會重設通知授權。
+        self.pending, self.notices = {}, []
 
     def evict(self):
         shutil.rmtree(self.folder / 'profile')

@@ -57,6 +57,7 @@ final class Remote: XCTestCase {
                 var item = kinds.matching(wanted).firstMatch
                 let found = item.waitForExistence(timeout: message["wait"] as? Double ?? 10)
                 answer["ok"] = found
+                if found { answer["label"] = item.label }
                 guard found, action == "press" else { break }
                 if toggle {
                     // 只點開關本身。點整列的中央不會切換。
@@ -85,6 +86,8 @@ final class Remote: XCTestCase {
                     }
                 }
                 answer["issues"] = issues
+            case "front":
+                answer["ok"] = app.wait(for: .runningForeground, timeout: message["wait"] as? Double ?? 5)
             case "center":
                 // 從左上角往下拉開通知中心。
                 let top = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
