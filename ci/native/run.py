@@ -350,7 +350,8 @@ class IOS(Phone):
         self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
         runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
-        kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in ('iPhone 16', 'iPhone 17'))
+        wanted = os.environ.get('DEVICE_KIND', '')
+        kind = next(t for t in runtime['supportedDeviceTypes'] if (t['name'].startswith(wanted) if wanted else t['name'] in ('iPhone 16', 'iPhone 17')))
         # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
         name = 'noteonce-core-lab'
         owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]
@@ -679,7 +680,17 @@ class IOS(Phone):
     def launch(self):
         self.ask(do='launch')
 
+    def place(self, x, y):
+        # iPad 把 iPhone App 放大成置中的 375×667 視窗，畫面項目回報的是視窗內的座標。
+        if not os.environ.get('DEVICE_KIND'):
+            return x, y
+        wide, high = getattr(self, 'whole', None) or self.ask(do='size')['size']
+        self.whole, self.size = (wide, high), (375, 667)
+        times = high / 667
+        return (wide - 375 * times) / 2 + x * times, y * times
+
     def tap(self, x, y):
+        x, y = self.place(x, y)
         self.ask(do='tap', x=x, y=y)
 
     def drag(self, x, y, to_x, to_y):

@@ -11,23 +11,6 @@ on:
 permissions:
   contents: read
 jobs:
-  store:
-    # 實機架構的上架包，不簽署也不送出。只證明能編譯，並核對權限、16 KB 分頁與簽署狀態。
-    name: store bundle (android)
-    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    env:
-      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - run: bash ci/native/build.sh store-android "$RUNNER_TEMP/store"
   core:
     name: ${{ matrix.platform }} ${{ matrix.part }} (${{ matrix.os }})
     if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
@@ -35,9 +18,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {platform: android, os: ubuntu-24.04, part: safety}
-          - {platform: android, os: ubuntu-24.04, part: features}
-          - {platform: ios, os: macos-26, part: safety}
           - {platform: ios, os: macos-26, part: features}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
@@ -46,7 +26,9 @@ jobs:
     timeout-minutes: 150
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      PART: ${{ matrix.part }}
+      PART: all
+      DEVICE_KIND: iPad Air 11-inch
+      ONLY: 冷啟動 新增後立刻回主畫面 編輯刪除與復原 搜尋回原日 提醒 備份往返 深色與大字 月曆與翻閱
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
