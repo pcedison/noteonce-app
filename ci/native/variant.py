@@ -23,6 +23,8 @@ def inject(js, wait=1500):
 name = sys.argv[1]
 if name == 'inert':
     inject("(()=>{const a=[...document.body.children].filter(e=>!e.inert&&!/^(SCRIPT|STYLE)$/.test(e.tagName));a.forEach(e=>e.inert=true);setTimeout(()=>a.forEach(e=>e.inert=false),120)})();true")
+elif name == 'body':
+    inject("(()=>{const b=document.body;if(b.inert||document.activeElement!==b)return;b.inert=true;setTimeout(()=>{b.inert=false},120)})();true")
 elif name == 'display':
     inject("(()=>{const e=document.body;e.style.display='none';void e.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.display=''}))})();true")
 elif name == 'veil':
