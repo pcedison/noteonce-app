@@ -72,6 +72,8 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().pointerEvents,'none');
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
+  const rereads=()=>sent.filter(x=>x.includes('parts.forEach(e=>{e.inert=true})')).length;
+  a.equal(rereads(),0,'a first launch needs no reread');
   a.equal(panel().length,0);
   a.equal(web().pointerEvents,'auto');
   const reminder=when=>({notification:{request:{identifier:'noteonce-r110-one-1',content:{data:{day:'2026-12-10',when}}}}});
@@ -147,11 +149,12 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   await press('重開記事');await post({...receipt,event:'reopen',token:1});await post({...receipt,hash:'1'.repeat(64),event:'ready'});
   a.equal(alerts.at(-1)[0],'重開資料不同');
   // The system often reclaims the page process. Reload once by itself, then stop and ask.
-  const lost=mounts,asked=alerts.length;
+  const lost=mounts,asked=alerts.length,reread=rereads();
   await act(async()=>web()[os==='ios'?'onContentProcessDidTerminate':'onRenderProcessGone']());
   a.ok(mounts>lost);a.equal(alerts.length,asked);
   a.equal(panel()[0].props.accessibilityRole,'progressbar');
   await post({...receipt,event:'ready'});a.equal(panel().length,0);a.equal(alerts.length,asked);
+  a.equal(rereads()-reread,os==='android'?1:0,'Android sends the whole page to screen readers again after a recovery');
   const again=mounts;
   await act(async()=>web().onContentProcessDidTerminate());
   a.equal(mounts,again,'no reload loop');

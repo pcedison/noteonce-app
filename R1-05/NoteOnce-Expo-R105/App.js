@@ -20,6 +20,15 @@ import {makeIO} from './src/io';
 import {copyStore} from './src/copies';
 import {Top,words,follow} from './src/top';
 const source={html:require('./src/r105.json').html,baseUrl:origin};
+// Android 的讀屏程式在網頁重新建立時持續讀取，WebView 常會漏送一部分內容，畫面正常但讀屏讀不到。
+// 就緒後把畫面暫時移出再放回，網頁就會重新送出全部項目。要逐塊處理，整頁一起移出反而會全部漏掉。
+// 已經打了字就先不動，清空或送出後再做。原本停在輸入欄的，放回後仍停在那裡。
+const REREAD=`(()=>{let left=30;
+const go=()=>{const held=document.activeElement;if(held&&held.value){if(--left)setTimeout(go,2000);return}
+const parts=[...document.body.children].filter(e=>!e.inert&&!/^(SCRIPT|STYLE)$/.test(e.tagName));
+parts.forEach(e=>{e.inert=true});
+setTimeout(()=>{parts.forEach(e=>{e.inert=false});if(held&&held!==document.body)held.focus({preventScroll:true})},120)};
+setTimeout(go,1500)})();true;`;
 const check=r=>typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash)&&
   [r.count,r.rules].every(x=>Number.isSafeInteger(x)&&x>=0);
 function reminder(response){
@@ -27,7 +36,7 @@ function reminder(response){
  if(!day)return null;
  return {day,key:JSON.stringify([req.identifier,day,req.content.data.when,n.date,response.actionIdentifier])};
 }
-function Host({previous,restart,recover}){
+function Host({previous,again,restart,recover}){
  const web=useRef(null),port=useRef(null),copies=useRef(null),timer=useRef(null),alive=useRef(true);
 // BEGIN OPTIONAL LAB
  const parser=useRef(null);
@@ -65,6 +74,9 @@ function Host({previous,restart,recover}){
    const id=setTimeout(fail,25000);
    return ()=>clearTimeout(id);
  },[loaded,error]);
+ useEffect(()=>{
+   if(loaded&&again&&Platform.OS==='android')web.current?.injectJavaScript(REREAD);
+ },[loaded]);
  function help(){
    Keyboard.dismiss();
    Alert.alert(...words.help);
@@ -269,7 +281,7 @@ export default function App(){
   recovered.current=Date.now();restart(null);return true;
  }
  return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-  <Host key={load.serial} previous={load.previous} restart={restart} recover={recover}/>
+  <Host key={load.serial} again={load.serial>0} previous={load.previous} restart={restart} recover={recover}/>
  </SafeAreaProvider>
 }
 const s=StyleSheet.create({
