@@ -213,3 +213,7 @@ function openDataSheet() {""")
 # 新增記事的進場動畫會縮小、淡出上層卡片，讓底下的紅色「刪除」閃出來。改為整張卡片一起動，靜止時圓角也不再透出紅邊。
 edit("  if (last) last.animate([","  if (last) last.closest('.note-card').animate([")
 edit(".del-btn{position:absolute;top:0;bottom:0;right:0;",".del-btn{position:absolute;top:1px;bottom:1px;right:1px;")
+# 還原成功後面板已關閉，卻被設回可操作，讀屏仍走得到看不見的「取代並匯入」。改為只有面板開著才可操作。
+edit("finally{restoreBusy=false;sheet.inert=false;$('#dayView').inert=false;}","finally{restoreBusy=false;sheet.inert=!sheetOpen;updateLayers();}")
+# 「復原」只有幾秒可按，原本的可按範圍是 27×24。提示框大小不變，按鈕範圍加到 44。
+edit(".toast button{background:none;border:none;",".toast button{min-width:44px;min-height:44px;margin:-10px -8px;background:none;border:none;")
