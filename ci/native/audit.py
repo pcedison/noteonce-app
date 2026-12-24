@@ -87,6 +87,9 @@ def app(package):
     asks = [k for k in info if k.endswith('UsageDescription')]
     assert not asks and not info.get('UIBackgroundModes'), '多出權限或背景執行：' + str(asks or info.get('UIBackgroundModes'))
     assert info['NSAppTransportSecurity'].get('NSAllowsArbitraryLoads') is False
+    # 商店頁的語言看安裝包。沒有宣告時會顯示成英文。
+    languages = set(info.get('CFBundleLocalizations', [])) | {x.stem for x in package.glob('*.lproj')} - {'Base'}
+    assert languages == {'zh-Hant'} and info['CFBundleDevelopmentRegion'] == 'zh-Hant', '語言不是只有繁體中文：%s %s' % (sorted(languages), info['CFBundleDevelopmentRegion'])
     major = int(re.match(r'[a-z]+(\d+)', info['DTSDKName'])[1])
     assert major >= 26, 'SDK %d，商店要求 26' % major
     assert float(re.match(r'\d+(\.\d+)?', info['MinimumOSVersion'])[0]) >= 13
@@ -98,7 +101,7 @@ def app(package):
     assert (package / 'Assets.car').exists() and info.get('CFBundleIcons')
     assert not (package / 'PlugIns').exists(), '不應有擴充元件'
     size = sum(f.stat().st_size for f in package.rglob('*') if f.is_file())
-    return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '權限說明': '無', '隱私清單理由': reasons, '位元組': size}
+    return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '權限說明': '無', '語言': sorted(languages), '隱私清單理由': reasons, '位元組': size}
 
 
 if __name__ == '__main__':

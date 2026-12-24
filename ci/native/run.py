@@ -268,6 +268,9 @@ class IOS(Phone):
     chinese = True
     remind_after, settled_first = 110, True
     springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
+    # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
+    words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的 iPhone'),
+             'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許')}
 
     def __init__(self, out, proof):
         self.proof, self.began = proof, time.time()
@@ -370,13 +373,23 @@ class IOS(Phone):
 
     def outside(self, app, text, timeout=30, **more):
         # 系統畫面不屬於待測 App，由操作程式直接找到那個項目再按。
-        end = time.time() + timeout
+        end, words = time.time() + timeout, self.words.get(text, (text,))
         while True:
-            answer = self.ask(do='press', app=app, text=text, wait=min(20, max(1, end - time.time())), **more)
+            for word in words:
+                answer = self.ask(do='press', app=app, text=word, wait=min(20 / len(words), max(1, end - time.time())), **more)
+                if answer['ok']:
+                    break
             if answer['ok']:
                 self.trail = (getattr(self, 'trail', []) + ['系統「%s」' % text])[-14:]
                 return answer
             assert time.time() < end, '系統畫面沒有出現「%s」：' % text + ' | '.join(n.label[:40] for n in self.nodes(app))[:900]
+
+    def find(self, wanted, exact=False):
+        for word in self.words.get(wanted, (wanted,)):
+            node = super().find(word, exact)
+            if node:
+                return node
+        return None
 
     def refuse(self):
         self.outside(self.springboard, 't Allow')
@@ -528,7 +541,7 @@ class IOS(Phone):
             step = 'Open'
             if 'No Recents' in seen or route[-1:] == ['Open']:
                 step = 'Browse'
-            if route[-1:] == ['Browse'] and 'On My iPhone' in seen:
+            if route[-1:] == ['Browse'] and set(self.words['On My iPhone']) & set(seen):
                 step = 'On My iPhone'
             self.press(step, exact=True)
             route.append(step)

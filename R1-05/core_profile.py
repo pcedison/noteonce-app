@@ -54,6 +54,8 @@ def stage(target):
     expo['name'] = 'noteonce'
     # 只用 SHA-256 核對內容，沒有加密功能。
     expo['ios']['config'] = {'usesNonExemptEncryption': False}
+    # 介面只有繁體中文。沒有宣告時，App Store 會標成英文，系統選檔與日期畫面也會跟著用英文。
+    expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'zh-Hant', 'CFBundleLocalizations': ['zh-Hant']}
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
     if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,

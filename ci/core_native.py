@@ -36,5 +36,8 @@ with tempfile.TemporaryDirectory() as folder:
     info=plistlib.loads((app/'ios'/name/'Info.plist').read_bytes())
     assert not info.get('UIBackgroundModes') and not [k for k in info if k.endswith('UsageDescription')],info
     assert info['NSAppTransportSecurity']['NSAllowsArbitraryLoads'] is False
+    # 語言看安裝包，不看後台。範本若帶進其他語言的資料夾，商店也會一併列出。
+    assert info['CFBundleLocalizations']==['zh-Hant'] and info['CFBundleDevelopmentRegion']=='zh-Hant',info
+    assert not {x.stem for x in (app/'ios'/name).rglob('*.lproj')}-{'zh-Hant','Base'}
     assert not (app/'ios/ExpoWidgetsTarget').exists()
-    print(json.dumps({'android':active,'ios_entitlements':entitlements,'result':'PASS'}))
+    print(json.dumps({'android':active,'ios_entitlements':entitlements,'ios_languages':info['CFBundleLocalizations'],'result':'PASS'}))
