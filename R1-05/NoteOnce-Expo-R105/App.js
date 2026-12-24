@@ -175,7 +175,8 @@ function Host({previous,restart,recover}){
     case 'stuck':
      setStuck(r.stuck===true);return;
     case 'settings':
-     void Linking.openSettings().catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定，允許 noteonce 的通知。'));return;
+     // iOS 可直接打開這個 App 的通知頁，不必從設定首頁一層層找。打不開再退回 App 的設定頁。
+     void (Platform.OS==='ios'?Linking.openURL('app-settings:notifications').catch(()=>Linking.openSettings()):Linking.openSettings()).catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定，允許 noteonce 的通知。'));return;
     case 'dayRoute':{
      if(!inFlight.current||inFlight.current.token!==r.token)return;
      clearTimeout(inFlight.current.timer);inFlight.current=null;

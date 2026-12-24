@@ -159,11 +159,11 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
 });
 test('release host stays out of the way until the page needs a reload',async()=>{
- const alerts=[];let opened=0,mounts=0,root;
+ const alerts=[],opened=[];let refuse=false,mounts=0,root;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
   './src/local-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null,clearLastNotificationResponse(){}},'./src/alerts':require('../src/alerts'),
-  react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{opened++}},
+  react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{opened.push('app')},openURL:async url=>{opened.push(url);if(refuse)throw Error('unsupported')}},
    Platform:{OS:'ios'},AppState:{addEventListener:()=>({remove(){}})},Alert:{alert:(...x)=>alerts.push(x)},
    Keyboard:{dismiss(){}},Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
@@ -187,7 +187,9 @@ test('release host stays out of the way until the page needs a reload',async()=>
   a.deepEqual(buttons(),[],'no bar in normal use');a.equal(alerts.length,0);
   a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
   await post({event:'look',bg:'url(x)',dark:true});a.equal(paint(),'#152320','ignore anything but a colour');
-  await post({event:'settings'});a.equal(opened,1);
+  await post({event:'settings'});a.deepEqual(opened,['app-settings:notifications']);
+  refuse=true;await post({event:'settings'});a.deepEqual(opened.slice(1),['app-settings:notifications','app']);
+  a.equal(alerts.length,0);
   await post({event:'stuck',stuck:true});a.deepEqual(buttons(),['重新載入']);
   await post({event:'stuck',stuck:false});a.deepEqual(buttons(),[]);
   await post({event:'stuck',stuck:true});

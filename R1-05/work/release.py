@@ -4,7 +4,8 @@ def cut(pattern):
  global s
  s,n=_re.subn(pattern,'',s,flags=_re.S)
  assert n==1,(pattern,n)
-edit('v1.1.0-dev.1</title>','v1.1.0</title>')
+# 讀屏會把頁面標題念出來。
+edit('<title>noteonce 極簡記事｜v1.1.0-dev.1</title>','<title>noteonce</title>')
 cut(r'<div id="trialLine" hidden>.*?</div>')
 cut(r"\$\('#tryBackup'\)\.onclick=openDataSheet;\n")
 cut(r"let injectSave=false;\nfunction armSaveFailure.*?\$\('#armTest'\)\.onclick=\(\)=>armFailure\(!injectFailure\);\n")
