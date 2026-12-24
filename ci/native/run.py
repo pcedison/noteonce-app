@@ -338,7 +338,7 @@ class IOS(Phone):
     ways = 'SIGKILL App', 'SIGKILL App 與網頁儲存程序'
     chinese = True
     remind_after, settled_first = 110, True
-    prepare, apart = 360, 90
+    prepare, apart = 360, 120  # 提醒只到分鐘，間隔要是整分
     # 模擬器沿用主機的時區。
     zone = None
     springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
