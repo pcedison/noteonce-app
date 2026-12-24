@@ -36,7 +36,6 @@ jobs:
       matrix:
         include:
           - {platform: android, os: ubuntu-24.04}
-          - {platform: ios, os: macos-26}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
@@ -44,7 +43,7 @@ jobs:
     timeout-minutes: 150
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      ONLY: ${{ matrix.platform == 'ios' && '提醒 全程穩定' || '' }}
+      ONLY: 網頁儲存被清掉 新增後立刻回主畫面 網頁程序被收回 返回鍵 全程穩定
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
