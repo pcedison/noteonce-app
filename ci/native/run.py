@@ -660,7 +660,7 @@ class Android(Phone):
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
         subprocess.run(['avdmanager', 'create', 'avd', '-f', '-n', 'core', '-k', image, '-d', 'pixel_5'], input='no\n', text=True, check=True, timeout=120)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')
-        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072', '-timezone', 'Asia/Taipei'],
+        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072', '-partition-size', '8192', '-timezone', 'Asia/Taipei'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
         self.boot()
         # uiautomator 每讀一次就連線再斷線，這版 WebView 會跟著關閉與重建無障礙樹，有時只剩一部分。

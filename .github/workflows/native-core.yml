@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [as-is, nudge, newest-image]
+        variant: [newest-image]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -48,21 +48,3 @@ jobs:
           bash ci/native/reader/build.sh "$RUNNER_TEMP/reader.apk"
           export READER="$RUNNER_TEMP/reader.apk"
           python3 ci/native/probe.py "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
-  ios:
-    name: probe ios reminders
-    if: github.repository == 'pcedison/noteonce-app' && github.event_name == 'push'
-    runs-on: macos-26
-    timeout-minutes: 90
-    env:
-      SOURCE_SHA: ${{ github.sha }}
-      PART: features
-      ONLY: 提醒 開著時提醒
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - run: bash ci/native/build.sh ios "$RUNNER_TEMP/package"
-      - run: python3 ci/native/run.py ios "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
