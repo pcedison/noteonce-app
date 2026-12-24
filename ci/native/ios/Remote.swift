@@ -32,8 +32,44 @@ final class Remote: XCTestCase {
             case "type": app.typeText(message["text"] as? String ?? "")
             case "nodes":
                 var rows = [[Any]]()
-                if let root = try? app.snapshot() { collect(root, into: &rows) }
+                if let root = try? named(message, or: app).snapshot() { collect(root, into: &rows) }
                 answer["nodes"] = rows
+            case "size":
+                answer["size"] = [Double(screen.frame.width), Double(screen.frame.height)]
+            case "hush":
+                // 鍵盤上方的「完成」只收起鍵盤，不會送出或改字。
+                if app.keyboards.firstMatch.exists {
+                    let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "完成"])).firstMatch
+                    if done.exists { done.tap() } else { answer["ok"] = false }
+                    _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 5)
+                }
+            case "seen", "press":
+                // 通知橫幅、授權視窗與系統設定都在別的程式裡，直接找到那個項目。
+                let target = named(message, or: app)
+                let text = message["text"] as? String ?? ""
+                let toggle = message["switch"] as? Bool ?? false
+                let wanted = NSPredicate(format: "label CONTAINS %@", text)
+                let kinds = toggle ? target.switches : target.descendants(matching: .any)
+                var item = kinds.matching(wanted).firstMatch
+                let found = item.waitForExistence(timeout: message["wait"] as? Double ?? 10)
+                answer["ok"] = found
+                guard found, action == "press" else { break }
+                if toggle {
+                    // 只點開關本身。點整列的中央不會切換。
+                    if (item.value as? String) != "1" {
+                        item.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+                        _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: item)], timeout: 5)
+                    }
+                    answer["value"] = (item.value as? String) ?? ""
+                } else {
+                    let button = target.buttons.matching(wanted).firstMatch
+                    if button.exists { item = button }
+                    item.tap()
+                }
+            case "center":
+                // 從左上角往下拉開通知中心。
+                let top = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
+                top.press(forDuration: 0.1, thenDragTo: screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
             case "quit":
                 send(answer)
                 return
@@ -41,6 +77,11 @@ final class Remote: XCTestCase {
             }
             send(answer)
         }
+    }
+
+    private func named(_ message: [String: Any], or app: XCUIApplication) -> XCUIApplication {
+        guard let other = message["app"] as? String, !other.isEmpty else { return app }
+        return XCUIApplication(bundleIdentifier: other)
     }
 
     private func collect(_ item: XCUIElementSnapshot, into rows: inout [[Any]]) {

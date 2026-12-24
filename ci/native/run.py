@@ -212,6 +212,9 @@ class Phone:
 class IOS(Phone):
     field = '輸入記事'
     ways = 'SIGKILL App', 'SIGKILL App 與網頁儲存程序'
+    chinese = True
+    remind_after = 200
+    springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -231,14 +234,18 @@ class IOS(Phone):
         sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
-        self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
-        self.data = Path(sh('xcrun', 'simctl', 'get_app_container', self.sim, ID, 'data').strip())
-        # 之後會清空與刪除這個資料夾，先確認它屬於專用裝置。
-        assert '/Devices/' + self.sim + '/' in str(self.data) and '/Containers/Data/Application/' in str(self.data)
+        self.package = out / 'NoteOnce.app'
+        self.locate()
         self.info = {'os': 'iOS ' + runtime['version'], 'device': kind['name'], 'xcode': sh('xcodebuild', '-version').split('\n')[0]}
         self.build = Path(os.environ['RUNNER_TEMP']) / 'driver'
         sh('xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', self.build, 'build-for-testing', '-quiet', timeout=1200)
         self.connect()
+
+    def locate(self):
+        self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
+        self.data = Path(sh('xcrun', 'simctl', 'get_app_container', self.sim, ID, 'data').strip())
+        # 之後會清空與刪除這個資料夾，先確認它屬於專用裝置。
+        assert '/Devices/' + self.sim + '/' in str(self.data) and '/Containers/Data/Application/' in str(self.data)
 
     driver = '-project', str(HERE / 'ios/Driver.xcodeproj'), '-scheme', 'Driver'
 
@@ -285,8 +292,120 @@ class IOS(Phone):
             raise ToolLost('畫面操作程式已結束' + self.why())
         return json.loads(line)
 
-    def nodes(self):
-        return [Node(*row) for row in self.ask(do='nodes').get('nodes', [])]
+    def nodes(self, app=''):
+        return [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
+
+    @property
+    def size(self):
+        return tuple(self.ask(do='size')['size'])
+
+    def hush(self):
+        self.ask(do='hush')
+
+    def outside(self, app, text, timeout=30, **more):
+        # 系統畫面不屬於待測 App，由操作程式直接找到那個項目再按。
+        end = time.time() + timeout
+        while True:
+            answer = self.ask(do='press', app=app, text=text, wait=min(20, max(1, end - time.time())), **more)
+            if answer['ok']:
+                self.trail = (getattr(self, 'trail', []) + ['系統「%s」' % text])[-14:]
+                return answer
+            assert time.time() < end, '系統畫面沒有出現「%s」：' % text + ' | '.join(n.label[:40] for n in self.nodes(app))[:900]
+
+    def refuse(self):
+        self.outside(self.springboard, 't Allow')
+
+    def allow_in_settings(self):
+        self.outside(self.preferences, 'Notifications', 40)
+        answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
+        assert answer.get('value') == '1', '系統設定的通知沒有打開'
+
+    def notice(self, text, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            if self.ask(do='seen', app=self.springboard, text=text, wait=min(20, max(1, end - time.time())))['ok']:
+                return '\n'.join(n.text for n in self.nodes(self.springboard))
+            if time.time() > end - 40:
+                # 橫幅可能在兩次查看之間消失，改到通知中心找。
+                self.ask(do='center')
+        raise AssertionError('沒有出現通知「%s」' % text)
+
+    def open_notice(self, text):
+        if not self.ask(do='press', app=self.springboard, text=text, wait=2)['ok']:
+            self.ask(do='center')
+            self.outside(self.springboard, text)
+
+    def put(self, name, data):
+        folder = self.data / 'Documents/noteonce-copies'
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(data)
+
+    def vanish(self):
+        self.stop()
+
+    def reinstall(self):
+        sh('xcrun', 'simctl', 'install', self.sim, self.package, timeout=300)
+        self.locate()
+
+    def reclaim(self):
+        # 只終止這台模擬器裡的網頁內容程序，App 本身不動。
+        found = sim_children(sh('ps', '-axo', 'pid=,ppid=,command='), self.sim, 'com.apple.WebKit.WebContent')
+        assert found, '找不到網頁內容程序'
+        for pid in found:
+            os.kill(pid, 9)
+
+    def appearance(self, dark=False, big=False):
+        self.stop()
+        sh('xcrun', 'simctl', 'ui', self.sim, 'appearance', 'dark' if dark else 'light')
+        sh('xcrun', 'simctl', 'ui', self.sim, 'content_size', 'accessibility-large' if big else 'large')
+
+    def pixel(self):
+        """畫面左上角、狀態列左側的顏色。"""
+        shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
+        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
+        raw = shot.read_bytes()
+        start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
+        depth = struct.unpack('<H', raw[28:30])[0] // 8
+        row = (w * depth + 3) // 4 * 4
+        # 避開圓角與時鐘。BMP 高度為負時由上往下存。
+        y = 200 if h < 0 else abs(h) - 201
+        at = start + y * row + 12 * depth
+        return tuple(raw[at:at + 3][::-1])
+
+    @property
+    def device_data(self):
+        # …/Devices/<id>/data/Containers/Data/Application/<id>
+        root = self.data.parents[3]
+        assert root.name == 'data' and root.parent.name == self.sim
+        return root
+
+    def exports(self):
+        return {f.name: f.read_bytes() for f in self.device_data.glob('Containers/Shared/AppGroup/*/File Provider Storage/noteonce-*.json')}
+
+    def forget_exports(self):
+        for f in self.device_data.glob('Containers/Shared/AppGroup/*/File Provider Storage/noteonce-*.json'):
+            f.unlink()
+
+    def browse(self, wanted, exact):
+        """在系統選檔器裡走到「On My iPhone」，直到看見要找的項目。"""
+        end = time.time() + 90
+        while not self.find(wanted, exact):
+            for place in ('On My iPhone', 'Browse'):
+                if self.find(place, exact=True):
+                    self.press(place, exact=True)
+                    break
+            time.sleep(1)
+            assert time.time() < end, '選檔畫面沒有「%s」：' % wanted + ' | '.join(n.label[:30] for n in self.nodes())[:900]
+        self.press(wanted, exact=exact)
+
+    def choose_folder(self):
+        self.browse('Open', True)
+
+    def choose_file(self, name):
+        self.browse(name.rsplit('.', 1)[0], False)
+
+    def today(self):
+        return datetime.date.today()
 
     def launch(self):
         self.ask(do='launch')
@@ -367,17 +486,27 @@ class Android(Phone):
     steady = Phone.wait
     field = '輸入欄'
     ways = 'force-stop', 'SIGKILL'
+    remind_after = 150
 
     def __init__(self, out, proof):
         self.proof = proof
-        image = 'system-images;android-35;google_apis;x86_64'
+        image = 'system-images;android-36;google_apis;x86_64'
         os.environ['ANDROID_AVD_HOME'] = str(Path(os.environ['RUNNER_TEMP']) / 'avd')
         Path(os.environ['ANDROID_AVD_HOME']).mkdir(exist_ok=True)
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
         subprocess.run(['avdmanager', 'create', 'avd', '-f', '-n', 'core', '-k', image, '-d', 'pixel_5'], input='no\n', text=True, check=True, timeout=120)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')
-        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072'],
+        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072', '-timezone', 'Asia/Taipei'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
+        self.boot()
+        self.package = out / 'app.apk'
+        sh('adb', 'install', '-r', self.package, timeout=300)
+        view = re.search(r': \(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
+        self.info = {'os': 'Android ' + self.adb('getprop ro.build.version.release').strip(), 'device': 'pixel_5 x86_64',
+                     'webview': view[1] if view else '', 'network': '飛航模式 ' + self.adb('settings get global airplane_mode_on').strip()}
+        self.size = tuple(map(int, re.findall(r'(\d+)x(\d+)', self.adb('wm size'))[-1]))
+
+    def boot(self):
         end = time.time() + 500
         while sh('adb', 'shell', 'getprop', 'sys.boot_completed', check=False).strip() != '1':
             if time.time() > end or self.emulator.poll() is not None:
@@ -395,11 +524,6 @@ class Android(Phone):
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
         self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
-        sh('adb', 'install', '-r', out / 'app.apk', timeout=300)
-        self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS', check=False)
-        view = re.search(r': \(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
-        self.info = {'os': 'Android ' + self.adb('getprop ro.build.version.release').strip(), 'device': 'pixel_5 x86_64',
-                     'webview': view[1] if view else '', 'network': '飛航模式 ' + self.adb('settings get global airplane_mode_on').strip()}
 
     def adb(self, command, **options):
         return sh('adb', 'shell', command, **options)
@@ -413,11 +537,151 @@ class Android(Phone):
                     a, b, c, d = map(int, re.findall(r'-?\d+', x.get('bounds')))
                     # 空白輸入欄在這份輸出裡沒有名稱，只能由類別辨認。
                     extra = '輸入欄' if x.get('class') == 'android.widget.EditText' else ''
+                    extra = '\n'.join(filter(None, (extra, x.get('hint'))))
                     if x.get('text') or x.get('content-desc') or extra:
                         rows.append(Node(x.get('content-desc') or x.get('text'), x.get('text'), a, b, c - a, d - b, extra))
                 return rows
             time.sleep(.5)
         return []
+
+    def find(self, wanted, exact=False):
+        node = super().find(wanted, exact)
+        if node or wanted not in ('記事內容', '搜尋原文'):
+            return node
+        # 這兩個輸入欄打開時，畫面上只有它是可操作的第一個輸入欄。
+        return super().find('輸入欄') if super().find('編輯記事' if wanted == '記事內容' else '近 30 天') else None
+
+    def hush(self):
+        if 'mInputShown=true' in self.adb('dumpsys input_method', check=False):
+            self.adb('input keyevent BACK')
+            time.sleep(1)
+
+    def tap_any(self, *words):
+        """系統畫面的字會隨版本改大小寫。依序找，按到就回傳那個字。"""
+        nodes = self.nodes()
+        for word in words:
+            for n in nodes:
+                if n.label.strip().lower() == word.lower():
+                    self.trail = (getattr(self, 'trail', []) + ['系統「%s」' % n.label])[-14:]
+                    self.tap(*n.center)
+                    time.sleep(1)
+                    return word
+        return None
+
+    folder = '/sdcard/Documents/noteonce-lab'
+
+    def exports(self):
+        names = self.adb('ls ' + self.folder).split()
+        return {n: sh('adb', 'exec-out', 'cat', self.folder + '/' + n, text=False) for n in names}
+
+    def forget_exports(self):
+        self.adb('rm -rf %s; mkdir -p %s' % (self.folder, self.folder))
+
+    def browse(self, arrived, wanted):
+        """在系統選檔器裡一層層走到匯出資料夾，直到 arrived 成立。"""
+        model, end = self.adb('getprop ro.product.model').strip(), time.time() + 120
+        while True:
+            seen = [n.label.strip() for n in self.nodes()]
+            if arrived(seen):
+                return
+            assert time.time() < end, '選檔器裡找不到「%s」：' % wanted + ' | '.join(seen)[:900]
+            # 位置列也會出現上層名稱，已經走到 Documents 就不再按它。
+            inside = 'Files in Documents' in seen
+            if not self.tap_any('noteonce-lab', *(() if inside else ('Documents', model, 'Show roots'))):
+                time.sleep(1)
+
+    def choose_folder(self):
+        self.browse(lambda seen: 'Files in noteonce-lab' in seen, 'noteonce-lab')
+        assert self.tap_any('Use this folder'), '沒有「USE THIS FOLDER」'
+        self.wait('llow', 30)
+        assert self.tap_any('Allow'), '沒有「ALLOW」：' + ' | '.join(n.label[:40] for n in self.nodes())
+
+    def choose_file(self, name):
+        self.browse(lambda seen: name in seen, name)
+        assert self.tap_any(name)
+
+    def refuse(self):
+        self.press('t allow')
+
+    def allow_in_settings(self):
+        end = time.time() + 30
+        while 'com.android.settings' not in self.adb('dumpsys window | grep mCurrentFocus', check=False):
+            assert time.time() < end, '沒有打開系統設定'
+            time.sleep(1)
+        self.shot('09-settings')
+        # 已確認打開的是系統設定。開關本身以指令代替，系統畫面不是待測項目。
+        self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS')
+
+    def notice(self, text, timeout):
+        end = time.time() + timeout
+        while time.time() < end:
+            for record in self.adb('dumpsys notification --noredact').split('NotificationRecord(')[1:]:
+                if 'pkg=' + ID in record.split('\n')[0] and text in record:
+                    return record
+            time.sleep(2)
+        raise AssertionError('沒有出現通知「%s」，排程剩 %s' % (text, self.scheduled()))
+
+    def open_notice(self, text):
+        self.adb('cmd statusbar expand-notifications')
+        self.press(text)
+
+    def scheduled(self):
+        found = re.findall(r'(?:RTC|ELAPSED)\w* #\d+: Alarm\{(\w+) [^}]*' + re.escape(ID), self.adb('dumpsys alarm'))
+        return len(set(found))
+
+    def after_reboot(self, report):
+        sh('adb', 'reboot', check=False)
+        time.sleep(15)
+        self.boot()
+        end = time.time() + 120
+        while not self.scheduled():
+            assert time.time() < end, '重新開機後提醒不見了'
+            time.sleep(3)
+        report['重新開機後仍有排程'] = self.scheduled()
+        self.launch()
+        self.wait('已完成', 120)
+
+    def vanish(self):
+        # force-stop 會連排程一起取消，那是系統的規則。這裡只讓程序消失。
+        for pid in self.adb('pidof ' + ID, check=False).split():
+            self.adb('kill -9 ' + pid, check=False)
+        time.sleep(1)
+
+    def put(self, name, data):
+        local = Path(os.environ['RUNNER_TEMP']) / 'copy.json'
+        local.write_bytes(data)
+        sh('adb', 'push', local, '/data/local/tmp/copy.json')
+        inside = self.home_dir + '/files'
+        self.adb('mkdir -p {0}/noteonce-copies && cp /data/local/tmp/copy.json {0}/noteonce-copies/{1} && chown -R $(stat -c %u:%g {2}) {0} && restorecon -R {0}'.format(inside, name, self.home_dir))
+
+    def back(self):
+        self.adb('input keyevent BACK')
+        time.sleep(1)
+
+    def in_front(self):
+        return ID in self.adb('dumpsys window | grep mCurrentFocus', check=False)
+
+    def reinstall(self):
+        sh('adb', 'install', '-r', self.package, timeout=300)
+
+    def reclaim(self):
+        found = self.adb("ps -A -o PID,NAME | grep sandboxed_process | awk '{print $1}'").split()
+        assert found, '找不到網頁程序'
+        self.adb('kill -9 ' + ' '.join(found), check=False)
+
+    def appearance(self, dark=False, big=False):
+        self.stop()
+        self.adb('cmd uimode night ' + ('yes' if dark else 'no') + '; settings put system font_scale ' + ('1.3' if big else '1.0'))
+        time.sleep(2)
+
+    def pixel(self):
+        raw = sh('adb', 'exec-out', 'screencap', text=False)
+        w, h = struct.unpack('<II', raw[:8])
+        at = len(raw) - w * h * 4 + (20 * w + 12) * 4
+        return tuple(raw[at:at + 3])
+
+    def today(self):
+        return datetime.date.fromisoformat(self.adb('date +%F').strip())
 
     def launch(self):
         self.adb('am start -W -n ' + ID + '/.MainActivity', timeout=180)
@@ -464,7 +728,6 @@ class Android(Phone):
 
     def reset(self):
         self.adb('pm clear ' + ID)
-        self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS', check=False)
 
     def evict(self):
         assert self.adb('ls ' + self.home_dir + '/app_webview', check=False).strip(), '找不到網頁儲存'
@@ -502,10 +765,10 @@ def cold_start(p, report):
     for word in ('虛構', '驗收', '核對', '重開記事', '重新載入', 'dev'):
         assert not p.find(word), '首頁出現「%s」' % word
     p.menu('關於 noteonce')
-    p.wait('版本　1.1.0')
+    p.wait('1.1.0')
     p.shot('01-about')
     p.press('完成', exact=True)
-    p.gone('版本　1.1.0')
+    p.gone('1.1.0')
 
 
 def confirmed_kills(p, report):
@@ -910,16 +1173,16 @@ def backup(p, report):
     p.wait('2 則記事')
     p.shot('10-preview')
     p.press('取代並匯入')
-    p.gone('確認還原')
     p.wait('已還原並核對', 60)
-    p.press('回記事')
+    # 面板關閉後，看不見的按鈕不得留在讀屏範圍內。
+    p.gone('取代並匯入')
     p.wait('已完成 1 / 2')
     assert content(p) == before, '匯入後內容和匯出時不同'
     p.menu('資料與備份')
     p.press('回復上次取代前的資料')
     p.press('確認回復')
     p.wait('已回復上次取代前的資料', 60)
-    p.press('回記事')
+    p.gone('確認回復')
     restart(p, '已完成 1 / 3')
     assert content(p) == later, '回復後內容不同'
 
@@ -1019,10 +1282,35 @@ def reinstall(p, report):
     report['覆蓋前後資料碼'] = before[1]
 
 
+def back_key(p, report):
+    """Android 返回鍵：先關面板、再回今天、最後離開 App。目標 API 36 起系統改了返回的傳遞方式。"""
+    if not hasattr(p, 'back'):
+        report['說明'] = 'iOS 沒有返回鍵'
+        return
+    today = p.today()
+    p.plant(library({str(today): [('AA', False)]}))
+    p.menu('關於 noteonce')
+    p.back()
+    p.gone('1.1.0')
+    p.wait('已完成 0 / 1')
+    p.press('下一週')
+    p.wait(heading(today + datetime.timedelta(7)))
+    p.back()
+    p.wait(heading(today))
+    assert p.in_front()
+    p.back()
+    end = time.time() + 15
+    while p.in_front():
+        assert time.time() < end, '在今天的頁面按返回沒有離開'
+        time.sleep(1)
+    p.foreground()
+    p.wait('已完成 0 / 1', 120)
+
+
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('備份往返', backup),
-         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall))
+         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key))
 
 
 def main():
@@ -1031,12 +1319,17 @@ def main():
     package = out / ('app.apk' if platform == 'android' else 'NoteOnce.app/main.jsbundle')
     report = {'commit': os.environ.get('SOURCE_SHA', ''), 'platform': platform, 'page_sha256': json.loads((out / 'source.json').read_text())['page'],
               ('apk_sha256' if platform == 'android' else 'jsbundle_sha256'): hashlib.sha256(package.read_bytes()).hexdigest(),
+              '上架條件': json.loads((out / 'audit.json').read_text()),
               'scope': ('本機 Mac' if LOCAL else 'GitHub 主機') + '模擬器、離線核心 Release、無測試掛鉤、虛構資料', 'results': {}}
     phone, failed = None, 0
     try:
         phone = (Android if platform == 'android' else IOS)(out, proof)
         report['environment'] = phone.info
+        # 調整流程時可只跑部分項目。正式結果必須全部跑，少一項就不算通過。
+        only = os.environ.get('ONLY', '').split()
         for name, case in CASES:
+            if only and name not in only:
+                continue
             entry = report['results'][name] = {}
             began = time.time()
             try:

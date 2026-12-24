@@ -104,7 +104,8 @@ def main():
     code = 1
     try:
         code = step('建置', START, folder, ['bash', str(HERE / 'build.sh'), 'ios', str(folder / 'package')], env) or \
-            step('測試', max(BOOT, PAUSE), folder, [sys.executable, str(HERE / 'run.py'), 'ios', str(folder / 'package'), str(folder / 'evidence')], env)
+            step('測試', max(BOOT, PAUSE), folder, [sys.executable, str(HERE / 'run.py'), 'ios', str(folder / 'package'), str(folder / 'evidence')], env) or \
+            step('實機版編譯', PAUSE, folder, ['bash', str(HERE / 'build.sh'), 'store-ios', str(folder / 'store')], env)
     except KeyboardInterrupt:
         finish(state['child'])
     finally:
