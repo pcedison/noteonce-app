@@ -1929,6 +1929,7 @@ let pendingMove = null;
 function openSheet(html) {
   if(restoreBusy||submitting)return;
   dismissBackup();
+  if (!sheetOpen) sheet.style.maxHeight = '';
   sheet.innerHTML = '<div class="grabber"></div>' + html;
   backdrop.classList.add('show');
   sheet.inert=false;requestAnimationFrame(()=>{if(sheetOpen)sheet.classList.add('open')});
@@ -2911,7 +2912,11 @@ if (window.visualViewport) {
   const adjust = () => {
     const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
     $('#inputBar').style.transform = covered > 40 ? 'translateY(' + (-(covered - 6)) + 'px)' : '';
-    if (sheetOpen) sheet.style.transform = covered > 40 ? 'translateY(' + (-covered) + 'px)' : '';
+    if (sheetOpen) {
+      sheet.style.transform = covered > 40 ? 'translateY(' + (-covered) + 'px)' : '';
+      // 只往上推會把標題與輸入欄頂出畫面。高度也要縮到鍵盤上方看得到的範圍，內容在面板裡捲動。
+      sheet.style.maxHeight = covered > 40 ? Math.round((sheet.parentElement.clientHeight - covered) * .96) + 'px' : '';
+    }
   };
   vv.addEventListener('resize', adjust);
   vv.addEventListener('scroll', adjust);
