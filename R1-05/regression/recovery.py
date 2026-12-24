@@ -98,7 +98,7 @@ def q04other_day_draft_is_reachable():
  p.wait_for_timeout(400);assert '12月15日還有草稿' in p.inner_text('#toastMsg');tap('#toastBtn');p.wait_for_timeout(350)
  assert e("dkey(current)==='2026-12-15'&&input.value==='前天寫到一半'")
  e("()=>{window.sent=[];window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);if(!x.copy)sent.push(x)}};gotoDate(today,false);document.activeElement.blur();r105Back()}")
- assert p.locator('[data-draft="2026-12-15"]').count()==1 and not e('sent.length')
+ assert p.locator('[data-draft="2026-12-15"]').count()==1 and not e("sent.some(x=>x.event==='exitHome')")
  p.wait_for_timeout(400);tap('#leaveNow');assert e("sent.at(-1).event==='exitHome'") and e('drafts.size')==1
  p.wait_for_timeout(400);e('r105Back()');p.wait_for_timeout(400);tap('[data-draft]');p.wait_for_timeout(350);assert e("dkey(current)==='2026-12-15'")
  p.fill('#noteInput','');e("()=>{delete window.ReactNativeWebView}");writable()

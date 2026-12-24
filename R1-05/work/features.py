@@ -178,12 +178,23 @@ edit("A 紙質手帳</button>","暖紙</button>");edit("C 日系極簡白</butto
 edit("H 報紙編輯</button>","報紙</button>");edit("綠 原始綠</button>","原始綠</button>")
 
 # 告訴 App 外殼目前的底色，以及記事頁是否連不上自己的儲存空間。外殼據此配色，並決定要不要露出「重新載入」。
-edit("function setTheme(t) {\n  document.body.dataset.theme = t;\n}","""let toldLook='',toldStuck=false;
-function tellLook(){
-  const bg=getComputedStyle(document.body).getPropertyValue('--bg').trim(),dark=document.body.dataset.theme==='dark';
-  if(!window.ReactNativeWebView||toldLook===bg+dark)return;
-  toldLook=bg+dark;
-  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'look',bg,dark}));
+edit("function setTheme(t) {\n  document.body.dataset.theme = t;\n}","""let toldLook='',toldStuck=false,sheetShown=false;
+function tellLook(shown=sheetShown){
+  sheetShown=shown;
+  if(!window.ReactNativeWebView)return;
+  const css=getComputedStyle(document.body),read=name=>css.getPropertyValue(name).trim();
+  const dark=document.body.dataset.theme==='dark';
+  let bg=read('--bg'),foot=bg;
+  // 平板的內容置中，兩側不會變暗，這時維持原本的底色。
+  if(shown&&$('#screen').offsetWidth>=innerWidth){
+    // 面板打開時，狀態列跟著背景一起變暗，底部橫條的區域接續面板的顏色。
+    const veil=read('--backdrop').match(/[0-9.]+/g).map(Number);
+    foot=read('--surface');
+    bg='#'+[1,3,5].map((at,i)=>Math.round(parseInt(bg.slice(at,at+2),16)*(1-veil[3])+veil[i]*veil[3]).toString(16).padStart(2,'0')).join('');
+  }
+  if(toldLook===bg+foot+dark)return;
+  toldLook=bg+foot+dark;
+  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'look',bg,foot,dark}));
 }
 function tellStuck(){
   const stuck=['journal','read','restore','unknown'].includes(storageState);
@@ -197,6 +208,9 @@ function setTheme(t) {
 }""")
 edit("  document.body.dataset.noteTheme = noteTheme;\n}","  document.body.dataset.noteTheme = noteTheme;\n  tellLook();\n}")
 edit("  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n}","  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n  tellStuck();\n}")
+
+edit("  sheet.inert=false;requestAnimationFrame(","  tellLook(true);sheet.inert=false;requestAnimationFrame(")
+edit("sheetOpen = false;sheet.inert=true;updateLayers();","sheetOpen = false;sheet.inert=true;tellLook(false);updateLayers();")
 
 # 資料碼原本只在測試外殼的「核對」視窗。放到「資料與備份」，匯出前後和還原後都能自己比對。
 edit("""條規則</div>'+

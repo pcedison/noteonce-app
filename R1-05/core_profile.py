@@ -48,6 +48,9 @@ def stage(target):
         'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
     }]]:
         raise ValueError('Review plugins')
+    # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
+    expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
+    expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'monochromeImage': './assets/monochrome.png', 'backgroundColor': '#133f32'}
     # First in the list means last to run, so remote-push defaults cannot come back.
     expo['plugins'].insert(0, './local-only.cjs')
     package = json.loads((APP / 'package.json').read_text())
@@ -75,6 +78,8 @@ def stage(target):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
         shutil.copyfile(ROOT / 'core/local-only.cjs', build / 'local-only.cjs')
+        for f in ('adaptive.png', 'monochrome.png', 'notification.png'):
+            shutil.copyfile(ROOT / 'core/assets' / f, build / 'assets' / f)
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
             (build / (name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
         (build / 'App.js').write_text(host)

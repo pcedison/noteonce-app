@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     core = Path(folder) / 'app'
     subprocess.run(['python3', root / 'core_profile.py', core], check=True)
     config = json.loads((core / 'app.json').read_text())['expo']
-    assert config['plugins'] == ['./local-only.cjs', 'expo-notifications', ['expo-splash-screen', {
+    assert config['plugins'] == ['./local-only.cjs', ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}], ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,
         'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
     }]], 'widget target still enabled'
@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert 'BackHandler.addEventListener' in host
     browser = pw.chromium.launch()
     for upgrade in (False, True):
-        page = browser.new_page(timezone_id='Asia/Taipei')
+        page = browser.new_page(timezone_id='Asia/Taipei', viewport={'width': 402, 'height': 874})
         page.set_default_timeout(5000)
         page.clock.set_fixed_time('2026-12-17T01:41:00Z')
         errors, external = [], []
@@ -79,6 +79,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         # 外殼跟著記事頁配色。沒有允許通知時才出現系統設定按鈕，記事頁連不上儲存空間時才告訴外殼。
         look = "events.filter(x=>x.event==='look').at(-1)"
         before = page.evaluate(look)
+        assert before['foot'] == before['bg']
+        page.click('#prefs104')
+        wait_event(look + '.foot!==' + look + '.bg')
+        # 面板打開時底部接續面板的顏色，關上後恢復。
+        surface = page.evaluate("getComputedStyle(document.body).getPropertyValue('--surface').trim()")
+        assert page.evaluate(look)['foot'] == surface
+        page.click('#xclose')
+        assert page.evaluate(look) == before
         page.click('#prefs104')
         page.click('#dark')
         wait_event(look + '.dark')
