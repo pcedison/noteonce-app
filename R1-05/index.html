@@ -285,7 +285,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 .toast.show.has-action{pointer-events:auto}
 .toast:not(.show){visibility:hidden}
 .sheet.open ~ .toast{display:none}
-.toast button{background:none;border:none;color:#7FE3CF;font-weight:800;font-size:13.5px;padding:2px 0;flex:none}
+.toast button{min-width:44px;min-height:44px;margin:-10px -8px;background:none;border:none;color:#7FE3CF;font-weight:800;font-size:13.5px;padding:2px 0;flex:none}
 /* R1-01 的狀態列跟隨輸入欄和螢幕鍵盤，正常使用不佔位。 */
 #noteInput{min-width:0}
 #inputBar{z-index:42}
@@ -2372,7 +2372,7 @@ async function confirmBackup(plan) {
   }catch(e){
     restoreBusy=false; pendingImport=null;
     backupError(e);
-  }finally{restoreBusy=false;sheet.inert=false;$('#dayView').inert=false;}
+  }finally{restoreBusy=false;sheet.inert=!sheetOpen;updateLayers();}
 }
 function previewBackup(data,undo=false,exactRaw) {
   const old=checkedCurrent();
