@@ -505,7 +505,20 @@ class IOS(Phone):
         self.press(wanted, exact=exact)
 
     def choose_folder(self):
-        self.browse('Open', True)
+        # 選檔器有時停在「最近項目」，那裡沒有資料夾，「Open」看得到但按了沒有作用。
+        end, route = time.time() + 120, []
+        self.wait('Open', 60, exact=True)
+        while self.find('Open', exact=True):
+            assert time.time() < end, '選檔器沒有接受資料夾：' + ' → '.join(route)
+            seen = [n.label.strip() for n in self.nodes()]
+            step = 'Open'
+            if 'No Recents' in seen or route[-1:] == ['Open']:
+                step = 'Browse'
+            if route[-1:] == ['Browse'] and 'On My iPhone' in seen:
+                step = 'On My iPhone'
+            self.press(step, exact=True)
+            route.append(step)
+            time.sleep(3)
 
     def choose_file(self, name):
         self.browse(name.rsplit('.', 1)[0], False)
