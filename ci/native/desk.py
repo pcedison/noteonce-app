@@ -18,6 +18,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run
 
 root = Path(__file__).resolve().parents[2] / 'R1-05'
+# 設 DESK_PASTE=1 時改走 Android 的做法：問句從私人記事複製過來，不直接輸入中文。
+PASTE = os.environ.get('DESK_PASTE') == '1'
+# 替身的時鐘。只平移 Date，計時器照常走。
+CLOCK = """(()=>{const Real=Date;let shift=%d;window.deskShift=x=>{shift=x};
+ window.Date=new Proxy(Real,{construct:(T,a,N)=>Reflect.construct(T,a.length?a:[Real.now()+shift],N),
+  apply:()=>new Real(Real.now()+shift).toString(),get:(T,k)=>k==='now'?()=>Real.now()+shift:Reflect.get(T,k)})})()"""
 ORIGIN = 'https://noteonce-r110-device.invalid/'
 # 只收看得見、點得到、讀屏走得到的東西。文字直接屬於自己的元素才算一項，和手機的無障礙樹相近。
 NODES = """()=>{const rows=[];for(const el of document.body.querySelectorAll('*')){
@@ -36,9 +42,11 @@ NODES = """()=>{const rows=[];for(const el of document.body.querySelectorAll('*'
 class Desk(run.Phone):
     field = '輸入記事'
     ways = '關閉頁面', '關閉頁面'
-    chinese = True
+    chinese = not PASTE
     size = 402, 874
     remind_after, settled_first = 45, True
+    prepare, apart = 75, 60
+    shift = 0
     asks_after_second_loss = False
 
     def __init__(self, pw, folder):
@@ -89,7 +97,8 @@ class Desk(run.Phone):
 
     def open(self):
         self.host = subprocess.Popen(['node', root / 'NoteOnce-Expo-R105/qa/copy-disk.cjs', self.core / 'src/copies.js', self.home_folder], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-        self.context = self.pw.chromium.launch_persistent_context(self.folder / 'profile', viewport={'width': self.size[0], 'height': self.size[1]}, color_scheme='dark' if self.dark else 'light', timezone_id='Asia/Taipei')
+        self.context = self.pw.chromium.launch_persistent_context(self.folder / 'profile', viewport={'width': self.size[0], 'height': self.size[1]}, color_scheme='dark' if self.dark else 'light', timezone_id='Asia/Taipei', has_touch=True)
+        self.context.add_init_script(CLOCK % (self.shift * 1000))
         self.context.expose_binding('hostPost', self.post)
         self.context.add_init_script("window.ReactNativeWebView={postMessage:raw=>{hostPost(raw).then(all=>all.forEach(js=>(0,eval)(js)))}}")
         self.context.route('**/*', lambda r: r.fulfill(body=self.page_html, content_type='text/html') if r.request.url == ORIGIN else r.abort())
@@ -112,7 +121,7 @@ class Desk(run.Phone):
                  'save': ('儲存備份', '檔案沒有加密，打開就能讀到全部記事', '取消', '選擇資料夾', '系統分享面板'), 'folder': ('Open',), 'pick': tuple(f.name for f in self.saved.iterdir())}
         if self.panel:
             return [N(t, '', 20, 100 + 60 * i, 200, 44) for i, t in enumerate(names[self.panel[0]])]
-        now = time.time()
+        now = time.time() + self.shift
         for key, item in list(self.pending.items()):
             if item['time'] / 1000 <= now:
                 self.notices.append(self.pending.pop(key))
@@ -128,7 +137,30 @@ class Desk(run.Phone):
                     return self.system_tap(n.label)
             return
         assert 0 <= x < self.size[0] and 0 <= y < self.size[1], '點到螢幕外 %d,%d' % (x, y)
-        self.page.mouse.click(x, y)
+        # 用觸控而不是滑鼠。面板會攔住滑鼠的點擊，點勾選框旁邊的字沒有作用，觸控則不受影響。
+        self.page.touchscreen.tap(x, y)
+
+    def drag(self, x, y, to_x, to_y):
+        wire = self.context.new_cdp_session(self.page)
+        for n in range(12):
+            at = [{'x': x + (to_x - x) * n / 10, 'y': y + (to_y - y) * n / 10}] if n < 11 else []
+            wire.send('Input.dispatchTouchEvent', {'type': 'touchEnd' if not at else 'touchMove' if n else 'touchStart', 'touchPoints': at})
+            self.page.wait_for_timeout(20)
+        wire.detach()
+
+    def pick_day(self, was, day):
+        # 系統的選日期畫面沒有替身。確認點得到欄位後，直接把結果寫回去，和系統送出的事件相同。
+        self.open_picker(lambda: self.page.evaluate("document.activeElement.id") == 'rem104')
+        self.page.evaluate("""([was,day])=>{const el=document.querySelector('#rem104');if(!el.value.startsWith(was))throw Error(el.value);
+         el.value=day+el.value.slice(10);for(const x of ['input','change'])el.dispatchEvent(new Event(x,{bubbles:true}))}""", [str(was), str(day)])
+
+    def copy_all(self):
+        for keys in ('Control+A', 'Control+C'):
+            self.page.keyboard.press(keys)
+        self.press('取消', exact=True)
+
+    def paste(self):
+        self.page.keyboard.press('Control+V')
 
     def system_tap(self, label):
         kind = self.panel[0] if self.panel else 'home'
@@ -193,7 +225,23 @@ class Desk(run.Phone):
         self.permission = 'granted'
 
     def scheduled(self):
-        return len(self.pending)
+        return len(self.due())
+
+    def due(self):
+        # 頁面送出的訊息要等瀏覽器有機會處理才會到。
+        if self.context:
+            self.page.wait_for_timeout(200)
+        return sorted(round(x['time'] / 1000) for x in self.pending.values())
+
+    def clock(self, time_of_day, keep=False):
+        if not keep:
+            self.stop()
+        now, self.shift = datetime.datetime.now(self.zone), 0
+        if time_of_day:
+            hour, minute, second = map(int, (time_of_day + ':00').split(':')[:3])
+            self.shift = round((now.replace(hour=hour, minute=minute, second=second) - now).total_seconds())
+        if keep:
+            self.page.evaluate('x=>window.deskShift(x)', self.shift * 1000)
 
     def choose_folder(self):
         self.press('Open')
@@ -271,7 +319,7 @@ class Desk(run.Phone):
             f.unlink()
 
     def today(self):
-        return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+        return (datetime.datetime.now(self.zone) + datetime.timedelta(seconds=self.shift)).date()
 
     def shot(self, name):
         if self.context and os.environ.get('SHOTS'):
