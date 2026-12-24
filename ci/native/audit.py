@@ -21,6 +21,12 @@ NEEDED = {'android.permission.VIBRATE', 'android.permission.POST_NOTIFICATIONS',
 BADGES = re.compile(r'(com\.(sec|htc|sonymobile|sonyericsson|anddoes|majeur|huawei|oppo)\.|me\.everything\.badger|android\.permission\.READ_APP_BADGE)')
 
 
+# 主清單必須保留的理由，和 R1-05/core_profile.py 的 REASONS 相同。
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'R1-05'))
+from core_profile import REASONS
+
+
 def clean(files):
     if not ID.startswith('invalid.'):
         left = [name for name, data in files if any(word in data for word in TRACES)]
@@ -104,6 +110,9 @@ def app(package):
     asks = [k for k in info if k.endswith('UsageDescription')]
     assert not asks and not info.get('UIBackgroundModes'), '多出權限或背景執行：' + str(asks or info.get('UIBackgroundModes'))
     assert info['NSAppTransportSecurity'].get('NSAllowsArbitraryLoads') is False
+    # 商店頁的語言看安裝包。沒有宣告時會顯示成英文。
+    languages = set(info.get('CFBundleLocalizations', [])) | {x.stem for x in package.glob('*.lproj')} - {'Base'}
+    assert languages == {'zh-Hant'} and info['CFBundleDevelopmentRegion'] == 'zh-Hant', '語言不是只有繁體中文：%s %s' % (sorted(languages), info['CFBundleDevelopmentRegion'])
     major = int(re.match(r'[a-z]+(\d+)', info['DTSDKName'])[1])
     assert major >= 26, 'SDK %d，商店要求 26' % major
     assert float(re.match(r'\d+(\.\d+)?', info['MinimumOSVersion'])[0]) >= 13
@@ -111,12 +120,14 @@ def app(package):
     privacy = plistlib.loads((package / 'PrivacyInfo.xcprivacy').read_bytes())
     assert privacy.get('NSPrivacyTracking') is False and not privacy.get('NSPrivacyCollectedDataTypes') and not privacy.get('NSPrivacyTrackingDomains')
     reasons = {x['NSPrivacyAccessedAPIType'].replace('NSPrivacyAccessedAPICategory', ''): x['NSPrivacyAccessedAPITypeReasons'] for x in privacy.get('NSPrivacyAccessedAPITypes', [])}
-    assert reasons and all(reasons.values()), '隱私清單沒有說明理由'
+    # 內容由 core_profile.py 寫入，和各套件的說明合計相同。封裝後少了任何一項就停下來。
+    missing = ['%s %s' % (kind, r) for kind, wanted in REASONS.items() for r in wanted if r not in reasons.get(kind, [])]
+    assert not missing, '隱私清單缺少理由：' + '、'.join(missing)
     assert (package / 'Assets.car').exists() and info.get('CFBundleIcons')
     assert not (package / 'PlugIns').exists(), '不應有擴充元件'
     clean((str(f.relative_to(package)), f.read_bytes()) for f in package.rglob('*') if f.is_file())
     size = sum(f.stat().st_size for f in package.rglob('*') if f.is_file())
-    return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '權限說明': '無', '隱私清單理由': reasons, '位元組': size}
+    return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '權限說明': '無', '語言': sorted(languages), '隱私清單理由': reasons, '位元組': size}
 
 
 if __name__ == '__main__':

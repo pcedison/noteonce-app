@@ -22,8 +22,9 @@ LAB = {
 }
 PAGE_KEY = 'noteonce.r110.sandbox.20261220'
 SHAPES = {
-    'bundleIdentifier': r'[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9][A-Za-z0-9-]*)+',
-    'package': r'[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+',
+    # invalid. 開頭一律視為測試識別，不能當成正式值。
+    'bundleIdentifier': r'(?!invalid\.)[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9][A-Za-z0-9-]*)+',
+    'package': r'(?!invalid\.)[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+',
     'slug': r'[a-z0-9]+(-[a-z0-9]+)*',
     # 虛構網域，不會連線。結尾斜線要保留，外殼逐字比對網址。
     'origin': r'https://[a-z0-9-]+(\.[a-z0-9-]+)*\.invalid/',
@@ -87,6 +88,27 @@ def traces(folder):
     return found
 
 
+# 套件各自說明了用到哪些系統介面。靜態連結後商店只看主清單，所以全部寫進主清單。
+# 內容必須等於 node_modules 裡各套件的 PrivacyInfo.xcprivacy 合計，由 ci/core_native.py 核對。
+REASONS = {
+    'DiskSpace': ['85F4.1', 'E174.1'],
+    'FileTimestamp': ['0A2A.1', '3B52.1', 'C617.1'],
+    'SystemBootTime': ['35F9.1'],
+    'UserDefaults': ['CA92.1'],
+}
+
+
+def settled(shipped, expo):
+    """開發者名稱、生效日期等還沒填好時，測試識別照常產出並提醒，正式識別一律停止。"""
+    left = sorted(set(re.findall('〔?待填[^〕]{0,20}〕?', shipped)))
+    if not left:
+        return
+    message = 'Fill in core/about.json: ' + '、'.join(left)
+    if not all(x.startswith('invalid.') for x in (expo['ios']['bundleIdentifier'], expo['android']['package'])):
+        raise ValueError(message)
+    print('WARNING ' + message + '. A release identity will refuse to build.', file=sys.stderr)
+
+
 def stage(target):
     if target.exists() or target.is_symlink():
         raise FileExistsError(target)
@@ -103,6 +125,12 @@ def stage(target):
     expo['android']['package'] = values['package']
     # 只用 SHA-256 核對內容，沒有加密功能。
     expo['ios']['config'] = {'usesNonExemptEncryption': False}
+    # 介面只有繁體中文。沒有宣告時，App Store 會標成英文，系統選檔與日期畫面也會跟著用英文。
+    expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'zh-Hant', 'CFBundleLocalizations': ['zh-Hant']}
+    expo['ios']['privacyManifests'] = {
+        'NSPrivacyTracking': False, 'NSPrivacyTrackingDomains': [], 'NSPrivacyCollectedDataTypes': [],
+        'NSPrivacyAccessedAPITypes': [{'NSPrivacyAccessedAPIType': 'NSPrivacyAccessedAPICategory' + kind, 'NSPrivacyAccessedAPITypeReasons': reasons} for kind, reasons in REASONS.items()],
+    }
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
     if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,
@@ -162,6 +190,7 @@ def stage(target):
         left = traces(build) if release else []
         if left:
             raise ValueError('Test identity in the release:\n' + '\n'.join(left))
+        settled(shipped, expo)
         shutil.copytree(build, target)
 
 

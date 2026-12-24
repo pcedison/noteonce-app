@@ -32,7 +32,7 @@ test('frozen W1 source, separate namespace, no PWA registration',()=>{
 for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker, reload protection and comparison',async()=>{
  let visit,last,cleared=0;
  let mounts=0,root,changeState;
- const alerts=[],sent=[],questions=[];let model=null;
+ const alerts=[],sent=[],questions=[];let model=null,tidied=0;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
   './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
@@ -41,7 +41,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
-  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
+  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':{makeIO:(...x)=>({...require('../src/io').makeIO(...x),tidy(){tidied++}})},'./src/copies':require('../src/copies')
  };
  fake['./src/top']=load('src/top.js',fake);
  let timeout;
@@ -72,6 +72,9 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().pointerEvents,'none');
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
+  const rereads=()=>sent.filter(x=>x.includes('parts.forEach(e=>{e.inert=true})')).length;
+  a.equal(rereads(),0,'a first launch needs no reread');
+  a.equal(tidied,1,'temporary files are cleared once the page is up');
   a.equal(panel().length,0);
   a.equal(web().pointerEvents,'auto');
   const reminder=when=>({notification:{request:{identifier:'noteonce-r110-one-1',content:{data:{day:'2026-12-10',when}}}}});
@@ -120,7 +123,9 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
    await act(async()=>keyboard.on.keyboardDidHide());a.equal(room(),undefined);
   }else a.deepEqual(keyboard.on,{});
   await press('說明');a.ok(alerts.at(-1)[0].includes('v1.1.0-dev.1'));a.match(alerts.at(-1)[1],/重試只按一次/);
+  const before=tidied;
   changeState('inactive');changeState('background');changeState('active');changeState('active');
+  a.equal(tidied,before+1,'and again on each return');
   await press('核對');a.match(sent.at(-1),/r105Review/);
   await post({...receipt,event:'reopen',token:1});a.equal(mounts,initial);
   await post({...receipt,event:'review',token:1,draft:true});
@@ -147,11 +152,12 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   await press('重開記事');await post({...receipt,event:'reopen',token:1});await post({...receipt,hash:'1'.repeat(64),event:'ready'});
   a.equal(alerts.at(-1)[0],'重開資料不同');
   // The system often reclaims the page process. Reload once by itself, then stop and ask.
-  const lost=mounts,asked=alerts.length;
+  const lost=mounts,asked=alerts.length,reread=rereads();
   await act(async()=>web()[os==='ios'?'onContentProcessDidTerminate':'onRenderProcessGone']());
   a.ok(mounts>lost);a.equal(alerts.length,asked);
   a.equal(panel()[0].props.accessibilityRole,'progressbar');
   await post({...receipt,event:'ready'});a.equal(panel().length,0);a.equal(alerts.length,asked);
+  a.equal(rereads()-reread,os==='android'?1:0,'Android sends the whole page to screen readers again after a recovery');
   const again=mounts;
   await act(async()=>web().onContentProcessDidTerminate());
   a.equal(mounts,again,'no reload loop');

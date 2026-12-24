@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = 'R1-05/core/identity.json'
+CONFIG, ABOUT = 'R1-05/core/identity.json', 'R1-05/core/about.json'
 SAMPLE = {
     'bundleIdentifier': 'com.example.placeholder',
     'package': 'com.example.placeholder_app',
@@ -21,6 +21,8 @@ SAMPLE = {
     'storageKey': 'placeholder.library',
     'notificationPrefix': 'placeholder-',
 }
+# 正式識別不接受待填的欄位，所以一併填上。
+BLANKS = {'developer': 'Placeholder', 'effective': '2030-01-02', 'mailKept': '一年'}
 ENV = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}
 SHELL = """
 const a=require('node:assert/strict'),[dir,raw]=process.argv.slice(1),want=JSON.parse(raw);
@@ -47,6 +49,8 @@ def copy(folder, values):
     for name in ('R1-05', 'ci'):
         shutil.copytree(ROOT / name, folder / name, ignore=skip)
     (folder / CONFIG).write_text(json.dumps(values, indent=2) + '\n')
+    about = json.loads((folder / ABOUT).read_text())
+    (folder / ABOUT).write_text(json.dumps({**about, **BLANKS}, ensure_ascii=False, indent=2) + '\n')
     return folder
 
 
@@ -55,8 +59,8 @@ def stage(tree, target):
 
 
 def placeholder(folder):
-    committed = json.loads((ROOT / CONFIG).read_text())
-    assert not [v for v in committed.values() if 'example' in v or 'placeholder' in v], '設定檔裡是假值'
+    committed = {**json.loads((ROOT / CONFIG).read_text()), **json.loads((ROOT / ABOUT).read_text())}
+    assert not [v for v in committed.values() if 'example' in v or 'placeholder' in v.lower()], '設定檔裡是假值'
     tree = copy(folder / 'tree', SAMPLE)
     done = stage(tree, folder / 'core')
     assert done.returncode == 0, done.stderr[-2000:]
@@ -77,19 +81,26 @@ def placeholder(folder):
     # 漏改一項、格式不對、少一項都要停下來，不能產出。
     wrong = [{**SAMPLE, k: v} for k, v in known.items()]
     wrong += [{k: v for k, v in SAMPLE.items() if k != 'slug'}, {**SAMPLE, 'origin': 'https://placeholder.invalid'}, {**SAMPLE, 'origin': 'https://example.com/'},
-              {**SAMPLE, 'package': 'com.example.place-holder'}, {**SAMPLE, 'bundleIdentifier': 'placeholder'}, {**SAMPLE, 'storageKey': 'noteonce.v1'}, {**SAMPLE, 'storageKey': "x';"}]
+              {**SAMPLE, 'package': 'com.example.place-holder'}, {**SAMPLE, 'bundleIdentifier': 'placeholder'}, {**SAMPLE, 'bundleIdentifier': 'invalid.placeholder'}, {**SAMPLE, 'package': 'invalid.placeholder'}, {**SAMPLE, 'storageKey': 'noteonce.v1'}, {**SAMPLE, 'storageKey': "x';"}]
     for i, values in enumerate(wrong):
         (tree / CONFIG).write_text(json.dumps(values))
         target = folder / ('wrong%d' % i)
         done = stage(tree, target)
         assert done.returncode and 'identity.json' in done.stderr and not target.exists(), values
-    # 原始碼多了一處沒對應到的測試識別時，產出也要停下來。
     (tree / CONFIG).write_text(json.dumps(SAMPLE))
+    # 正式識別下，開發者名稱等三項少填任何一項都不能產出。
+    filled = json.loads((tree / ABOUT).read_text())
+    for name in BLANKS:
+        (tree / ABOUT).write_text(json.dumps({**filled, name: ''}))
+        done = stage(tree, folder / name)
+        assert done.returncode and 'about.json' in done.stderr and not (folder / name).exists(), name
+    (tree / ABOUT).write_text(json.dumps(filled))
+    # 原始碼多了一處沒對應到的測試識別時，產出也要停下來。
     with (tree / 'R1-05/NoteOnce-Expo-R105/src/io.js').open('a') as f:
         f.write("// noteonce-r110-extra\n")
     done = stage(tree, folder / 'extra')
     assert done.returncode and 'Test identity in the release' in done.stderr and not (folder / 'extra').exists()
-    print('PASS 假值全部換到，%d 種錯誤設定與漏網的測試識別都被拒絕' % len(wrong))
+    print('PASS 假值全部換到，%d 種錯誤設定、待填欄位與漏網的測試識別都被拒絕' % len(wrong))
 
 
 def same(folder, commit):

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>noteonce 極簡記事｜v1.1.0-dev.1</title>
-<meta name="description" content="一天一頁，未完成自己跟著你走。資料只存在你的裝置上。">
+<meta name="description" content="一天一頁，沒做完的可以移到今天。資料只存在你的裝置上。">
 <style>
 :root{--spring:cubic-bezier(.32,.72,.28,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -728,7 +728,8 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  const intent=/預約|掛號/.test(q)?'visit':/提醒|何時響|送達/.test(q)?'remind':/買|購|補|多少錢|花了|金額|總計|支出|消費|開銷/.test(q)?'buy':null
  const type=pending?'pending':intent||plan?.intent||(/牙科/.test(q)?'visit':/包裹/.test(q)?'remind':/多少|花/.test(q)?'buy':'text')
  const subject=type==='text'?q.replace(/寫了什麼$/,''):q
- const literal=subject.replace(when,'').replace(/^(請問)?下一次(?=.*(?:預約|掛號))/,'$1下次').replace(/的記事$/,'').replace(/我最後一次|最後一次|第幾次|多少次|幾次|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|一共|多少錢|多少|提醒|送達|購買|預約|掛號|買過|買了|花了|花費|金額|總計|支出|開銷|消費|請問|幫我查|幫我找|被|我|去|拿|是|的|補|買|錢|時間|紀錄|記錄|嗎|在/g,'').replace(/花$/,'')
+ const literal=subject.replace(when,'').replace(/^(請問)?下一次(?=.*(?:預約|掛號))/,'$1下次').replace(/的記事$/,'').replace(/我最後一次|最後一次|第幾次|多少次|幾次|什麼時候|哪一天|哪天|何時|幾號|幾點|有沒有|上一次|上次|下次|最近|之前|總共|一共|多少錢|多少|提醒|送達|購買|預約|掛號|買過|買了|花了|花費|金額|總計|支出|開銷|消費|請問|幫我查|幫我找|被|我|去|拿|是|的|補|買|錢|時間|紀錄|記錄|嗎|在/g,'').replace(/花$/,'').replace(/(包裹|牙科)\1+/g,'$1')
+ // 「包裹取件」「牙醫洗牙」換成同義詞後會重複，記事裡不會這樣寫，收成一個才找得到。
  // Never drop a product qualifier (e.g. 無糖) to fit a shorter model topic.
  const remainder=plan?literal.replace(plan.topic,'').replace(/帳單|哪一日|付清|支付|付款|結帳|怎麼|寫了什麼|寫了|什麼|有關|相關|查一下|一下|幫忙|找出|關於|查詢|查|有|在|何日|哪裡|記了|付了|付|了/g,''):literal
  const topic=plan&&(!intent||plan.intent===intent)&&!remainder?plan.topic:literal
@@ -1890,7 +1891,7 @@ function reviewHTML(arr) {
     if (past.length) mem = '<p>' + (back === 7 ? '一週前' : '一個月前') + '的今天，你完成了「' + esc(past[0].text) + '」。</p>';
   });
   return '<div class="review-card"><b>今日回顧</b><p>今天完成了 ' + done + ' 則。' +
-    (undone ? '還有 ' + undone + ' 則未完成——沒關係，它們會自己跟著你到明天。' : '今天這一頁，全部完成了。') +
+    (undone ? '還有 ' + undone + ' 則未完成，會留在今天這一頁。' + (arr.some(n => !n.done && !n.rid && !n.detail?.park) ? '明天打開時，按「整理」可以移過去。' : '') : '今天這一頁，全部完成了。') +
     '</p>' + mem + '</div>';
 }
 // 收合只控制畫面。日期、勾選及還原後均由當日資料推導印章。
@@ -2085,6 +2086,7 @@ let pendingMove = null;
 let backFocus;function openSheet(html) {
   if(restoreBusy||submitting)return;
   dismissBackup();
+  if (!sheetOpen) sheet.style.maxHeight = '';
   if(!sheetOpen)backFocus=document.activeElement;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.tabIndex=-1;sheet.innerHTML = '<div class="grabber"></div>' + html;
   backdrop.classList.add('show');
   tellLook(true);sheet.inert=false;requestAnimationFrame(()=>{if(sheetOpen)sheet.classList.add('open')});
@@ -3085,7 +3087,11 @@ if (window.visualViewport) {
   const adjust = () => {
     const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
     $('#inputBar').style.transform = covered > 40 ? 'translateY(' + (-(covered - 6)) + 'px)' : '';
-    if (sheetOpen) sheet.style.transform = covered > 40 ? 'translateY(' + (-covered) + 'px)' : '';
+    if (sheetOpen) {
+      sheet.style.transform = covered > 40 ? 'translateY(' + (-covered) + 'px)' : '';
+      // 只往上推會把標題與輸入欄頂出畫面。高度也要縮到鍵盤上方看得到的範圍，內容在面板裡捲動。
+      sheet.style.maxHeight = covered > 40 ? Math.round((sheet.parentElement.clientHeight - covered) * .96) + 'px' : '';
+    }
   };
   vv.addEventListener('resize', adjust);
   vv.addEventListener('scroll', adjust);
@@ -3136,14 +3142,20 @@ function focusInputOnOpen() {
     return;
   }
   let armed = true;
-  const disarm = () => { armed = false; document.removeEventListener('pointerdown', onTap, true); };
+  let down = null;
+  const onDown = e => { down = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; };
+  const disarm = () => { armed = false; document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('pointerup', onTap, true); };
   const onTap = e => {
-    if (!armed) return;
+    // 手指移動過就是滑動換日，不能叫出鍵盤。
+    const still = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10;
+    down = null;
+    if (!armed || !still) return;
     if (e.target.closest('button,input,textarea,.note-card,.sheet,.roll-banner,.drop-zones')) return;
     disarm();
     try { inp.focus(); } catch (_) {}
   };
-  document.addEventListener('pointerdown', onTap, true);
+  document.addEventListener('pointerdown', onDown, true);
+  document.addEventListener('pointerup', onTap, true);
   setTimeout(disarm, 60000);
 }
 const btn=(id,label)=>'<button class="xbtn" id="'+id+'">'+label+'</button>';

@@ -182,3 +182,9 @@ test('離線「寫了什麼」保留完整品項、私人限制與日期',()=>{
   ['寫了什麼',[]],
  ])assert.deepEqual(localAnswer(q,rows,now).valid.map(([,n])=>n.id),ids,q)
 })
+test('同義詞重複仍找得到',()=>{
+ const list=[[date,{id:31,text:'到貨包裹 超商',detail:{remind:new Date('2026-01-10T12:00:00').toISOString()}}],[date,{id:32,text:'預約洗牙',detail:{fact:{kind:'visit',at:new Date('2026-01-13T14:00:00').toISOString()}}}]]
+ for(const q of ['包裹取件是哪天','包裹的取件時間','快遞包裹上次提醒是哪一天？','上次取件是哪一天'])assert.equal(localAnswer(q,list,now).valid[0]?.[1].id,31,q)
+ for(const q of ['下次牙醫洗牙是什麼時候','下次洗牙預約'])assert.equal(localAnswer(q,list,now).valid[0]?.[1].id,32,q)
+ assert.equal(localAnswer('包裹取件是哪天',[],now).valid.length,0)
+})
