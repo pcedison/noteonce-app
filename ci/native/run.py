@@ -857,7 +857,8 @@ class Android(Phone):
         crashed = len(re.findall('Process: ' + re.escape(ID), self.adb('logcat -b crash -d', check=False)))
         frozen = len(re.findall('ANR in ' + re.escape(ID), self.adb('logcat -b system -d', check=False)))
         total = re.search(r'TOTAL PSS:\s+(\d+)', self.adb('dumpsys meminfo ' + ID, check=False))
-        return {'當機紀錄': crashed, '無回應': frozen, '啟動指令沒有回覆次數': getattr(self, 'retried', 0), '無障礙樹重新讀取次數': getattr(self, 'reread', 0), '記憶體 PSS MB 不含網頁程序': round(int(total[1]) / 1024) if total else None}
+        web = [int(m) for m in re.findall(r'^\s*([\d,]+)K: com\.google\.android\.webview:sandboxed_process', self.adb('dumpsys meminfo | head -200', check=False).replace(',', ''), re.M)]
+        return {'當機紀錄': crashed, '無回應': frozen, '啟動指令沒有回覆次數': getattr(self, 'retried', 0), '無障礙樹重新讀取次數': getattr(self, 'reread', 0), '記憶體 PSS MB 不含網頁程序': round(int(total[1]) / 1024) if total else None, '網頁程序 PSS MB': round(sum(web[:1]) / 1024) if web else None}
 
     def appearance(self, dark=False, big=False):
         self.stop()
