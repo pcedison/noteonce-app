@@ -89,6 +89,25 @@ class Phone:
                 return self.tap(*button.center)
         raise AssertionError('沒有同時看到「復原」和「%s」：' % shown + ' | '.join(n.label[:40] for n in self.nodes())[:900])
 
+    def delete_and_undo(self, state, steps, shown, restored):
+        """刪除後按「復原」。按鈕只停 5 秒，主機慢時會錯過，這時放回同一份資料再做一次，最多三次。"""
+        for left in (2, 1, 0):
+            for step in steps:
+                self.press(step, exact=step == '刪除')
+            self.press('確認刪除')
+            try:
+                self.undo(shown)
+                self.wait(restored, 12)
+                return
+            except AssertionError:
+                seen = self.nodes()
+                # 只有「已刪除、按鈕也消失」算錯過。其他情況照常判定失敗。
+                missed = any(shown in n.text for n in seen) and not any(n.label.strip() == '復原' for n in seen)
+                if not left or not missed:
+                    raise
+                print('復原按鈕已消失，放回資料再做一次', flush=True)
+                self.plant(library(state))
+
     def pixel(self):
         return None
 
@@ -194,8 +213,15 @@ class Phone:
             if count and code:
                 break
             assert time.time() < end, '「資料與備份」沒有顯示資料碼：' + seen[:600]
-        self.press('回記事')
-        self.gone('資料碼')
+        for last in (False, True):
+            self.press('回記事')
+            try:
+                self.gone('資料碼')
+                break
+            except AssertionError:
+                if last:
+                    raise
+                print('「回記事」沒有反應，再按一次', flush=True)
         return int(count[1].replace(',', '')), code[1]
 
     def menu(self, *path):
@@ -631,6 +657,9 @@ class Android(Phone):
         self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072', '-timezone', 'Asia/Taipei'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
         self.boot()
+        # uiautomator 每讀一次就連線再斷線，這版 WebView 會跟著關閉與重建無障礙樹，有時只剩一部分。
+        # 讀屏使用者的服務一直開著，不會這樣切換。只有可取得 root 的模擬器會讀這個檔案，App 本身不變。
+        self.adb("echo '_ --force-renderer-accessibility --disable-features=AutoDisableAccessibility,AutoDisableAccessibilityV2,AccessibilityPerformanceFiltering,AccessibilityOnScreenMode' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line")
         self.package = out / 'app.apk'
         sh('adb', 'install', '-r', self.package, timeout=300)
         view = re.search(r': \(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
@@ -894,7 +923,8 @@ class Android(Phone):
                 seen = [n.label.strip() for n in self.nodes()]
                 if time.time() >= end:
                     raise
-                if '送出記事' in seen and not all(any(w in x for x in seen) for w in ('設定', '搜尋', '更多操作')):
+                partial = '送出記事' in seen and not all(any(w in x for x in seen) for w in ('設定', '搜尋', '更多操作'))
+                if partial or set(seen) <= {'', 'noteonce'}:
                     self.reread = getattr(self, 'reread', 0) + 1
                     # 重新讀取本身就要十多秒，不能算進等待時間。最多三次，之後照原本的期限判定。
                     again += 1
@@ -1256,11 +1286,7 @@ def daily_edits(p, report):
     p.wait('已完成 0 / 3')
     want = {today: [('買燕麥奶 🌿', False), ('寄「文件」給 A＆B', False), ('DD', False)], after: [(text, False)]}
     assert content(p) == want
-    p.press('DD')
-    p.press('刪除', exact=True)
-    p.press('確認刪除')
-    p.undo('已完成 0 / 2')
-    p.wait('已完成 0 / 3')
+    p.delete_and_undo(want, ('DD', '刪除'), '已完成 0 / 2', '已完成 0 / 3')
     assert content(p) == want, '復原後順序或內容不同'
     p.press('更多操作')
     p.press('批次整理')
@@ -1270,13 +1296,7 @@ def daily_edits(p, report):
     p.gone('批次整理')
     order = [('買燕麥奶 🌿', False), ('DD', False), ('寄「文件」給 A＆B', False)]
     assert content(p) == {**want, today: order}, '排序沒有存好'
-    p.press('更多操作')
-    p.press('批次整理')
-    p.press('全選')
-    p.press('刪除', exact=True)
-    p.press('確認刪除')
-    p.undo('已完成 0 / 0')
-    p.wait('已完成 0 / 3')
+    p.delete_and_undo({**want, today: order}, ('更多操作', '批次整理', '全選', '刪除'), '已完成 0 / 0', '已完成 0 / 3')
     restart(p, '已完成 0 / 3')
     assert content(p) == {**want, today: order}, '冷開後內容不同'
     if p.chinese:
