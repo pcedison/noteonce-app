@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 100
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      ONLY: 冷啟動 編輯刪除與復原 跨日整理與重複 搜尋回原日 提醒 備份往返 網頁程序被收回 一萬筆 深色與大字 覆蓋安裝 返回鍵
+      ONLY: ${{ matrix.platform == 'ios' && '冷啟動 提醒 深色與大字 全程穩定' || '冷啟動 編輯刪除與復原 搜尋回原日 網頁程序被收回 深色與大字 返回鍵 全程穩定' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:

@@ -5,6 +5,7 @@
 用法：python3 ci/native/run.py ios|android <build.sh 的輸出目錄> <證據目錄>
 """
 import atexit
+import base64
 import datetime
 import functools
 import hashlib
@@ -22,6 +23,7 @@ import threading
 import time
 import uuid
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 
 ID = 'invalid.noteonce.lab.r110'
@@ -84,6 +86,10 @@ class Phone:
     def after_reboot(self, report):
         pass
 
+    def snap(self, name):
+        self.shot(name)
+        thumbnail(self, name)
+
     def health(self):
         """當機、無回應、對外連線與記憶體。沒有這項資料的平台回傳空的。"""
         return {}
@@ -132,11 +138,25 @@ class Phone:
         if before and not before.strip():
             print('輸入前欄位內已有空白 %r' % before, flush=True)
         self.type(text)
+        self.above_keyboard(self.field)
         end = time.time() + 15
         # 前後空白不計：Android 鍵盤回到前景後會自動補空格，App 送出時會去掉。存進去的文字另外要求完全相同。
         while self.typed().strip() != text:
             # 只要多一個字就不算。建議字或殘留草稿混進來時，後面的判定都會失準。
             assert time.time() < end, '輸入欄應該是「%s」，實際是「%s」' % (text, self.typed())
+
+    def keyboard(self):
+        """鍵盤上緣的位置。沒有鍵盤或這個平台沒有資料時回傳 None。"""
+        return None
+
+    def above_keyboard(self, field):
+        end = time.time() + 8
+        while True:
+            top, node = self.keyboard(), self.wait(field)
+            if top is None or node.y + node.h <= top + 3:
+                return
+            assert time.time() < end, '輸入欄被鍵盤蓋住：輸入欄底部 %d，鍵盤上緣 %d' % (node.y + node.h, top)
+            time.sleep(.5)
 
     def typed(self, raw=False):
         node = self.find(self.field)
@@ -320,6 +340,19 @@ class IOS(Phone):
     def hush(self):
         self.ask(do='hush')
 
+    def keyboard(self):
+        return self.ask(do='keys').get('top')
+
+    def picture(self):
+        shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
+        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
+        raw = shot.read_bytes()
+        start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
+        depth = struct.unpack('<H', raw[28:30])[0] // 8
+        row = (w * depth + 3) // 4 * 4
+        # BMP 高度為負時由上往下存，顏色順序是藍綠紅。
+        return w, abs(h), lambda x, y: raw[start + (y if h < 0 else abs(h) - 1 - y) * row + x * depth:][:3][::-1]
+
     def outside(self, app, text, timeout=30, **more):
         # 系統畫面不屬於待測 App，由操作程式直接找到那個項目再按。
         end = time.time() + timeout
@@ -403,17 +436,8 @@ class IOS(Phone):
         sh('xcrun', 'simctl', 'ui', self.sim, 'content_size', 'accessibility-large' if big else 'large')
 
     def pixel(self):
-        """畫面左上角、狀態列左側的顏色。"""
-        shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
-        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
-        raw = shot.read_bytes()
-        start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
-        depth = struct.unpack('<H', raw[28:30])[0] // 8
-        row = (w * depth + 3) // 4 * 4
-        # 避開圓角與時鐘。BMP 高度為負時由上往下存。
-        y = 200 if h < 0 else abs(h) - 201
-        at = start + y * row + 12 * depth
-        return tuple(raw[at:at + 3][::-1])
+        # 避開圓角與時鐘。
+        return tuple(self.picture()[2](12, 200))
 
     @property
     def device_data(self):
@@ -592,6 +616,16 @@ class Android(Phone):
         # 這兩個輸入欄打開時，畫面上只有它是可操作的第一個輸入欄。
         return super().find('輸入欄') if super().find('編輯記事' if wanted == '記事內容' else '近 30 天') else None
 
+    def keyboard(self):
+        found = re.search(r'type=ime frame=\[-?\d+,(-?\d+)\]\[-?\d+,(-?\d+)\] visible=true', self.adb('dumpsys window', check=False))
+        return int(found[1]) if found and int(found[2]) - int(found[1]) > 200 else None
+
+    def picture(self):
+        raw = sh('adb', 'exec-out', 'screencap', text=False)
+        w, h = struct.unpack('<II', raw[:8])
+        start = len(raw) - w * h * 4
+        return w, h, lambda x, y: raw[start + (y * w + x) * 4:][:3]
+
     def hush(self):
         if 'mInputShown=true' in self.adb('dumpsys input_method', check=False):
             self.adb('input keyevent BACK')
@@ -742,10 +776,7 @@ class Android(Phone):
         time.sleep(2)
 
     def pixel(self):
-        raw = sh('adb', 'exec-out', 'screencap', text=False)
-        w, h = struct.unpack('<II', raw[:8])
-        at = len(raw) - w * h * 4 + (20 * w + 12) * 4
-        return tuple(raw[at:at + 3])
+        return tuple(self.picture()[2](12, 20))
 
     def today(self):
         return datetime.date.fromisoformat(self.adb('date +%F').strip())
@@ -816,12 +847,30 @@ class Android(Phone):
             self.emulator.kill()
 
 
+def thumbnail(p, name):
+    """把縮小的畫面印進紀錄。只在 GitHub 執行時需要，那裡的附件不一定取得到。"""
+    if LOCAL or not hasattr(p, 'picture'):
+        return
+    try:
+        w, h, at = p.picture()
+        step = max(1, w // 300)
+        rows = b''.join(b'\0' + b''.join(bytes(at(x, y)) for x in range(0, w - step + 1, step)) for y in range(0, h - step + 1, step))
+        size = struct.pack('>II', len(range(0, w - step + 1, step)), len(range(0, h - step + 1, step)))
+        chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+        png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', size + b'\x08\x02\0\0\0') + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b'')
+        text = base64.b64encode(png).decode()
+        for n in range(0, len(text), 4000):
+            print('THUMB %s %s' % (name, text[n:n + 4000]), flush=True)
+    except Exception as problem:
+        print('縮圖沒有成功 ' + str(problem)[:200], flush=True)
+
+
 def cold_start(p, report):
     started = time.time()
     p.launch()
     p.wait('已完成 0 / 0', 240)
     report['首次可見秒數'] = round(time.time() - started, 1)
-    p.shot('01-first')
+    p.snap('01-first')
     if os.environ.get('SHOW_TREE'):
         for n in p.nodes():
             print(repr(n.text), round(n.x), round(n.y), round(n.w), round(n.h))
@@ -834,7 +883,7 @@ def cold_start(p, report):
         assert not p.find(word), '首頁出現「%s」' % word
     p.menu('關於 noteonce')
     p.wait('1.1.0')
-    p.shot('01-about')
+    p.snap('01-about')
     p.press('完成', exact=True)
     p.gone('不需要帳號')
 
@@ -889,7 +938,7 @@ def confirmed_round(p, attempt):
     done, kept = bool(p.find('已完成 1 / 1')), bool(p.find(text))
     count, code = p.code()
     if attempt in (1, 2):
-        p.shot('02-after-kill-%d' % attempt)
+        p.snap('02-after-kill-%d' % attempt)
     return {'輪': attempt, '方式': p.ways[harsh], '終止前已確認': seen, '點擊至終止毫秒含命令往返': spent,
             '冷開後筆數': count, '文字相符': kept, '仍為已完成': done, '資料碼': code}
 
@@ -971,12 +1020,12 @@ def evicted_store(p, report):
     try:
         p.wait('找到一份保護副本', 120)
     finally:
-        p.shot('04-evicted')
+        p.snap('04-evicted')
     assert p.find('3 則記事') and not p.find('已完成 1 / 3')
     p.press('用保護副本重建')
     p.wait('已完成 1 / 3', 60)
     assert p.code() == before, '還原後的內容和清除前不同'
-    p.shot('05-restored')
+    p.snap('05-restored')
     p.stop()
     p.launch()
     p.wait('已完成 1 / 3', 120)
@@ -1119,7 +1168,7 @@ def rollover(p, report):
     today = str(today)
     p.plant(library({before: [('較早未完', False)], yesterday: [('昨天未完', False), ('昨天已完', True)]}))
     p.wait('則未完成的記事')
-    p.shot('07-rollover')
+    p.snap('07-rollover')
     p.press('整理', exact=True)
     p.press('全選')
     p.press('移到今天')
@@ -1192,7 +1241,7 @@ def reminders(p, report):
     p.press('允許並套用')
     p.refuse()
     p.wait('手機沒有允許通知')
-    p.shot('09-denied')
+    p.snap('09-denied')
     p.press('開啟系統設定')
     p.allow_in_settings()
     report['系統設定多走的步驟'] = getattr(p, 'detour', None)
@@ -1206,7 +1255,7 @@ def reminders(p, report):
     waited = p.notice('有一則記事提醒。', max(1, soon - time.time()) + 420)
     report['第一則晚到秒數'] = round(time.time() - soon)
     assert secret not in waited, '通知露出記事原文'
-    p.shot('09-notice')
+    p.snap('09-notice')
     p.open_notice('有一則記事提醒。')
     p.wait(heading(first), 60)
     p.wait(secret + '甲')
@@ -1253,7 +1302,7 @@ def backup(p, report):
     p.choose_file(name)
     p.wait('確認還原', 60)
     p.wait('2 則記事')
-    p.shot('10-preview')
+    p.snap('10-preview')
     p.press('取代並匯入')
     p.wait('已還原並核對', 60)
     # 面板關閉後，看不見的按鈕不得留在讀屏範圍內。
@@ -1282,7 +1331,7 @@ def reclaimed(p, report):
     p.reclaim()
     if p.asks_after_second_loss:
         p.wait('記事頁沒有回應', 60)
-        p.shot('11-lost')
+        p.snap('11-lost')
         p.press('重新載入', exact=True)
         p.wait('未存成的修改會取消')
         p.dismiss('重新載入')
@@ -1338,7 +1387,7 @@ def look(p, report):
         width, height = p.size
         for n in (p.wait(x) for x in ('設定', '月曆', '送出記事', '更多操作')):
             assert n.x >= -1 and n.x + n.w <= width + 1 and n.y >= 0 and n.y + n.h <= height + 1, '%s：「%s」超出畫面' % (name, n.label)
-        p.shot('13-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
+        p.snap('13-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
         found = p.audit()
         if found is not None:
             # 系統稽核對網頁內容會有誤報，只記錄，不當成通過或失敗。
@@ -1348,7 +1397,7 @@ def look(p, report):
             report[name + '頂端底色'] = '#%02x%02x%02x' % top
             assert (sum(top) < 200) == bool(options.get('dark')), name + '時頂端底色沒有跟著換'
         p.menu('資料與備份')
-        p.shot('13-data-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
+        p.snap('13-data-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
         button = p.wait('回記事')
         assert button.y + button.h <= height + 1, name + '時「回記事」超出畫面'
         p.press('回記事')
@@ -1438,6 +1487,7 @@ def main():
                 entry['最後操作'] = getattr(phone, 'trail', [])
                 print('最後操作 ' + ' → '.join(entry['最後操作']), flush=True)
                 phone.shot('failed-' + case.__name__)
+                thumbnail(phone, 'failed-' + case.__name__)
                 try:
                     (proof / ('failed-' + case.__name__ + '.txt')).write_text('\n'.join(repr((n.text, n.x, n.y, n.w, n.h)) for n in phone.nodes()))
                 except Exception:

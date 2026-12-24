@@ -36,6 +36,9 @@ final class Remote: XCTestCase {
                 answer["nodes"] = rows
             case "size":
                 answer["size"] = [Double(screen.frame.width), Double(screen.frame.height)]
+            case "keys":
+                let keys = app.keyboards.firstMatch
+                if keys.exists { answer["top"] = Double(keys.frame.minY) }
             case "hush":
                 // 鍵盤上方的「完成」只收起鍵盤，不會送出或改字。
                 if app.keyboards.firstMatch.exists {
