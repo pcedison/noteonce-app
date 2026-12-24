@@ -19,7 +19,8 @@ with tempfile.TemporaryDirectory() as folder:
     assert active==['android.permission.VIBRATE'],active
     for name in ('INTERNET','SYSTEM_ALERT_WINDOW','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','RECORD_AUDIO','CAMERA','ACCESS_FINE_LOCATION'):
         assert permissions['android.permission.'+name]=='remove',name
-    assert permissions['com.google.android.c2dm.permission.RECEIVE']=='remove'
+    for name in ('com.google.android.c2dm.permission.RECEIVE','android.permission.ACCESS_NETWORK_STATE','com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'):
+        assert permissions[name]=='remove',name
     application=manifest.find('application')
     assert application.get(A+'allowBackup')=='false' and application.get(A+'usesCleartextTraffic') in (None,'false')
     assert declared('provider')['com.google.firebase.provider.FirebaseInitProvider']=='remove'
