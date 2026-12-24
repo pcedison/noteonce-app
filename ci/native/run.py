@@ -1619,6 +1619,19 @@ def search(p, report):
         p.wait('回原日')
         p.press('完成', exact=True)
         report['問一句'] = '本機規則回答並附原文'
+    # 結果很多時，標題、「完成」與輸入欄都要留在鍵盤上方看得到的地方。
+    p.plant(library({str(today): [('milk 第 %d 次' % n, False) for n in range(1, 15)]}))
+    p.press('搜尋', exact=True)
+    p.press('搜尋原文')
+    p.type('milk')
+    p.wait('14 筆')
+    p.above_keyboard('搜尋原文')
+    p.snap('08-search-many')
+    field = p.steady('搜尋原文')
+    title = next((n for n in p.nodes() if n.label.strip() == '完成' and n.y < field.y), None)
+    assert title and title.y > 0, '結果很多時，「完成」被頂出畫面：輸入欄上緣 %d' % field.y
+    p.hush()
+    p.press('完成', exact=True)
 
 
 def reminders(p, report):
@@ -2398,13 +2411,15 @@ def rescheduled(p, report):
     p.pick_day(after, today)
     p.press('儲存', exact=True)
     p.gone('記事內容')
+    # 沒有精確鬧鐘授權時，Android 最多把提醒延後到排程長度的四分之三，上限一小時。
+    slack = max(420, min(3600, .75 * (second - time.time())) + 180) if isinstance(p, Android) else 420
     rows = saved(p)
     assert [rows[str(d)][0]['detail']['remind'] for d in (today, after)] == [stamp(first + a_day), stamp(second)], '改期後存的時間不對'
     report['系統排程時刻'] = planned(p, second, first + a_day)
     p.home()
     assert time.time() < first, '準備太久，看不出原時刻有沒有送'
     # 從原時刻之前一直看到新時刻。提早出現的就是舊的那一則。
-    assert secret not in p.arrive(NOTICE, second - time.time() + 420), '通知露出記事原文'
+    assert secret not in p.arrive(NOTICE, second - time.time() + slack), '通知露出記事原文'
     late = round(time.time() - second)
     assert late > -5, '新時刻前 %d 秒就出現通知，舊的提醒沒有取消' % -late
     report['晚到秒數含工具往返'] = late
