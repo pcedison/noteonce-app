@@ -43,7 +43,10 @@ def q21native():
   x=fixtures[k]['synthetic'];s=state()
   p.evaluate("async d=>await legacyImport(JSON.stringify(d))",x)
   with p.expect_file_chooser() as fc:
-   e('openDataSheet()');tap('#legacy')
+   e('openDataSheet()')
+   # 首發版沒有這個入口，直接呼叫同一段程式。
+   if e("!!document.querySelector('#legacy')"):tap('#legacy')
+   else:e('pickBackup(true)')
   fc.value.set_files({'name':'old.json','mimeType':'application/json','buffer':json.dumps(x).encode()})
   p.wait_for_selector('#importGo');assert state()==s;tap('#importGo');p.wait_for_selector('#restoreSuccess');reload()
   assert e("Object.values(store).flat().map(n=>n.text)")==[n['text'] for n in sorted(x['notes'],key=lambda n:n.get('order',0))]

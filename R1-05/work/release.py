@@ -53,5 +53,18 @@ function config104(){""")
 edit("</style>",".read105{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}.read105 p{font-size:15px;line-height:1.7;margin:8px 0;color:var(--text)}.read105 h4{margin:18px 0 4px}.big104 .read105 p{font-size:19px}.big104 .read105 h4{font-size:20px}</style>")
 # 長按選取會先觸發 contextmenu，擋掉就選不到字。
 edit("screenEl.addEventListener('contextmenu', e => e.preventDefault());","screenEl.addEventListener('contextmenu', e => { if (!e.target.closest?.('.read105')) e.preventDefault(); });")
+# 首發沒有舊版。轉換功能留著供測試，只拿掉入口。
+edit('<button id="legacy" class="act soft bkFull">轉換舊版匯出檔</button>','')
+edit("$('#legacy').onclick=()=>pickBackup(true);",'')
+# 使用者用的是 App，沒有瀏覽器，也沒有其他頁面。
+edit("讀不到記事，已暫停儲存。請確認瀏覽器權限後重試。","讀不到記事，已暫停儲存。請重試，仍讀不到時重新載入記事頁。")
+edit("資料已在其他頁面變更。請重試以讀取最新內容。","已存好的記事和畫面上的不同。請重試以讀取最新內容。")
+edit("其他頁面已變更資料。請重新載入再比較。","已存好的記事剛才有變動。請回記事後再比較一次。")
+edit("已讀取其他頁面的最新資料，這次保留的變更沒有套用。","已讀取最新存好的記事，這次保留的變更沒有套用。")
+edit("預覽後原庫已變更。請重新載入並再選擇檔案。","預覽後記事有變動。請回記事後再選一次檔案。")
+edit("畫面與已存資料不同，請先重新載入。","畫面和已存好的記事不同。請完全關閉 noteonce 再打開。")
+_shown=_re.sub(r'/\*.*?\*/|<!--.*?-->|^\s*//[^\n]*','',s,flags=_re.S|_re.M)
+for word in ('瀏覽器','其他頁面','網頁','轉換舊版'):
+ assert word not in _shown,word
 for word in ('trialLine"','armSave','armTest','exampleBtn','injectSave','injectFailure','虛構','驗收','隔離試用','dev.1','lab104'):
  assert word not in s,word

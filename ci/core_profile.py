@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert page.locator('#lab104,#trialLine,#armSave').count() == 0
         page.click('#data104')
         expect(page.locator('#dataCode')).to_contain_text(hashlib.sha256(raw.encode()).hexdigest()[:16])
-        assert '標為私人的記事' in page.inner_text('#sheet') and page.locator('#exampleBtn').count() == 0
+        assert '標為私人的記事' in page.inner_text('#sheet') and page.locator('#exampleBtn,#legacy').count() == 0
         page.click('#dataBack')
         # 隱私權政策全文與支援信箱在 App 裡就看得到，是可以選取的純文字，不是連結。
         about = json.loads((root / 'core/about.json').read_text())
