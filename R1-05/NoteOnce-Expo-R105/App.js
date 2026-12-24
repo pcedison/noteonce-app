@@ -37,7 +37,7 @@ function reminder(response){
  return {day,key:JSON.stringify([req.identifier,day,req.content.data.when,n.date,response.actionIdentifier])};
 }
 function Host({previous,again,restart,recover}){
- const web=useRef(null),port=useRef(null),copies=useRef(null),timer=useRef(null),alive=useRef(true);
+ const web=useRef(null),port=useRef(null),copies=useRef(null),files=useRef(null),timer=useRef(null),alive=useRef(true);
 // BEGIN OPTIONAL LAB
  const parser=useRef(null);
  if(!parser.current)parser.current=queryPort(
@@ -55,7 +55,7 @@ function Host({previous,again,restart,recover}){
    let hidden=false;
    const sub=AppState.addEventListener('change',state=>{
      if(state==='background')hidden=true;
-     if(state==='active'&&hidden){hidden=false;transitions.current++}
+     if(state==='active'&&hidden){hidden=false;transitions.current++;files.current?.tidy()}
    });
    return ()=>sub.remove();
  },[]);
@@ -65,6 +65,7 @@ function Host({previous,again,restart,recover}){
  useEffect(()=>{
    alive.current=true;
    const io=makeIO({File,Directory,Paths,Picker,Share,Alert,idle:()=>new Promise(ok=>setTimeout(ok,360)),notify:s=>{if(alive.current)setStatus(s)}});
+   files.current=io;
    port.current=transport({io,busy:setBusy,send:js=>web.current?.injectJavaScript(js)});
    copies.current=copyStore({File,Directory,Paths,send:js=>web.current?.injectJavaScript(js)});
    return ()=>{alive.current=false;port.current?.dispose();copies.current?.dispose();clearTimeout(timer.current)};
@@ -75,6 +76,8 @@ function Host({previous,again,restart,recover}){
    return ()=>clearTimeout(id);
  },[loaded,error]);
  useEffect(()=>{
+   // 等記事頁打開後才清暫存檔，不拖慢啟動。
+   if(loaded)files.current?.tidy();
    if(loaded&&again&&Platform.OS==='android')web.current?.injectJavaScript(REREAD);
  },[loaded]);
  function help(){

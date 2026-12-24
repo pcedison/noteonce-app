@@ -118,3 +118,81 @@ test('picker cancellation, declared oversize and truncated cache copies',async()
  await a.rejects(fake({assetSize:LIMIT+1}).pick(),/limit/);
  await a.rejects(fake({assetSize:1}).pick(),/partial/);
 });
+// 一個小磁碟：路徑對內容。資料夾由路徑推得，和手機上的快取、暫存與使用者自己的檔案分開。
+function disk(files,cache='file:///home/Library/Caches/'){
+ const all=new Map(Object.entries(files)),part=(folder,uri)=>uri.slice(folder.length).split('/');
+ class File{
+  constructor(...x){this.uri=x.map(v=>v.uri??v).join('/').replace(/([^:/])\/+/g,'$1/')}
+  get name(){return this.uri.split('/').at(-1)}
+  get exists(){return all.has(this.uri)}
+  get size(){return Buffer.from(all.get(this.uri),'base64').length}
+  async base64(){return all.get(this.uri)}
+  create(){a.ok(!this.exists);all.set(this.uri,'')}
+  async write(data){all.set(this.uri,data)}
+  delete(){if(!all.delete(this.uri))throw Error('missing')}
+ }
+ class Directory{
+  constructor(...x){this.uri=x.map(v=>v.uri??v).join('/').replace(/([^:/])\/+/g,'$1/').replace(/\/?$/,'/')}
+  get name(){return this.uri.split('/').at(-2)}
+  get exists(){return [...all.keys()].some(k=>k.startsWith(this.uri))}
+  list(){
+   const names=new Map([...all.keys()].filter(k=>k.startsWith(this.uri)).map(k=>part(this.uri,k)).map(x=>[x[0],x.length>1]));
+   return [...names].map(([name,folder])=>new (folder?Directory:File)(this.uri+name))
+  }
+ }
+ return {all,File,Directory,Paths:{cache:new Directory(cache)}}
+}
+const sentNames=d=>[...d.all.keys()].filter(k=>/Caches\/noteonce-\d/.test(k));
+function phone(files,{taps=[],picked,onShare=async()=>{},write,cache}={}){
+ const d=disk(files,cache),clock={ahead:0};
+ if(write)d.File.prototype.write=write;
+ const io=makeIO({...d,now:()=>Date.now()+clock.ahead,notify(){},
+  Alert:{alert:(title,message,buttons)=>buttons[taps.shift()].onPress()},
+  Share:{isAvailableAsync:async()=>true,shareAsync:async uri=>{a.ok(d.all.get(uri));await onShare(d,io,clock)}},
+  Picker:{getDocumentAsync:async()=>{
+   if(!picked)return {canceled:true};
+   // iOS 先放一份在 Inbox，套件再抄一份到快取。
+   if(!cache)d.all.set('file:///home/tmp/com.example-Inbox/old.json',picked);
+   const uri=d.Paths.cache.uri+'DocumentPicker/1.json';
+   d.all.set(uri,picked);return {assets:[{uri,size:Buffer.from(picked,'base64').length}]}
+  }}});
+ return {io,d,clock}
+}
+const mine={'file:///home/Documents/noteonce-copies/copy.json':'YQ==','file:///home/Documents/noteonce-20200101T000000000Z-abcde.json':'YQ==',
+ 'file:///home/Library/Caches/noteonce-list.json':'YQ==','file:///home/Library/Caches/WebKit/page':'YQ==','file:///home/tmp/other/page':'YQ=='};
+test('a picked backup leaves no plaintext copy behind, and nothing else is touched',async()=>{
+ for(const picked of ['YQ==',undefined]){
+  const {io,d}=phone(mine,{picked});
+  a.equal(await io.pick(),picked??null);a.deepEqual(Object.fromEntries(d.all),mine);
+ }
+ // Android 的快取路徑不同，也沒有 Inbox。
+ const android=phone({},{picked:'YQ==',cache:'file:///data/user/0/app/cache/'});
+ a.equal(await android.io.pick(),'YQ==');a.equal(android.d.all.size,0);
+ const broken=phone(mine,{picked:'YQ=='});
+ broken.d.File.prototype.base64=async()=>{throw Error('disk')};
+ await a.rejects(broken.io.pick());a.deepEqual(Object.fromEntries(broken.d.all),mine);
+});
+test('a shared file stays while another app may read it, then goes',async()=>{
+ // 分享畫面開著，就算離開很久再回來也不能動。
+ const open=async(d,io,clock)=>{clock.ahead=9e7;io.tidy();a.equal(sentNames(d).length,1);clock.ahead=0};
+ const {io,d,clock}=phone(mine,{taps:[2,0],onShare:open});
+ a.equal(await io.save('YQ=='),false);a.equal(sentNames(d).length,1,'the other app may still be uploading it');
+ io.tidy();clock.ahead=59*60e3;io.tidy();a.equal(sentNames(d).length,1);
+ clock.ahead=61*60e3;io.tidy();a.deepEqual(Object.fromEntries(d.all),mine);
+});
+test('a shared file goes at once when it was read back unchanged or never left',async()=>{
+ const same=phone(mine,{taps:[2,1],picked:'YQ=='});
+ a.equal(await same.io.save('YQ=='),true);a.deepEqual(Object.fromEntries(same.d.all),mine);
+ const wrong=phone(mine,{taps:[2,1],picked:'Yg=='});
+ await a.rejects(wrong.io.save('YQ=='));a.equal(sentNames(wrong.d).length,1);
+ wrong.clock.ahead=-2*36e5;wrong.io.tidy();a.deepEqual(Object.fromEntries(wrong.d.all),mine,'a clock set back still expires it');
+ const failed=phone(mine,{taps:[2],write:async()=>{throw Error('full')}});
+ await a.rejects(failed.io.save('YQ=='));a.deepEqual(Object.fromEntries(failed.d.all),mine);
+});
+test('leftovers of a killed app go on the next start, and an unreadable cache is ignored',()=>{
+ const {io,d}=phone({...mine,'file:///home/Library/Caches/DocumentPicker/1.json':'YQ==','file:///home/tmp/com.example-Inbox/a.json':'YQ==',
+  'file:///home/Library/Caches/noteonce-20260101T000000000Z-abcde.json':'YQ=='});
+ io.tidy();a.deepEqual(Object.fromEntries(d.all),mine);
+ d.Directory.prototype.list=()=>{throw Error('denied')};io.tidy();
+ makeIO({}).tidy();
+});
