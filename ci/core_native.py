@@ -40,4 +40,13 @@ with tempfile.TemporaryDirectory() as folder:
     assert info['CFBundleLocalizations']==['zh-Hant'] and info['CFBundleDevelopmentRegion']=='zh-Hant',info
     assert not {x.stem for x in (app/'ios'/name).rglob('*.lproj')}-{'zh-Hant','Base'}
     assert not (app/'ios/ExpoWidgetsTarget').exists()
-    print(json.dumps({'android':active,'ios_entitlements':entitlements,'ios_languages':info['CFBundleLocalizations'],'result':'PASS'}))
+    # 主清單要涵蓋每個套件說明的系統介面，不多也不少。套件升級後有變動就在這裡停下來。
+    def reasons(file):
+        manifest=plistlib.loads(file.read_bytes())
+        assert manifest['NSPrivacyTracking'] is False and not manifest['NSPrivacyCollectedDataTypes'] and not manifest.get('NSPrivacyTrackingDomains'),file
+        return {(x['NSPrivacyAccessedAPIType'],r) for x in manifest['NSPrivacyAccessedAPITypes'] for r in x['NSPrivacyAccessedAPITypeReasons']}
+    packages=sorted((app/'node_modules').rglob('PrivacyInfo.xcprivacy'));assert packages
+    stated=set().union(*map(reasons,packages));main=reasons(app/'ios'/name/'PrivacyInfo.xcprivacy')
+    assert main==stated,{'缺少':sorted(stated-main),'多出':sorted(main-stated)}
+    assert 'PrivacyInfo.xcprivacy in Resources' in (targets[0]/'project.pbxproj').read_text()
+    print(json.dumps({'android':active,'ios_entitlements':entitlements,'ios_languages':info['CFBundleLocalizations'],'ios_privacy_reasons':sorted(r for _,r in main),'privacy_manifests':len(packages),'result':'PASS'}))

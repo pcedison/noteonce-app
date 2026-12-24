@@ -32,6 +32,16 @@ def offline_host(source):
     return host
 
 
+# 套件各自說明了用到哪些系統介面。靜態連結後商店只看主清單，所以全部寫進主清單。
+# 內容必須等於 node_modules 裡各套件的 PrivacyInfo.xcprivacy 合計，由 ci/core_native.py 核對。
+REASONS = {
+    'DiskSpace': ['85F4.1', 'E174.1'],
+    'FileTimestamp': ['0A2A.1', '3B52.1', 'C617.1'],
+    'SystemBootTime': ['35F9.1'],
+    'UserDefaults': ['CA92.1'],
+}
+
+
 def settled(shipped, expo):
     """開發者名稱、生效日期等還沒填好時，測試識別照常產出並提醒，正式識別一律停止。"""
     left = sorted(set(re.findall('〔?待填[^〕]{0,20}〕?', shipped)))
@@ -56,6 +66,10 @@ def stage(target):
     expo['ios']['config'] = {'usesNonExemptEncryption': False}
     # 介面只有繁體中文。沒有宣告時，App Store 會標成英文，系統選檔與日期畫面也會跟著用英文。
     expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'zh-Hant', 'CFBundleLocalizations': ['zh-Hant']}
+    expo['ios']['privacyManifests'] = {
+        'NSPrivacyTracking': False, 'NSPrivacyTrackingDomains': [], 'NSPrivacyCollectedDataTypes': [],
+        'NSPrivacyAccessedAPITypes': [{'NSPrivacyAccessedAPIType': 'NSPrivacyAccessedAPICategory' + kind, 'NSPrivacyAccessedAPITypeReasons': reasons} for kind, reasons in REASONS.items()],
+    }
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
     if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,

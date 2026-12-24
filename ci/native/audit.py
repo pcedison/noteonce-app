@@ -18,6 +18,12 @@ NEEDED = {'android.permission.VIBRATE', 'android.permission.POST_NOTIFICATIONS',
 BADGES = re.compile(r'(com\.(sec|htc|sonymobile|sonyericsson|anddoes|majeur|huawei|oppo)\.|me\.everything\.badger|android\.permission\.READ_APP_BADGE)')
 
 
+# 主清單必須保留的理由，和 R1-05/core_profile.py 的 REASONS 相同。
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'R1-05'))
+from core_profile import REASONS
+
+
 def pages(data):
     """回傳 64 位元 ELF 各載入段的最小對齊。不是 64 位元就回傳 None。"""
     if data[:4] != b'\x7fELF' or data[4] != 2:
@@ -97,7 +103,9 @@ def app(package):
     privacy = plistlib.loads((package / 'PrivacyInfo.xcprivacy').read_bytes())
     assert privacy.get('NSPrivacyTracking') is False and not privacy.get('NSPrivacyCollectedDataTypes') and not privacy.get('NSPrivacyTrackingDomains')
     reasons = {x['NSPrivacyAccessedAPIType'].replace('NSPrivacyAccessedAPICategory', ''): x['NSPrivacyAccessedAPITypeReasons'] for x in privacy.get('NSPrivacyAccessedAPITypes', [])}
-    assert reasons and all(reasons.values()), '隱私清單沒有說明理由'
+    # 內容由 core_profile.py 寫入，和各套件的說明合計相同。封裝後少了任何一項就停下來。
+    missing = ['%s %s' % (kind, r) for kind, wanted in REASONS.items() for r in wanted if r not in reasons.get(kind, [])]
+    assert not missing, '隱私清單缺少理由：' + '、'.join(missing)
     assert (package / 'Assets.car').exists() and info.get('CFBundleIcons')
     assert not (package / 'PlugIns').exists(), '不應有擴充元件'
     size = sum(f.stat().st_size for f in package.rglob('*') if f.is_file())
