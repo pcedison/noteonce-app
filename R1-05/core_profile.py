@@ -26,7 +26,7 @@ def offline_host(source):
         elif not skipping:
             output.append(line)
     host = ''.join(output)
-    if skipping or sections != 6 or any(s in host for s in ('Linking','NoteQuery','queryPlan','queryStatus','openDay(')):
+    if skipping or sections != 6 or any(s in host for s in ('getInitialURL','Linking.addEventListener','Linking.openURL','NoteQuery','queryPlan','queryStatus','openDay(')):
         raise ValueError('Review optional host entries')
     return host
 
@@ -39,6 +39,9 @@ def stage(target):
     config = json.loads((APP / 'app.json').read_text())
     expo = config['expo']
     expo.pop('scheme')
+    expo['name'] = 'noteonce'
+    # 只用 SHA-256 核對內容，沒有加密功能。
+    expo['ios']['config'] = {'usesNonExemptEncryption': False}
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
     if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,
@@ -72,6 +75,12 @@ def stage(target):
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
             (build / (name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
         (build / 'App.js').write_text(host)
+        shutil.copyfile(ROOT / 'core/top.js', build / 'src/top.js')
+        # 首發版不得露出測試字樣。
+        shipped = html + host + ''.join(f.read_text() for f in (build / 'src').glob('*.js'))
+        for word in ('虛構', '驗收', '隔離試用', '測試庫', '測試版', 'dev.1', '1.1 dev'):
+            if word in shipped:
+                raise ValueError('Test wording in the release: ' + word)
         shutil.copytree(build, target)
 
 

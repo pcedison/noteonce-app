@@ -93,7 +93,7 @@ function fake({keys=[],source=encode(data),assetSize,folderError,corrupt,unavail
 }
 test('folder save creates one distinct file and reads back bytes',async()=>{
  const f=fake({keys:[1]});a.equal(await f.save(encode(data)),true);a.equal(f.output.length,1);
- a.match(f.output[0].uri,/noteonce-R105-[a-z0-9.-]+\.json$/i);a.equal(f.output[0].base,encode(data));
+ a.match(f.output[0].uri,/\/noteonce-\d{8}T[a-z0-9-]+\.json$/i);a.equal(f.output[0].base,encode(data));
  a.deepEqual(f.calls,['alert1','success']);
 });
 test('folder cancellation, denied permission and partial write never report success',async()=>{

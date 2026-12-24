@@ -1,7 +1,7 @@
 from smoke import *
 from tempfile import TemporaryDirectory
 from process_check import checked_browser_pid
-import os,signal
+import example,os,signal
 result=dict(sha256=hashlib.sha256(src.read_bytes()).hexdigest(),tests=[],perf=[])
 def save():
  Path('proof/resilience.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
@@ -27,7 +27,7 @@ def add(v):
  raise AssertionError('commit')
 with sync_playwright() as pl,TemporaryDirectory() as profile:
  page(profile);add('舊甲');add('舊乙');o=e('baseline')
- p.tap('#prefs104');p.tap('#lab104');p.wait_for_timeout(450);p.tap('#armSave');p.fill('#noteInput','記得寄文件');p.tap('#addBtn');p.wait_for_timeout(380)
+ example.fail_next_save(p);p.fill('#noteInput','記得寄文件');p.tap('#addBtn');p.wait_for_timeout(380)
  check('Q03 retained',e('baseline')==o and e("input.value==='記得寄文件'&&!submitting&&!document.querySelector('#retrySave').hidden"))
  p.tap('#retrySave')
  for _ in range(100):
@@ -35,7 +35,7 @@ with sync_playwright() as pl,TemporaryDirectory() as profile:
   p.wait_for_timeout(25)
  s=e('baseline');check('Q03 once',e('peek(today).length===3'));kill();page(profile)
  check('Q03 SIGKILL and restart',e('baseline')==s and e("peek(today).filter(n=>n.text==='記得寄文件').length===1"))
- e("openDataSheet()");p.tap('#exampleBtn');p.tap('#importGo');p.locator('#restoreSuccess').wait_for();t=e('baseline');kill();page(profile)
+ e("openDataSheet()");example.choose(p);p.tap('#importGo');p.locator('#restoreSuccess').wait_for();t=e('baseline');kill();page(profile)
  check('Q20 SIGKILL after restore',e('baseline')==t)
  e('openDataSheet()');p.tap('#undoRestore');p.tap('#importGo');p.locator('#restoreSuccess').wait_for()
  check('Q20 exact undo after crash',e('baseline')==s)
