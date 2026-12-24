@@ -210,6 +210,10 @@ class Phone:
         self.gone('用保護副本重建', 120)
         self.wait('已完成', 120)
         spent = round(time.time() - began, 1)
+        # 頂端位置每次都要和第一次啟動相同。不同就是安全距離被多留或漏留。
+        top = self.wait('設定').y
+        self.top = getattr(self, 'top', top)
+        assert abs(top - self.top) < 6, '頂端位置從 %d 變成 %d' % (self.top, top)
         assert self.code() == (raw.count('"text":'), code[:16]), '重建後的內容和放進去的不同'
         return spent
 
@@ -521,8 +525,6 @@ class IOS(Phone):
 
 class Android(Phone):
     home_dir = '/data/user/0/' + ID
-    # uiautomator 本身會等畫面靜止才輸出，不必再讀一次。
-    steady = Phone.wait
     field = '輸入欄'
     ways = 'force-stop', 'SIGKILL'
     remind_after = 150
@@ -595,6 +597,22 @@ class Android(Phone):
             self.adb('input keyevent BACK')
             time.sleep(1)
 
+    def steady(self, wanted, timeout=30, exact=False):
+        # uiautomator 本身會等畫面靜止才輸出，多半不必再讀一次。
+        node = self.wait(wanted, timeout, exact)
+        while wanted in ('記事內容', '搜尋原文'):
+            # 面板打開後鍵盤才升起，輸入欄會跟著往上移。太早點會按到鍵盤上的字。
+            time.sleep(1.5)
+            again = self.wait(wanted, timeout, exact)
+            if abs(again.y - node.y) < 2:
+                break
+            node = again
+        return node
+
+    def ready(self):
+        # 上一項若停在通知欄或系統畫面，先收起來，不讓後面跟著失敗。
+        self.adb('cmd statusbar collapse; input keyevent HOME', check=False)
+
     def tap_any(self, *words):
         """系統畫面的字會隨版本改大小寫。依序找，按到就回傳那個字。"""
         nodes = self.nodes()
@@ -656,6 +674,7 @@ class Android(Phone):
         while time.time() < end:
             for record in self.adb('dumpsys notification --noredact').split('NotificationRecord(')[1:]:
                 if 'pkg=' + ID in record.split('\n')[0] and text in record:
+                    assert re.search(r'(mImportance=DEFAULT|importance=3)\b', record), '提醒的重要性太低，會被系統收到最底下'
                     return record
             time.sleep(2)
         raise AssertionError('沒有出現通知「%s」，排程剩 %s' % (text, self.scheduled()))
@@ -807,6 +826,7 @@ def cold_start(p, report):
         for n in p.nodes():
             print(repr(n.text), round(n.x), round(n.y), round(n.w), round(n.h))
     assert p.code()[0] == 0
+    p.top = p.wait('設定').y
     # 沒有打開的日期輪播與月曆不能出現在讀屏的範圍內。
     assert not p.find('返回日頁') and not p.find('上個月'), '看不見的頁面仍可被讀屏走到'
     # 首發版不得有測試外殼的按鈕，也不得一打開就要求權限。
@@ -1130,6 +1150,7 @@ def search(p, report):
     p.press('搜尋', exact=True)
     p.press('搜尋原文')
     p.type('milk')
+    assert p.wait('搜尋原文').value.strip() == 'milk'
     p.wait('燕麥奶 二瓶')
     p.wait('補貨')
     p.hush()
