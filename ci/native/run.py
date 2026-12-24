@@ -660,7 +660,7 @@ class Android(Phone):
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
         subprocess.run(['avdmanager', 'create', 'avd', '-f', '-n', 'core', '-k', image, '-d', 'pixel_5'], input='no\n', text=True, check=True, timeout=120)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')
-        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072', '-partition-size', '8192', '-timezone', 'Asia/Taipei'],
+        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '6144', '-cores', '4', '-partition-size', '8192', '-timezone', 'Asia/Taipei'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
         self.boot()
         # uiautomator 每讀一次就連線再斷線，這版 WebView 會跟著關閉與重建無障礙樹，有時只剩一部分。
@@ -691,6 +691,14 @@ class Android(Phone):
         # 較新的系統回報開機完成時，設定服務可能還沒起來。
         end = time.time() + 180
         while 'found' not in self.adb('service check settings', check=False).replace('not found', '') and time.time() < end:
+            time.sleep(3)
+        # 新系統第一次開機時，核心服務可能重啟。同一個程序連續撐過 60 秒才往下走。
+        end, kept, since = time.time() + 600, '', time.time()
+        while time.time() < end and time.time() - since < 60:
+            now = self.adb('pidof system_server', check=False).strip()
+            if not now or now != kept:
+                print('核心服務 %s → %s' % (kept, now), flush=True)
+                kept, since = now, time.time()
             time.sleep(3)
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
