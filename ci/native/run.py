@@ -54,7 +54,7 @@ class ToolLost(RuntimeError):
 class Node:
     def __init__(self, label, value, x, y, w, h, extra=''):
         self.text = '\n'.join(dict.fromkeys(x for x in (label, value, extra) if x))
-        self.label, self.x, self.y, self.w, self.h = label or value or '', x, y, w, h
+        self.label, self.value, self.x, self.y, self.w, self.h = label or value or '', value or '', x, y, w, h
 
     @property
     def center(self):
@@ -97,7 +97,14 @@ class Phone:
     def write(self, text):
         self.press(self.field)
         self.type(text)
-        self.wait(text)
+        end = time.time() + 15
+        while self.typed() != text:
+            # 只要多一個字就不算。建議字或殘留草稿混進來時，後面的判定都會失準。
+            assert time.time() < end, '輸入欄應該是「%s」，實際是「%s」' % (text, self.typed())
+
+    def typed(self):
+        node = self.find(self.field)
+        return '' if not node or node.value.strip() in ('', '記一筆…', self.field) else node.value
 
     def add(self, text, total):
         self.write(text)
@@ -117,8 +124,14 @@ class Phone:
                     raise
                 print('「核對」沒有反應，再按一次', flush=True)
         count, code = re.search(r'已存 (\d+) 筆', shown), re.search(r'資料碼 ([0-9a-f]{16})', shown)
-        self.press('OK', exact=True)
+        self.dismiss('OK')
+        end = time.time() + 15
+        while self.find('資料碼'):
+            assert time.time() < end, '「核對」視窗沒有關閉'
         return int(count[1]), code[1]
+
+    def dismiss(self, button):
+        self.press(button, exact=True)
 
     def copies(self):
         """App 內副本由外部唯讀核對：檔名中的大小與摘要必須和內容相同。新到舊。"""
@@ -227,6 +240,10 @@ class IOS(Phone):
 
     def type(self, text):
         self.ask(do='type', text=text)
+
+    def dismiss(self, button):
+        assert self.ask(do='dismiss', text=button)['ok'], '找不到「%s」' % button
+        self.trail = (getattr(self, 'trail', []) + ['關閉視窗「%s」' % button])[-14:]
 
     def home(self):
         self.ask(do='home')
@@ -509,9 +526,11 @@ def unconfirmed_kills(p, report):
             p.wait('已完成 0 / ', 120)
             count, _ = p.code()
             saved = count == total + 1
-            row = {'輪': tries, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count, '有存成': saved}
+            left = p.typed().strip()
+            row = {'輪': tries, '延遲秒數': delay, '終止前筆數': total, '冷開後筆數': count, '有存成': saved, '輸入欄': left}
             print(json.dumps(row, ensure_ascii=False), flush=True)
             assert count in (total, total + 1), '筆數不合理'
+            assert not saved or left != text, '已經存好的文字還留在輸入欄，再按一次就會重複'
             low, high = (low, delay) if saved else (delay, high)
             if high - low < .02:
                 low, high = max(0, low - .04), high + .04
@@ -584,22 +603,24 @@ def has_copy(p, text, seconds):
 
 
 def background_flush(p, report):
-    """新增後立刻回主畫面，副本必須在背景完成最後一次更新。先量前景要多久，再做三次進背景。"""
+    """新增後立刻回主畫面，副本必須已有最後一筆。先量前景要多久，再做三次。
+
+    副本通常在回主畫面之前就寫完，因此不能證明網頁被暫停時仍能完成。那一項由桌面的 page_frozen_after_sending 測試。"""
     total = p.code()[0]
     total += 1
     p.add('FG', total)
     report['前景毫秒'] = has_copy(p, 'FG', 15)
-    report['背景毫秒'] = []
+    report['回主畫面後毫秒'] = []
     for n in range(3):
         total += 1
         p.add('BG%d' % n, total)
         p.home()
-        report['背景毫秒'].append(has_copy(p, 'BG%d' % n, 15))
+        report['回主畫面後毫秒'].append(has_copy(p, 'BG%d' % n, 15))
         p.foreground()
         p.wait('/ ' + str(total), 60)
         p.synced(p.code()[1])
-    print('副本更新毫秒 前景 %s 背景 %s' % (report['前景毫秒'], report['背景毫秒']), flush=True)
-    assert None not in report['背景毫秒'], '進背景後副本沒有更新，回到前景才補上'
+    print('副本更新毫秒 前景 %s 回主畫面後 %s' % (report['前景毫秒'], report['回主畫面後毫秒']), flush=True)
+    assert None not in report['回主畫面後毫秒'], '回主畫面後副本沒有最後一筆'
 
 
 def main():
@@ -613,7 +634,7 @@ def main():
     try:
         phone = (Android if platform == 'android' else IOS)(out, proof)
         report['environment'] = phone.info
-        for name, case in (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store), ('進背景時更新副本', background_flush)):
+        for name, case in (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store), ('新增後立刻回主畫面', background_flush)):
             entry = report['results'][name] = {}
             began = time.time()
             try:

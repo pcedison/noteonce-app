@@ -23,6 +23,12 @@ final class Remote: XCTestCase {
             case "tap":
                 let point = CGVector(dx: message["x"] as? Double ?? 0, dy: message["y"] as? Double ?? 0)
                 screen.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+            case "dismiss":
+                // 系統視窗要直接按它的按鈕。用座標點時，測試框架會先自動關掉視窗，那一下再落到底下的畫面。
+                let button = app.alerts.buttons[message["text"] as? String ?? ""]
+                let shown = button.waitForExistence(timeout: 5)
+                if shown { button.tap() }
+                answer["ok"] = shown
             case "type": app.typeText(message["text"] as? String ?? "")
             case "nodes":
                 var rows = [[Any]]()
