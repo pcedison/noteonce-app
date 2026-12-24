@@ -69,7 +69,7 @@ class Node:
 
 class Phone:
     chinese = False
-    remind_after, settled_first = 240, True
+    remind_after, remind_gap, settled_first = 240, 150, True
     asks_after_second_loss = True
 
     def ready(self):
@@ -617,7 +617,8 @@ class Android(Phone):
     home_dir = '/data/user/0/' + ID
     field = '輸入欄'
     ways = 'force-stop', 'SIGKILL'
-    remind_after, settled_first = 240, True
+    # 沒有精確鬧鐘授權時，Android 會把提醒延後，最多約排程長度的四分之三、上限一小時。兩則隔開，第二則才不會在 App 剛打開時到期。
+    remind_after, remind_gap, settled_first = 240, 480, True
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -872,8 +873,9 @@ class Android(Phone):
     def wait(self, wanted, timeout=60, exact=False):
         """同一個程序重新建立網頁後，這版 WebView 有時只交出不完整的無障礙樹，畫面本身正常。
 
-        看得到送出按鈕卻沒有「設定」就是這種情況。回主畫面再回來，讓系統重新讀取。頁面若真的空白，這樣做也不會通過。"""
-        end = time.time() + timeout
+        看得到送出按鈕，卻少了「設定」「搜尋」或「更多操作」，就是這種情況。回主畫面再回來，讓系統重新讀取。
+        頁面若真的空白，這樣做也不會通過。"""
+        end, again = time.time() + timeout, 0
         while True:
             try:
                 return super().wait(wanted, min(20, max(1, end - time.time())), exact)
@@ -881,8 +883,12 @@ class Android(Phone):
                 seen = [n.label.strip() for n in self.nodes()]
                 if time.time() >= end:
                     raise
-                if '送出記事' in seen and not any('設定' in x for x in seen):
+                if '送出記事' in seen and not all(any(w in x for x in seen) for w in ('設定', '搜尋', '更多操作')):
                     self.reread = getattr(self, 'reread', 0) + 1
+                    # 重新讀取本身就要十多秒，不能算進等待時間。最多三次，之後照原本的期限判定。
+                    again += 1
+                    if again <= 3:
+                        end = max(end, time.time() + 25)
                     print('無障礙樹不完整，重新讀取第 %d 次：%s' % (self.reread, seen), flush=True)
                     thumbnail(self, 'reread-%d' % self.reread)
                     if self.reread % 2:
@@ -1346,7 +1352,7 @@ def reminders(p, report):
 
     def prepare(after):
         soon = time.time() + after
-        p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + 150)})],
+        p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + p.remind_gap)})],
                          str(today): [(secret + '丙', False, {'remind': stamp(soon + 7200)}), (secret + '丁', False, {'priv': True, 'remind': stamp(soon + 7300)})]}))
         return soon
 
@@ -1390,7 +1396,7 @@ def reminders(p, report):
     report['App 在背景時點通知'] = '回到 ' + str(first)
     p.home()
     p.vanish()
-    p.arrive('有一則記事提醒。', max(1, soon + 150 - time.time()) + 420)
+    p.arrive('有一則記事提醒。', max(1, soon + p.remind_gap - time.time()) + 600)
     p.wait(heading(second), 120)
     p.wait(secret + '乙')
     report['App 已結束時點通知'] = '回到 ' + str(second)
@@ -1583,6 +1589,7 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key), ('全程穩定', stable))
+SAFETY = 5  # 前五項是資料安全，各自要重複很多輪
 
 
 def main():
@@ -1600,7 +1607,10 @@ def main():
         report['environment'] = phone.info
         # 調整流程時可只跑部分項目。正式結果必須全部跑，少一項就不算通過。
         only = os.environ.get('ONLY', '').split()
-        for name, case in CASES:
+        # GitHub 主機較慢，分成兩組同時跑。每組各自從同一個提交建置，少一項就不算通過。
+        part = {'safety': CASES[:SAFETY], 'features': CASES[SAFETY:]}.get(os.environ.get('PART', ''), CASES)
+        report['part'] = os.environ.get('PART', '') or 'all'
+        for name, case in part:
             if only and name not in only:
                 continue
             entry = report['results'][name] = {}
@@ -1628,7 +1638,7 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=1))
         if phone:
             phone.close()
-    return 1 if failed or len(report['results']) < len(CASES) else 0
+    return 1 if failed or len(report['results']) < len(part) else 0
 
 
 if __name__ == '__main__':
