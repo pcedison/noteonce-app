@@ -44,12 +44,12 @@ public class Reader extends AccessibilityService {
   static String text(CharSequence value) { return value == null ? "" : value.toString(); }
 
   void walk(AccessibilityNodeInfo node, Rect screen, JSONArray rows, int depth) {
-    if (node == null || depth > 80 || !node.isVisibleToUser()) return;
+    if (node == null || depth > 80) return;
     Rect box = new Rect();
     node.getBoundsInScreen(box);
     if (!box.intersect(screen)) box.setEmpty();
     rows.put(new JSONArray().put(text(node.getClassName())).put(text(node.getContentDescription())).put(text(node.getText()))
-        .put(text(node.getHintText())).put(box.left).put(box.top).put(box.right).put(box.bottom));
+        .put(text(node.getHintText())).put(box.left).put(box.top).put(box.right).put(box.bottom).put(node.isVisibleToUser()).put(depth));
     for (int i = 0; i < node.getChildCount(); i++) walk(node.getChild(i), screen, rows, depth + 1);
   }
 

@@ -735,8 +735,14 @@ class Android(Phone):
 
     def nodes(self):
         if self.heard:
-            rows = []
-            for kind, label, value, hint, a, b, c, d in self.hear() or []:
+            rows, hidden = [], None
+            for kind, label, value, hint, a, b, c, d, visible, depth in self.hear() or []:
+                # 看不見的項目連同裡面的內容都不算，和 uiautomator 的規則相同。
+                if hidden is not None and depth > hidden:
+                    continue
+                hidden = None if visible else depth
+                if not visible:
+                    continue
                 extra = '\n'.join(filter(None, ('輸入欄' if kind == 'android.widget.EditText' else '', hint)))
                 if label or value or extra:
                     rows.append(Node(label or value, value, a, b, c - a, d - b, extra))
