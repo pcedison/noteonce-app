@@ -174,6 +174,13 @@ class Phone:
             print('輸入前欄位內已有空白 %r' % before, flush=True)
         self.type(text)
         self.above_keyboard(self.field)
+        if text and not self.typed(raw=True):
+            time.sleep(3)
+            if not self.typed(raw=True):
+                # 鍵盤已經打開，但整段字都沒送到。欄位完全空白才補打一次，有任何字就照原本的規則判定。
+                self.retyped = getattr(self, 'retyped', 0) + 1
+                print('輸入沒有送到，補打第 %d 次' % self.retyped, flush=True)
+                self.type(text)
         end = time.time() + 15
         # 前後空白不計：Android 鍵盤回到前景後會自動補空格，App 送出時會去掉。存進去的文字另外要求完全相同。
         while self.typed().strip() != text:
@@ -330,6 +337,17 @@ class IOS(Phone):
     driver = '-project', str(HERE / 'ios/Driver.xcodeproj'), '-scheme', 'Driver'
 
     def connect(self):
+        # 主機很忙時，系統會在操作程式連上前就把它終止。還沒開始操作畫面，重開不影響任何結果。
+        for left in (2, 1, 0):
+            try:
+                return self.reach()
+            except RuntimeError as error:
+                if not left:
+                    raise
+                print('操作程式沒有連上，重新啟動：' + str(error)[-300:], flush=True)
+                time.sleep(20)
+
+    def reach(self):
         server = socket.create_server(('127.0.0.1', 0))
         server.settimeout(5)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'driver.log', 'w')
