@@ -98,6 +98,10 @@ class Phone:
     def after_reboot(self, report):
         pass
 
+    def leftovers(self):
+        """App 暫存空間裡的 JSON 檔，也就是沒有加密的備份副本。沒有這項資料的平台回傳 None。"""
+        return None
+
     def keep_permission(self):
         pass
 
@@ -512,6 +516,9 @@ class IOS(Phone):
         assert root.name == 'data' and root.parent.name == self.sim
         return root
 
+    def leftovers(self):
+        return [str(f.relative_to(self.data)) for area in ('Library/Caches', 'tmp') for f in (self.data / area).rglob('*.json')]
+
     def exports(self):
         return {f.name: f.read_bytes() for f in self.device_data.glob('Containers/Shared/AppGroup/*/File Provider Storage/noteonce-*.json')}
 
@@ -745,6 +752,9 @@ class Android(Phone):
         return None
 
     folder = '/sdcard/Documents/noteonce-lab'
+
+    def leftovers(self):
+        return self.adb('find ' + self.home_dir + "/cache -name '*.json'").split()
 
     def exports(self):
         names = self.adb('ls ' + self.folder).split()
@@ -1488,6 +1498,8 @@ def backup(p, report):
     p.wait('確認還原', 60)
     p.wait('2 則記事')
     p.snap('10-preview')
+    report['暫存空間留下的備份'] = p.leftovers()
+    assert not report['暫存空間留下的備份'], '選檔後留下沒有加密的副本：' + '、'.join(report['暫存空間留下的備份'])
     p.press('取代並匯入')
     p.wait('已還原並核對', 60)
     # 面板關閉後，看不見的按鈕不得留在讀屏範圍內。
