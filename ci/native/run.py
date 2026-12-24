@@ -1619,6 +1619,19 @@ def search(p, report):
         p.wait('回原日')
         p.press('完成', exact=True)
         report['問一句'] = '本機規則回答並附原文'
+    # 結果很多時，標題、「完成」與輸入欄都要留在鍵盤上方看得到的地方。
+    p.plant(library({str(today): [('milk 第 %d 次' % n, False) for n in range(1, 15)]}))
+    p.press('搜尋', exact=True)
+    p.press('搜尋原文')
+    p.type('milk')
+    p.wait('14 筆')
+    p.above_keyboard('搜尋原文')
+    p.snap('08-search-many')
+    field = p.steady('搜尋原文')
+    title = next((n for n in p.nodes() if n.label.strip() == '完成' and n.y < field.y), None)
+    assert title and title.y > 0, '結果很多時，「完成」被頂出畫面：輸入欄上緣 %d' % field.y
+    p.hush()
+    p.press('完成', exact=True)
 
 
 def reminders(p, report):
