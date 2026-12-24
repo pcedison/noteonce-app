@@ -371,7 +371,8 @@ class IOS(Phone):
         self.detour, end = [], time.time() + 120
         while not self.ask(do='seen', app=self.preferences, text='Allow Notifications', switch=True, wait=4)['ok']:
             seen = [n.label.strip() for n in self.nodes(self.preferences)]
-            step = 'noteonce' if any(x.startswith('noteonce') for x in seen) else 'Notifications' if 'Notifications' in seen else ''
+            # 模擬器的設定首頁沒有通知這一列，要從「Apps」進去。
+            step = 'noteonce' if any(x.startswith('noteonce') for x in seen) and 'Notifications' not in seen else next((x for x in ('Notifications', 'Apps') if x in seen), '')
             assert time.time() < end, '系統設定裡找不到通知開關：' + ' | '.join(seen)[:900]
             if step:
                 self.outside(self.preferences, step)
@@ -590,6 +591,9 @@ class Android(Phone):
             assert left, '模擬器沒有取得 root'
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
+        end = time.time() + 120
+        while 'auncher' not in self.adb('dumpsys window | grep mCurrentFocus', check=False) and time.time() < end:
+            time.sleep(3)
         self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
 
     def adb(self, command, **options):
@@ -770,7 +774,7 @@ class Android(Phone):
         crashed = len(re.findall('Process: ' + re.escape(ID), self.adb('logcat -b crash -d', check=False)))
         frozen = len(re.findall('ANR in ' + re.escape(ID), self.adb('logcat -b system -d', check=False)))
         total = re.search(r'TOTAL PSS:\s+(\d+)', self.adb('dumpsys meminfo ' + ID, check=False))
-        return {'當機紀錄': crashed, '無回應': frozen, '記憶體 PSS MB 不含網頁程序': round(int(total[1]) / 1024) if total else None}
+        return {'當機紀錄': crashed, '無回應': frozen, '啟動指令沒有回覆次數': getattr(self, 'retried', 0), '無障礙樹重新讀取次數': getattr(self, 'reread', 0), '記憶體 PSS MB 不含網頁程序': round(int(total[1]) / 1024) if total else None}
 
     def appearance(self, dark=False, big=False):
         self.stop()
@@ -784,7 +788,33 @@ class Android(Phone):
         return datetime.date.fromisoformat(self.adb('date +%F').strip())
 
     def launch(self):
-        self.adb('am start -W -n ' + ID + '/.MainActivity', timeout=180)
+        try:
+            self.adb('am start -W -n ' + ID + '/.MainActivity', timeout=90)
+        except subprocess.TimeoutExpired:
+            # 剛開機的系統偶爾不回覆這個指令。畫面有沒有出現由後面的步驟判定，這裡只留紀錄。
+            self.retried = getattr(self, 'retried', 0) + 1
+            print('啟動指令沒有回覆，第 %d 次' % self.retried, flush=True)
+            self.adb('am start -n ' + ID + '/.MainActivity', timeout=60, check=False)
+
+    def wait(self, wanted, timeout=60, exact=False):
+        """同一個程序重新建立網頁後，這版 WebView 有時只交出不完整的無障礙樹，畫面本身正常。
+
+        只剩幾個項目時，回主畫面再回來，讓系統重新讀取。頁面若真的空白，這樣做也不會通過。"""
+        end = time.time() + timeout
+        while True:
+            try:
+                return super().wait(wanted, min(20, max(1, end - time.time())), exact)
+            except AssertionError:
+                seen = [n.label.strip() for n in self.nodes()]
+                if time.time() >= end:
+                    raise
+                if 'noteonce' in seen and len(seen) < 6:
+                    self.reread = getattr(self, 'reread', 0) + 1
+                    print('無障礙樹不完整，重新讀取第 %d 次：%s' % (self.reread, seen), flush=True)
+                    thumbnail(self, 'reread-%d' % self.reread)
+                    self.adb('input keyevent HOME')
+                    time.sleep(2)
+                    self.adb('am start -n ' + ID + '/.MainActivity')
 
     foreground = launch
 
