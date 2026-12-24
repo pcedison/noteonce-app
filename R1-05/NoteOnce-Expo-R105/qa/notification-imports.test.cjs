@@ -7,7 +7,7 @@ const notifications=path.dirname(require.resolve('expo-notifications/package.jso
 // Execute the pinned package's real JS graph. Only Expo/native UI boundaries are
 // substituted: this never reads Keychain, gets a push token, or sends a request.
 function graph(os){
- const cache=new Map(),loaded=[],calls=[];
+ const cache=new Map(),loaded=[],calls=[],handlers=[];
  const method=(module,name,result)=>(...args)=>{
   calls.push({module,name,args});return typeof result==='function'?result(...args):result;
  };
@@ -31,6 +31,9 @@ function graph(os){
   ExpoNotificationPermissionsModule:{
    getPermissionsAsync:method('permissions','getPermissionsAsync',()=>Promise.resolve({granted:true})),
    requestPermissionsAsync:method('permissions','requestPermissionsAsync',()=>Promise.resolve({granted:true}))},
+  ExpoNotificationsHandlerModule:{
+   addListener:(name,listener)=>{const entry={name,listener};handlers.push(entry);return {remove(){handlers.splice(handlers.indexOf(entry),1)}}},
+   handleNotificationAsync:method('handler','handleNotificationAsync',()=>Promise.resolve())},
   ExpoNotificationChannelManager:{
    setNotificationChannelAsync:method('channels','setNotificationChannelAsync',(id,channel)=>Promise.resolve({id,...channel}))}
  };
@@ -74,7 +77,7 @@ function graph(os){
   new Function('module','exports','require','fetch',code)(mod,mod.exports,request,()=>{throw Error('Network forbidden')});
   return mod.exports;
  }
- return {load,loaded,calls};
+ return {load,loaded,calls,handlers};
 }
 
 for(const os of ['ios','android']){
@@ -91,6 +94,14 @@ for(const os of ['ios','android']){
   a.deepEqual(g.calls.filter(x=>x.module==='server'||x.module==='push'),[]);
   const unwanted=g.loaded.filter(file=>/ServerRegistration|PushToken|TokenEmitter|AutoRegistration|topicSubscription|registerTaskAsync|unregisterTaskAsync/.test(path.basename(file)));
   a.deepEqual(unwanted,[]);
+ });
+ test(os+' a reminder due while the app is open is shown, listed and sounded',async()=>{
+  const g=graph(os);g.load(app);
+  const waiting=g.handlers.filter(x=>x.name==='onHandleNotification');
+  a.equal(waiting.length,1,'Without a listener the system drops the reminder');
+  await waiting[0].listener({id:'one',notification:{date:1,request:{identifier:'noteonce-r110-one-1',content:{title:'noteonce',data:{}},trigger:null}}});
+  a.deepEqual(g.calls.filter(x=>x.module==='handler').map(x=>x.args),
+   [['one',{shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false}]]);
  });
  test(os+' real local exports schedule, cancel, request permission and handle responses',async()=>{
   const adapter=path.resolve(__dirname,'../src/local-notifications.js');

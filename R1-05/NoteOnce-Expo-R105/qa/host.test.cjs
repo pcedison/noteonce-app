@@ -35,7 +35,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  const alerts=[],sent=[],questions=[];let model=null;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
-  './src/local-notifications':{addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
+  './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{}},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
    Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
@@ -171,7 +171,7 @@ test('release host stays out of the way until the page needs a reload',async()=>
  const alerts=[];let opened=0,mounts=0,root;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
-  './src/local-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null,clearLastNotificationResponse(){}},'./src/alerts':require('../src/alerts'),
+  './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null,clearLastNotificationResponse(){}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{opened++}},
    Platform:{OS:'ios'},AppState:{addEventListener:()=>({remove(){}})},Alert:{alert:(...x)=>alerts.push(x)},
    Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},

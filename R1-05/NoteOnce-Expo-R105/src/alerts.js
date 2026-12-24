@@ -52,4 +52,6 @@ function route(request){
  const day=request?.content?.data?.day;
  return request?.identifier?.startsWith(ns)&&typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)?day:null
 }
-module.exports={scheduler,route};
+// 記事開著時到期的提醒，系統會交給 App 決定。沒有回答就整則丟掉，連通知中心都不留。
+const whileOpen={handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false})};
+module.exports={scheduler,route,whileOpen};

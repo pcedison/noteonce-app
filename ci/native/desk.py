@@ -176,9 +176,21 @@ class Desk(run.Phone):
         return '替身'
 
     def arrive(self, text, timeout):
+        end = time.time() + timeout
+        while not self.at_home and self.context:
+            # 記事開著時跳出的橫幅由系統畫在最上層，替身直接點它。
+            self.nodes()
+            if self.notices:
+                self.system_tap('')
+                return 'noteonce, ' + text
+            assert time.time() < end, '沒有出現通知'
+            time.sleep(.5)
         label = self.wait(text, timeout).label
         self.press(text)
         return label
+
+    def keep_permission(self):
+        self.permission = 'granted'
 
     def scheduled(self):
         return len(self.pending)

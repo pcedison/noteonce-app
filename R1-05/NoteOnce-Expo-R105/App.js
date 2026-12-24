@@ -4,8 +4,9 @@ import {queryPort,readCapability} from './src/query';
 // END OPTIONAL LAB
 import * as Notifications from './src/local-notifications';
 import {Platform,BackHandler} from 'react-native';
-import {scheduler,route} from './src/alerts';
+import {scheduler,route,whileOpen} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
+Notifications.setNotificationHandler(whileOpen);
 import React, {useRef,useState,useEffect} from 'react';
 import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
 import {SafeAreaProvider,SafeAreaView,initialWindowMetrics,useSafeAreaInsets} from 'react-native-safe-area-context';
