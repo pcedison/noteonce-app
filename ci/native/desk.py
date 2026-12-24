@@ -173,6 +173,7 @@ class Desk(run.Phone):
     def allow_in_settings(self):
         self.press('Notifications')
         self.press('Allow Notifications')
+        return '替身'
 
     def notice(self, text, timeout):
         return self.wait(text, timeout).label

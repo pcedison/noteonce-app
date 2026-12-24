@@ -367,22 +367,43 @@ class IOS(Phone):
         self.outside(self.springboard, 't Allow')
 
     def allow_in_settings(self):
-        # 正常會直接到 App 的通知頁。沒有的話，從目前位置找過去，並記下多走了哪些步驟。
-        self.detour, end = [], time.time() + 120
-        while not self.ask(do='seen', app=self.preferences, text='Allow Notifications', switch=True, wait=4)['ok']:
+        # 真機會直接到 App 的設定頁。模擬器停在設定首頁，要從「Apps」找進去，而且不一定列得出這個 App。
+        path, end = [], time.time() + 90
+        while time.time() < end:
+            if self.ask(do='seen', app=self.preferences, text='Allow Notifications', switch=True, wait=3)['ok']:
+                answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
+                assert answer.get('value') == '1', '系統設定的通知沒有打開'
+                return '從系統設定打開。' + ' → '.join(path)
             seen = [n.label.strip() for n in self.nodes(self.preferences)]
-            # 模擬器的設定首頁沒有通知這一列，要從「Apps」進去。
-            step = 'noteonce' if any(x.startswith('noteonce') for x in seen) and 'Notifications' not in seen else next((x for x in ('Notifications', 'Apps') if x in seen), '')
-            assert time.time() < end, '系統設定裡找不到通知開關：' + ' | '.join(seen)[:900]
-            if step:
-                self.outside(self.preferences, step)
+            if not seen:
+                time.sleep(2)
+                continue
+            if 'Notifications' in seen:
+                step = 'Notifications'
+            elif any(x.startswith('noteonce') for x in seen):
+                step = 'noteonce'
+            elif 'Default Apps' in seen:
+                # 已經在 App 清單。捲到底還沒有就是模擬器沒列出來。
+                if path.count('往下捲清單') >= 4:
+                    break
+                step = ''
             else:
-                if not self.ask(do='scroll', app=self.preferences)['ok']:
-                    time.sleep(2)
-                    continue
-            self.detour.append(step or '往下捲')
-        answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
-        assert answer.get('value') == '1', '系統設定的通知沒有打開'
+                step = 'Apps' if 'Apps' in seen else ''
+            if step:
+                self.outside(self.preferences, step, exact=step != 'noteonce')
+            else:
+                self.ask(do='scroll', app=self.preferences)
+            path.append(step or ('往下捲清單' if 'Default Apps' in seen else '往下捲'))
+        print('系統設定沒有列出這個 App：' + ' | '.join(seen)[:600], flush=True)
+        return None
+
+    def forget_permission(self):
+        """移除再安裝，讓系統重新詢問通知。只動專用模擬器裡的測試 App。"""
+        sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
+        self.reinstall()
+
+    def accept(self):
+        self.outside(self.springboard, 'Allow', exact=True)
 
     def notice(self, text, timeout):
         end = time.time() + timeout
@@ -708,6 +729,7 @@ class Android(Phone):
         self.shot('09-settings')
         # 已確認打開的是系統設定。開關本身以指令代替，系統畫面不是待測項目。
         self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS')
+        return '已打開系統設定，開關以指令代替'
 
     def notice(self, text, timeout):
         end = time.time() + timeout
@@ -1264,11 +1286,16 @@ def reminders(p, report):
     """授權前不詢問、拒絕後可改到系統設定開啟、準時送出、內容不含原文、點通知回原日。"""
     today = p.today()
     first, second = today + datetime.timedelta(1), today + datetime.timedelta(2)
-    soon = time.time() + p.remind_after
     stamp = lambda s: datetime.datetime.fromtimestamp(s, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
     secret = '不得出現在通知'
-    p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + 150)})],
-                     str(today): [(secret + '丙', False, {'remind': stamp(soon + 7200)}), (secret + '丁', False, {'priv': True, 'remind': stamp(soon + 7300)})]}))
+
+    def prepare():
+        soon = time.time() + p.remind_after
+        p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + 150)})],
+                         str(today): [(secret + '丙', False, {'remind': stamp(soon + 7200)}), (secret + '丁', False, {'priv': True, 'remind': stamp(soon + 7300)})]}))
+        return soon
+
+    soon = prepare()
     p.menu('本機提醒')
     p.wait('目前關閉')
     assert not p.find('開啟系統設定')
@@ -1277,9 +1304,16 @@ def reminders(p, report):
     p.wait('手機沒有允許通知')
     p.snap('09-denied')
     p.press('開啟系統設定')
-    p.allow_in_settings()
-    report['系統設定多走的步驟'] = getattr(p, 'detour', None)
-    p.foreground()
+    report['改變授權'] = p.allow_in_settings()
+    if report['改變授權']:
+        p.foreground()
+    else:
+        report['改變授權'] = '已打開系統設定，但模擬器沒有列出這個 App。改為重新安裝後在詢問視窗允許'
+        p.forget_permission()
+        soon = prepare()
+        p.menu('本機提醒')
+        p.press('允許並套用')
+        p.accept()
     p.wait('已啟用', 60, exact=True)
     report['排程'] = p.scheduled()
     assert report['排程'] in (None, 3), '應有 3 則提醒，私人記事不排程'

@@ -51,7 +51,8 @@ final class Remote: XCTestCase {
                 let target = named(message, or: app)
                 let text = message["text"] as? String ?? ""
                 let toggle = message["switch"] as? Bool ?? false
-                let wanted = NSPredicate(format: "label CONTAINS %@", text)
+                let exact = message["exact"] as? Bool ?? false
+                let wanted = NSPredicate(format: exact ? "label == %@" : "label CONTAINS %@", text)
                 let kinds = toggle ? target.switches : target.descendants(matching: .any)
                 var item = kinds.matching(wanted).firstMatch
                 let found = item.waitForExistence(timeout: message["wait"] as? Double ?? 10)
