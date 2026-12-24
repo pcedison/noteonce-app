@@ -102,6 +102,20 @@ def q04other_day_draft_is_reachable():
  p.wait_for_timeout(400);tap('#leaveNow');assert e("sent.at(-1).event==='exitHome'") and e('drafts.size')==1
  p.wait_for_timeout(400);e('r105Back()');p.wait_for_timeout(400);tap('[data-draft]');p.wait_for_timeout(350);assert e("dkey(current)==='2026-12-15'")
  p.fill('#noteInput','');e("()=>{delete window.ReactNativeWebView}");writable()
+def q04sent_draft_is_not_offered_again():
+ # iOS 實測：記事已存好，程序在草稿清除落盤前被終止，重開後輸入欄還留著同一段文字，再按一次就重複
+ p.fill('#noteInput',' 已經送出的 ');stale=e("localStorage.getItem(DRAFT_KEY)");assert stale
+ p.clock.set_fixed_time('2026-12-17T01:41:05Z');tap('#addBtn');wait("!submitting&&input.value===''")
+ # 之後對草稿的寫入都沒有落盤，等同程序在清除前被終止
+ e("""raw=>{localStorage.setItem(DRAFT_KEY,raw);for(const f of ['setItem','removeItem']){const real=Storage.prototype[f];
+  Storage.prototype[f]=function(k,...v){if(k!==DRAFT_KEY)return real.call(this,k,...v)}}}""",stale)
+ p.reload();assert e('window.noteOnceReady')
+ assert e('input.value')=='' and not e('drafts.size') and e('localStorage.getItem(DRAFT_KEY)') is None
+ assert e("peek(today).map(n=>n.text)")==['已經送出的']
+ # 送出之後才又寫的同一段文字是新的草稿，必須留著。別天的草稿、只差一個字的草稿也一樣
+ p.clock.set_fixed_time('2026-12-17T01:41:09Z');p.fill('#noteInput','已經送出的');go('2026-12-20');p.fill('#noteInput','已經送出的 2')
+ p.on('dialog',lambda d:d.accept());p.reload();assert e('window.noteOnceReady')
+ assert e('input.value')=='已經送出的' and e('draftDays()')==['2026-12-17','2026-12-20'];writable()
 def other_version(uid):
  # 另一個版本直接改寫主庫，日誌不知情
  p.evaluate("uid=>{const x={v:1,uid,store:{'2026-12-17':[{id:uid-1,text:'另一版寫的',done:false}]},routines:[],themePref:null,noteTheme:'green',hintShown:true,lastRollAsk:null};localStorage.setItem(LS_KEY,JSON.stringify(x))}",uid)
