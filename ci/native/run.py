@@ -427,7 +427,13 @@ class IOS(Phone):
         path, end = [], time.time() + 90
         while time.time() < end:
             if self.ask(do='seen', app=self.preferences, text='Allow Notifications', switch=True, wait=3)['ok']:
-                answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
+                # 主機忙的時候，開關偶爾沒收到點擊。操作程式只在還沒打開時才點，重按不會把它關回去。
+                for again in range(3):
+                    answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
+                    if answer.get('value') == '1':
+                        break
+                    print('通知開關沒有打開，再按一次', flush=True)
+                    time.sleep(2)
                 assert answer.get('value') == '1', '系統設定的通知沒有打開'
                 return '從系統設定打開。' + ' → '.join(path)
             seen = [n.label.strip() for n in self.nodes(self.preferences)]
@@ -648,7 +654,7 @@ class Android(Phone):
 
     def __init__(self, out, proof):
         self.proof = proof
-        image = 'system-images;android-36;google_apis;x86_64'
+        image = os.environ.get('IMAGE') or 'system-images;android-36;google_apis;x86_64'
         os.environ['ANDROID_AVD_HOME'] = str(Path(os.environ['RUNNER_TEMP']) / 'avd')
         Path(os.environ['ANDROID_AVD_HOME']).mkdir(exist_ok=True)
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
