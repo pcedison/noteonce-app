@@ -738,7 +738,10 @@ class Android(Phone):
             # 輸入欄會隨鍵盤往上移，換週時整頁會滑動。連續兩次相同才算數，否則會按到隔壁。
             time.sleep(1.5)
             again = self.wait(wanted, timeout, exact)
-            if abs(again.x - node.x) + abs(again.y - node.y) < 3:
+            other = self.find('下一週' if wanted == '上一週' else '上一週') if '週' in wanted else None
+            # 兩個箭頭在畫面左右對稱。整頁還在滑動時，無障礙樹可能連續兩次都停在半路，光看位置不變會按空。
+            level = not other or abs(again.center[0] + other.center[0] - self.size[0]) < 12
+            if level and abs(again.x - node.x) + abs(again.y - node.y) < 3:
                 break
             assert time.time() < end, '「%s」一直在移動' % wanted
             node = again
