@@ -1,8 +1,10 @@
 """在自己的 Mac 上跑 iOS 模擬器驗證。只動新的工作資料夾，以及自己建立的專用模擬器 noteonce-core-lab。
 
-用法：python3 ci/native/local.py <尚不存在的工作資料夾>
+用法：python3 ci/native/local.py <尚不存在的工作資料夾> [先前的工作資料夾]
+給了先前的資料夾，而且產品內容完全相同時，沿用那次的 App 包，只重跑測試。環境變數 ONLY 可指定項目。
 不使用 sudo、不改全域設定、不刪除任何既有檔案、不簽署、不上傳。空間或記憶體不足時只結束自己啟動的程序。
 """
+import json
 import os
 import platform
 import shutil
@@ -77,7 +79,7 @@ def step(name, needed, folder, command, env):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         raise SystemExit(__doc__)
     if sys.platform != 'darwin' or platform.machine() != 'arm64':
         raise SystemExit('只能在 Apple 晶片的 Mac 上執行')
@@ -97,14 +99,21 @@ def main():
     git = lambda *a: subprocess.run(['git', '-C', str(root), *a], capture_output=True, text=True, check=True).stdout.strip()
     if git('status', '--porcelain'):
         raise SystemExit('來源有未提交的修改，結果無法對應到單一提交')
+    package = folder / 'package'
+    if len(sys.argv) == 3:
+        package = Path(sys.argv[2]).expanduser().resolve() / 'package'
+        if json.loads((package / 'source.json').read_text()).get('product') != git('rev-parse', 'HEAD:R1-05'):
+            raise SystemExit('先前的包不是同一份產品內容，不能沿用')
     folder.mkdir(parents=True)
     subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())])
     threading.Thread(target=watch, args=(folder,), daemon=True).start()
     env = {**os.environ, 'NOTEONCE_LOCAL': '1', 'RUNNER_TEMP': str(folder), 'SOURCE_SHA': git('rev-parse', 'HEAD'), 'PYTHONUNBUFFERED': '1'}
     code = 1
     try:
-        code = step('建置', START, folder, ['bash', str(HERE / 'build.sh'), 'ios', str(folder / 'package')], env) or \
-            step('測試', max(BOOT, PAUSE), folder, [sys.executable, str(HERE / 'run.py'), 'ios', str(folder / 'package'), str(folder / 'evidence')], env)
+        fresh = package.parent == folder
+        code = (fresh and step('建置', START, folder, ['bash', str(HERE / 'build.sh'), 'ios', str(package)], env)) or \
+            step('測試', max(BOOT, PAUSE), folder, [sys.executable, str(HERE / 'run.py'), 'ios', str(package), str(folder / 'evidence')], env) or \
+            (fresh and step('實機版編譯', PAUSE, folder, ['bash', str(HERE / 'build.sh'), 'store-ios', str(folder / 'store')], env)) or 0
     except KeyboardInterrupt:
         finish(state['child'])
     finally:
