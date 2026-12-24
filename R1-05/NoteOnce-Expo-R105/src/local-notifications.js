@@ -6,3 +6,4 @@ export {scheduleNotificationAsync} from 'expo-notifications/build/scheduleNotifi
 export {cancelScheduledNotificationAsync} from 'expo-notifications/build/cancelScheduledNotificationAsync';
 export {setNotificationChannelAsync} from 'expo-notifications/build/setNotificationChannelAsync';
 export {addNotificationResponseReceivedListener,getLastNotificationResponse,clearLastNotificationResponse} from 'expo-notifications/build/NotificationsEmitter';
+export {setNotificationHandler} from 'expo-notifications/build/NotificationsHandler';

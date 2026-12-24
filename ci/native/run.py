@@ -1419,6 +1419,28 @@ def reminders(p, report):
     assert p.scheduled() in (None, 0), '關閉後仍有排程'
 
 
+def while_open(p, report):
+    """記事開著時到期的提醒也要跳出來，不含原文，點了到那一天。"""
+    today = p.today()
+    day, secret = today + datetime.timedelta(1), '不得出現在通知'
+    soon = time.time() + p.remind_after
+    stamp = datetime.datetime.fromtimestamp(soon, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+    p.plant(library({str(day): [(secret, False, {'remind': stamp})], str(today): [('今天', False)]}))
+    p.keep_permission()
+    p.menu('本機提醒')
+    p.press('允許並套用')
+    p.wait('已啟用', 60, exact=True)
+    assert p.scheduled() in (None, 1), '應有 1 則提醒'
+    p.press('完成', exact=True)
+    p.press('完成', exact=True)
+    p.wait(heading(today))
+    assert time.time() < soon, '準備太久，提醒在畫面就緒前就到期'
+    assert secret not in p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420), '通知露出記事原文'
+    p.wait(heading(day), 60)
+    p.wait(secret)
+    report['記事開著時點通知'] = '回到 ' + str(day)
+
+
 def backup(p, report):
     """經系統選檔器匯出、比對檔案、改動、再匯入取代、回復取代前。"""
     today = str(p.today())
@@ -1765,7 +1787,7 @@ def stable(p, report):
 
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
-         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('備份往返', backup),
+         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening), ('全程穩定', stable))
 SAFETY = 5  # 前五項是資料安全，各自要重複很多輪
