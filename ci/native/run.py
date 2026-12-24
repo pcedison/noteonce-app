@@ -1603,29 +1603,35 @@ def reclaimed(p, report):
 def spoken(p, report):
     """開著讀屏與觸控探索時，冷開、網頁被收回後恢復、從主畫面回來，都要讀得到整頁，而不只是畫面正確。"""
     wanted = '搜尋', '設定', '月曆', '更多操作', '已完成 0 / 1', 'AA', '送出記事'
-    rows = report['讀屏讀到整頁的秒數'] = {}
+    rows = report['讀屏第幾秒缺幾項'] = {}
 
-    def whole(step, act):
+    def whole(step, act, least=0):
+        # 讀屏程式會在頁面恢復的同時一直讀，內容也正是在這時漏掉。至少讀滿 least 秒才判定，避免把收回前的內容算進來。
         act()
-        began, reads = time.time(), 0
+        began, track = time.time(), []
         while True:
             seen = [n.text for n in p.nodes()]
-            reads += 1
             missing = [w for w in wanted if not any(w in x for x in seen)]
-            if not missing:
-                rows[step] = {'秒數': round(time.time() - began, 1), '第幾次讀到': reads}
-                print('讀屏 %s %s' % (step, rows[step]), flush=True)
+            spent = round(time.time() - began, 1)
+            if not track or track[-1][1] != len(missing):
+                track.append([spent, len(missing)])
+            if not missing and spent >= least:
+                rows[step] = track
+                print('讀屏 %s，第幾秒缺幾項 %s' % (step, track), flush=True)
                 return
-            if time.time() - began > 45:
+            if spent > 45:
                 thumbnail(p, 'spoken-' + str(len(rows)))
                 raise AssertionError('讀屏%s讀不到：%s。讀得到：%s' % (step, '、'.join(missing), ' | '.join(seen)[:600]))
-            time.sleep(1)
+            time.sleep(.3)
 
-    p.stop()
-    with p.listening(explore=True):
-        whole('冷開', p.launch)
-        whole('網頁被收回後', p.reclaim_and_return)
-        whole('回主畫面再回來', lambda: (p.home(), time.sleep(2), p.launch()))
+    # 漏掉的內容每次不同，連做三輪，每輪都從新的程序開始。
+    for turn in ('第一輪', '第二輪', '第三輪'):
+        p.stop()
+        with p.listening(explore=True):
+            whole(turn + '冷開', p.launch)
+            time.sleep(3)
+            whole(turn + '網頁被收回後', p.reclaim_and_return, 7)
+            whole(turn + '回主畫面再回來', lambda: (p.home(), time.sleep(2), p.launch()))
     p.stop()
 
 
