@@ -1417,9 +1417,9 @@ def daily_edits(p, report):
     p.press('明天', exact=True)
     p.press('儲存', exact=True)
     p.gone('記事內容')
-    # 移日後畫面跟到新的日期，從週列回到今天。
+    # 移日後畫面跟到新的日期，從週列回到今天。星期日的明天在下一週，週列上沒有今天。
     p.wait('已完成 0 / 1')
-    p.press(today + '，3 筆')
+    p.press('回今天' if p.today().weekday() == 6 else today + '，3 筆')
     p.wait('已完成 0 / 3')
     want = {today: [('買燕麥奶 🌿', False), ('寄「文件」給 A＆B', False), ('DD', False)], after: [(text, False)]}
     assert content(p) == want
