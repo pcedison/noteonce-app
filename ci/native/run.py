@@ -83,6 +83,13 @@ class Phone:
     def after_reboot(self, report):
         pass
 
+    def health(self):
+        """當機、無回應、對外連線與記憶體。沒有這項資料的平台回傳空的。"""
+        return {}
+
+    def audit(self):
+        return None
+
     def find(self, wanted, exact=False):
         for n in self.nodes():
             if n.w > 0 and n.h > 0 and (n.label.strip() == wanted if exact else wanted in n.text):
@@ -217,7 +224,7 @@ class IOS(Phone):
     springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
 
     def __init__(self, out, proof):
-        self.proof = proof
+        self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
         runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
         kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in ('iPhone 16', 'iPhone 17'))
@@ -353,6 +360,21 @@ class IOS(Phone):
         assert found, '找不到網頁內容程序'
         for pid in found:
             os.kill(pid, 9)
+
+    def health(self):
+        listing = sh('ps', '-axo', 'pid=,ppid=,command=')
+        mine = sim_children(listing, self.sim, '/'.join(Path(self.bundle).parts[-2:]) + '/')
+        web = sim_children(listing, self.sim, 'com.apple.WebKit')
+        pids = ','.join(map(str, mine + web))
+        lines = sh('lsof', '-nP', '-a', '-i', '-p', pids, check=False).splitlines()[1:] if pids else []
+        memory = sh('ps', '-o', 'rss=', '-p', pids, check=False).split() if pids else []
+        folder = Path.home() / 'Library/Logs/DiagnosticReports'
+        name = Path(self.bundle).stem
+        crashed = [f.name for f in folder.glob(name + '-*.ips') if f.stat().st_mtime > self.began] if folder.exists() else []
+        return {'當機紀錄': len(crashed), '對外連線': len([x for x in lines if '127.0.0.1' not in x and '[::1]' not in x]), '常駐記憶體 MB': round(sum(map(int, memory)) / 1024)}
+
+    def audit(self):
+        return self.ask(do='a11y').get('issues', [])
 
     def appearance(self, dark=False, big=False):
         self.stop()
@@ -630,6 +652,9 @@ class Android(Phone):
         return len(set(found))
 
     def after_reboot(self, report):
+        # 重新開機會清空系統紀錄，先核對到目前為止沒有當機。
+        so_far = self.health()
+        assert not so_far['當機紀錄'] and not so_far['無回應'], so_far
         sh('adb', 'reboot', check=False)
         time.sleep(15)
         self.boot()
@@ -668,6 +693,12 @@ class Android(Phone):
         found = self.adb("ps -A -o PID,NAME | grep sandboxed_process | awk '{print $1}'").split()
         assert found, '找不到網頁程序'
         self.adb('kill -9 ' + ' '.join(found), check=False)
+
+    def health(self):
+        crashed = len(re.findall('Process: ' + re.escape(ID), self.adb('logcat -b crash -d', check=False)))
+        frozen = len(re.findall('ANR in ' + re.escape(ID), self.adb('logcat -b system -d', check=False)))
+        total = re.search(r'TOTAL PSS:\s+(\d+)', self.adb('dumpsys meminfo ' + ID, check=False))
+        return {'當機紀錄': crashed, '無回應': frozen, '記憶體 PSS MB 不含網頁程序': round(int(total[1]) / 1024) if total else None}
 
     def appearance(self, dark=False, big=False):
         self.stop()
@@ -1249,6 +1280,7 @@ def look(p, report):
     """深色與大字。底色要延伸到狀態列，主要按鈕不得跑出畫面。"""
     today = str(p.today())
     raw = library({today: [('買燕麥奶與三瓶鮮奶，順便把冰箱裡過期的東西清掉並寫下日期', False), ('寄出文件', True)]})
+    report['讀屏稽核'] = {}
     for name, options in (('一般', {}), ('深色', {'dark': True}), ('大字', {'big': True}), ('深色大字', {'dark': True, 'big': True})):
         p.appearance(**options)
         p.plant(raw)
@@ -1256,6 +1288,10 @@ def look(p, report):
         for n in (p.wait(x) for x in ('設定', '月曆', '送出記事', '更多操作')):
             assert n.x >= -1 and n.x + n.w <= width + 1 and n.y >= 0 and n.y + n.h <= height + 1, '%s：「%s」超出畫面' % (name, n.label)
         p.shot('13-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
+        found = p.audit()
+        if found is not None:
+            # 系統稽核對網頁內容會有誤報，只記錄，不當成通過或失敗。
+            report['讀屏稽核'][name] = found[:40]
         top = p.pixel()
         if top:
             report[name + '頂端底色'] = '#%02x%02x%02x' % top
@@ -1307,10 +1343,18 @@ def back_key(p, report):
     p.wait('已完成 0 / 1', 120)
 
 
+def stable(p, report):
+    """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
+    p.launch()
+    p.wait('已完成', 120)
+    report.update(p.health())
+    assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線'), json.dumps(report, ensure_ascii=False)
+
+
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('備份往返', backup),
-         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key))
+         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key), ('全程穩定', stable))
 
 
 def main():

@@ -66,6 +66,16 @@ final class Remote: XCTestCase {
                     if button.exists { item = button }
                     item.tap()
                 }
+            case "a11y":
+                // 系統內建的讀屏稽核。只收集，由 run.py 記錄。
+                var issues = [String]()
+                if #available(iOS 17.0, *) {
+                    try? app.performAccessibilityAudit { issue in
+                        issues.append("\(issue.auditType.rawValue)｜\(issue.compactDescription)｜\(issue.element?.label ?? "")")
+                        return true
+                    }
+                }
+                answer["issues"] = issues
             case "center":
                 // 從左上角往下拉開通知中心。
                 let top = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
