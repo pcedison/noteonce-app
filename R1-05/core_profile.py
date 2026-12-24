@@ -26,8 +26,7 @@ def offline_host(source):
         elif not skipping:
             output.append(line)
     host = ''.join(output)
-    # 唯一允許開啟的位址是系統的通知設定。
-    if skipping or sections != 6 or host.count('openURL') != 1 or "openURL('app-settings:notifications')" not in host or any(s in host for s in ('getInitialURL','Linking.addEventListener','NoteQuery','queryPlan','queryStatus','openDay(')):
+    if skipping or sections != 6 or any(s in host for s in ('getInitialURL','Linking.addEventListener','openURL','NoteQuery','queryPlan','queryStatus','openDay(')):
         raise ValueError('Review optional host entries')
     return host
 
