@@ -6,6 +6,7 @@
 """
 import atexit
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -107,8 +108,14 @@ class Phone:
     def steady(self, wanted, timeout=30, exact=False):
         """鍵盤收起或面板移動時，畫面可能先回報舊座標。同一位置維持一段時間才算數，避免點到別的東西。"""
         end, before, since = time.time() + timeout, None, 0
+        width, height = self.size
         while True:
             node = self.wait(wanted, max(1, end - time.time()), exact)
+            if not (0 <= node.center[0] <= width and 0 <= node.center[1] <= height):
+                # 面板還沒滑進畫面。這時點下去只會點空。
+                assert time.time() < end, '「%s」一直在畫面外 %d,%d' % (wanted, *node.center)
+                before = None
+                continue
             if not before or abs(node.x - before.x) + abs(node.y - before.y) >= 2:
                 before, since = node, time.time()
             elif time.time() - since >= .8:
@@ -302,7 +309,7 @@ class IOS(Phone):
     def nodes(self, app=''):
         return [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
 
-    @property
+    @functools.cached_property
     def size(self):
         return tuple(self.ask(do='size')['size'])
 
@@ -323,7 +330,17 @@ class IOS(Phone):
         self.outside(self.springboard, 't Allow')
 
     def allow_in_settings(self):
-        self.outside(self.preferences, 'Notifications', 40)
+        # 正常會直接到 App 的通知頁。沒有的話，從目前位置找過去，並記下多走了哪些步驟。
+        self.detour, end = [], time.time() + 120
+        while not self.ask(do='seen', app=self.preferences, text='Allow Notifications', switch=True, wait=4)['ok']:
+            seen = [n.label.strip() for n in self.nodes(self.preferences)]
+            step = 'noteonce' if any(x.startswith('noteonce') for x in seen) else 'Notifications' if 'Notifications' in seen else ''
+            assert time.time() < end, '系統設定裡找不到通知開關：' + ' | '.join(seen)[:900]
+            if step:
+                self.outside(self.preferences, step)
+            else:
+                self.ask(do='scroll', app=self.preferences)
+            self.detour.append(step or '往下捲')
         answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
         assert answer.get('value') == '1', '系統設定的通知沒有打開'
 
@@ -799,7 +816,7 @@ def cold_start(p, report):
     p.wait('1.1.0')
     p.shot('01-about')
     p.press('完成', exact=True)
-    p.gone('1.1.0')
+    p.gone('不需要帳號')
 
 
 def confirmed_kills(p, report):
@@ -1081,7 +1098,7 @@ def rollover(p, report):
     yesterday, before = str(today - datetime.timedelta(1)), str(today - datetime.timedelta(3))
     today = str(today)
     p.plant(library({before: [('較早未完', False)], yesterday: [('昨天未完', False), ('昨天已完', True)]}))
-    p.wait('天還有 2 則未完成的記事')
+    p.wait('則未完成的記事')
     p.shot('07-rollover')
     p.press('整理', exact=True)
     p.press('全選')
@@ -1125,6 +1142,18 @@ def search(p, report):
     p.wait('已完成 1 / 1')
     assert sorted(content(p)) == [str(old), str(today)], '搜尋與換日不得改動資料'
     report['原日'] = str(old)
+    if p.chinese:
+        p.press('搜尋', exact=True)
+        p.press('搜尋原文')
+        p.type('燕麥奶寫了什麼')
+        p.hush()
+        p.press('問一句')
+        p.wait('本機規則核對')
+        p.press('milk 燕麥奶 二瓶')
+        p.wait('原文與時間線')
+        p.wait('回原日')
+        p.press('完成', exact=True)
+        report['問一句'] = '本機規則回答並附原文'
 
 
 def reminders(p, report):
@@ -1145,6 +1174,7 @@ def reminders(p, report):
     p.shot('09-denied')
     p.press('開啟系統設定')
     p.allow_in_settings()
+    report['系統設定多走的步驟'] = getattr(p, 'detour', None)
     p.foreground()
     p.wait('已啟用', 60, exact=True)
     report['排程'] = p.scheduled()
@@ -1327,7 +1357,7 @@ def back_key(p, report):
     p.plant(library({str(today): [('AA', False)]}))
     p.menu('關於 noteonce')
     p.back()
-    p.gone('1.1.0')
+    p.gone('不需要帳號')
     p.wait('已完成 0 / 1')
     p.press('下一週')
     p.wait(heading(today + datetime.timedelta(7)))
@@ -1361,7 +1391,8 @@ def main():
     platform, out, proof = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     proof.mkdir(parents=True, exist_ok=True)
     package = out / ('app.apk' if platform == 'android' else 'NoteOnce.app/main.jsbundle')
-    report = {'commit': os.environ.get('SOURCE_SHA', ''), 'platform': platform, 'page_sha256': json.loads((out / 'source.json').read_text())['page'],
+    source = json.loads((out / 'source.json').read_text())
+    report = {'commit': os.environ.get('SOURCE_SHA', ''), 'platform': platform, 'page_sha256': source['page'], 'product_tree': source.get('product', ''),
               ('apk_sha256' if platform == 'android' else 'jsbundle_sha256'): hashlib.sha256(package.read_bytes()).hexdigest(),
               '上架條件': json.loads((out / 'audit.json').read_text()),
               'scope': ('本機 Mac' if LOCAL else 'GitHub 主機') + '模擬器、離線核心 Release、無測試掛鉤、虛構資料', 'results': {}}

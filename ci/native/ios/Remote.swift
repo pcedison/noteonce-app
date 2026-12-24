@@ -66,6 +66,7 @@ final class Remote: XCTestCase {
                     if button.exists { item = button }
                     item.tap()
                 }
+            case "scroll": named(message, or: app).swipeUp()
             case "a11y":
                 // 系統內建的讀屏稽核。只收集，由 run.py 記錄。
                 var issues = [String]()

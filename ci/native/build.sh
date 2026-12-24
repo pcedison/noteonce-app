@@ -27,7 +27,8 @@ cd "$stage"
 node -e "
 const e=require('./app.json').expo,a=require('node:assert/strict');
 a.equal(e.ios.bundleIdentifier,'invalid.noteonce.lab.r110');a.equal(e.android.package,'invalid.noteonce.lab.r110');
-require('node:fs').writeFileSync(process.argv[1],JSON.stringify({page:require('./src/r105.json').sha256}))" "$out/source.json"
+require('node:fs').writeFileSync(process.argv[1],JSON.stringify({page:require('./src/r105.json').sha256,product:process.argv[2]}))" \
+  "$out/source.json" "$(git -C "$root" rev-parse HEAD:R1-05)"
 npm ci --ignore-scripts --no-audit --no-fund
 ./node_modules/.bin/expo prebuild --platform "$platform" --no-install
 if [ "$platform" = android ]; then
