@@ -13,19 +13,21 @@ def raw(p):
         print('  ' * min(depth, 24) + ('' if visible else '(看不見) ') + kind.split('.')[-1], (label or value or hint)[:40].replace('\n', ' '), (a, b, c, d), flush=True)
 
 
-def whole(p, act, limit):
+def whole(p, act, limit, least=0):
+    """least 秒內持續讀取但不下結論，避免把收回前的內容當成恢復後的結果。"""
     act()
-    began, reads = time.time(), 0
+    began, track = time.time(), []
     while True:
         seen = [n.text for n in p.nodes()]
-        reads += 1
         missing = [w for w in WANTED if not any(w in x for x in seen)]
         spent = round(time.time() - began, 1)
-        if not missing:
-            return '完整 %s 秒 第 %d 次' % (spent, reads)
+        if not track or track[-1][1] != len(missing):
+            track.append((spent, len(missing)))
+        if spent >= least and not missing:
+            return '完整 經過（秒，缺幾項）%s' % track
         if spent > limit:
-            return '缺 ' + '、'.join(missing)
-        time.sleep(.5)
+            return '缺 ' + '、'.join(missing) + ' 經過 %s' % track
+        time.sleep(.3)
 
 
 p = run.Android(Path(sys.argv[1]), Path(sys.argv[2]))
@@ -38,7 +40,7 @@ for i in range(1, 9):
         with p.listening(explore=True):
             cold = whole(p, p.launch, 25)
             time.sleep(3)
-            back = whole(p, p.reclaim_and_return, 20)
+            back = whole(p, p.reclaim_and_return, 20, 7)
             totals.append((i, '冷開 ' + cold, '恢復 ' + back))
             if back.startswith('缺') and i < 4:
                 raw(p)

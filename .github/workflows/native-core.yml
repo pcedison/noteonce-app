@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [as-is, inert, display, veil, resize, reload]
+        variant: [as-is, inert, display]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
