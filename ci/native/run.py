@@ -69,7 +69,7 @@ class Node:
 
 class Phone:
     chinese = False
-    remind_after, settled_first = 240, False
+    remind_after, settled_first = 240, True
     asks_after_second_loss = True
 
     def ready(self):
@@ -78,6 +78,17 @@ class Phone:
     def hush(self):
         pass
 
+    def undo(self, shown):
+        """「復原」只出現 5 秒。同一次讀取就確認已刪除並找到按鈕，立刻按下。"""
+        end = time.time() + 20
+        while time.time() < end:
+            seen = self.nodes()
+            button = next((n for n in seen if n.label.strip() == '復原' and n.w > 0), None)
+            if button and any(shown in n.text for n in seen):
+                self.trail = (getattr(self, 'trail', []) + ['按「復原」%d,%d' % button.center])[-14:]
+                return self.tap(*button.center)
+        raise AssertionError('沒有同時看到「復原」和「%s」：' % shown + ' | '.join(n.label[:40] for n in self.nodes())[:900])
+
     def pixel(self):
         return None
 
@@ -85,6 +96,9 @@ class Phone:
         return None
 
     def after_reboot(self, report):
+        pass
+
+    def keep_permission(self):
         pass
 
     def snap(self, name):
@@ -603,7 +617,7 @@ class Android(Phone):
     home_dir = '/data/user/0/' + ID
     field = '輸入欄'
     ways = 'force-stop', 'SIGKILL'
-    remind_after = 150
+    remind_after, settled_first = 240, True
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -687,16 +701,18 @@ class Android(Phone):
             time.sleep(1)
 
     def steady(self, wanted, timeout=30, exact=False):
-        # 換頁動畫進行中會讀到偏移的位置，點下去會按到隔壁。連續兩次相同才算數。
+        # 每讀一次畫面要幾秒。先等動畫播完再讀，多半一次就準。
+        time.sleep(max(0, 1 - (time.time() - getattr(self, 'tapped', 0))))
         node, end = self.wait(wanted, timeout, exact), time.time() + timeout
-        while True:
-            # 面板打開後鍵盤才升起，輸入欄會跟著往上移。太早點會按到鍵盤上的字。
-            time.sleep(1.5 if wanted in ('記事內容', '搜尋原文') else .2)
+        while wanted in ('記事內容', '搜尋原文', '上一週', '下一週'):
+            # 輸入欄會隨鍵盤往上移，換週時整頁會滑動。連續兩次相同才算數，否則會按到隔壁。
+            time.sleep(1.5)
             again = self.wait(wanted, timeout, exact)
             if abs(again.x - node.x) + abs(again.y - node.y) < 3:
-                return again
+                break
             assert time.time() < end, '「%s」一直在移動' % wanted
             node = again
+        return node
 
     def ready(self):
         # 上一項若停在通知欄或系統畫面，先收起來，不讓後面跟著失敗。
@@ -779,6 +795,10 @@ class Android(Phone):
     def scheduled(self):
         found = re.findall(r'(?:RTC|ELAPSED)\w* #\d+: Alarm\{(\w+) [^}]*' + re.escape(ID), self.adb('dumpsys alarm'))
         return len(set(found))
+
+    def keep_permission(self):
+        # Android 清掉 App 資料時會連授權一起重設，iOS 不會。拒絕與允許的流程前面已經驗過。
+        self.adb('pm grant ' + ID + ' android.permission.POST_NOTIFICATIONS')
 
     def after_reboot(self, report):
         # 重新開機會清空系統紀錄，先核對到目前為止沒有當機。
@@ -877,6 +897,7 @@ class Android(Phone):
 
     def tap(self, x, y):
         self.adb('input tap %d %d' % (x, y))
+        self.tapped = time.time()
 
     def type(self, text):
         self.adb('input text ' + text)
@@ -1221,8 +1242,7 @@ def daily_edits(p, report):
     p.press('DD')
     p.press('刪除', exact=True)
     p.press('確認刪除')
-    p.wait('已完成 0 / 2')
-    p.press('復原', exact=True)
+    p.undo('已完成 0 / 2')
     p.wait('已完成 0 / 3')
     assert content(p) == want, '復原後順序或內容不同'
     p.press('更多操作')
@@ -1238,8 +1258,7 @@ def daily_edits(p, report):
     p.press('全選')
     p.press('刪除', exact=True)
     p.press('確認刪除')
-    p.wait('已完成 0 / 0')
-    p.press('復原', exact=True)
+    p.undo('已完成 0 / 0')
     p.wait('已完成 0 / 3')
     restart(p, '已完成 0 / 3')
     assert content(p) == {**want, today: order}, '冷開後內容不同'
@@ -1331,7 +1350,7 @@ def reminders(p, report):
                          str(today): [(secret + '丙', False, {'remind': stamp(soon + 7200)}), (secret + '丁', False, {'priv': True, 'remind': stamp(soon + 7300)})]}))
         return soon
 
-    # iOS 走完系統設定要幾分鐘，先用一小時後的提醒驗授權，再換成馬上到期的。
+    # 走完授權要幾分鐘，先用一小時後的提醒驗授權與排程數量，再換成馬上到期的驗送達。
     soon = prepare(3600 if p.settled_first else p.remind_after)
     p.menu('本機提醒')
     p.wait('目前關閉')
@@ -1356,6 +1375,7 @@ def reminders(p, report):
     assert report['排程'] in (None, 3), '應有 3 則提醒，私人記事不排程'
     if p.settled_first:
         soon = prepare(p.remind_after)
+        p.keep_permission()
         p.menu('本機提醒')
         p.press('允許並套用')
         p.wait('已啟用', 60, exact=True)
