@@ -76,6 +76,28 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(page.locator('#dataCode')).to_contain_text(hashlib.sha256(raw.encode()).hexdigest()[:16])
         assert '標為私人的記事' in page.inner_text('#sheet') and page.locator('#exampleBtn').count() == 0
         page.click('#dataBack')
+        # 隱私權政策全文與支援信箱在 App 裡就看得到，是可以選取的純文字，不是連結。
+        about = json.loads((root / 'core/about.json').read_text())
+        page.click('#prefs104')
+        page.click('#about104')
+        shown = page.inner_text('#sheet')
+        assert all(x in shown for x in ('1.1.0', '不需要帳號', about['support'], about['policyUrl'])), shown
+        selectable = "()=>getComputedStyle(document.querySelector('.read105 b')).userSelect"
+        held = "q=>document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"
+        assert page.evaluate(selectable) == 'text' and page.evaluate(held, '.read105 b')
+        assert not page.evaluate(held, '#dayPage')
+        page.click('#policy105')
+        policy = (root / 'core/privacy.md').read_text().splitlines()
+        shown = page.inner_text('#sheet')
+        assert policy[0] == '# ' + page.inner_text('#sheet h3')
+        for line in policy[1:]:
+            line = line.removeprefix('## ').replace('**', '')
+            assert line in shown or '{' in line, line
+        assert '{' not in shown and page.locator('#sheet a').count() == 0
+        page.click('#xclose')
+        page.click('#xclose')
+        assert page.locator('#about104').is_visible()
+        page.click('#xclose')
         # 外殼跟著記事頁配色。沒有允許通知時才出現系統設定按鈕，記事頁連不上儲存空間時才告訴外殼。
         look = "events.filter(x=>x.event==='look').at(-1)"
         before = page.evaluate(look)

@@ -1010,7 +1010,13 @@ def cold_start(p, report):
         assert not p.find(word), '首頁出現「%s」' % word
     p.menu('關於 noteonce')
     p.wait('1.1.0')
+    p.wait('support@')
     p.snap('01-about')
+    p.press('隱私權政策　›', exact=True)
+    p.wait('不會把你的記事傳給我們')
+    p.snap('01-policy')
+    p.press('完成', exact=True)
+    p.wait('support@')
     p.press('完成', exact=True)
     p.gone('不需要帳號')
 
