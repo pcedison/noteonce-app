@@ -367,6 +367,19 @@ class IOS(Phone):
         self.outside(self.springboard, 't Allow')
 
     def allow_in_settings(self):
+        for left in (2, 1, 0):
+            try:
+                # 系統設定剛啟動時還讀不到畫面，太早查會讓操作程式中斷。
+                assert self.ask(do='front', app=self.preferences, wait=30)['ok'], '沒有打開系統設定'
+                time.sleep(5)
+                return self.walk_settings()
+            except ToolLost:
+                if not left:
+                    raise
+                print('讀取系統設定時工具中斷，重新連線', flush=True)
+                self.ready()
+
+    def walk_settings(self):
         # 真機會直接到 App 的設定頁。模擬器停在設定首頁，要從「Apps」找進去，而且不一定列得出這個 App。
         path, end = [], time.time() + 90
         while time.time() < end:

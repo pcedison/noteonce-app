@@ -87,7 +87,7 @@ final class Remote: XCTestCase {
                 }
                 answer["issues"] = issues
             case "front":
-                answer["ok"] = app.wait(for: .runningForeground, timeout: message["wait"] as? Double ?? 5)
+                answer["ok"] = named(message, or: app).wait(for: .runningForeground, timeout: message["wait"] as? Double ?? 5)
             case "center":
                 // 從左上角往下拉開通知中心。
                 let top = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0))
