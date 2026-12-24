@@ -312,9 +312,13 @@ class Android(Phone):
                 raise RuntimeError('模擬器沒有開機，結束碼 %s\n' % self.emulator.poll() + Path(self.log.name).read_text()[-3000:])
             time.sleep(3)
         # 只有拋棄式模擬器能取得 root，用來讀副本檔與模擬儲存被清掉。App 本身不可除錯。
-        sh('adb', 'root')
-        time.sleep(3)
-        sh('adb', 'wait-for-device')
+        # 剛開機時 adb 服務可能還沒就緒，確認真的取得 root 才往下走。
+        for left in range(20, -1, -1):
+            sh('adb', 'root', check=False)
+            time.sleep(3)
+            if sh('adb', 'shell', 'id', '-u', check=False).strip() == '0':
+                break
+            assert left, '模擬器沒有取得 root'
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
         self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
