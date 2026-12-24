@@ -1,14 +1,13 @@
 // BEGIN OPTIONAL LAB
 import {requireOptionalNativeModule} from 'expo-modules-core';
 import {queryPort,readCapability} from './src/query';
-import {Linking} from 'react-native';
 // END OPTIONAL LAB
 import * as Notifications from './src/local-notifications';
 import {Platform,BackHandler} from 'react-native';
 import {scheduler,route} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
 import React, {useRef,useState,useEffect} from 'react';
-import {Alert,AppState,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
+import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
 import {SafeAreaProvider,SafeAreaView,initialWindowMetrics} from 'react-native-safe-area-context';
 import {WebView} from 'react-native-webview';
 import {StatusBar} from 'expo-status-bar';
@@ -18,6 +17,7 @@ import * as Share from 'expo-sharing';
 import {transport,navigation,origin,CHARS} from './src/transport';
 import {makeIO} from './src/io';
 import {copyStore} from './src/copies';
+import {Top,words,follow} from './src/top';
 const source={html:require('./src/r105.json').html,baseUrl:origin};
 const check=r=>typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash)&&
   [r.count,r.rules].every(x=>Number.isSafeInteger(x)&&x>=0);
@@ -26,7 +26,7 @@ function reminder(response){
  if(!day)return null;
  return {day,key:JSON.stringify([req.identifier,day,req.content.data.when,n.date,response.actionIdentifier])};
 }
-function Host({previous,restart}){
+function Host({previous,restart,recover}){
  const web=useRef(null),port=useRef(null),copies=useRef(null),timer=useRef(null),alive=useRef(true);
 // BEGIN OPTIONAL LAB
  const parser=useRef(null);
@@ -35,9 +35,10 @@ function Host({previous,restart}){
    (key,value)=>{if(alive.current)web.current?.injectJavaScript('window.noteOncePlan?.('+JSON.stringify(key)+','+JSON.stringify(value)+');true;')}
  );
 // END OPTIONAL LAB
- const [status,setStatus]=useState('正在開啟測試庫');
+ const [status,setStatus]=useState(words.opening);
  const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(false);
  const [checking,setChecking]=useState(false);
+ const [stuck,setStuck]=useState(false),[look,setLook]=useState(null);
  const [launch]=useState(()=>Math.random().toString(36).slice(2,8).toUpperCase());
  const transitions=useRef(0),request=useRef(0),purpose=useRef(null);
  useEffect(()=>{
@@ -49,6 +50,8 @@ function Host({previous,restart}){
    return ()=>sub.remove();
  },[]);
  function fail(){setStatus('記事頁未回應');setError(true)}
+ // 系統常在背景收回網頁的程序。已存好的記事和草稿都在，直接重新載入。短時間內再次發生才停下來，由使用者決定。
+ function gone(){if(!recover())fail()}
  useEffect(()=>{
    alive.current=true;
    const io=makeIO({File,Directory,Paths,Picker,Share,Alert,idle:()=>new Promise(ok=>setTimeout(ok,360)),notify:s=>{if(alive.current)setStatus(s)}});
@@ -63,12 +66,28 @@ function Host({previous,restart}){
  },[loaded,error]);
  function help(){
    Keyboard.dismiss();
-   Alert.alert('v1.1.0-dev.1 實機驗收','只用虛構資料。每支手機各自儲存。\n\n1　先新增兩筆虛構記事，再至設定 → 驗收工具，按模擬寫入失敗，用注音輸入「記得寄文件」，選字後按 ＋。切換 App、鎖屏再返回，確認草稿還在。重試只按一次，成功按鈕即消失。\n\n2　到資料與備份匯出 JSON，存到手機本機。加一筆「只在本機」後選回檔案、預覽並取代。請勿選雲端或傳給他人，檔案上限 16 MiB。\n\n3　按「核對」抄下資料碼。確認無草稿後，完整關閉此測試 App，再重新開啟並比對。');
+   Alert.alert(...words.help);
  }
  // Drafts are kept by the page. This is the last exit when the page cannot reach its storage.
  function offerReload(reason){
    Alert.alert('先保留目前的畫面',reason+'\n\n若重試一直沒有作用，可以重新載入記事頁。已存好的記事和草稿會保留，未存成的修改會取消。',[
      {text:'先保留',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
+   ]);
+ }
+ // Android 15 起內容一路延伸到螢幕底部，系統不再替鍵盤縮小畫面，輸入列會被鍵盤蓋住。
+ // 量出實際重疊的高度再讓開。系統已經縮小畫面的機型，重疊是 0，不會重複讓。
+ const page=useRef(null),[lift,setLift]=useState(0);
+ useEffect(()=>{
+   if(Platform.OS!=='android')return;
+   const shown=Keyboard.addListener('keyboardDidShow',event=>page.current?.measureInWindow((x,y,width,height)=>{
+     if(alive.current)setLift(Math.max(0,y+height-event.endCoordinates.screenY));
+   }));
+   const hidden=Keyboard.addListener('keyboardDidHide',()=>setLift(0));
+   return ()=>{shown.remove();hidden.remove()};
+ },[]);
+ function askReload(){
+   Alert.alert('重新載入？','已存好的記事和草稿會保留，未存成的修改會取消。',[
+     {text:'取消',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
    ]);
  }
  function requestCheck(event){
@@ -161,6 +180,13 @@ function Host({previous,restart}){
    if(r.copy){void copies.current?.handle(r);return}
    if(r.op){port.current?.handle(r);return}
    switch(r.event){
+    case 'look':
+     if(/^#[0-9a-f]{6}$/i.test(r.bg)&&typeof r.dark==='boolean')setLook({bg:r.bg,dark:r.dark});
+     return;
+    case 'stuck':
+     setStuck(r.stuck===true);return;
+    case 'settings':
+     void Linking.openSettings().catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定，允許 noteonce 的通知。'));return;
     case 'dayRoute':{
      if(!inFlight.current||inFlight.current.token!==r.token)return;
      clearTimeout(inFlight.current.timer);inFlight.current=null;
@@ -171,7 +197,7 @@ function Host({previous,restart}){
     case 'ready':{
      if(!check(r))return;
      setLoaded(true);setError(false);
-     if(!previous){setStatus('虛構資料 · 獨立測試庫');return}
+     if(!previous){setStatus(words.ready);return}
      const same=previous.hash===r.hash&&previous.count===r.count&&previous.rules===r.rules;
      setStatus(same?'重開核對一致':'重開資料不同');
      Alert.alert(same?'重開核對一致':'重開資料不同',
@@ -185,7 +211,7 @@ function Host({previous,restart}){
      const wanted=purpose.current;
      clearTimeout(timer.current);timer.current=null;purpose.current=null;setChecking(false);
      if(!busy&&r.event==='review'&&check(r)){
-       Alert.alert('v1.1.0-dev.1 本機核對','啟動碼 '+launch+'　回到前景 '+transitions.current+' 次\n已存 '+r.count+' 筆，'+r.rules+' 條規則\n資料碼 '+r.hash.slice(0,16)+'\n\n'+(r.draft?'還有草稿，請勿關閉。':'資料碼只涵蓋已存內容和設定。')+'\n完整關閉此測試 App 再開啟後，核對同一份資料的筆數、原文及資料碼。');
+       Alert.alert(...words.review({...r,launch,resumed:transitions.current}));
        return;
      }
      if(busy||r.event!=='reopen'||!check(r)){
@@ -197,32 +223,16 @@ function Host({previous,restart}){
     }
     case 'io-error':
      setStatus('檔案未確認');
-     Alert.alert('檔案未確認',r.limit?'本實機驗收版只處理 16 MiB 以內的檔案。請保留原檔，改用電腦版。':
-       '請檢查檔案、空間與資料夾權限。請使用本機的 UTF-8 JSON。若無法寫入資料夾，可另選系統分享面板。');return;
+     Alert.alert('檔案未確認',r.limit?'手機上只能處理 16 MiB 以內的檔案。請保留原檔。':
+       '請檢查檔案、空間與資料夾權限。請選擇 noteonce 匯出的 JSON 檔。若無法寫入資料夾，可另選系統分享面板。');return;
    }
  }
  // Keep the WebView mounted so it can finish opening or show storage recovery.
  const covered=!loaded||error;
- return <SafeAreaView style={s.safe}>
-   <StatusBar style="dark"/>
-   <View style={s.top}>
-    <View style={s.heading}>
-     <Text style={s.small} numberOfLines={1}>1.1 dev　{launch}</Text>
-     <Text style={s.title} numberOfLines={1}>{busy?'正在核對檔案':checking?'正在核對摘要':status}</Text>
-    </View>
-    <Pressable accessibilityRole="button" onPress={help} disabled={busy||checking} style={s.button}>
-     <Text maxFontSizeMultiplier={1.25} style={s.action}>說明</Text>
-    </Pressable>
-    <Pressable accessibilityRole="button" onPress={()=>requestCheck('review')} disabled={busy||checking||error||!loaded} style={s.button}>
-     <Text maxFontSizeMultiplier={1.25} style={s.action}>核對</Text>
-    </Pressable>
-    <Pressable accessibilityRole="button" disabled={busy||checking||(!error&&!loaded)}
-       onPress={error?()=>Alert.alert('重新載入？','已存好的記事和草稿會保留，未存成的修改會取消。',[
-         {text:'取消',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
-       ]):reopen} style={[s.button,s.reopen,(busy||checking||(!error&&!loaded))&&s.dim]}>
-     <Text maxFontSizeMultiplier={1.25} style={s.action}>{error?'重新載入':'重開記事'}</Text>
-    </Pressable>
-   </View>
+ const paint=follow&&!covered?look:null;
+ return <SafeAreaView style={[s.safe,paint&&{backgroundColor:paint.bg}]}>
+   <StatusBar style={paint?.dark?'light':'dark'}/>
+   <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} review={()=>requestCheck('review')} reload={askReload}/>
    {waitingDay&&<View style={s.top}>
     <Text style={s.heading}>提醒待開啟，請先完成目前操作。</Text>
     <Pressable accessibilityRole="button" disabled={busy||checking} onPress={attemptDay} style={s.button}>
@@ -232,14 +242,14 @@ function Host({previous,restart}){
      <Text style={s.action}>取消前往</Text>
     </Pressable>
    </View>}
-   <View style={s.page}>
+   <View ref={page} collapsable={false} style={[s.page,lift>0&&{paddingBottom:lift}]}>
      <WebView pointerEvents={covered?'none':'auto'} accessibilityElementsHidden={covered}
       importantForAccessibility={covered?'no-hide-descendants':'auto'} ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
       domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
       javaScriptCanOpenWindowsAutomatically={false} thirdPartyCookiesEnabled={false} mixedContentMode="never"
       allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
       automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
-      bounces={false} onError={fail} onRenderProcessGone={fail} onContentProcessDidTerminate={fail} style={s.web}/>
+      bounces={false} onError={fail} onRenderProcessGone={gone} onContentProcessDidTerminate={gone} style={s.web}/>
      {covered&&<View testID="startup-state" style={s.cover} accessible
         accessibilityRole={error?'alert':'progressbar'} accessibilityLiveRegion="polite"
         accessibilityLabel={error?'記事頁未回應。請按上方重新載入。':'正在開啟本機記事'}>
@@ -250,9 +260,14 @@ function Host({previous,restart}){
  </SafeAreaView>
 }
 export default function App(){
- const [load,setLoad]=useState({serial:0,previous:null});
+ const [load,setLoad]=useState({serial:0,previous:null}),recovered=useRef(-Infinity);
+ const restart=previous=>setLoad(old=>({serial:old.serial+1,previous}));
+ function recover(){
+  if(Date.now()-recovered.current<60000)return false;
+  recovered.current=Date.now();restart(null);return true;
+ }
  return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-  <Host key={load.serial} previous={load.previous} restart={previous=>setLoad(old=>({serial:old.serial+1,previous}))}/>
+  <Host key={load.serial} previous={load.previous} restart={restart} recover={recover}/>
  </SafeAreaProvider>
 }
 const s=StyleSheet.create({
@@ -262,9 +277,8 @@ const s=StyleSheet.create({
  brand:{fontSize:32,fontWeight:'700',color:'#164331'},
  message:{fontSize:16,marginTop:12,textAlign:'center',color:'#365a48'},
  safe:{flex:1,backgroundColor:'#eef3e9'},web:{flex:1,backgroundColor:'transparent'},
- top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
- heading:{flex:1,paddingLeft:3},small:{color:'#54725d',fontSize:10,fontWeight:'700',letterSpacing:1},
- title:{color:'#164331',fontSize:14,fontWeight:'600',marginTop:3},
+ top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,backgroundColor:'#eef3e9',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
+ heading:{flex:1,paddingLeft:3,color:'#164331'},
  button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:8},
- action:{color:'#1b583c',fontSize:15,fontWeight:'600'},reopen:{backgroundColor:'#dae8d5',borderRadius:13},dim:{opacity:.5}
+ action:{color:'#1b583c',fontSize:15,fontWeight:'600'}
 });

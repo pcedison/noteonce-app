@@ -104,7 +104,7 @@ for(const os of ['ios','android']){
   await api.cancelScheduledNotificationAsync('noteonce-r110-one-1');
   a.equal((await api.getPermissionsAsync()).granted,true);
   a.equal((await api.requestPermissionsAsync()).granted,true);
-  await api.setNotificationChannelAsync('noteonce-r110-quiet',{name:'記事提醒',importance:3});
+  await api.setNotificationChannelAsync('noteonce-r110-reminders',{name:'記事提醒',importance:5});
   a.equal(typeof api.addNotificationResponseReceivedListener(()=>{}).remove,'function');
   a.equal(api.getLastNotificationResponse(),null);api.clearLastNotificationResponse();
   a.equal(g.calls.filter(x=>x.module==='scheduler').length,3);

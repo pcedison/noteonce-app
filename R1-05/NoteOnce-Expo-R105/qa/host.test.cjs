@@ -7,8 +7,12 @@ const bundle=require('../src/r105.json');
 const {origin}=require('../src/transport');
 const hash=v=>require('node:crypto').createHash('sha256').update(v).digest('hex');
 global.IS_REACT_ACT_ENVIRONMENT=true;
-const js=babel.transformFileSync('App.js',{babelrc:false,configFile:false,
+const compile=file=>babel.transformFileSync(file,{babelrc:false,configFile:false,
   plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;
+const js=compile('App.js');
+// The release swaps only this file. Both profiles must offer the same exports.
+const keyboard={on:{},dismiss(){},addListener(name,cb){this.on[name]=cb;return {remove:()=>{delete this.on[name]}}}};
+const load=(file,fake)=>{const out={};new Function('exports','require',compile(file))(out,key=>{a.ok(fake[key],key);return fake[key]});return out};
 test('launch storyboard has an icon, matching background and locked splash module',()=>{
  const plugins=require('../app.json').expo.plugins;
  const splash=plugins.find(p=>Array.isArray(p)&&p[0]==='expo-splash-screen');
@@ -32,13 +36,14 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
   './src/local-notifications':{addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
-  react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
-   Keyboard:{dismiss(){}},Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+  react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{}},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
+   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe'},
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
   './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
  };
+ fake['./src/top']=load('src/top.js',fake);
  let timeout;
  const clock=(fn,ms)=>{
   if(ms!==25000)return setTimeout(fn,ms);
@@ -50,7 +55,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  new Function('exports','require','setTimeout','clearTimeout',js)(
    mod,key=>{a.ok(fake[key],key);return fake[key]},clock,cancel);
  await act(async()=>{root=create(React.createElement(mod.default),{createNodeMock:e=>{
-  if(e.type==='WebView'){mounts++;return {injectJavaScript(x){sent.push(x)}}}return {}
+  if(e.type==='WebView'){mounts++;return {injectJavaScript(x){sent.push(x)}}}return {measureInWindow:cb=>cb(0,40,400,800)}
  }})});
  const web=()=>root.root.findByType('WebView').props;
  const post=(r)=>act(async()=>{web().onMessage({nativeEvent:{data:JSON.stringify({v:2,...r})}})});
@@ -106,6 +111,14 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.ok(sent.at(-1).includes(key)&&sent.at(-1).includes('燕麥奶'))
   await post({event:'queryPlan',key:'bad-key',question:'請再查一次'})
   a.equal(questions.length,1)
+  // The page gives way to the keyboard by the measured overlap, and only where the system does not.
+  const room=()=>Object.assign({},...[web(),...root.root.findAllByType('View').map(v=>v.props)].flatMap(x=>Array.isArray(x.style)?x.style.filter(Boolean):[])).paddingBottom;
+  if(os==='android'){
+   await act(async()=>keyboard.on.keyboardDidShow({endCoordinates:{screenY:500}}));a.equal(room(),340);
+   await act(async()=>keyboard.on.keyboardDidShow({endCoordinates:{screenY:840}}));a.equal(room(),undefined,'already resized by the system');
+   await act(async()=>keyboard.on.keyboardDidShow({endCoordinates:{screenY:520}}));a.equal(room(),320);
+   await act(async()=>keyboard.on.keyboardDidHide());a.equal(room(),undefined);
+  }else a.deepEqual(keyboard.on,{});
   await press('說明');a.ok(alerts.at(-1)[0].includes('v1.1.0-dev.1'));a.match(alerts.at(-1)[1],/重試只按一次/);
   changeState('inactive');changeState('background');changeState('active');changeState('active');
   await press('核對');a.match(sent.at(-1),/r105Review/);
@@ -133,8 +146,16 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   await post({...receipt,event:'ready'});a.equal(alerts.at(-1)[0],'重開核對一致');
   await press('重開記事');await post({...receipt,event:'reopen',token:1});await post({...receipt,hash:'1'.repeat(64),event:'ready'});
   a.equal(alerts.at(-1)[0],'重開資料不同');
+  // The system often reclaims the page process. Reload once by itself, then stop and ask.
+  const lost=mounts,asked=alerts.length;
+  await act(async()=>web()[os==='ios'?'onContentProcessDidTerminate':'onRenderProcessGone']());
+  a.ok(mounts>lost);a.equal(alerts.length,asked);
+  a.equal(panel()[0].props.accessibilityRole,'progressbar');
+  await post({...receipt,event:'ready'});a.equal(panel().length,0);a.equal(alerts.length,asked);
+  const again=mounts;
   await act(async()=>web().onContentProcessDidTerminate());
-  a.equal(panel().length,1);
+  a.equal(mounts,again,'no reload loop');
+  a.equal(panel()[0].props.accessibilityRole,'alert');
   a.equal(web().pointerEvents,'none');
   await press('重新載入');
   const retry=alerts.at(-1)[2];
@@ -145,4 +166,58 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(panel().length,0,'allow access to storage recovery controls');
   a.equal(web().pointerEvents,'auto');
  }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
+});
+test('release host stays out of the way until the page needs a reload',async()=>{
+ const alerts=[];let opened=0,mounts=0,root;
+ const fake={
+  'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
+  './src/local-notifications':{addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null,clearLastNotificationResponse(){}},'./src/alerts':require('../src/alerts'),
+  react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{opened++}},
+   Platform:{OS:'ios'},AppState:{addEventListener:()=>({remove(){}})},Alert:{alert:(...x)=>alerts.push(x)},
+   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+  'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
+  'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe'},
+  'expo-file-system':{},'expo-document-picker':{},'expo-sharing':{},
+  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
+ };
+ const lab=load('src/top.js',fake),release=load('../core/top.js',fake);
+ a.deepEqual(Object.keys(release).sort(),Object.keys(lab).sort());
+ fake['./src/top']=release;
+ const mod={};new Function('exports','require',js)(mod,key=>{a.ok(fake[key],key);return fake[key]});
+ await act(async()=>{root=create(React.createElement(mod.default),{createNodeMock:e=>{if(e.type==='WebView')mounts++;return {injectJavaScript(){}}}})});
+ const post=r=>act(async()=>{root.root.findByType('WebView').props.onMessage({nativeEvent:{data:JSON.stringify({v:2,...r})}})});
+ const buttons=()=>root.root.findAllByType('Pressable').map(b=>b.findByType('Text').children[0]);
+ const paint=()=>Object.assign({},...root.root.findByType('Safe').props.style.filter(Boolean)).backgroundColor;
+ try{
+  a.deepEqual(buttons(),[]);
+  await post({event:'look',bg:'#152320',dark:true});
+  a.equal(paint(),'#eef3e9','the opening cover keeps its own colour');
+  await post({event:'ready',count:0,rules:0,hash:'0'.repeat(64)});
+  a.deepEqual(buttons(),[],'no bar in normal use');a.equal(alerts.length,0);
+  a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
+  await post({event:'look',bg:'url(x)',dark:true});a.equal(paint(),'#152320','ignore anything but a colour');
+  await post({event:'settings'});a.equal(opened,1);
+  await post({event:'stuck',stuck:true});a.deepEqual(buttons(),['重新載入']);
+  await post({event:'stuck',stuck:false});a.deepEqual(buttons(),[]);
+  await post({event:'stuck',stuck:true});
+  await act(async()=>root.root.findByType('Pressable').props.onPress());
+  const exits=alerts.at(-1)[2],before=mounts;
+  a.equal(exits[0].style,'cancel');a.equal(mounts,before);
+  await act(async()=>exits[1].onPress());
+  a.ok(mounts>before);a.deepEqual(buttons(),[]);
+ }finally{await act(async()=>root.unmount())}
+});
+test('the Android channel uses Expo numbering, so a reminder is neither hidden nor readable on the lock screen',async()=>{
+ const types=require('node:fs').readFileSync(require('node:path').join(__dirname,'../node_modules/expo-notifications/build/NotificationChannelManager.types.js'),'utf8');
+ const number=(kind,name)=>Number(types.match(new RegExp(kind+'\\["'+name+'"\\] = (\\d+)'))[1]);
+ const made=[],sent=[];
+ const driver=require('../src/alerts').scheduler({
+  async setNotificationChannelAsync(id,options){made.push([id,options])},
+  async getPermissionsAsync(){return {granted:true}},async getAllScheduledNotificationsAsync(){return []},
+  async scheduleNotificationAsync(r){sent.push(r)}
+ },true);
+ await driver({enabled:true,ask:false,items:[{id:'one-1',day:'2028-02-29',time:Date.now()+3600000}]});
+ a.equal(made[0][1].importance,number('AndroidImportance','DEFAULT'));
+ a.equal(made[0][1].lockscreenVisibility,number('AndroidNotificationVisibility','PRIVATE'));
+ a.equal(sent[0].trigger.channelId,made[0][0]);
 });

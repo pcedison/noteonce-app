@@ -1,7 +1,9 @@
 // No title, note text, or account identifiers can enter the OS payload.
-const ns='noteonce-r110-',channel=ns+'quiet';
+// Expo 的重要性與鎖屏編號和 Android 原生不同。5 是一般提醒，3 是最低、會被系統收在通知欄最底下。2 是鎖屏不顯示內容。
+// 頻道建立後不能改重要性，所以換一個名稱。
+const ns='noteonce-r110-',channel=ns+'reminders',IMPORTANCE=5,PRIVATE=2;
 function contentFor(x){
- return {title:'noteonce',body:x.id==='evening'?'今晚，留一點時間整理。':'有一則記事提醒。',data:{when:x.time,day:x.day}}
+ return {title:'noteonce',body:x.id==='evening'?'今晚，留一點時間整理。':'有一則記事提醒。',sound:'default',data:{when:x.time,day:x.day}}
 }
 function matches(content,x){
  const expected=contentFor(x),d=content?.data;
@@ -23,7 +25,7 @@ function scheduler(api,android){
     if(enabled&&x.time>Date.now())plan.set(ns+x.id,x)
    }
    if(seq<lastOptOut)return 'stale';
-   if(android&&enabled)await api.setNotificationChannelAsync(channel,{name:'記事提醒',importance:3,lockscreenVisibility:0});
+   if(android&&enabled)await api.setNotificationChannelAsync(channel,{name:'記事提醒',importance:IMPORTANCE,lockscreenVisibility:PRIVATE});
    if(seq<lastOptOut)return 'stale';
    const granted=enabled&&(await (ask?api.requestPermissionsAsync():api.getPermissionsAsync())).granted;
    if(seq!==revision)return 'stale';

@@ -23,6 +23,7 @@ edit('</script>',Path('extra.js').read_text()+'\n</script>')
 core=len(sys.argv)==3 and sys.argv[1]=="--core"
 if sys.argv[1:] and not core:raise SystemExit('unknown profile')
 exec(Path('features.py').read_text())
+if core:exec(Path('release.py').read_text())
 if core:
  with Path(sys.argv[2]).open('x') as output:output.write(s)
 else:

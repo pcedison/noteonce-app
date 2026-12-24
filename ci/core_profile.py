@@ -1,4 +1,5 @@
 """Exercise an upgrade to the isolated offline profile. No native claims."""
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -20,6 +21,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     assert not (core / 'native').exists()
     assert 'expo-widgets' not in json.loads((core / 'package.json').read_text())['dependencies']
     host = (core / 'App.js').read_text()
+    assert config['name'] == 'noteonce' and config['ios']['config'] == {'usesNonExemptEncryption': False}
+    assert (core / 'src/top.js').read_text() == (root / 'core/top.js').read_text()
     assert all(x not in host for x in ['NoteQuery', 'getInitialURL', 'queryPlan', 'queryStatus'])
     assert 'addNotificationResponseReceivedListener' in host and 'dayRoute' in host
     assert 'BackHandler.addEventListener' in host
@@ -53,6 +56,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
                 raw = page.evaluate('baseline')
                 if upgrade:
                     page.evaluate("localStorage.setItem(aiPreference,'yes')")
+        def wait_event(condition):
+            for _ in range(100):
+                if page.evaluate(condition):
+                    return
+                page.wait_for_timeout(25)
+            raise AssertionError(condition)
         assert page.evaluate('baseline') == raw
         assert not page.evaluate('typeof window.noteOncePlan==="function"')
         page.evaluate("r105Route('2026-12-10',8)")
@@ -60,7 +69,40 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.click('#prefs104')
         assert page.locator('#demo105,#privacy110,#consent110').count() == 0
         assert page.locator('#alerts105').is_visible()
+        # 首發版沒有驗收工具。資料碼就是主庫摘要，匯出前看得到檔案含私人記事。
+        assert page.locator('#lab104,#trialLine,#armSave').count() == 0
+        page.click('#data104')
+        expect(page.locator('#dataCode')).to_contain_text(hashlib.sha256(raw.encode()).hexdigest()[:16])
+        assert '標為私人的記事' in page.inner_text('#sheet') and page.locator('#exampleBtn').count() == 0
+        page.click('#dataBack')
+        # 外殼跟著記事頁配色。沒有允許通知時才出現系統設定按鈕，記事頁連不上儲存空間時才告訴外殼。
+        look = "events.filter(x=>x.event==='look').at(-1)"
+        before = page.evaluate(look)
+        page.click('#prefs104')
+        page.click('#dark')
+        wait_event(look + '.dark')
+        after = page.evaluate(look)
+        assert before['dark'] is False and after['bg'] != before['bg'] and len(after['bg']) == 7
+        page.click('#light')
+        wait_event('!' + look + '.dark')
+        page.click('#system')
+        wait_event("!submitting&&themePref===null")
+        page.click('#alerts105')
+        assert page.locator('#openSettings').is_hidden()
+        page.evaluate("r105AlertResult('denied')")
+        page.click('#openSettings')
+        assert page.evaluate("events.at(-1).event==='settings'")
+        page.evaluate("r105AlertResult('ready')")
+        assert page.locator('#openSettings').is_hidden()
         page.click('#xclose')
+        page.click('#xclose')
+        assert not page.evaluate("events.some(x=>x.event==='stuck')")
+        page.evaluate("pauseStorage('read')")
+        assert page.evaluate("events.at(-1).stuck") is True
+        page.click('#retrySave')
+        wait_event("storageState==='ready'")
+        assert page.evaluate("events.filter(x=>x.event==='stuck').at(-1).stuck") is False
+        raw = page.evaluate('baseline')
         page.click('#find104')
         page.fill('#query104', '虛構茶樣寫了什麼')
         page.click('#ask104')
@@ -94,12 +136,6 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.reload()
         assert page.evaluate('window.noteOnceReady')
         assert page.evaluate("Object.values(store).flat().map(n=>n.text).sort()")==sorted(['虛構茶樣','重試只存一次'])
-        def wait_event(condition):
-            for _ in range(100):
-                if page.evaluate(condition):
-                    return
-                page.wait_for_timeout(25)
-            raise AssertionError(condition)
         # A retained change is still unsaved. Reopening the host would drop it silently.
         page.evaluate("""()=>{const real=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
           if(k===LS_KEY){Storage.prototype.setItem=real;throw new DOMException('synthetic','QuotaExceededError')}return real.call(this,k,v)}}""")

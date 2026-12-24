@@ -161,3 +161,59 @@ edit("const lead = new Date(calY, calM, 1).getDay();","const lead = (new Date(ca
 edit("(age ? '<span class=\"tag roll\">","(age && !pinned ? '<span class=\"tag roll\">")
 edit("m.remind?'提醒紀錄':''].filter(Boolean).join(' · ');","m.remind?(alertConfig.enabled?'提醒 ':'提醒紀錄 ')+when(m.remind):''].filter(Boolean).join(' · ');")
 edit("window.noteOnceReady = boot();","window.noteOnceReady = loadAlertConfig().then(()=>boot()).then(ok=>{if(copyOffer)offerCopy();return ok});")
+
+# 使用者看得到的文字不出現內部版本代號，並在匯出前說清楚檔案含私人記事。
+edit("請選擇 W1 第 1 版、R1-03 或 R1-05 備份。其他版本、示範檔及不明來源檔案無法套用。","這份檔案不是 noteonce 匯出的備份，或來自較新的版本。請選擇從 noteonce 匯出的 JSON 檔。")
+edit("檔案結構超出 W1 支援範圍。請選原始備份。","檔案結構超出支援範圍。請選擇原本匯出的備份。")
+edit("數值欄位須使用 W1 的整數格式。請重新匯出。","檔案內的數字格式不正確。請重新匯出。")
+edit("請選擇含來源及版本資訊的 W1 原始備份。","檔案缺少來源或版本資訊。請選擇原本匯出的備份。")
+edit("舊庫含 W1 無法完整表示的資料，請保留原庫，未產生不完整備份。","有些資料無法完整寫進備份，因此沒有產生檔案。原有記事沒有變動。")
+edit("(payload.format===2?'noteonce-R103-repeat-':'noteonce-export-')","'noteonce-export-'")
+edit("R1-05 專用 · 含 '+skipped+' 筆可復原的略過記事。","含 '+skipped+' 筆可復原的略過記事。")
+edit("則　·　最長記事 '+longest.toLocaleString('zh-TW')+' 個 UTF-16 單元","則　·　最長的一則約 '+longest.toLocaleString('zh-TW')+' 字")
+edit("備份為明文 JSON。匯入會先預覽，確認後取代全部記事與設定。未送出的草稿不在檔案內。","匯出的檔案沒有加密，打開就能讀到全部內容，包含標為私人的記事。請存放在只有你能存取的地方。</p><p class=\"bkFacts\">匯入會先預覽，確認後才取代全部記事與設定。未送出的草稿不在檔案內。")
+edit("轉換 I1／F1 舊檔","轉換舊版匯出檔")
+edit("含時間、設定或重複記事資料，請用 R1-05 還原。略過的內容也會留在備份供復原。","備份含提醒時間、設定或重複記事，請用這一版或更新的版本還原。略過的內容也會留在備份供復原。")
+edit("A 紙質手帳</button>","暖紙</button>");edit("C 日系極簡白</button>","極簡</button>")
+edit("H 報紙編輯</button>","報紙</button>");edit("綠 原始綠</button>","原始綠</button>")
+
+# 告訴 App 外殼目前的底色，以及記事頁是否連不上自己的儲存空間。外殼據此配色，並決定要不要露出「重新載入」。
+edit("function setTheme(t) {\n  document.body.dataset.theme = t;\n}","""let toldLook='',toldStuck=false;
+function tellLook(){
+  const bg=getComputedStyle(document.body).getPropertyValue('--bg').trim(),dark=document.body.dataset.theme==='dark';
+  if(!window.ReactNativeWebView||toldLook===bg+dark)return;
+  toldLook=bg+dark;
+  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'look',bg,dark}));
+}
+function tellStuck(){
+  const stuck=['journal','read','restore','unknown'].includes(storageState);
+  if(!window.ReactNativeWebView||stuck===toldStuck)return;
+  toldStuck=stuck;
+  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'stuck',stuck}));
+}
+function setTheme(t) {
+  document.body.dataset.theme = t;
+  tellLook();
+}""")
+edit("  document.body.dataset.noteTheme = noteTheme;\n}","  document.body.dataset.noteTheme = noteTheme;\n  tellLook();\n}")
+edit("  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n}","  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n  tellStuck();\n}")
+
+# 資料碼原本只在測試外殼的「核對」視窗。放到「資料與備份」，匯出前後和還原後都能自己比對。
+edit("""條規則</div>'+
+    '<p class="bkFacts">匯出的檔案""","""條規則</div>'+
+    '<p class="bkFacts" id="dataCode" role="status">資料碼 計算中</p>'+
+    '<p class="bkFacts">匯出的檔案""")
+edit("  $('#exportBtn').onclick=exportData;","  void showCode();\n  $('#exportBtn').onclick=exportData;")
+edit("function openDataSheet() {","""async function showCode(){
+  // 只算已存好的內容。畫面和主庫對不上時不顯示，避免拿錯的碼去比對。
+  const raw=baseline,code=raw===localStorage.getItem(LS_KEY)?(await digest(raw)).slice(0,16):'';
+  if($('#dataCode'))$('#dataCode').textContent=code&&raw===baseline?'資料碼 '+code+'　內容或設定有變動，這組碼就會不同。':'資料碼 暫時無法計算';
+}
+function openDataSheet() {""")
+# 新增記事的進場動畫會縮小、淡出上層卡片，讓底下的紅色「刪除」閃出來。改為整張卡片一起動，靜止時圓角也不再透出紅邊。
+edit("  if (last) last.animate([","  if (last) last.closest('.note-card').animate([")
+edit(".del-btn{position:absolute;top:0;bottom:0;right:0;",".del-btn{position:absolute;top:1px;bottom:1px;right:1px;")
+# 還原成功後面板已關閉，卻被設回可操作，讀屏仍走得到看不見的「取代並匯入」。改為只有面板開著才可操作。
+edit("finally{restoreBusy=false;sheet.inert=false;$('#dayView').inert=false;}","finally{restoreBusy=false;sheet.inert=!sheetOpen;updateLayers();}")
+# 「復原」只有幾秒可按，原本的可按範圍是 27×24。提示框大小不變，按鈕範圍加到 44。
+edit(".toast button{background:none;border:none;",".toast button{min-width:44px;min-height:44px;margin:-10px -8px;background:none;border:none;")

@@ -29,13 +29,13 @@ function makeIO({File,Directory,Paths,Picker,Share,Alert,notify,idle=async()=>{}
   }
   async function save(b64) {
     if(!sizeOfBase64(b64))throw Error('empty');
-    const mode=await choose('儲存虛構備份','請選手機內的測試資料夾。檔案為明文，請勿選用雲端或對外傳送。',[
+    const mode=await choose('儲存備份','檔案沒有加密，打開就能讀到全部記事，包含標為私人的內容。請存放在只有你能存取的地方。',[
       ['選擇資料夾','folder'],['系統分享面板','share']
     ]);
     if(mode==='cancel')return false;
     await idle(); // Allow the native action dialog to dismiss before opening a picker.
     // Never use a path supplied by the page. Each backup gets a distinct new file.
-    const name='noteonce-R105-'+new Date().toISOString().replace(/[-:.]/g,'')+'-'+Math.random().toString(36).slice(2,7)+'.json';
+    const name='noteonce-'+new Date().toISOString().replace(/[-:.]/g,'')+'-'+Math.random().toString(36).slice(2,7)+'.json';
     if(mode==='folder'){
       let folder;
       try{folder=await Directory.pickDirectoryAsync()}
@@ -48,7 +48,7 @@ function makeIO({File,Directory,Paths,Picker,Share,Alert,notify,idle=async()=>{}
       const file=new File(Paths.cache,name);
       file.create({overwrite:false});
       await checkWrite(file,b64);
-      await Share.shareAsync(file.uri,{mimeType:'application/json',UTI:'public.json',dialogTitle:'儲存到手機本機檔案'});
+      await Share.shareAsync(file.uri,{mimeType:'application/json',UTI:'public.json',dialogTitle:'儲存備份'});
       await idle();
       // The OS resolves both cancellation and completion. Never infer a successful save.
       const verify=await choose('確認檔案已儲存','若已儲存，請選回剛才那份 JSON 比對內容。這一步只讀取，不會匯入。若沒有儲存，請點取消。',[

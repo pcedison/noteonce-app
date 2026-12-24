@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from process_check import checked_browser_pid
-import hashlib,json,os,signal,time
+import example,hashlib,json,os,signal,time
 
 src=Path('../index.html').resolve()
 proof=Path('proof/durability.json')
@@ -61,7 +61,7 @@ with sync_playwright() as pl,TemporaryDirectory(prefix='noteonce-durable-') as p
   assert p.evaluate('baseline')==expected
   other.click('#retrySave');other.locator('#discardMutation').wait_for();assert other.evaluate('baseline')==expected
   other.click('#discardMutation');ready(other);other.close();record('stale tab: latest library preserved, explicit discard unlocks retained conflict')
-  previous=p.evaluate('baseline');p.click('#prefs104');p.click('#data104');p.click('#exampleBtn');p.click('#importGo');p.locator('#restoreSuccess').wait_for();ready(p)
+  previous=p.evaluate('baseline');p.click('#prefs104');p.click('#data104');example.choose(p);p.click('#importGo');p.locator('#restoreSuccess').wait_for();ready(p)
   assert p.evaluate('previousAvailable');p.locator('.check').first.click();ready(p)
   crash_reopen(p.evaluate('baseline'));record('post-import generic done: full snapshot survives cold')
   p.click('#prefs104');p.click('#data104');p.click('#undoRestore');p.click('#importGo');p.locator('#restoreSuccess').wait_for();ready(p)
