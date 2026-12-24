@@ -69,7 +69,7 @@ class Node:
 
 class Phone:
     chinese = False
-    remind_after, settled_first = 240, True
+    remind_after, remind_gap, settled_first = 240, 150, True
     asks_after_second_loss = True
 
     def ready(self):
@@ -617,7 +617,8 @@ class Android(Phone):
     home_dir = '/data/user/0/' + ID
     field = '輸入欄'
     ways = 'force-stop', 'SIGKILL'
-    remind_after, settled_first = 240, True
+    # 沒有精確鬧鐘授權時，Android 會把提醒延後，最多約排程長度的四分之三、上限一小時。兩則隔開，第二則才不會在 App 剛打開時到期。
+    remind_after, remind_gap, settled_first = 240, 480, True
 
     def __init__(self, out, proof):
         self.proof = proof
@@ -884,7 +885,7 @@ class Android(Phone):
         """同一個程序重新建立網頁後，這版 WebView 有時只交出不完整的無障礙樹，畫面本身正常。
 
         看得到送出按鈕卻沒有「設定」就是這種情況。回主畫面再回來，讓系統重新讀取。頁面若真的空白，這樣做也不會通過。"""
-        end = time.time() + timeout
+        end, again = time.time() + timeout, 0
         while True:
             try:
                 return super().wait(wanted, min(20, max(1, end - time.time())), exact)
@@ -894,6 +895,10 @@ class Android(Phone):
                     raise
                 if '送出記事' in seen and not any('設定' in x for x in seen):
                     self.reread = getattr(self, 'reread', 0) + 1
+                    # 重新讀取本身就要十多秒，不能算進等待時間。最多三次，之後照原本的期限判定。
+                    again += 1
+                    if again <= 3:
+                        end = max(end, time.time() + 25)
                     print('無障礙樹不完整，重新讀取第 %d 次：%s' % (self.reread, seen), flush=True)
                     thumbnail(self, 'reread-%d' % self.reread)
                     if self.reread % 2:
@@ -1357,7 +1362,7 @@ def reminders(p, report):
 
     def prepare(after):
         soon = time.time() + after
-        p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + 150)})],
+        p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + p.remind_gap)})],
                          str(today): [(secret + '丙', False, {'remind': stamp(soon + 7200)}), (secret + '丁', False, {'priv': True, 'remind': stamp(soon + 7300)})]}))
         return soon
 
@@ -1401,7 +1406,7 @@ def reminders(p, report):
     report['App 在背景時點通知'] = '回到 ' + str(first)
     p.home()
     p.vanish()
-    p.arrive('有一則記事提醒。', max(1, soon + 150 - time.time()) + 420)
+    p.arrive('有一則記事提醒。', max(1, soon + p.remind_gap - time.time()) + 600)
     p.wait(heading(second), 120)
     p.wait(secret + '乙')
     report['App 已結束時點通知'] = '回到 ' + str(second)
