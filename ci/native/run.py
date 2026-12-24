@@ -884,7 +884,8 @@ class Android(Phone):
     def wait(self, wanted, timeout=60, exact=False):
         """同一個程序重新建立網頁後，這版 WebView 有時只交出不完整的無障礙樹，畫面本身正常。
 
-        看得到送出按鈕卻沒有「設定」就是這種情況。回主畫面再回來，讓系統重新讀取。頁面若真的空白，這樣做也不會通過。"""
+        看得到送出按鈕，卻少了「設定」「搜尋」或「更多操作」，就是這種情況。回主畫面再回來，讓系統重新讀取。
+        頁面若真的空白，這樣做也不會通過。"""
         end, again = time.time() + timeout, 0
         while True:
             try:
@@ -893,7 +894,7 @@ class Android(Phone):
                 seen = [n.label.strip() for n in self.nodes()]
                 if time.time() >= end:
                     raise
-                if '送出記事' in seen and not any('設定' in x for x in seen):
+                if '送出記事' in seen and not all(any(w in x for x in seen) for w in ('設定', '搜尋', '更多操作')):
                     self.reread = getattr(self, 'reread', 0) + 1
                     # 重新讀取本身就要十多秒，不能算進等待時間。最多三次，之後照原本的期限判定。
                     again += 1
