@@ -1,8 +1,9 @@
 """Generate the offline core's native projects and audit their declarations. Nothing is compiled or signed."""
-import json,os,plistlib,shutil,subprocess,sys,tempfile
+import json,os,plistlib,re,shutil,subprocess,sys,tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]/'R1-05'
+identity=json.loads((root/'core/identity.json').read_text())
 A='{http://schemas.android.com/apk/res/android}';T='{http://schemas.android.com/tools}'
 env={**os.environ,'EXPO_NO_TELEMETRY':'1','EXPO_OFFLINE':'1','CI':'1'}
 with tempfile.TemporaryDirectory() as folder:
@@ -30,6 +31,7 @@ with tempfile.TemporaryDirectory() as folder:
     gradle=(app/'android/app/build.gradle').read_text()
     release=gradle[gradle.index('release {',gradle.index('buildTypes {')):]
     assert 'signingConfig signingConfigs.debug' not in release
+    assert re.findall(r"(?:applicationId|namespace) '([^']+)'",gradle)==[identity['package']]*2
     targets=[p for p in (app/'ios').iterdir() if p.suffix=='.xcodeproj'];assert len(targets)==1
     name=targets[0].stem
     entitlements=plistlib.loads((app/'ios'/name/(name+'.entitlements')).read_bytes());assert entitlements=={},entitlements
@@ -37,4 +39,11 @@ with tempfile.TemporaryDirectory() as folder:
     assert not info.get('UIBackgroundModes') and not [k for k in info if k.endswith('UsageDescription')],info
     assert info['NSAppTransportSecurity']['NSAllowsArbitraryLoads'] is False
     assert not (app/'ios/ExpoWidgetsTarget').exists()
-    print(json.dumps({'android':active,'ios_entitlements':entitlements,'result':'PASS'}))
+    ids=set(re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)',(targets[0]/'project.pbxproj').read_text()))
+    assert ids=={identity['bundleIdentifier']},ids
+    if not identity['package'].startswith('invalid.'):
+        # 換成正式識別後，生成的原生專案也不得留有測試識別。
+        left=[str(f.relative_to(app)) for p in ('android','ios') for f in (app/p).rglob('*') if f.is_file() and
+              any(x in str(f.relative_to(app)).encode()+f.read_bytes() for x in (b'noteonce.lab',b'noteonce/lab',b'noteonce-r110',b'noteonce.r110'))]
+        assert not left,left
+    print(json.dumps({'android':active,'ios_entitlements':entitlements,'android_id':identity['package'],'ios_id':identity['bundleIdentifier'],'result':'PASS'}))

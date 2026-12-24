@@ -1,6 +1,6 @@
 import smoke as S
 from smoke import *
-import traceback,os
+import traceback,os,re
 name=sys.argv[1] if len(sys.argv)>1 else 'audit'
 root=Path('proof')/name;root.mkdir(exist_ok=True)
 report={'sha':hashlib.sha256(src.read_bytes()).hexdigest(),'tests':{}}
@@ -106,7 +106,8 @@ def q13():
  init();s=state();nextpanel('[data-id="1"] .note-text');tap('#editDel');nextpanel('#cancelDelete');assert state()==s
  batch([1,2],'#remove');nextpanel('#yes104');assert count()==19;tap('#toastBtn');reload();assert count()==21 and state()==s
 def q14():
- p.add_init_script("localStorage.setItem('noteonce.r110.sandbox.20261220','{bad')");p.reload();e('window.noteOnceReady');assert state()=='{bad' and e("storageState==='invalid'");cap('corrupt')
+ key=re.search(r"const LS_KEY = '([^']+)'",src.read_text())[1]
+ p.add_init_script("localStorage.setItem('"+key+"','{bad')");p.reload();e('window.noteOnceReady');assert state()=='{bad' and e("storageState==='invalid'");cap('corrupt')
 def q15():
  add('喝水');nextpanel('.note-text');tap('#freqOpen')
  for d in [1,3,5]:tap('[data-week="'+str(d)+'"]')

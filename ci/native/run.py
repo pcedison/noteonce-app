@@ -27,8 +27,8 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-ID = 'invalid.noteonce.lab.r110'
 HERE = Path(__file__).resolve().parent
+ID = json.loads((HERE.parents[1] / 'R1-05/core/identity.json').read_text())['package' if sys.argv[1:2] == ['android'] else 'bundleIdentifier']
 LOCAL = os.environ.get('NOTEONCE_LOCAL') == '1'
 ROUNDS = int(os.environ.get('KILL_ROUNDS', '20'))
 UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
@@ -308,7 +308,7 @@ class IOS(Phone):
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'driver.log', 'w')
         self.runner = subprocess.Popen(['xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', str(self.build),
                                         '-parallel-testing-enabled', 'NO', '-test-timeouts-enabled', 'NO', 'test-without-building'],
-                                       stdout=self.log, stderr=subprocess.STDOUT, env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1])})
+                                       stdout=self.log, stderr=subprocess.STDOUT, env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1]), 'TEST_RUNNER_DRIVER_APP': ID})
         end, self.wire = time.time() + 900, None
         while self.wire is None:
             try:

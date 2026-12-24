@@ -2,7 +2,7 @@
 
 從受審查的乾淨提交執行 `python3 R1-05/core_profile.py <全新目錄>`。記錄來源 SHA、輸出的 trial 與 Device HTML SHA256。目標不得已存在。此步只產生測試來源，不執行 npm、原生 prebuild、簽署或安裝。一般 lab 仍保留原生模型及系統入口供隔離調查，不能作為首發包。
 
-核心版沿用測試識別、儲存命名空間與提醒排程。只複製必要的宿主、檔案、通知及內嵌頁面，移除模型載入及訊息處理、外部授權與交易展示、Widget 設定、舊網址監聽及捷徑。先前偏好不會啟用模型。保留虛構資料測試工具，禁止用於正式發行。
+核心版的識別、網頁來源、儲存鍵與提醒編號來自 `core/identity.json`，目前仍是測試值。只複製必要的宿主、檔案、通知及內嵌頁面，移除模型載入及訊息處理、外部授權與交易展示、Widget 設定、舊網址監聽及捷徑。先前偏好不會啟用模型。保留虛構資料測試工具，禁止用於正式發行。
 
 執行 `python3 ci/core_profile.py` 驗證獨立新裝與沿用相同 Chromium 來源時的舊資料、已允許偏好、原文查詢、通知導航、儲存配額拒寫和連按重試。只在拋棄式來源占用有限 localStorage 配額。執行 `bash ci/core_regression.sh` 以同一份核心頁面跑資料可靠性、恢復、備份與介面回歸，CI 的 `core` 工作執行相同指令。未測原生升級、鎖屏、實際通知、已釘選舊入口及簽署。
 
@@ -10,6 +10,19 @@
 
 `expo prebuild` 會套用 `local-only.cjs`。它移除 iOS 遠端推播權限、Android 網路權限與 Firebase 訊息入口，並取消 Release 的除錯金鑰簽署。本機排程用的接收器保留。`python3 ci/core_native.py` 會生成兩平台專案並核對宣告，不編譯也不簽署。Debug 疊加層仍會加回 `SYSTEM_ALERT_WINDOW` 與明文流量，判定隱私須看 Release 合併產物。
 不要執行 lab 的 native/prepare.cjs。禁止使用預設 debug 金鑰簽署 Release。新安裝與同識別覆蓋都要驗舊入口失效及全庫一致。
+
+## 換成正式識別
+
+只改 `core/identity.json` 一個檔。lab 版永遠維持測試識別。`core_profile.py` 只接受全部測試值或全部正式值，填正式值時產出的任何文字檔留有測試識別就停止。模擬器測試、包內核對與建置都讀同一個檔。
+
+| 欄位 | 決定什麼 | 公開後 |
+| --- | --- | --- |
+| `bundleIdentifier`、`package` | 商店與系統認定的 App | 永遠不能改 |
+| `origin`、`storageKey` | 記事庫、日誌、草稿與設定放在哪裡 | 不能改，改了記事看似消失 |
+| `notificationPrefix` | 哪些提醒屬於 App、Android 頻道名稱 | 不要改，舊提醒會收不回來 |
+| `slug` | Expo 專案名稱 | 還能改 |
+
+`python3 ci/identity.py` 在暫存副本填入假值，證明每一處都會換到、改一半會被拒絕。`python3 ci/identity.py same <提交>` 逐位元比對兩份原始碼的產出。`python3 ci/identity.py try <指令>` 在填了假值的副本裡跑其他檢查。
 
 ## 模擬器自動驗證
 

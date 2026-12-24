@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run
 
 root = Path(__file__).resolve().parents[2] / 'R1-05'
-ORIGIN = 'https://noteonce-r110-device.invalid/'
+ORIGIN = json.loads((root / 'core/identity.json').read_text())['origin']
 # 只收看得見、點得到、讀屏走得到的東西。文字直接屬於自己的元素才算一項，和手機的無障礙樹相近。
 NODES = """()=>{const rows=[];for(const el of document.body.querySelectorAll('*')){
  if(['SCRIPT','STYLE','SVG','PATH'].includes(el.tagName.toUpperCase())||el.closest('[inert],[aria-hidden=true],svg'))continue;

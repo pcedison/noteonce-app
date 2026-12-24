@@ -7,6 +7,8 @@ platform="$1" out="$2"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 test "${GITHUB_ACTIONS:-}" = true || { test "${NOTEONCE_LOCAL:-}" = 1 && { test "$platform" = ios || test "$platform" = store-ios; }; }
 export EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 CI=1
+identity(){ node -p 'require(process.argv[1])[process.argv[2]]' "$root/R1-05/core/identity.json" "$1"; }
+ios_id="$(identity bundleIdentifier)" android_id="$(identity package)"
 stage="$RUNNER_TEMP/core"
 store=''
 case "$platform" in store-*) store=1 platform="${platform#store-}";; esac
@@ -26,9 +28,9 @@ python3 "$root/R1-05/core_profile.py" "$stage"
 cd "$stage"
 node -e "
 const e=require('./app.json').expo,a=require('node:assert/strict');
-a.equal(e.ios.bundleIdentifier,'invalid.noteonce.lab.r110');a.equal(e.android.package,'invalid.noteonce.lab.r110');
+a.equal(e.ios.bundleIdentifier,process.argv[3]);a.equal(e.android.package,process.argv[4]);
 require('node:fs').writeFileSync(process.argv[1],JSON.stringify({page:require('./src/r105.json').sha256,product:process.argv[2]}))" \
-  "$out/source.json" "$(git -C "$root" rev-parse HEAD:R1-05)"
+  "$out/source.json" "$(git -C "$root" rev-parse HEAD:R1-05)" "$ios_id" "$android_id"
 npm ci --ignore-scripts --no-audit --no-fund
 ./node_modules/.bin/expo prebuild --platform "$platform" --no-install
 if [ "$platform" = android ]; then
@@ -59,7 +61,7 @@ if [ "$platform" = android ]; then
   rm -f "$key" "$out/app.apk.idsig"
   unzip -l "$out/app.apk" | grep -q assets/index.android.bundle
   "$tools/aapt2" dump badging "$out/app.apk" > "$RUNNER_TEMP/badging.txt"
-  grep -q "package: name='invalid.noteonce.lab.r110'" "$RUNNER_TEMP/badging.txt"
+  grep -qF "package: name='$android_id'" "$RUNNER_TEMP/badging.txt"
   if grep -q application-debuggable "$RUNNER_TEMP/badging.txt"; then echo 'Release package is debuggable'; exit 1; fi
   python3 "$root/ci/native/audit.py" apk "$out/app.apk" | tee "$out/audit.json"
 else
@@ -72,7 +74,7 @@ else
     ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build -quiet
   app=$(find "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
   test -s "$app/main.jsbundle"
-  test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = invalid.noteonce.lab.r110
+  test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = "$ios_id"
   ditto "$app" "$out/NoteOnce.app"
   python3 "$root/ci/native/audit.py" app "$out/NoteOnce.app" | tee "$out/audit.json"
 fi

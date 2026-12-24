@@ -9,8 +9,9 @@ final class Remote: XCTestCase {
     func testRemote() throws {
         continueAfterFailure = true
         let port = try XCTUnwrap(UInt16(ProcessInfo.processInfo.environment["DRIVER_PORT"] ?? ""))
+        let id = try XCTUnwrap(ProcessInfo.processInfo.environment["DRIVER_APP"])
         try connect(port)
-        let app = XCUIApplication(bundleIdentifier: "invalid.noteonce.lab.r110")
+        let app = XCUIApplication(bundleIdentifier: id)
         // 座標以主畫面程式為準。點擊前就不必等待測 App 回報畫面，主機忙碌時才不會逾時中斷。
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         while let message = nextMessage(), let action = message["do"] as? String {

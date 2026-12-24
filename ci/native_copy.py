@@ -13,8 +13,7 @@ from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1] / 'R1-05'
 lab = root / 'NoteOnce-Expo-R105'
-origin = 'https://noteonce-r110-device.invalid/'
-KEY = 'noteonce.r110.expo.device.20261220'
+origin = json.loads((root / 'core/identity.json').read_text())['origin']
 
 
 class Phone:
