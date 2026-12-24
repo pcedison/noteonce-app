@@ -1006,7 +1006,7 @@ function adopt(d, raw) {
 // 草稿另存一個鍵，不進記事庫、備份或統計。程序被回收後仍可接著寫，送出或清空即移除。
 const DRAFT_KEY = LS_KEY + '.drafts';
 function saveDrafts() {
-  const rows = [...drafts].map(([day,x]) => [day,x.value,x.start,x.end]);
+  const rows = [...drafts].map(([day,x]) => [day,x.value,x.start,x.end,x.at]);
   try {
     if (rows.length) localStorage.setItem(DRAFT_KEY,JSON.stringify(rows));
     else if (localStorage.getItem(DRAFT_KEY) !== null) localStorage.removeItem(DRAFT_KEY);
@@ -1014,21 +1014,32 @@ function saveDrafts() {
 }
 function loadDrafts() {
   try {
-    for (const [day,value,start,end] of JSON.parse(localStorage.getItem(DRAFT_KEY)) || []) {
+    for (const [day,value,start,end,at] of JSON.parse(localStorage.getItem(DRAFT_KEY)) || []) {
       if (isValidKey(day) && typeof value === 'string' && value && !drafts.has(day))
-        drafts.set(day,{value,start:+start||0,end:+end||0,direction:'none',failed:false});
+        drafts.set(day,{value,start:+start||0,end:+end||0,direction:'none',failed:false,at});
     }
   } catch { /* 無法辨識的草稿不影響記事 */ }
   if (!input.value) restoreDraft();
 }
 const draftDays = () => [...drafts.keys()].sort();
 function clearDraft(day) { drafts.delete(day); saveDrafts(); }
+// 記事存好後才清草稿。程序若在兩者之間終止，重開會留下已經送出的那段文字，再按一次就重複。
+// 只有同一天、文字相同、而且記事的建立時間不早於草稿最後編輯時間，才認定已經送出。
+function dropSentDrafts() {
+  for (const [day,x] of drafts) {
+    const text = x.value.trim();
+    if (!Number.isFinite(x.at) || !store[day]?.some(n => n.text === text && Date.parse(n.detail?.created) >= x.at)) continue;
+    if (day === dkey(current) && input.value === x.value) input.value = '';
+    clearDraft(day);
+  }
+}
 function rememberDraft() {
   const day = dkey(current);
   const old = drafts.get(day);
   if (input.value) {
     drafts.set(day, { value:input.value, start:input.selectionStart, end:input.selectionEnd,
-      direction:input.selectionDirection, failed:old?.failed || false });
+      direction:input.selectionDirection, failed:old?.failed || false,
+      at:old?.value === input.value ? old.at : Date.now() });
   } else drafts.delete(day);
   if (!composing || document.hidden) saveDrafts();
 }
@@ -1709,6 +1720,7 @@ async function boot() {
     pendingAdd = null;
   }
   adopt(data, raw);
+  dropSentDrafts();
   storageState = 'ready';
   setNoteTheme(noteTheme);
   setTheme(themePref || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
