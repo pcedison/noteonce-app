@@ -671,7 +671,7 @@ class Android(Phone):
 
     def ready(self):
         # 上一項若停在通知欄或系統畫面，先收起來，不讓後面跟著失敗。
-        self.adb('cmd statusbar collapse; input keyevent HOME', check=False)
+        self.adb('cmd statusbar collapse', check=False)
 
     def tap_any(self, *words):
         """系統畫面的字會隨版本改大小寫。依序找，按到就回傳那個字。"""
@@ -823,7 +823,7 @@ class Android(Phone):
     def wait(self, wanted, timeout=60, exact=False):
         """同一個程序重新建立網頁後，這版 WebView 有時只交出不完整的無障礙樹，畫面本身正常。
 
-        只剩幾個項目時，回主畫面再回來，讓系統重新讀取。頁面若真的空白，這樣做也不會通過。"""
+        看得到送出按鈕卻沒有「設定」就是這種情況。回主畫面再回來，讓系統重新讀取。頁面若真的空白，這樣做也不會通過。"""
         end = time.time() + timeout
         while True:
             try:
@@ -832,13 +832,17 @@ class Android(Phone):
                 seen = [n.label.strip() for n in self.nodes()]
                 if time.time() >= end:
                     raise
-                if 'noteonce' in seen and len(seen) < 6:
+                if '送出記事' in seen and not any('設定' in x for x in seen):
                     self.reread = getattr(self, 'reread', 0) + 1
                     print('無障礙樹不完整，重新讀取第 %d 次：%s' % (self.reread, seen), flush=True)
                     thumbnail(self, 'reread-%d' % self.reread)
-                    self.adb('input keyevent HOME')
-                    time.sleep(2)
-                    self.adb('am start -n ' + ID + '/.MainActivity')
+                    if self.reread % 2:
+                        self.adb('input keyevent HOME')
+                        time.sleep(2)
+                        self.adb('am start -n ' + ID + '/.MainActivity')
+                    else:
+                        # 用鍵盤移動焦點，不會改動任何資料，網頁會重新送出目前的項目。
+                        self.adb('input keyevent TAB')
 
     foreground = launch
 
@@ -1106,6 +1110,7 @@ def background_flush(p, report):
     """新增後立刻回主畫面，副本必須已有最後一筆。先量前景要多久，再做三次。
 
     副本通常在回主畫面之前就寫完，因此不能證明網頁被暫停時仍能完成。那一項由桌面的 page_frozen_after_sending 測試。"""
+    p.foreground()
     total = p.code()[0]
     total += 1
     p.add('FG', total)
