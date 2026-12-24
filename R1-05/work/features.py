@@ -231,3 +231,7 @@ edit(".del-btn{position:absolute;top:0;bottom:0;right:0;",".del-btn{position:abs
 edit("finally{restoreBusy=false;sheet.inert=false;$('#dayView').inert=false;}","finally{restoreBusy=false;sheet.inert=!sheetOpen;updateLayers();}")
 # 「復原」只有幾秒可按，原本的可按範圍是 27×24。提示框大小不變，按鈕範圍加到 44。
 edit(".toast button{background:none;border:none;",".toast button{min-width:44px;min-height:44px;margin:-10px -8px;background:none;border:none;")
+# 未完成的記事不會自己移動。隔天按「整理」才會移到當天，重複的記事和「留原日」的不在其中。文字照實寫。
+edit("(undone ? '還有 ' + undone + ' 則未完成——沒關係，它們會自己跟著你到明天。' : '今天這一頁，全部完成了。')",
+     "(undone ? '還有 ' + undone + ' 則未完成，會留在今天這一頁。' + (arr.some(n => !n.done && !n.rid && !n.detail?.park) ? '明天打開時，按「整理」可以移過去。' : '') : '今天這一頁，全部完成了。')")
+edit('一天一頁，未完成自己跟著你走。資料只存在你的裝置上。','一天一頁，沒做完的可以移到今天。資料只存在你的裝置上。')

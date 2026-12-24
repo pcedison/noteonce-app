@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -238,6 +239,16 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         for query in ('.check', '#rbGo', '#rbKeep', '#addBtn', '#find104', '#prefs104', '#calendar104', '#more104'):
             box = page.locator(query).first.bounding_box()
             assert box['width'] >= 44 and box['height'] >= 44, (query, box)
+        # 今日回顧只說真的會發生的事。未完成的留在原日，隔天按「整理」才移動。重複的記事和「留原日」的不在其中。
+        said = lambda *rows: page.evaluate("rows=>{const box=document.createElement('div');box.innerHTML=reviewHTML(rows);return box.innerText}", [{'done': True}, *rows])
+        assert '還有 1 則未完成，會留在今天這一頁。明天打開時，按「整理」可以移過去。' in said({'done': False})
+        assert all('整理' not in said({'done': False, **x}) for x in ({'rid': 'r1'}, {'detail': {'park': True}})) and '全部完成了' in said()
+        page.clock.set_fixed_time('2026-12-18T01:41:00Z')
+        page.evaluate('refreshDay()')
+        expect(page.locator('#dBig')).to_have_text('12月18日')
+        assert page.evaluate("store['2026-12-17'].filter(n=>!n.done).length===2&&!store['2026-12-18']?.length")
+        expect(page.locator('#rbText')).to_contain_text(re.compile('還有 3 [則筆]未完成'))
+        assert page.inner_text('#rbGo') == '整理'
         assert not errors and not external, (errors, external)
         page.close()
         print('PASS', 'upgrade' if upgrade else 'fresh')

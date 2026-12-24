@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>noteonce 極簡記事｜v1.1.0-dev.1</title>
-<meta name="description" content="一天一頁，未完成自己跟著你走。資料只存在你的裝置上。">
+<meta name="description" content="一天一頁，沒做完的可以移到今天。資料只存在你的裝置上。">
 <style>
 :root{--spring:cubic-bezier(.32,.72,.28,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1891,7 +1891,7 @@ function reviewHTML(arr) {
     if (past.length) mem = '<p>' + (back === 7 ? '一週前' : '一個月前') + '的今天，你完成了「' + esc(past[0].text) + '」。</p>';
   });
   return '<div class="review-card"><b>今日回顧</b><p>今天完成了 ' + done + ' 則。' +
-    (undone ? '還有 ' + undone + ' 則未完成——沒關係，它們會自己跟著你到明天。' : '今天這一頁，全部完成了。') +
+    (undone ? '還有 ' + undone + ' 則未完成，會留在今天這一頁。' + (arr.some(n => !n.done && !n.rid && !n.detail?.park) ? '明天打開時，按「整理」可以移過去。' : '') : '今天這一頁，全部完成了。') +
     '</p>' + mem + '</div>';
 }
 // 收合只控制畫面。日期、勾選及還原後均由當日資料推導印章。
