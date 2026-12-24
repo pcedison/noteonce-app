@@ -27,7 +27,7 @@ jobs:
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PART: ${{ matrix.part }}
-      ONLY: 提醒改期與過期 移日後提醒
+      ONLY: 提醒改期與過期
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
