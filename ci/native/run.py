@@ -694,6 +694,7 @@ class IOS(Phone):
         self.ask(do='tap', x=x, y=y)
 
     def drag(self, x, y, to_x, to_y):
+        (x, y), (to_x, to_y) = self.place(x, y), self.place(to_x, to_y)
         self.ask(do='drag', x=x, y=y, to_x=to_x, to_y=to_y)
 
     def type(self, text):

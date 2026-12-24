@@ -28,7 +28,7 @@ jobs:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PART: all
       DEVICE_KIND: iPad Air 11-inch
-      ONLY: 冷啟動 新增後立刻回主畫面 編輯刪除與復原 搜尋回原日 提醒 備份往返 深色與大字 月曆與翻閱
+      ONLY: 冷啟動 新增後立刻回主畫面 編輯刪除與復原 搜尋回原日 備份往返 深色與大字 月曆與翻閱 滑動換日 文字安全
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
