@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as folder:
         return {x.get(A+'name'):x.get(T+'node') for x in (node if node is not None else manifest).iter(tag)}
     permissions=declared('uses-permission')
     active=sorted(k for k,v in permissions.items() if v!='remove')
-    assert active==['android.permission.VIBRATE'],active
+    assert active==['android.permission.SCHEDULE_EXACT_ALARM','android.permission.VIBRATE'],active
     for name in ('INTERNET','SYSTEM_ALERT_WINDOW','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','RECORD_AUDIO','CAMERA','ACCESS_FINE_LOCATION'):
         assert permissions['android.permission.'+name]=='remove',name
     for name in ('com.google.android.c2dm.permission.RECEIVE','android.permission.ACCESS_NETWORK_STATE','com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'):

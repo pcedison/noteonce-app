@@ -1,8 +1,8 @@
 {
-  "bundleIdentifier": "invalid.noteonce.lab.r110",
-  "package": "invalid.noteonce.lab.r110",
-  "slug": "noteonce-r110-device-lab",
-  "origin": "https://noteonce-r110-device.invalid/",
-  "storageKey": "noteonce.r110.expo.device.20261220",
-  "notificationPrefix": "noteonce-r110-"
+  "bundleIdentifier": "com.vibebrick.noteonce",
+  "package": "com.vibebrick.noteonce",
+  "slug": "noteonce",
+  "origin": "https://noteonce.invalid/",
+  "storageKey": "noteonce.library",
+  "notificationPrefix": "noteonce-"
 }

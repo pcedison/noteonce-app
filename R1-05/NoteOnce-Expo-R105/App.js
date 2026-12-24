@@ -203,6 +203,9 @@ function Host({previous,again,restart,recover}){
      setStuck(r.stuck===true);return;
     case 'settings':
      void Linking.openSettings().catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定，允許 noteonce 的通知。'));return;
+    case 'exact':
+     // 只有 Android 會送來。開啟系統的「鬧鐘和提醒」頁，回來後由頁面重新套用。
+     void Notifications.requestExactAlarmPermissionsAsync().catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定的「鬧鐘和提醒」，允許 noteonce。'));return;
     case 'dayRoute':{
      if(!inFlight.current||inFlight.current.token!==r.token)return;
      clearTimeout(inFlight.current.timer);inFlight.current=null;

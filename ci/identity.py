@@ -33,7 +33,7 @@ const app=require(dir+'/app.json').expo;
 a.deepEqual([app.ios.bundleIdentifier,app.android.package,app.slug],[want.bundleIdentifier,want.package,want.slug]);
 for(const f of ['package.json','package-lock.json']){const p=require(dir+'/'+f);a.deepEqual([p.name,p.version],[want.slug,app.version])}
 const {scheduler,route}=require(dir+'/src/alerts.js'),seen=[];
-const api={setNotificationChannelAsync:async id=>{seen.push(id)},requestPermissionsAsync:async()=>({granted:true}),
+const api={setNotificationChannelAsync:async id=>{seen.push(id)},getExactAlarmPermissionsAsync:async()=>({granted:true}),requestPermissionsAsync:async()=>({granted:true}),
  getAllScheduledNotificationsAsync:async()=>[],scheduleNotificationAsync:async x=>{seen.push(x.identifier,x.trigger.channelId)}};
 scheduler(api,true)({enabled:true,ask:true,items:[{id:'one-1',day:'2030-01-02',time:Date.now()+3600000}]}).then(state=>{
  a.equal(state,'ready');

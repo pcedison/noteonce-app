@@ -221,6 +221,7 @@ test('the Android channel uses Expo numbering, so a reminder is neither hidden n
  const made=[],sent=[];
  const driver=require('../src/alerts').scheduler({
   async setNotificationChannelAsync(id,options){made.push([id,options])},
+  async getExactAlarmPermissionsAsync(){return {granted:true}},
   async getPermissionsAsync(){return {granted:true}},async getAllScheduledNotificationsAsync(){return []},
   async scheduleNotificationAsync(r){sent.push(r)}
  },true);

@@ -11,7 +11,7 @@ function matches(content,x){
   d?.when===x.time&&d.day===x.day&&Object.keys(d).length===2
 }
 function scheduler(api,android){
- let tail=Promise.resolve(),revision=0,lastOptOut=0;
+ let tail=Promise.resolve(),revision=0,lastOptOut=0,settled=null;
  return (msg)=>{
   const seq=++revision;
   // A passive refresh must not suppress a tap on Allow. An opt-out must.
@@ -29,11 +29,16 @@ function scheduler(api,android){
    if(seq<lastOptOut)return 'stale';
    const granted=enabled&&(await (ask?api.requestPermissionsAsync():api.getPermissionsAsync())).granted;
    if(seq!==revision)return 'stale';
+   // Android 沒有「鬧鐘和提醒」授權時會把提醒延後。授權變了，已排好的要用新的方式重排。
+   // 強制停止或收回授權時，系統會清掉鬧鐘，套件的清單卻還在，所以每次開啟 App 後的第一次也全部重排。
+   const exact=!android||granted&&(await api.getExactAlarmPermissionsAsync().catch(()=>null))?.granted===true;
+   if(seq!==revision)return 'stale';
+   const renew=android&&settled!==exact;
    const pending=await api.getAllScheduledNotificationsAsync();
    for(const r of pending){
     if(!r.identifier.startsWith(ns))continue;
     const x=plan.get(r.identifier);
-    if(granted&&x&&matches(r.content,x)){plan.delete(r.identifier);continue}
+    if(granted&&x&&matches(r.content,x)){if(!renew)plan.delete(r.identifier);continue}
     await api.cancelScheduledNotificationAsync(r.identifier)
    }
    if(!enabled)return 'off';
@@ -43,7 +48,8 @@ function scheduler(api,android){
     if(x.time<=Date.now())continue;
     await api.scheduleNotificationAsync({identifier,content:contentFor(x),trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
    }
-   return 'ready'
+   settled=exact;
+   return exact?'ready':'late'
   }
   const job=tail.then(work);tail=job.catch(()=>{});return job
  }

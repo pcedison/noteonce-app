@@ -15,8 +15,9 @@ CONFIG = json.loads((Path(__file__).resolve().parents[2] / 'R1-05/core/identity.
 ID = CONFIG['bundleIdentifier' if sys.argv[1:2] == ['app'] else 'package']
 # 換成正式識別後，包內任何檔案都不得留有這些字。有中文的程式碼以 UTF-16 存放，兩種都找。
 TRACES = [word.encode(code) for word in ('noteonce.lab', 'noteonce.r110', 'noteonce-r110') for code in ('utf-8', 'utf-16-le')]
-# 首發版只需要震動、本機提醒、重新開機後還原提醒。通知套件另外帶入各家桌面角標的宣告，不涉及個人資料。
+# 首發版只需要震動、本機提醒、由使用者打開的準時提醒、重新開機後還原提醒。通知套件另外帶入各家桌面角標的宣告，不涉及個人資料。
 NEEDED = {'android.permission.VIBRATE', 'android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.WAKE_LOCK',
+          'android.permission.SCHEDULE_EXACT_ALARM',
           ID + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
 BADGES = re.compile(r'(com\.(sec|htc|sonymobile|sonyericsson|anddoes|majeur|huawei|oppo)\.|me\.everything\.badger|android\.permission\.READ_APP_BADGE)')
 

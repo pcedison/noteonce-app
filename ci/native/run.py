@@ -996,6 +996,17 @@ class Android(Phone):
     def scheduled(self):
         return len(self.alarms())
 
+    def windows(self):
+        """這個 App 每一則排程允許系統延後多久，單位毫秒。0 是準時，負數是由系統自行決定。"""
+        text, found = self.adb('dumpsys alarm'), []
+        for key in self.alarms():
+            rest = text[text.index('Alarm{' + key):][:1500]
+            value = re.search(r'window=([+-]?)(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+)s)?(?:(\d+)ms|(\d+))?', rest)
+            if value:
+                d, h, m, s, ms, plain = (int(x or 0) for x in value.groups()[1:])
+                found.append((-1 if value[1] == '-' else 1) * ((((d * 24 + h) * 60 + m) * 60 + s) * 1000 + ms + plain))
+        return found
+
     def due(self):
         times = [re.search(r'origWhen (\d+)', x) for x in self.alarms().values()]
         if None in times:
@@ -2435,6 +2446,59 @@ def rescheduled(p, report):
     report['過期後仍可存檔'] = True
 
 
+def punctual(p, report):
+    """Android 沒有「鬧鐘和提醒」授權時說明會晚到，打開後準時送達。強制停止或收回授權後再開 App，提醒要重新排上。"""
+    if not isinstance(p, Android):
+        report['結論'] = 'iOS 不適用：系統沒有這項授權，提醒本來就在指定時間送出'
+        return
+    allow = lambda yes: p.adb('appops set ' + ID + ' SCHEDULE_EXACT_ALARM ' + ('allow' if yes else 'deny'))
+    today = p.today()
+    later = minute_after(p, 3600)
+    p.plant(library({str(today): [('遠的', False, {'remind': stamp(later)})]}))
+    allow(False)
+    alerts_on(p)
+    p.menu('本機提醒')
+    p.wait('已啟用', 60, exact=True)
+    p.wait('手機可能讓提醒晚到')
+    p.snap('26-late')
+    report['沒有授權時可延後毫秒'] = p.windows()
+    planned(p, later)
+    p.press('讓提醒準時')
+    p.allow_in_settings()
+    allow(True)
+    p.foreground()
+    p.gone('手機可能讓提醒晚到')
+    p.wait('已啟用', 60, exact=True)
+    planned(p, later)
+    report['授權後可延後毫秒'] = p.windows()
+    assert all(x == 0 for x in report['授權後可延後毫秒']), '打開授權後仍是可延後的排程：%s' % report['授權後可延後毫秒']
+    p.snap('26-punctual')
+    # 強制停止會清掉系統的排程，套件自己的清單卻還在。
+    p.stop()
+    assert p.due() in (None, []), '強制停止後系統仍有排程，這項檢查失去意義'
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    planned(p, later)
+    report['強制停止後再開'] = '提醒重新排上'
+    # 收回授權時系統會終止 App 並清掉準時的排程。
+    allow(False)
+    time.sleep(3)
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    planned(p, later)
+    report['收回授權後再開'] = '改用可延後的方式重新排上'
+    soon = minute_after(p, 300)
+    p.plant(library({str(today): [('近的', False, {'remind': stamp(soon)})]}))
+    allow(True)
+    alerts_on(p)
+    planned(p, soon)
+    p.home()
+    p.arrive(NOTICE, soon - time.time() + 300)
+    report['準時送達晚到秒數含工具往返'] = late = round(time.time() - soon)
+    assert late <= 60, '打開授權後仍晚了 %d 秒' % late
+    allow(False)
+
+
 def stable(p, report):
     """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
     p.launch()
@@ -2449,10 +2513,10 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
-         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('全程穩定', stable))
-# 前五項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
+         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('全程穩定', stable))
+# 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
 SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
-          '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期'}
+          '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}
 
 
 def main():

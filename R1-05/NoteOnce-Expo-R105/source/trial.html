@@ -3623,7 +3623,7 @@ function notifySync(ask=false,force=false){
  },120)
 }
 function reminders(){
- panel('本機提醒','<p class="brief" id="alertStatus" role="status"></p><p>單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則，系統可能延遲。</p><label class="xline">今日晚間整理 <input id="evening" type="checkbox"></label><label class="xline">時間 <input id="nightTime" type="time"></label><p>只為今天尚有非私人待辦時安排。隔日請開啟記事以更新。</p>'+btn('enable105','允許並套用')+btn('disable105','關閉並取消提醒')+btn('openSettings','開啟系統設定'),config104);
+ panel('本機提醒','<p class="brief" id="alertStatus" role="status"></p><div id="alertLate" hidden><p>手機可能讓提醒晚到，最多約一小時。想要準時，請在系統設定允許「鬧鐘和提醒」。</p>'+btn('exact105','讓提醒準時')+'</div><p>單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則。省電或專注模式可能讓提醒晚到。</p><label class="xline">今日晚間整理 <input id="evening" type="checkbox"></label><label class="xline">時間 <input id="nightTime" type="time"></label><p>只為今天尚有非私人待辦時安排。隔日請開啟記事以更新。</p>'+btn('enable105','允許並套用')+btn('disable105','關閉並取消提醒')+btn('openSettings','開啟系統設定'),config104);
  const ready=!!window.ReactNativeWebView;
  $('#evening').checked=alertConfig.evening;$('#nightTime').value=alertConfig.time;
  $('#enable105').disabled=$('#disable105').disabled=!ready;
@@ -3640,12 +3640,14 @@ function reminders(){
  }
  listen('enable105',()=>change(true));listen('disable105',()=>change(false));
  listen('openSettings',()=>window.ReactNativeWebView?.postMessage(JSON.stringify({v:2,event:'settings'})));
+ listen('exact105',()=>window.ReactNativeWebView?.postMessage(JSON.stringify({v:2,event:'exact'})));
  window.r105AlertResult(ready?alertStatus:'desktop')
 }
 window.r105AlertResult=state=>{
  alertStatus=state;
  if($('#openSettings'))$('#openSettings').hidden=state!=='denied';
- if($('#alertStatus'))$('#alertStatus').textContent=({desktop:'電腦版只記下時間，不會發出提醒。',waiting:'正在核對…',ready:'已啟用',denied:'手機沒有允許通知，記事仍會保存。請到系統設定開啟通知，回來後會自動套用。',off:'目前關閉',error:'系統未確認，請檢查通知設定並重新套用。'})[state]||'尚未核對'
+ if($('#alertLate'))$('#alertLate').hidden=state!=='late';
+ if($('#alertStatus'))$('#alertStatus').textContent=({desktop:'電腦版只記下時間，不會發出提醒。',waiting:'正在核對…',ready:'已啟用',late:'已啟用',denied:'手機沒有允許通知，記事仍會保存。請到系統設定開啟通知，回來後會自動套用。',off:'目前關閉',error:'系統未確認，請檢查通知設定並重新套用。'})[state]||'尚未核對'
 };
 window.openR105Day=k=>{
  if(k==='today')k=dkey(new Date());

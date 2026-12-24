@@ -139,6 +139,8 @@ def stage(target):
         raise ValueError('Review plugins')
     # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
     expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
+    # 由使用者自己到系統設定打開，提醒才會準時。沒有打開也能用，只是系統可能延後。
+    expo['android']['permissions'] = ['android.permission.SCHEDULE_EXACT_ALARM']
     expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'monochromeImage': './assets/monochrome.png', 'backgroundColor': '#133f32'}
     # First in the list means last to run, so remote-push defaults cannot come back.
     expo['plugins'].insert(0, './local-only.cjs')

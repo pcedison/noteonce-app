@@ -1,6 +1,6 @@
 // The package barrel also initializes remote push-token auto-registration.
 // Keep this local-only installation on the scheduling and response graph.
-export {getPermissionsAsync,requestPermissionsAsync} from 'expo-notifications/build/NotificationPermissions';
+export {getPermissionsAsync,requestPermissionsAsync,getExactAlarmPermissionsAsync,requestExactAlarmPermissionsAsync} from 'expo-notifications/build/NotificationPermissions';
 export {getAllScheduledNotificationsAsync} from 'expo-notifications/build/getAllScheduledNotificationsAsync';
 export {scheduleNotificationAsync} from 'expo-notifications/build/scheduleNotificationAsync';
 export {cancelScheduledNotificationAsync} from 'expo-notifications/build/cancelScheduledNotificationAsync';
