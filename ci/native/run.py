@@ -6,6 +6,7 @@
 """
 import atexit
 import base64
+import contextlib
 import datetime
 import functools
 import hashlib
@@ -88,6 +89,25 @@ class Phone:
                 self.trail = (getattr(self, 'trail', []) + ['按「復原」%d,%d' % button.center])[-14:]
                 return self.tap(*button.center)
         raise AssertionError('沒有同時看到「復原」和「%s」：' % shown + ' | '.join(n.label[:40] for n in self.nodes())[:900])
+
+    def delete_and_undo(self, state, steps, shown, restored):
+        """刪除後按「復原」。按鈕只停 5 秒，主機慢時會錯過，這時放回同一份資料再做一次，最多三次。"""
+        for left in (2, 1, 0):
+            for step in steps:
+                self.press(step, exact=step == '刪除')
+            self.press('確認刪除')
+            try:
+                self.undo(shown)
+                self.wait(restored, 12)
+                return
+            except AssertionError:
+                seen = self.nodes()
+                # 只有「已刪除、按鈕也消失」算錯過。其他情況照常判定失敗。
+                missed = any(shown in n.text for n in seen) and not any(n.label.strip() == '復原' for n in seen)
+                if not left or not missed:
+                    raise
+                print('復原按鈕已消失，放回資料再做一次', flush=True)
+                self.plant(library(state))
 
     def pixel(self):
         return None
@@ -194,8 +214,15 @@ class Phone:
             if count and code:
                 break
             assert time.time() < end, '「資料與備份」沒有顯示資料碼：' + seen[:600]
-        self.press('回記事')
-        self.gone('資料碼')
+        for last in (False, True):
+            self.press('回記事')
+            try:
+                self.gone('資料碼')
+                break
+            except AssertionError:
+                if last:
+                    raise
+                print('「回記事」沒有反應，再按一次', flush=True)
         return int(count[1].replace(',', '')), code[1]
 
     def menu(self, *path):
@@ -401,7 +428,13 @@ class IOS(Phone):
         path, end = [], time.time() + 90
         while time.time() < end:
             if self.ask(do='seen', app=self.preferences, text='Allow Notifications', switch=True, wait=3)['ok']:
-                answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
+                # 主機忙的時候，開關偶爾沒收到點擊。操作程式只在還沒打開時才點，重按不會把它關回去。
+                for again in range(3):
+                    answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
+                    if answer.get('value') == '1':
+                        break
+                    print('通知開關沒有打開，再按一次', flush=True)
+                    time.sleep(2)
                 assert answer.get('value') == '1', '系統設定的通知沒有打開'
                 return '從系統設定打開。' + ' → '.join(path)
             seen = [n.label.strip() for n in self.nodes(self.preferences)]
@@ -622,7 +655,7 @@ class Android(Phone):
 
     def __init__(self, out, proof):
         self.proof = proof
-        image = 'system-images;android-36;google_apis;x86_64'
+        image = os.environ.get('IMAGE') or 'system-images;android-36;google_apis;x86_64'
         os.environ['ANDROID_AVD_HOME'] = str(Path(os.environ['RUNNER_TEMP']) / 'avd')
         Path(os.environ['ANDROID_AVD_HOME']).mkdir(exist_ok=True)
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
@@ -633,6 +666,9 @@ class Android(Phone):
         self.boot()
         self.package = out / 'app.apk'
         sh('adb', 'install', '-r', self.package, timeout=300)
+        reader = Path(os.environ['RUNNER_TEMP']) / 'reader.apk'
+        sh('bash', HERE / 'reader/build.sh', reader, timeout=300)
+        sh('adb', 'install', '-r', reader, timeout=300)
         view = re.search(r': \(([^)]+)\)', self.adb('dumpsys webviewupdate | grep "Current WebView package"', check=False) or '')
         self.info = {'os': 'Android ' + self.adb('getprop ro.build.version.release').strip(), 'device': 'pixel_5 x86_64',
                      'webview': view[1] if view else '', 'network': '飛航模式 ' + self.adb('settings get global airplane_mode_on').strip()}
@@ -653,6 +689,10 @@ class Android(Phone):
             if sh('adb', 'shell', 'id', '-u', check=False).strip() == '0':
                 break
             assert left, '模擬器沒有取得 root'
+        # 較新的系統回報開機完成時，設定服務可能還沒起來。
+        end = time.time() + 180
+        while 'found' not in self.adb('service check settings', check=False).replace('not found', '') and time.time() < end:
+            time.sleep(3)
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
         end = time.time() + 120
@@ -663,7 +703,50 @@ class Android(Phone):
     def adb(self, command, **options):
         return sh('adb', 'shell', command, **options)
 
+    heard = False
+
+    @contextlib.contextmanager
+    def listening(self, explore=False):
+        """改由一直連著的讀屏服務讀畫面，和 TalkBack 的使用方式相同。explore 會連同觸控探索一起打開，這時不能用座標點擊。
+
+        uiautomator 每讀一次就連線再斷線，網頁重新建立後，這版 WebView 常因此只剩一部分內容。"""
+        self.adb('settings put secure enabled_accessibility_services lab.reader/lab.reader.Reader; settings put secure accessibility_enabled 1')
+        self.heard = True
+        try:
+            end = time.time() + 60
+            while self.hear(5, explore) is None:
+                assert time.time() < end, '讀屏服務沒有連上'
+            yield
+        finally:
+            self.heard = False
+            self.adb('settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0', check=False)
+            time.sleep(2)
+
+    def hear(self, timeout=15, explore=None):
+        folder, key = '/data/user/0/lab.reader/files/', uuid.uuid4().hex
+        self.adb('am broadcast -a lab.reader.DUMP -p lab.reader --es id ' + key + ('' if explore is None else ' --ez explore ' + str(explore).lower()), check=False)
+        end = time.time() + timeout
+        while time.time() < end:
+            raw = self.adb('cat %s%s.json 2>/dev/null && rm -f %s*' % (folder, key, folder), check=False)
+            if raw.startswith('['):
+                return json.loads(raw)
+            time.sleep(.3)
+        return None
+
     def nodes(self):
+        if self.heard:
+            rows, hidden = [], None
+            for kind, label, value, hint, a, b, c, d, visible, depth in self.hear() or []:
+                # 看不見的項目連同裡面的內容都不算，和 uiautomator 的規則相同。
+                if hidden is not None and depth > hidden:
+                    continue
+                hidden = None if visible else depth
+                if not visible:
+                    continue
+                extra = '\n'.join(filter(None, ('輸入欄' if kind == 'android.widget.EditText' else '', hint)))
+                if label or value or extra:
+                    rows.append(Node(label or value, value, a, b, c - a, d - b, extra))
+            return rows
         for _ in range(8):
             raw = sh('adb', 'exec-out', 'uiautomator', 'dump', '/dev/tty', check=False, timeout=60)
             if '<hierarchy' in raw:
@@ -709,7 +792,10 @@ class Android(Phone):
             # 輸入欄會隨鍵盤往上移，換週時整頁會滑動。連續兩次相同才算數，否則會按到隔壁。
             time.sleep(1.5)
             again = self.wait(wanted, timeout, exact)
-            if abs(again.x - node.x) + abs(again.y - node.y) < 3:
+            other = self.find('下一週' if wanted == '上一週' else '上一週') if '週' in wanted else None
+            # 兩個箭頭在畫面左右對稱。整頁還在滑動時，無障礙樹可能連續兩次都停在半路，光看位置不變會按空。
+            level = not other or abs(again.center[0] + other.center[0] - self.size[0]) < 12
+            if level and abs(again.x - node.x) + abs(again.y - node.y) < 3:
                 break
             assert time.time() < end, '「%s」一直在移動' % wanted
             node = again
@@ -854,6 +940,15 @@ class Android(Phone):
         assert found, '找不到網頁程序'
         self.adb('kill -9 ' + ' '.join(found), check=False)
 
+    def reclaim_and_return(self):
+        # 等新的網頁程序出現才開始讀，避免把收回前的內容當成恢復後的結果。
+        listing = "ps -A -o PID,NAME | grep sandboxed_process | awk '{print $1}'"
+        old, end = set(self.adb(listing).split()), time.time() + 60
+        self.reclaim()
+        while not set(self.adb(listing, check=False).split()) - old:
+            assert time.time() < end, '網頁程序沒有恢復'
+            time.sleep(.5)
+
     def health(self):
         crashed = len(re.findall('Process: ' + re.escape(ID), self.adb('logcat -b crash -d', check=False)))
         frozen = len(re.findall('ANR in ' + re.escape(ID), self.adb('logcat -b system -d', check=False)))
@@ -894,7 +989,8 @@ class Android(Phone):
                 seen = [n.label.strip() for n in self.nodes()]
                 if time.time() >= end:
                     raise
-                if '送出記事' in seen and not all(any(w in x for x in seen) for w in ('設定', '搜尋', '更多操作')):
+                partial = '送出記事' in seen and not all(any(w in x for x in seen) for w in ('設定', '搜尋', '更多操作'))
+                if partial or set(seen) <= {'', 'noteonce'}:
                     self.reread = getattr(self, 'reread', 0) + 1
                     # 重新讀取本身就要十多秒，不能算進等待時間。最多三次，之後照原本的期限判定。
                     again += 1
@@ -1256,11 +1352,7 @@ def daily_edits(p, report):
     p.wait('已完成 0 / 3')
     want = {today: [('買燕麥奶 🌿', False), ('寄「文件」給 A＆B', False), ('DD', False)], after: [(text, False)]}
     assert content(p) == want
-    p.press('DD')
-    p.press('刪除', exact=True)
-    p.press('確認刪除')
-    p.undo('已完成 0 / 2')
-    p.wait('已完成 0 / 3')
+    p.delete_and_undo(want, ('DD', '刪除'), '已完成 0 / 2', '已完成 0 / 3')
     assert content(p) == want, '復原後順序或內容不同'
     p.press('更多操作')
     p.press('批次整理')
@@ -1270,13 +1362,7 @@ def daily_edits(p, report):
     p.gone('批次整理')
     order = [('買燕麥奶 🌿', False), ('DD', False), ('寄「文件」給 A＆B', False)]
     assert content(p) == {**want, today: order}, '排序沒有存好'
-    p.press('更多操作')
-    p.press('批次整理')
-    p.press('全選')
-    p.press('刪除', exact=True)
-    p.press('確認刪除')
-    p.undo('已完成 0 / 0')
-    p.wait('已完成 0 / 3')
+    p.delete_and_undo({**want, today: order}, ('更多操作', '批次整理', '全選', '刪除'), '已完成 0 / 0', '已完成 0 / 3')
     restart(p, '已完成 0 / 3')
     assert content(p) == {**want, today: order}, '冷開後內容不同'
     if p.chinese:
@@ -1491,21 +1577,56 @@ def reclaimed(p, report):
     p.wait('已完成 0 / 0', 120)
     p.add('AA', 1)
     before = p.code()
-    p.reclaim()
-    p.wait('已完成 0 / 1', 60)
-    p.wait('AA')
-    assert p.code() == before, '恢復後資料碼不同'
-    p.reclaim()
-    if p.asks_after_second_loss:
-        p.wait('記事頁沒有回應', 60)
-        p.snap('11-lost')
-        p.press('重新載入', exact=True)
-        p.wait('未存成的修改會取消')
-        p.dismiss('重新載入')
-    p.wait('已完成 0 / 1', 60)
-    assert p.code() == before
-    p.add('BB', 2)
-    p.synced(p.code()[1])
+    if isinstance(p, Android):
+        spoken(p, report)
+    with p.listening() if isinstance(p, Android) else contextlib.nullcontext():
+        if isinstance(p, Android):
+            p.launch()
+            p.wait('已完成 0 / 1', 120)
+        p.reclaim()
+        p.wait('已完成 0 / 1', 60)
+        p.wait('AA')
+        assert p.code() == before, '恢復後資料碼不同'
+        p.reclaim()
+        if p.asks_after_second_loss:
+            p.wait('記事頁沒有回應', 60)
+            p.snap('11-lost')
+            p.press('重新載入', exact=True)
+            p.wait('未存成的修改會取消')
+            p.dismiss('重新載入')
+        p.wait('已完成 0 / 1', 60)
+        assert p.code() == before
+        p.add('BB', 2)
+        p.synced(p.code()[1])
+
+
+def spoken(p, report):
+    """開著讀屏與觸控探索時，冷開、網頁被收回後恢復、從主畫面回來，都要讀得到整頁，而不只是畫面正確。"""
+    wanted = '搜尋', '設定', '月曆', '更多操作', '已完成 0 / 1', 'AA', '送出記事'
+    rows = report['讀屏讀到整頁的秒數'] = {}
+
+    def whole(step, act):
+        act()
+        began, reads = time.time(), 0
+        while True:
+            seen = [n.text for n in p.nodes()]
+            reads += 1
+            missing = [w for w in wanted if not any(w in x for x in seen)]
+            if not missing:
+                rows[step] = {'秒數': round(time.time() - began, 1), '第幾次讀到': reads}
+                print('讀屏 %s %s' % (step, rows[step]), flush=True)
+                return
+            if time.time() - began > 45:
+                thumbnail(p, 'spoken-' + str(len(rows)))
+                raise AssertionError('讀屏%s讀不到：%s。讀得到：%s' % (step, '、'.join(missing), ' | '.join(seen)[:600]))
+            time.sleep(1)
+
+    p.stop()
+    with p.listening(explore=True):
+        whole('冷開', p.launch)
+        whole('網頁被收回後', p.reclaim_and_return)
+        whole('回主畫面再回來', lambda: (p.home(), time.sleep(2), p.launch()))
+    p.stop()
 
 
 def large(p, report):
