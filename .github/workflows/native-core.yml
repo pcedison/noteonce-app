@@ -47,4 +47,5 @@ jobs:
           fi
           bash ci/native/reader/build.sh "$RUNNER_TEMP/reader.apk"
           export READER="$RUNNER_TEMP/reader.apk"
+          python3 ci/native/launchprobe.py "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
           python3 ci/native/probe.py "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"

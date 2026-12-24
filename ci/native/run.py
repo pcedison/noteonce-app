@@ -37,7 +37,7 @@ UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
 def sh(*args, timeout=120, check=True, text=True):
     done = subprocess.run([str(a) for a in args], capture_output=True, timeout=timeout, text=text)
     if check and done.returncode:
-        raise RuntimeError(' '.join(map(str, args))[:200] + ' → ' + str(done.stderr)[-600:])
+        raise RuntimeError(' '.join(map(str, args))[:200] + ' → ' + (str(done.stderr) + ' ' + str(done.stdout))[-600:])
     return done.stdout
 
 
