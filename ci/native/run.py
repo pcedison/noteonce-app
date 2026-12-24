@@ -21,6 +21,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import uuid
 import xml.etree.ElementTree as ET
 import zlib
@@ -378,6 +379,8 @@ class IOS(Phone):
                     raise
                 print('讀取系統設定時工具中斷，重新連線', flush=True)
                 self.ready()
+                # 操作程式重新啟動時會蓋住畫面，把系統設定叫回來，停在原來的位置。
+                self.ask(do='activate', app=self.preferences)
 
     def walk_settings(self):
         # 真機會直接到 App 的設定頁。模擬器停在設定首頁，要從「Apps」找進去，而且不一定列得出這個 App。
@@ -671,16 +674,16 @@ class Android(Phone):
             time.sleep(1)
 
     def steady(self, wanted, timeout=30, exact=False):
-        # uiautomator 本身會等畫面靜止才輸出，多半不必再讀一次。
-        node = self.wait(wanted, timeout, exact)
-        while wanted in ('記事內容', '搜尋原文'):
+        # 換頁動畫進行中會讀到偏移的位置，點下去會按到隔壁。連續兩次相同才算數。
+        node, end = self.wait(wanted, timeout, exact), time.time() + timeout
+        while True:
             # 面板打開後鍵盤才升起，輸入欄會跟著往上移。太早點會按到鍵盤上的字。
-            time.sleep(1.5)
+            time.sleep(1.5 if wanted in ('記事內容', '搜尋原文') else .2)
             again = self.wait(wanted, timeout, exact)
-            if abs(again.y - node.y) < 2:
-                break
+            if abs(again.x - node.x) + abs(again.y - node.y) < 3:
+                return again
+            assert time.time() < end, '「%s」一直在移動' % wanted
             node = again
-        return node
 
     def ready(self):
         # 上一項若停在通知欄或系統畫面，先收起來，不讓後面跟著失敗。
@@ -1418,7 +1421,8 @@ def reclaimed(p, report):
     before = p.code()
     p.reclaim()
     p.wait('已完成 0 / 1', 60)
-    assert p.find('AA') and p.code() == before
+    p.wait('AA')
+    assert p.code() == before, '恢復後資料碼不同'
     p.reclaim()
     if p.asks_after_second_loss:
         p.wait('記事頁沒有回應', 60)
@@ -1574,7 +1578,8 @@ def main():
                 entry['結果'] = '通過'
             except Exception as error:
                 failed += 1
-                entry['結果'], entry['原因'] = '未通過', clean(str(error))[:4500]
+                line = traceback.extract_tb(error.__traceback__)[-1]
+                entry['結果'], entry['原因'] = '未通過', clean(str(error))[:4500] or '第 %d 行 %s' % (line.lineno, line.line)
                 entry['最後操作'] = getattr(phone, 'trail', [])
                 print('最後操作 ' + ' → '.join(entry['最後操作']), flush=True)
                 phone.shot('failed-' + case.__name__)

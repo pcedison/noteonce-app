@@ -18,7 +18,7 @@ final class Remote: XCTestCase {
             switch action {
             case "ping": break
             case "launch": app.launch()
-            case "activate": app.activate()
+            case "activate": named(message, or: app).activate()
             case "home": XCUIDevice.shared.press(.home)
             case "tap":
                 let point = CGVector(dx: message["x"] as? Double ?? 0, dy: message["y"] as? Double ?? 0)
