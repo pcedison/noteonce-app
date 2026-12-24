@@ -2411,13 +2411,15 @@ def rescheduled(p, report):
     p.pick_day(after, today)
     p.press('儲存', exact=True)
     p.gone('記事內容')
+    # 沒有精確鬧鐘授權時，Android 最多把提醒延後到排程長度的四分之三，上限一小時。
+    slack = max(420, min(3600, .75 * (second - time.time())) + 180) if isinstance(p, Android) else 420
     rows = saved(p)
     assert [rows[str(d)][0]['detail']['remind'] for d in (today, after)] == [stamp(first + a_day), stamp(second)], '改期後存的時間不對'
     report['系統排程時刻'] = planned(p, second, first + a_day)
     p.home()
     assert time.time() < first, '準備太久，看不出原時刻有沒有送'
     # 從原時刻之前一直看到新時刻。提早出現的就是舊的那一則。
-    assert secret not in p.arrive(NOTICE, second - time.time() + 420), '通知露出記事原文'
+    assert secret not in p.arrive(NOTICE, second - time.time() + slack), '通知露出記事原文'
     late = round(time.time() - second)
     assert late > -5, '新時刻前 %d 秒就出現通知，舊的提醒沒有取消' % -late
     report['晚到秒數含工具往返'] = late
