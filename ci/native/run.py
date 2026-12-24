@@ -696,6 +696,8 @@ class Android(Phone):
         if os.environ.get('IMAGE'):
             end, kept, since = time.time() + 300, '', time.time()
             while time.time() - since < 45:
+                # 手勢列會對畫面取色，這在沒有螢幕的主機上會讓顯示服務當掉。改用三鍵導覽就不取色。
+                self.adb('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton; settings put secure navigation_mode 0', check=False)
                 now = self.adb('pidof system_server', check=False).strip()
                 if not now or now != kept:
                     print('核心服務 %s → %s' % (kept, now), flush=True)
