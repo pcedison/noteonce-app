@@ -661,7 +661,7 @@ class Android(Phone):
         subprocess.run(['sdkmanager', 'emulator', image], input='y\n' * 20, text=True, check=True, stdout=subprocess.DEVNULL, timeout=900)
         subprocess.run(['avdmanager', 'create', 'avd', '-f', '-n', 'core', '-k', image, '-d', 'pixel_5'], input='no\n', text=True, check=True, timeout=120)
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'emulator.log', 'w')
-        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', 'swiftshader_indirect', '-memory', '3072', '-timezone', 'Asia/Taipei'],
+        self.emulator = subprocess.Popen(['emulator', '@core', '-no-window', '-no-snapshot', '-no-audio', '-no-boot-anim', '-gpu', os.environ.get('GPU') or 'swiftshader_indirect', '-memory', os.environ.get('MEMORY') or '3072', '-partition-size', '8192', '-timezone', 'Asia/Taipei'],
                                          stdout=self.log, stderr=subprocess.STDOUT)
         self.boot()
         self.package = out / 'app.apk'
@@ -693,6 +693,17 @@ class Android(Phone):
         end = time.time() + 180
         while 'found' not in self.adb('service check settings', check=False).replace('not found', '') and time.time() < end:
             time.sleep(3)
+        if os.environ.get('IMAGE'):
+            end, kept, since = time.time() + 300, '', time.time()
+            while time.time() - since < 45:
+                now = self.adb('pidof system_server', check=False).strip()
+                if not now or now != kept:
+                    print('核心服務 %s → %s' % (kept, now), flush=True)
+                    kept, since = now, time.time()
+                if time.time() > end:
+                    print(self.adb('logcat -b crash -d | tail -60; logcat -b system -d | grep -iE "FATAL|WATCHDOG|died" | tail -20', check=False)[-6000:], flush=True)
+                    raise RuntimeError('系統一直重啟')
+                time.sleep(3)
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
         end = time.time() + 120
@@ -1939,7 +1950,8 @@ def main():
             began = time.time()
             try:
                 phone.ready()
-                case(phone, entry)
+                with phone.listening() if os.environ.get('READER_ALL') and isinstance(phone, Android) and name != '網頁程序被收回' else contextlib.nullcontext():
+                    case(phone, entry)
                 entry['結果'] = '通過'
             except Exception as error:
                 failed += 1

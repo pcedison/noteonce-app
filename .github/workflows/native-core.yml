@@ -12,17 +12,25 @@ permissions:
   contents: read
 jobs:
   android:
-    name: probe android ${{ matrix.variant }}
+    name: ${{ matrix.tag }}
     if: github.repository == 'pcedison/noteonce-app' && github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
-        variant: [as-is, inert, display]
+        include:
+          - {variant: as-is, tag: 36.1 as-is, image: '36.1'}
+          - {variant: inert, tag: 36.1 inert, image: '36.1'}
+          - {variant: as-is, tag: 37 as-is, image: '37.0', gpu: swangle_indirect, memory: '6144'}
+          - {variant: as-is, tag: all by reader, image: '', all: '1'}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       SOURCE_SHA: ${{ github.sha }}
       VARIANT: ${{ matrix.variant }}
+      GPU: ${{ matrix.gpu }}
+      MEMORY: ${{ matrix.memory }}
+      READER_ALL: ${{ matrix.all }}
+      PART: features
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -41,4 +49,6 @@ jobs:
       - name: Probe
         run: |
           export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [ -n "${{ matrix.image }}" ]; then export IMAGE="system-images;android-${{ matrix.image }};google_apis;x86_64"; fi
+          if [ -n "$READER_ALL" ]; then python3 ci/native/run.py android "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"; exit; fi
           python3 ci/native/spokenprobe.py "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
