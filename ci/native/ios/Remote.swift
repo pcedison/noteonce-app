@@ -23,6 +23,12 @@ final class Remote: XCTestCase {
             case "tap":
                 let point = CGVector(dx: message["x"] as? Double ?? 0, dy: message["y"] as? Double ?? 0)
                 screen.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+            case "drag":
+                // 按住很短的時間再移動，網頁收到的是一次連續的滑動。
+                let from = CGVector(dx: message["x"] as? Double ?? 0, dy: message["y"] as? Double ?? 0)
+                let to = CGVector(dx: message["to_x"] as? Double ?? 0, dy: message["to_y"] as? Double ?? 0)
+                let corner = screen.coordinate(withNormalizedOffset: .zero)
+                corner.withOffset(from).press(forDuration: 0.05, thenDragTo: corner.withOffset(to))
             case "dismiss":
                 // 系統視窗要直接按它的按鈕。用座標點時，測試框架會先自動關掉視窗，那一下再落到底下的畫面。
                 let button = app.alerts.buttons[message["text"] as? String ?? ""]
