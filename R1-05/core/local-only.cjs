@@ -1,7 +1,9 @@
 // Applied by `expo prebuild` in the generated offline core only. Listed first so it runs last,
 // after expo-notifications has added its remote-push defaults.
 const {withEntitlementsPlist,withInfoPlist,withAndroidManifest,withAppBuildGradle}=require('expo/config-plugins');
-const permissions=['android.permission.INTERNET','com.google.android.c2dm.permission.RECEIVE'];
+// 後兩項由通知套件的相依元件帶入，分別用來查網路狀態與安裝來源，離線記事都用不到。
+const permissions=['android.permission.INTERNET','com.google.android.c2dm.permission.RECEIVE',
+  'android.permission.ACCESS_NETWORK_STATE','com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'];
 // Local scheduling keeps its own receiver. Only the server-message entry points go away.
 const components={
   service:['expo.modules.notifications.service.ExpoFirebaseMessagingService','com.google.firebase.messaging.FirebaseMessagingService'],
