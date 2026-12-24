@@ -13,12 +13,13 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     core = Path(folder) / 'app'
     subprocess.run(['python3', root / 'core_profile.py', core], check=True)
     config = json.loads((core / 'app.json').read_text())['expo']
-    assert config['plugins'] == ['expo-notifications', ['expo-splash-screen', {
+    assert config['plugins'] == ['./local-only.cjs', 'expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,
         'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
     }]], 'widget target still enabled'
     assert 'scheme' not in config and not (core / 'modules').exists()
     assert not (core / 'native').exists()
+    assert (core / 'local-only.cjs').read_text() == (root / 'core/local-only.cjs').read_text()
     assert 'expo-widgets' not in json.loads((core / 'package.json').read_text())['dependencies']
     host = (core / 'App.js').read_text()
     assert config['name'] == 'noteonce' and config['ios']['config'] == {'usesNonExemptEncryption': False}
