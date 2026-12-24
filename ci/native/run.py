@@ -5,6 +5,7 @@
 用法：python3 ci/native/run.py ios|android <build.sh 的輸出目錄> <證據目錄>
 """
 import atexit
+import datetime
 import hashlib
 import json
 import os
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -62,7 +64,23 @@ class Node:
 
 
 class Phone:
+    chinese = False
+    remind_after = 240
+    asks_after_second_loss = True
+
     def ready(self):
+        pass
+
+    def hush(self):
+        pass
+
+    def pixel(self):
+        return None
+
+    def scheduled(self):
+        return None
+
+    def after_reboot(self, report):
         pass
 
     def find(self, wanted, exact=False):
@@ -118,23 +136,36 @@ class Phone:
         self.wait('/ ' + str(total))
 
     def code(self):
-        """App 自己的「核對」畫面：已存筆數與資料碼。資料碼是主庫 SHA-256 的前 16 碼。"""
-        for last in (False, False, True):
-            self.press('核對', exact=True)
-            try:
-                shown = self.wait('資料碼', 12).text
+        """「資料與備份」顯示的已存筆數與資料碼。資料碼是主庫 SHA-256 的前 16 碼，由 App 自己計算。"""
+        self.menu('資料與備份')
+        end = time.time() + 30
+        while True:
+            seen = '\n'.join(n.text for n in self.nodes())
+            count, code = re.search(r'([\d,]+) 則記事', seen), re.search(r'資料碼 ([0-9a-f]{16})', seen)
+            if count and code:
                 break
-            except AssertionError:
-                # 主機忙碌時偶有點擊沒有送達。狀態列沒有變成錯誤才再按一次。
-                if last or self.find('無法核對'):
-                    raise
-                print('「核對」沒有反應，再按一次', flush=True)
-        count, code = re.search(r'已存 (\d+) 筆', shown), re.search(r'資料碼 ([0-9a-f]{16})', shown)
-        self.dismiss('OK')
-        end = time.time() + 15
-        while self.find('資料碼'):
-            assert time.time() < end, '「核對」視窗沒有關閉'
-        return int(count[1]), code[1]
+            assert time.time() < end, '「資料與備份」沒有顯示資料碼：' + seen[:600]
+        self.press('回記事')
+        self.gone('資料碼')
+        return int(count[1].replace(',', '')), code[1]
+
+    def menu(self, *path):
+        for step in ('設定', *path):
+            for last in (False, True):
+                self.press(step)
+                try:
+                    # 主機忙碌時偶有點擊沒有送達。面板沒有打開才再按一次。
+                    self.wait({'設定': '閱讀與外觀', '資料與備份': '資料碼', '本機提醒': '允許並套用', '關於 noteonce': '版本'}[step], 12)
+                    break
+                except AssertionError:
+                    if last:
+                        raise
+                    print('「%s」沒有反應，再按一次' % step, flush=True)
+
+    def gone(self, text, timeout=15):
+        end = time.time() + timeout
+        while self.find(text):
+            assert time.time() < end, '「%s」沒有關閉' % text
 
     def dismiss(self, button):
         self.press(button, exact=True)
@@ -148,6 +179,25 @@ class Phone:
                 rows = [n for day in json.loads(data)['store'].values() for n in day]
                 found.append((m[1] + m[2], m[3], sorted((n['text'], n['done']) for n in rows)))
         return sorted(found, reverse=True)
+
+    def plant(self, raw):
+        """把一份副本檔放進 App 的文件資料夾並清空網頁儲存，再走使用者看得到的「用保護副本重建」。
+
+        這是備妥中文、跨日與大量資料的唯一途徑。App 沒有測試入口，走的是正式的復原流程。"""
+        data = raw.encode()
+        code = hashlib.sha256(data).hexdigest()
+        self.reset()
+        self.stop()
+        self.put('copy-0000-0000000001-%s-%d.json' % (code, len(data)), data)
+        self.launch()
+        self.wait('找到一份保護副本', 180)
+        began = time.time()
+        self.press('用保護副本重建')
+        self.gone('用保護副本重建', 120)
+        self.wait('已完成', 120)
+        spent = round(time.time() - began, 1)
+        assert self.code() == (raw.count('"text":'), code[:16]), '重建後的內容和放進去的不同'
+        return spent
 
     def synced(self, code, timeout=20):
         end = time.time() + timeout
@@ -448,6 +498,14 @@ def cold_start(p, report):
     assert p.code()[0] == 0
     # 沒有打開的日期輪播與月曆不能出現在讀屏的範圍內。
     assert not p.find('返回日頁') and not p.find('上個月'), '看不見的頁面仍可被讀屏走到'
+    # 首發版不得有測試外殼的按鈕，也不得一打開就要求權限。
+    for word in ('虛構', '驗收', '核對', '重開記事', '重新載入', 'dev'):
+        assert not p.find(word), '首頁出現「%s」' % word
+    p.menu('關於 noteonce')
+    p.wait('版本　1.1.0')
+    p.shot('01-about')
+    p.press('完成', exact=True)
+    p.gone('版本　1.1.0')
 
 
 def confirmed_kills(p, report):
@@ -629,6 +687,344 @@ def background_flush(p, report):
     assert None not in report['回主畫面後毫秒'], '回主畫面後副本沒有最後一筆'
 
 
+def library(days, routines=()):
+    """組出一份與 App 相同格式的已存內容。days 是 {日期: [(文字, 完成, 其他欄位)]}。"""
+    store, uid = {}, 0
+    for day, rows in sorted(days.items()):
+        store[str(day)] = []
+        for text, done, *more in rows:
+            uid += 1
+            detail = {'created': '%sT01:00:00.000Z' % day, 'orig': str(day), 'key': str(uuid.UUID(int=uid)), **(more[0] if more else {})}
+            store[str(day)].append({'id': uid, 'text': text, 'done': done, 'detail': detail})
+    return json.dumps({'v': 1, 'uid': uid + 1, 'store': store, 'routines': list(routines), 'themePref': None, 'noteTheme': 'green',
+                       'hintShown': True, 'lastRollAsk': None}, ensure_ascii=False, separators=(',', ':'))
+
+
+def heading(day):
+    return '%d月%d日' % (day.month, day.day)
+
+
+def content(p):
+    """目前副本裡的全部內容，{日期: [(文字, 完成)]}。先確認副本已追上主庫。"""
+    code = p.code()[1]
+    p.synced(code)
+    name = next(n for n, d in p.files() if hashlib.sha256(d).hexdigest().startswith(code) and code in n)
+    raw = json.loads(dict(p.files())[name])
+    return {day: [(n['text'], n['done']) for n in rows] for day, rows in raw['store'].items() if rows}
+
+
+def restart(p, shown):
+    p.stop()
+    p.launch()
+    p.wait(shown, 120)
+
+
+def daily_edits(p, report):
+    """中文顯示、編輯、取消編輯、移日、單筆與批次刪除、復原、排序。每一步之後都冷開或核對副本。"""
+    today = p.today()
+    after = str(today + datetime.timedelta(1))
+    today = str(today)
+    p.plant(library({today: [('買燕麥奶 🌿', False), ('BB', False), ('寄「文件」給 A＆B', False), ('DD', False)]}))
+    p.press('BB')
+    p.press('記事內容')
+    p.type('x')
+    text = p.wait('記事內容').value
+    assert sorted(text) == sorted('BBx'), text
+    p.hush()
+    p.press('取消', exact=True)
+    p.gone('記事內容')
+    assert content(p) == {today: [('買燕麥奶 🌿', False), ('BB', False), ('寄「文件」給 A＆B', False), ('DD', False)]}, '取消編輯後內容變了'
+    p.press('BB')
+    p.press('記事內容')
+    p.type('x')
+    text = p.wait('記事內容').value
+    p.hush()
+    p.press('明天', exact=True)
+    p.press('儲存', exact=True)
+    p.gone('記事內容')
+    # 移日後畫面跟到新的日期，從週列回到今天。
+    p.wait('已完成 0 / 1')
+    p.press(today + '，3 筆')
+    p.wait('已完成 0 / 3')
+    want = {today: [('買燕麥奶 🌿', False), ('寄「文件」給 A＆B', False), ('DD', False)], after: [(text, False)]}
+    assert content(p) == want
+    p.press('DD')
+    p.press('刪除', exact=True)
+    p.press('確認刪除')
+    p.wait('已完成 0 / 2')
+    p.press('復原', exact=True)
+    p.wait('已完成 0 / 3')
+    assert content(p) == want, '復原後順序或內容不同'
+    p.press('更多操作')
+    p.press('批次整理')
+    p.press('DD')
+    p.wait('已選')
+    p.press('上移')
+    p.gone('批次整理')
+    order = [('買燕麥奶 🌿', False), ('DD', False), ('寄「文件」給 A＆B', False)]
+    assert content(p) == {**want, today: order}, '排序沒有存好'
+    p.press('更多操作')
+    p.press('批次整理')
+    p.press('全選')
+    p.press('刪除', exact=True)
+    p.press('確認刪除')
+    p.wait('已完成 0 / 0')
+    p.press('復原', exact=True)
+    p.wait('已完成 0 / 3')
+    restart(p, '已完成 0 / 3')
+    assert content(p) == {**want, today: order}, '冷開後內容不同'
+    if p.chinese:
+        p.write('記得寄茶樣')
+        p.press('送出記事')
+        p.wait('已完成 0 / 4')
+        assert ('記得寄茶樣', False) in content(p)[today]
+    report['直接輸入中文'] = '已測' if p.chinese else '此平台的測試工具只能輸入英數，中文由已存資料、顯示與還原驗證'
+
+
+def rollover(p, report):
+    """昨天沒做完的可以移到今天，已完成的留在原日。每天重複的規則不產生重複記事。"""
+    today = p.today()
+    yesterday, before = str(today - datetime.timedelta(1)), str(today - datetime.timedelta(3))
+    today = str(today)
+    p.plant(library({before: [('較早未完', False)], yesterday: [('昨天未完', False), ('昨天已完', True)]}))
+    p.wait('天還有 2 則未完成的記事')
+    p.shot('07-rollover')
+    p.press('整理', exact=True)
+    p.press('全選')
+    p.press('移到今天')
+    p.wait('已完成 0 / 2')
+    got = content(p)
+    assert sorted(got.pop(today)) == [('昨天未完', False), ('較早未完', False)] and got == {yesterday: [('昨天已完', True)]}, got
+    p.press('昨天未完')
+    p.press('不重複')
+    p.press('每天', exact=True)
+    p.press('套用', exact=True)
+    p.press('儲存', exact=True)
+    p.gone('記事內容')
+    restart(p, '已完成 0 / 2')
+    p.press('下一週')
+    p.wait('昨天未完')
+    report['下週同日看得到重複記事'] = True
+    p.press('上一週')
+    p.wait('已完成 0 / 2')
+    texts = [t for rows in content(p).values() for t, _ in rows]
+    assert texts.count('昨天未完') <= 2, texts
+
+
+def search(p, report):
+    """關鍵字搜尋、期間篩選、回原日。私人記事可以搜尋到原文，但不進問答。"""
+    today = p.today()
+    old = today - datetime.timedelta(45)
+    p.plant(library({str(old): [('milk 燕麥奶 二瓶', True)], str(today): [('milk 補貨', False), ('其他', False)]}))
+    p.press('搜尋', exact=True)
+    p.press('搜尋原文')
+    p.type('milk')
+    p.wait('燕麥奶 二瓶')
+    p.wait('補貨')
+    p.hush()
+    p.press('近 30 天')
+    p.gone('燕麥奶 二瓶')
+    p.wait('補貨')
+    p.press('全部', exact=True)
+    p.press('燕麥奶 二瓶')
+    p.wait(heading(old))
+    p.wait('已完成 1 / 1')
+    assert sorted(content(p)) == [str(old), str(today)], '搜尋與換日不得改動資料'
+    report['原日'] = str(old)
+
+
+def reminders(p, report):
+    """授權前不詢問、拒絕後可改到系統設定開啟、準時送出、內容不含原文、點通知回原日。"""
+    today = p.today()
+    first, second = today + datetime.timedelta(1), today + datetime.timedelta(2)
+    soon = time.time() + p.remind_after
+    stamp = lambda s: datetime.datetime.fromtimestamp(s, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+    secret = '不得出現在通知'
+    p.plant(library({str(first): [(secret + '甲', False, {'remind': stamp(soon)})], str(second): [(secret + '乙', False, {'remind': stamp(soon + 150)})],
+                     str(today): [(secret + '丙', False, {'remind': stamp(soon + 7200)}), (secret + '丁', False, {'priv': True, 'remind': stamp(soon + 7300)})]}))
+    p.menu('本機提醒')
+    p.wait('目前關閉')
+    assert not p.find('開啟系統設定')
+    p.press('允許並套用')
+    p.refuse()
+    p.wait('手機沒有允許通知')
+    p.shot('09-denied')
+    p.press('開啟系統設定')
+    p.allow_in_settings()
+    p.foreground()
+    p.wait('已啟用', 60, exact=True)
+    report['排程'] = p.scheduled()
+    assert report['排程'] in (None, 3), '應有 3 則提醒，私人記事不排程'
+    p.press('完成', exact=True)
+    p.press('完成', exact=True)
+    p.home()
+    waited = p.notice('有一則記事提醒。', max(1, soon - time.time()) + 420)
+    report['第一則晚到秒數'] = round(time.time() - soon)
+    assert secret not in waited, '通知露出記事原文'
+    p.shot('09-notice')
+    p.open_notice('有一則記事提醒。')
+    p.wait(heading(first), 60)
+    p.wait(secret + '甲')
+    report['App 在背景時點通知'] = '回到 ' + str(first)
+    p.home()
+    p.vanish()
+    p.notice('有一則記事提醒。', max(1, soon + 150 - time.time()) + 420)
+    p.open_notice('有一則記事提醒。')
+    p.wait(heading(second), 120)
+    p.wait(secret + '乙')
+    report['App 已結束時點通知'] = '回到 ' + str(second)
+    p.after_reboot(report)
+    p.menu('本機提醒')
+    p.press('關閉並取消提醒')
+    p.wait('目前關閉')
+    time.sleep(1)
+    assert p.scheduled() in (None, 0), '關閉後仍有排程'
+
+
+def backup(p, report):
+    """經系統選檔器匯出、比對檔案、改動、再匯入取代、回復取代前。"""
+    today = str(p.today())
+    raw = library({today: [('買燕麥奶', False), ('KEEP', True)]})
+    p.plant(raw)
+    before = content(p)
+    p.forget_exports()
+    p.menu('資料與備份')
+    p.press('匯出 JSON')
+    p.wait('檔案沒有加密')
+    p.dismiss('選擇資料夾')
+    p.choose_folder()
+    p.wait('檔案已核對。', 60)
+    p.press('回記事')
+    files = p.exports()
+    assert len(files) == 1, '應該只有一份檔案，實際 %d' % len(files)
+    name, data = next(iter(files.items()))
+    saved = json.loads(data)
+    assert saved['app'] == 'noteonce' and {d: [(n['text'], n['done']) for n in r] for d, r in saved['store'].items()} == before
+    report['檔名'], report['位元組'] = re.sub(r'\d', '0', name), len(data)
+    p.add('LATER', 3)
+    later = content(p)
+    p.menu('資料與備份')
+    p.press('匯入 JSON')
+    p.choose_file(name)
+    p.wait('確認還原', 60)
+    p.wait('2 則記事')
+    p.shot('10-preview')
+    p.press('取代並匯入')
+    p.gone('確認還原')
+    p.wait('已還原並核對', 60)
+    p.press('回記事')
+    p.wait('已完成 1 / 2')
+    assert content(p) == before, '匯入後內容和匯出時不同'
+    p.menu('資料與備份')
+    p.press('回復上次取代前的資料')
+    p.press('確認回復')
+    p.wait('已回復上次取代前的資料', 60)
+    p.press('回記事')
+    restart(p, '已完成 1 / 3')
+    assert content(p) == later, '回復後內容不同'
+
+
+def reclaimed(p, report):
+    """系統收回網頁程序時自動恢復一次。短時間內再發生就停下來，由使用者按「重新載入」。"""
+    p.reset()
+    p.launch()
+    p.wait('已完成 0 / 0', 120)
+    p.add('AA', 1)
+    before = p.code()
+    p.reclaim()
+    p.wait('已完成 0 / 1', 60)
+    assert p.find('AA') and p.code() == before
+    p.reclaim()
+    if p.asks_after_second_loss:
+        p.wait('記事頁沒有回應', 60)
+        p.shot('11-lost')
+        p.press('重新載入', exact=True)
+        p.wait('未存成的修改會取消')
+        p.dismiss('重新載入')
+    p.wait('已完成 0 / 1', 60)
+    assert p.code() == before
+    p.add('BB', 2)
+    p.synced(p.code()[1])
+
+
+def large(p, report):
+    """一萬筆、跨一千天。只記錄時間，不自訂合格秒數。"""
+    today = p.today()
+    days = {today - datetime.timedelta(i): [('記事 %d-%d' % (i, k) + (' needle' if (i, k) == (777, 3) else ''), i > 0) for k in range(10)] for i in range(1000)}
+    raw = library(days)
+    report['筆數'], report['位元組'] = 10000, len(raw.encode())
+    report['重建秒數'] = p.plant(raw)
+    report['冷開秒數'] = []
+    for _ in range(3):
+        p.stop()
+        time.sleep(1)
+        began = time.time()
+        p.launch()
+        p.wait('已完成 0 / 10', 120)
+        report['冷開秒數'].append(round(time.time() - began, 1))
+    p.write('NEW')
+    began = time.time()
+    p.press('送出記事')
+    p.wait('已完成 0 / 11', 60)
+    report['新增到看見秒數含工具往返'] = round(time.time() - began, 1)
+    count, code = p.code()
+    assert count == 10001
+    began = time.time()
+    p.synced(code, 60)
+    report['副本追上秒數含工具往返'] = round(time.time() - began, 1)
+    p.press('搜尋', exact=True)
+    p.press('搜尋原文')
+    p.type('needle')
+    p.press('777-3 needle', 60)
+    p.wait(heading(today - datetime.timedelta(777)))
+    p.wait('已完成 10 / 10')
+    restart(p, '已完成 0 / 11')
+    assert p.code() == (count, code)
+
+
+def look(p, report):
+    """深色與大字。底色要延伸到狀態列，主要按鈕不得跑出畫面。"""
+    today = str(p.today())
+    raw = library({today: [('買燕麥奶與三瓶鮮奶，順便把冰箱裡過期的東西清掉並寫下日期', False), ('寄出文件', True)]})
+    for name, options in (('一般', {}), ('深色', {'dark': True}), ('大字', {'big': True}), ('深色大字', {'dark': True, 'big': True})):
+        p.appearance(**options)
+        p.plant(raw)
+        width, height = p.size
+        for n in (p.wait(x) for x in ('設定', '月曆', '送出記事', '更多操作')):
+            assert n.x >= -1 and n.x + n.w <= width + 1 and n.y >= 0 and n.y + n.h <= height + 1, '%s：「%s」超出畫面' % (name, n.label)
+        p.shot('13-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
+        top = p.pixel()
+        if top:
+            report[name + '頂端底色'] = '#%02x%02x%02x' % top
+            assert (sum(top) < 200) == bool(options.get('dark')), name + '時頂端底色沒有跟著換'
+        p.menu('資料與備份')
+        p.shot('13-data-' + ('dark' if options.get('dark') else 'light') + ('-big' if options.get('big') else ''))
+        button = p.wait('回記事')
+        assert button.y + button.h <= height + 1, name + '時「回記事」超出畫面'
+        p.press('回記事')
+    p.appearance()
+
+
+def reinstall(p, report):
+    """同識別覆蓋安裝，資料與副本不變。"""
+    p.plant(library({str(p.today()): [('買燕麥奶', False), ('AA', True)]}))
+    before = p.code()
+    p.stop()
+    p.reinstall()
+    p.launch()
+    p.wait('已完成 1 / 2', 180)
+    assert p.code() == before
+    p.synced(before[1])
+    p.add('BB', 3)
+    report['覆蓋前後資料碼'] = before[1]
+
+
+CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
+         ('新增後立刻回主畫面', background_flush),
+         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('備份往返', backup),
+         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall))
+
+
 def main():
     platform, out, proof = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     proof.mkdir(parents=True, exist_ok=True)
@@ -640,7 +1036,7 @@ def main():
     try:
         phone = (Android if platform == 'android' else IOS)(out, proof)
         report['environment'] = phone.info
-        for name, case in (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store), ('新增後立刻回主畫面', background_flush)):
+        for name, case in CASES:
             entry = report['results'][name] = {}
             began = time.time()
             try:
@@ -664,7 +1060,7 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=1))
         if phone:
             phone.close()
-    return 1 if failed or len(report['results']) < 5 else 0
+    return 1 if failed or len(report['results']) < len(CASES) else 0
 
 
 if __name__ == '__main__':
