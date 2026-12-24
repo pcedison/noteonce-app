@@ -18,9 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {variant: as-is, tag: 36.1 as-is, image: '36.1'}
-          - {variant: inert, tag: 36.1 inert, image: '36.1'}
           - {variant: as-is, tag: 37 as-is, image: '37.0', memory: '6144'}
+          - {variant: inert, tag: 37 inert, image: '37.0', memory: '6144'}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:

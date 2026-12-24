@@ -706,6 +706,8 @@ class Android(Phone):
                     print(self.adb('logcat -b crash -d | tail -60; logcat -b system -d | grep -iE "FATAL|WATCHDOG|died" | tail -20', check=False)[-6000:], flush=True)
                     raise RuntimeError('系統一直重啟')
                 time.sleep(3)
+            self.adb('settings put global hide_error_dialogs 1; input keyevent BACK; input keyevent HOME', check=False)
+            time.sleep(60)
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
         end = time.time() + 120

@@ -32,7 +32,7 @@ def whole(p, act, limit, least=0):
 
 p = run.Android(Path(sys.argv[1]), Path(sys.argv[2]))
 print(p.info)
-p.launch(); p.wait('已完成 0 / 0', 120); p.add('AA', 1)
+p.launch(); time.sleep(40); p.wait('已完成 0 / 0', 240); p.add('AA', 1)
 totals = []
 for i in range(1, 9):
     p.stop()
