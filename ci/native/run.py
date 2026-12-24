@@ -376,7 +376,9 @@ class IOS(Phone):
             if step:
                 self.outside(self.preferences, step)
             else:
-                self.ask(do='scroll', app=self.preferences)
+                if not self.ask(do='scroll', app=self.preferences)['ok']:
+                    time.sleep(2)
+                    continue
             self.detour.append(step or '往下捲')
         answer = self.outside(self.preferences, 'Allow Notifications', 30, switch=True)
         assert answer.get('value') == '1', '系統設定的通知沒有打開'
@@ -1202,6 +1204,8 @@ def search(p, report):
     assert p.wait('搜尋原文').value.strip() == 'milk'
     p.wait('燕麥奶 二瓶')
     p.wait('補貨')
+    p.above_keyboard('搜尋原文')
+    p.snap('08-search-keyboard')
     p.hush()
     p.press('近 30 天')
     p.gone('燕麥奶 二瓶')
