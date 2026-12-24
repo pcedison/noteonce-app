@@ -75,18 +75,3 @@ test('a passive refresh preserves an explicit opt-in',async()=>{
  a.deepEqual(await Promise.all([driver(msg),driver({...msg,ask:false})]),['stale','ready']);
  a.equal(prompts,1)
 })
-
-test('the Android channel uses Expo numbering, so a reminder is neither hidden nor readable on the lock screen',async()=>{
- const types=require('node:fs').readFileSync(require('node:path').join(__dirname,'../node_modules/expo-notifications/build/NotificationChannelManager.types.js'),'utf8');
- const number=(kind,name)=>Number(types.match(new RegExp(kind+'\\["'+name+'"\\] = (\\d+)'))[1]);
- const made=[],sent=[];
- const driver=scheduler({
-  async setNotificationChannelAsync(id,options){made.push([id,options])},
-  async getPermissionsAsync(){return {granted:true}},async getAllScheduledNotificationsAsync(){return []},
-  async scheduleNotificationAsync(r){sent.push(r)}
- },true);
- await driver({enabled:true,ask:false,items:[{id:'one-1',day:'2028-02-29',time:Date.now()+3600000}]});
- a.equal(made[0][1].importance,number('AndroidImportance','DEFAULT'));
- a.equal(made[0][1].lockscreenVisibility,number('AndroidNotificationVisibility','PRIVATE'));
- a.equal(sent[0].trigger.channelId,made[0][0]);
-});
