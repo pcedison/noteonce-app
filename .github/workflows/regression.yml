@@ -63,3 +63,5 @@ jobs:
           pip install playwright==1.55.0
           playwright install chromium
           bash ci/core_regression.sh
+      - name: Audit generated native declarations without compiling
+        run: python3 ci/core_native.py
