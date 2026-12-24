@@ -8,7 +8,7 @@ import {scheduler,route} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
 import React, {useRef,useState,useEffect} from 'react';
 import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
-import {SafeAreaProvider,SafeAreaView,initialWindowMetrics} from 'react-native-safe-area-context';
+import {SafeAreaProvider,SafeAreaView,initialWindowMetrics,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WebView} from 'react-native-webview';
 import {StatusBar} from 'expo-status-bar';
 import {File,Directory,Paths} from 'expo-file-system';
@@ -181,7 +181,7 @@ function Host({previous,restart,recover}){
    if(r.op){port.current?.handle(r);return}
    switch(r.event){
     case 'look':
-     if(/^#[0-9a-f]{6}$/i.test(r.bg)&&typeof r.dark==='boolean')setLook({bg:r.bg,dark:r.dark});
+     if([r.bg,r.foot].every(x=>/^#[0-9a-f]{6}$/i.test(x))&&typeof r.dark==='boolean')setLook({bg:r.bg,foot:r.foot,dark:r.dark});
      return;
     case 'stuck':
      setStuck(r.stuck===true);return;
@@ -229,8 +229,8 @@ function Host({previous,restart,recover}){
  }
  // Keep the WebView mounted so it can finish opening or show storage recovery.
  const covered=!loaded||error;
- const paint=follow&&!covered?look:null;
- return <SafeAreaView style={[s.safe,paint&&{backgroundColor:paint.bg}]}>
+ const paint=follow&&!covered?look:null,insets=useSafeAreaInsets();
+ return <SafeAreaView edges={['top','left','right']} style={[s.safe,paint&&{backgroundColor:paint.bg}]}>
    <StatusBar style={paint?.dark?'light':'dark'}/>
    <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} review={()=>requestCheck('review')} reload={askReload}/>
    {waitingDay&&<View style={s.top}>
@@ -257,6 +257,7 @@ function Host({previous,restart,recover}){
        <Text style={s.message}>{error?'記事頁未回應，請按上方「重新載入」。':'正在開啟本機記事…'}</Text>
      </View>}
    </View>
+   <View style={{height:insets.bottom,backgroundColor:paint?.foot}}/>
  </SafeAreaView>
 }
 export default function App(){

@@ -62,6 +62,9 @@ def apk(package):
     flag = lambda name: re.search(name + r'\([^)]*\)=(\S+)', tree)
     assert flag('allowBackup')[1] == 'false'
     assert not flag('usesCleartextTraffic') or flag('usesCleartextTraffic')[1] == 'false'
+    # 沒有這兩項時，桌面圖示會被縮小加白底，狀態列會變成一塊白色方形。
+    assert re.search(r"application: label='[^']*' icon='[^']*\.xml'", badging), '沒有 Android 專用的桌面圖示'
+    assert 'default_notification_icon' in tree, '沒有通知圖示'
     for gone in ('FirebaseInitProvider', 'ExpoFirebaseMessagingService', 'FirebaseInstanceIdReceiver'):
         assert gone not in tree, '仍有遠端推播元件 ' + gone
     return {'權限': sorted(asked & NEEDED), '桌面角標宣告': len(asked) - len(asked & NEEDED), '目標 API': target, '最低 API': int(re.search(r"(?:minSdkVersion|sdkVersion):'(\d+)'", badging)[1]),

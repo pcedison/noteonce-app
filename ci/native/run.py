@@ -828,6 +828,16 @@ class Android(Phone):
         inside = self.home_dir + '/files'
         self.adb('mkdir -p {0}/noteonce-copies && cp /data/local/tmp/copy.json {0}/noteonce-copies/{1} && chown -R $(stat -c %u:%g {2}) {0} && restorecon -R {0}'.format(inside, name, self.home_dir))
 
+    def clock(self, time_of_day):
+        """調整拋棄式模擬器的時鐘，讓固定時刻的提醒可以等到。None 改回主機的時間。"""
+        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+        if time_of_day:
+            now = now.replace(hour=int(time_of_day[:2]), minute=int(time_of_day[3:]), second=0)
+        self.stop()
+        self.adb('settings put global auto_time 0; date ' + now.strftime('%m%d%H%M%Y.%S'))
+        shown = self.adb('date +%H:%M').strip()
+        assert shown == now.strftime('%H:%M') or not time_of_day, '時鐘沒有調整成功：' + shown
+
     def back(self):
         self.adb('input keyevent BACK')
         time.sleep(1)
@@ -1571,6 +1581,173 @@ def back_key(p, report):
     p.wait('已完成 0 / 1', 120)
 
 
+def calendar(p, report):
+    """月曆、選月份、跨年、翻閱附近日期。只看不改，資料碼必須不變。"""
+    today = p.today()
+    far = datetime.date(today.year - 1, 2, 28)
+    p.plant(library({str(far): [('去年二月', True)], str(today): [('AA', False), ('BB', True)]}))
+    before = p.code()
+    p.press('月曆')
+    p.wait('%d月 · 2 筆' % today.month)
+    p.press('%d月 · ' % today.month)
+    p.press('上一年')
+    p.wait('%d 年' % far.year)
+    p.press('2月')
+    p.wait('2月 · 1 筆')
+    # 每週從星期一開始，二月最後一天之後不得多出日期。
+    leap = (far.year % 4 == 0 and far.year % 100) or far.year % 400 == 0
+    assert bool(p.find('%d-02-29' % far.year)) == bool(leap)
+    p.snap('17-month')
+    p.press(str(far) + '，1 筆')
+    p.wait('去年二月')
+    p.wait('已完成 1 / 1')
+    p.press('回今天')
+    p.wait('已完成 1 / 2')
+    p.press('更多操作')
+    p.press('翻閱附近日期')
+    p.wait('返回日頁')
+    p.press('前一天', exact=True)
+    p.press('返回日頁')
+    p.wait(heading(today))
+    assert p.code() == before, '只是翻閱日期，資料卻變了'
+
+
+def finishing(p, report):
+    """全部勾完蓋章、取消就撤章，冷開後相同。「今天略過」只在今天有效，「留原日」不再提示。"""
+    today = p.today()
+    yesterday = str(today - datetime.timedelta(1))
+    today = str(today)
+    p.plant(library({yesterday: [('昨天甲', False), ('昨天乙', False)], today: [('AA', False), ('BB', True)]}))
+    p.wait('則未完成的記事')
+    p.press('今天略過')
+    p.gone('則未完成的記事')
+    p.press('完成', exact=True)
+    p.wait('這一頁，都完成了')
+    p.snap('18-stamp')
+    restart(p, '已完成 2 / 2')
+    assert p.find('這一頁，都完成了') and not p.find('則未完成的記事'), '冷開後印章或略過沒有保留'
+    p.press('取消完成', exact=True)
+    p.wait('已完成 1 / 2')
+    p.gone('這一頁，都完成了')
+    p.press('更多操作')
+    p.press('整理先前未完成')
+    p.press('昨天甲')
+    p.press('留原日，不再提示')
+    p.gone('整理先前記事')
+    p.press('更多操作')
+    p.press('整理先前未完成')
+    p.wait('昨天乙')
+    assert not p.find('昨天甲'), '已選擇留原日的記事又出現'
+    p.press('取消', exact=True)
+    p.press('更多操作')
+    p.press('批次整理')
+    p.press('AA')
+    p.press('下移')
+    p.gone('批次整理')
+    p.press('更多操作')
+    p.press('批次整理')
+    p.press('AA')
+    p.press('移到明天')
+    p.gone('批次整理')
+    after = str(datetime.date.fromisoformat(today) + datetime.timedelta(1))
+    restart(p, '已完成')
+    got = content(p)
+    assert got == {yesterday: [('昨天甲', False), ('昨天乙', False)], today: [('BB', True)], after: [('AA', False)]} or \
+        got == {yesterday: [('昨天甲', False), ('昨天乙', False)], today: [('BB', False)], after: [('AA', True)]}, got
+
+
+def repeats(p, report):
+    """每天重複：略過一天、復原、停止之後，過去的紀錄留下，之後不再產生。"""
+    today = p.today()
+    p.plant(library({str(today): [('AA', False)]}))
+    p.press('AA')
+    p.press('不重複')
+    p.press('每天', exact=True)
+    p.press('套用', exact=True)
+    p.press('儲存', exact=True)
+    p.gone('記事內容')
+    p.press('下一週')
+    p.wait('AA')
+    p.press('AA')
+    p.press('只略過這次')
+    p.gone('記事內容')
+    p.wait('復原這次')
+    p.press('復原這次')
+    p.gone('復原這次')
+    p.wait('AA')
+    p.press('AA')
+    p.press('每天')
+    p.press('停止往後重複')
+    p.press('套用', exact=True)
+    p.press('儲存', exact=True)
+    p.gone('記事內容')
+    p.press('下一週')
+    p.wait(heading(today + datetime.timedelta(14)))
+    assert not p.find('AA'), '停止重複後仍產生新的記事'
+    restart(p, '已完成 0 / 1')
+    texts = [t for rows in content(p).values() for t, _ in rows]
+    report['停止後保留的紀錄'] = len(texts)
+    assert texts and set(texts) == {'AA'}
+
+
+def merging(p, report):
+    """匯出後改動，再把舊檔合併回來。只新增沒有的，不動現有的。"""
+    today = str(p.today())
+    p.plant(library({today: [('ONE', False), ('TWO', True)]}))
+    p.forget_exports()
+    p.menu('資料與備份')
+    p.press('匯出 JSON')
+    p.wait('檔案沒有加密')
+    p.dismiss('選擇資料夾')
+    p.choose_folder()
+    p.wait('檔案已核對。', 60)
+    p.press('回記事')
+    name = next(iter(p.exports()))
+    p.press('ONE')
+    p.press('刪除', exact=True)
+    p.press('確認刪除')
+    p.wait('已完成 1 / 1')
+    p.add('NEW', 2)
+    p.menu('資料與備份')
+    p.press('匯入 JSON')
+    p.choose_file(name)
+    p.wait('確認還原', 60)
+    p.press('合併預覽')
+    p.press('確認合併')
+    p.wait('已完成 1 / 3', 60)
+    restart(p, '已完成 1 / 3')
+    rows = content(p)[today]
+    assert sorted(rows) == [('NEW', False), ('ONE', False), ('TWO', True)], rows
+    report['合併後筆數'] = len(rows)
+
+
+def evening(p, report):
+    """晚間整理提醒：今天還有未完成時，在設定的時間送出，不含原文，點了回到今天。只有 Android 模擬器能調整時鐘。"""
+    if not hasattr(p, 'clock'):
+        report['說明'] = 'iOS 模擬器不能調整時鐘，須在實機驗'
+        return
+    secret = '不得出現在通知'
+    p.clock('20:55')
+    try:
+        p.plant(library({str(p.today()): [(secret, False)]}))
+        p.keep_permission()
+        p.menu('本機提醒')
+        p.press('今日晚間整理')
+        p.press('允許並套用')
+        p.wait('已啟用', 60, exact=True)
+        assert p.scheduled() == 1, '晚間提醒沒有排程'
+        p.press('完成', exact=True)
+        p.press('完成', exact=True)
+        p.press('下一週')
+        p.home()
+        assert secret not in p.arrive('今晚，留一點時間整理。', 900)
+        p.wait(secret, 60)
+        p.wait('已完成 0 / 1')
+        report['送達'] = True
+    finally:
+        p.clock(None)
+
+
 def stable(p, report):
     """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
     p.launch()
@@ -1582,7 +1759,9 @@ def stable(p, report):
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('備份往返', backup),
-         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key), ('全程穩定', stable))
+         ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
+         ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening), ('全程穩定', stable))
+SAFETY = 5  # 前五項是資料安全，各自要重複很多輪
 
 
 def main():
@@ -1600,7 +1779,10 @@ def main():
         report['environment'] = phone.info
         # 調整流程時可只跑部分項目。正式結果必須全部跑，少一項就不算通過。
         only = os.environ.get('ONLY', '').split()
-        for name, case in CASES:
+        # GitHub 主機較慢，分成兩組同時跑。每組各自從同一個提交建置，少一項就不算通過。
+        part = {'safety': CASES[:SAFETY], 'features': CASES[SAFETY:]}.get(os.environ.get('PART', ''), CASES)
+        report['part'] = os.environ.get('PART', '') or 'all'
+        for name, case in part:
             if only and name not in only:
                 continue
             entry = report['results'][name] = {}
@@ -1628,7 +1810,7 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=1))
         if phone:
             phone.close()
-    return 1 if failed or len(report['results']) < len(CASES) else 0
+    return 1 if failed or len(report['results']) < len(part) else 0
 
 
 if __name__ == '__main__':

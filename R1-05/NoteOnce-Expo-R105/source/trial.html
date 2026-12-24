@@ -1821,12 +1821,23 @@ async function hideRollBanner() {
 }
 
 /* ============ 深淺色 ============ */
-let toldLook='',toldStuck=false;
-function tellLook(){
-  const bg=getComputedStyle(document.body).getPropertyValue('--bg').trim(),dark=document.body.dataset.theme==='dark';
-  if(!window.ReactNativeWebView||toldLook===bg+dark)return;
-  toldLook=bg+dark;
-  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'look',bg,dark}));
+let toldLook='',toldStuck=false,sheetShown=false;
+function tellLook(shown=sheetShown){
+  sheetShown=shown;
+  if(!window.ReactNativeWebView)return;
+  const css=getComputedStyle(document.body),read=name=>css.getPropertyValue(name).trim();
+  const dark=document.body.dataset.theme==='dark';
+  let bg=read('--bg'),foot=bg;
+  // 平板的內容置中，兩側不會變暗，這時維持原本的底色。
+  if(shown&&$('#screen').offsetWidth>=innerWidth){
+    // 面板打開時，狀態列跟著背景一起變暗，底部橫條的區域接續面板的顏色。
+    const veil=read('--backdrop').match(/[0-9.]+/g).map(Number);
+    foot=read('--surface');
+    bg='#'+[1,3,5].map((at,i)=>Math.round(parseInt(bg.slice(at,at+2),16)*(1-veil[3])+veil[i]*veil[3]).toString(16).padStart(2,'0')).join('');
+  }
+  if(toldLook===bg+foot+dark)return;
+  toldLook=bg+foot+dark;
+  window.ReactNativeWebView.postMessage(JSON.stringify({v:2,event:'look',bg,foot,dark}));
 }
 function tellStuck(){
   const stuck=['journal','read','restore','unknown'].includes(storageState);
@@ -2076,7 +2087,7 @@ let backFocus;function openSheet(html) {
   dismissBackup();
   if(!sheetOpen)backFocus=document.activeElement;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.tabIndex=-1;sheet.innerHTML = '<div class="grabber"></div>' + html;
   backdrop.classList.add('show');
-  sheet.inert=false;requestAnimationFrame(()=>{if(sheetOpen)sheet.classList.add('open')});
+  tellLook(true);sheet.inert=false;requestAnimationFrame(()=>{if(sheetOpen)sheet.classList.add('open')});
   sheetOpen = true;sheet.setAttribute('aria-label',sheet.querySelector('h3')?.textContent||'記事操作');sheet.focus({preventScroll:true});
 }
 function closeSheet() {
@@ -2088,7 +2099,7 @@ function closeSheet() {
   sheet.style.transform = '';
   sheet.classList.remove('open');
   backdrop.classList.remove('show');
-  sheetOpen = false;sheet.inert=true;updateLayers();if(backFocus?.isConnected&&backFocus!==input)backFocus.focus({preventScroll:true});
+  sheetOpen = false;sheet.inert=true;tellLook(false);updateLayers();if(backFocus?.isConnected&&backFocus!==input)backFocus.focus({preventScroll:true});
   pendingMove = null;
 }
 backdrop.addEventListener('click', closeSheet);
