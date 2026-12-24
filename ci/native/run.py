@@ -688,6 +688,10 @@ class Android(Phone):
             if sh('adb', 'shell', 'id', '-u', check=False).strip() == '0':
                 break
             assert left, '模擬器沒有取得 root'
+        # 較新的系統回報開機完成時，設定服務可能還沒起來。
+        end = time.time() + 180
+        while 'found' not in self.adb('service check settings', check=False).replace('not found', '') and time.time() < end:
+            time.sleep(3)
         for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
             self.adb('settings put global ' + setting + ' 0')
         end = time.time() + 120

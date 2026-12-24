@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [newest-image, delay-restart]
+        variant: [as-is, nudge, newest-image]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -32,10 +32,7 @@ jobs:
           node-version: '24'
       - name: Build
         run: |
-          if [ "$VARIANT" = delay-restart ]; then
-            sed -i 's/recovered.current=Date.now();restart(null);return true;/recovered.current=Date.now();setTimeout(()=>restart(null),1500);return true;/' R1-05/NoteOnce-Expo-R105/App.js
-            grep -q 'restart(null),1500' R1-05/NoteOnce-Expo-R105/App.js
-          fi
+          python3 ci/native/variant.py "$VARIANT"
           git diff --stat
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
           sudo udevadm control --reload-rules
@@ -48,6 +45,8 @@ jobs:
             export IMAGE=$(sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;google_apis;x86_64' | sort -uV | tail -1)
             echo "IMAGE=$IMAGE"
           fi
+          bash ci/native/reader/build.sh "$RUNNER_TEMP/reader.apk"
+          export READER="$RUNNER_TEMP/reader.apk"
           python3 ci/native/probe.py "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
   ios:
     name: probe ios reminders
