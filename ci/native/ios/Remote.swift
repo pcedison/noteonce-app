@@ -22,7 +22,9 @@ final class Remote: XCTestCase {
             case "home": XCUIDevice.shared.press(.home)
             case "tap":
                 let point = CGVector(dx: message["x"] as? Double ?? 0, dy: message["y"] as? Double ?? 0)
-                screen.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+                // iPad 以視窗顯示 iPhone App，座標要從 App 的視窗算起。
+                let base = message["inside"] as? Bool ?? false ? app : screen
+                base.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
             case "dismiss":
                 // 系統視窗要直接按它的按鈕。用座標點時，測試框架會先自動關掉視窗，那一下再落到底下的畫面。
                 let button = app.alerts.buttons[message["text"] as? String ?? ""]
