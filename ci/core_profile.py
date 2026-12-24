@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -74,8 +75,30 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert page.locator('#lab104,#trialLine,#armSave').count() == 0
         page.click('#data104')
         expect(page.locator('#dataCode')).to_contain_text(hashlib.sha256(raw.encode()).hexdigest()[:16])
-        assert '標為私人的記事' in page.inner_text('#sheet') and page.locator('#exampleBtn').count() == 0
+        assert '標為私人的記事' in page.inner_text('#sheet') and page.locator('#exampleBtn,#legacy').count() == 0
         page.click('#dataBack')
+        # 隱私權政策全文與支援信箱在 App 裡就看得到，是可以選取的純文字，不是連結。
+        about = json.loads((root / 'core/about.json').read_text())
+        page.click('#prefs104')
+        page.click('#about104')
+        shown = page.inner_text('#sheet')
+        assert all(x in shown for x in ('1.1.0', '不需要帳號', about['support'], about['policyUrl'])), shown
+        selectable = "()=>getComputedStyle(document.querySelector('.read105 b')).userSelect"
+        held = "q=>document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"
+        assert page.evaluate(selectable) == 'text' and page.evaluate(held, '.read105 b')
+        assert not page.evaluate(held, '#dayPage')
+        page.click('#policy105')
+        policy = (root / 'core/privacy.md').read_text().splitlines()
+        shown = page.inner_text('#sheet')
+        assert policy[0] == '# ' + page.inner_text('#sheet h3')
+        for line in policy[1:]:
+            line = line.removeprefix('## ').replace('**', '')
+            assert line in shown or '{' in line, line
+        assert '{' not in shown and page.locator('#sheet a').count() == 0
+        page.click('#xclose')
+        page.click('#xclose')
+        assert page.locator('#about104').is_visible()
+        page.click('#xclose')
         # 外殼跟著記事頁配色。沒有允許通知時才出現系統設定按鈕，記事頁連不上儲存空間時才告訴外殼。
         look = "events.filter(x=>x.event==='look').at(-1)"
         before = page.evaluate(look)
@@ -216,6 +239,16 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         for query in ('.check', '#rbGo', '#rbKeep', '#addBtn', '#find104', '#prefs104', '#calendar104', '#more104'):
             box = page.locator(query).first.bounding_box()
             assert box['width'] >= 44 and box['height'] >= 44, (query, box)
+        # 今日回顧只說真的會發生的事。未完成的留在原日，隔天按「整理」才移動。重複的記事和「留原日」的不在其中。
+        said = lambda *rows: page.evaluate("rows=>{const box=document.createElement('div');box.innerHTML=reviewHTML(rows);return box.innerText}", [{'done': True}, *rows])
+        assert '還有 1 則未完成，會留在今天這一頁。明天打開時，按「整理」可以移過去。' in said({'done': False})
+        assert all('整理' not in said({'done': False, **x}) for x in ({'rid': 'r1'}, {'detail': {'park': True}})) and '全部完成了' in said()
+        page.clock.set_fixed_time('2026-12-18T01:41:00Z')
+        page.evaluate('refreshDay()')
+        expect(page.locator('#dBig')).to_have_text('12月18日')
+        assert page.evaluate("store['2026-12-17'].filter(n=>!n.done).length===2&&!store['2026-12-18']?.length")
+        expect(page.locator('#rbText')).to_contain_text(re.compile('還有 3 [則筆]未完成'))
+        assert page.inner_text('#rbGo') == '整理'
         assert not errors and not external, (errors, external)
         page.close()
         print('PASS', 'upgrade' if upgrade else 'fresh')
