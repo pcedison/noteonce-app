@@ -1,0 +1,50 @@
+{
+ "commit": "c7db5a87e0543985227b8020257156655297c5a4",
+ "platform": "android",
+ "page_sha256": "21d061fb4534ce66f57f6052c173c03877b2474294bff31dce794ffdb219dcd3",
+ "product_tree": "3353bcea4a5a62f9d1ced9d55f93ecb4ada25844",
+ "apk_sha256": "8b82064c4da2a9fe713cf5f7c5b0492abcdb7bf18afbb1e0b5ca7c68448b103a",
+ "上架條件": {
+  "權限": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.VIBRATE",
+   "android.permission.WAKE_LOCK",
+   "com.vibebrick.noteonce.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "桌面角標宣告": 16,
+  "目標 API": 36,
+  "最低 API": 24,
+  "名稱": "noteonce",
+  "版本": "1.1.0",
+  "程式庫 16 KB 對齊": {
+   "x86_64": 18
+  },
+  "位元組": 22626883
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "準時提醒": {
+   "沒有授權時可延後毫秒": [
+    2680792
+   ],
+   "授權後可延後毫秒": [
+    0
+   ],
+   "強制停止後再開": "提醒重新排上",
+   "收回授權後再開": "改用可延後的方式重新排上",
+   "點開時晚到秒數含工具往返": 46,
+   "系統送出時晚到秒數": 0.1,
+   "結果": "通過",
+   "耗時秒數": 548
+  }
+ },
+ "environment": {
+  "os": "Android 16",
+  "device": "pixel_5 x86_64",
+  "webview": "com.google.android.webview, 133.0.6943.137",
+  "network": "飛航模式 1"
+ },
+ "part": "safety"
+}

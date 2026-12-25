@@ -1,43 +1,43 @@
 Q,等級,案例,首發範圍,層級,狀態,來源SHA,子項,環境與包摘要,預期,實際,證據,失敗,重測或決議
 Q01,P1,乾淨首次,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,空庫、空白不新增,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q01,P1,乾淨首次,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,全新安裝、空庫、首頁無測試字樣、「關於」有隱私權政策全文與支援信箱、開啟提醒前不詢問通知,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,冷開 0 筆，可直接輸入,evidence/native-rc-20261224/README.md,,首次安裝須實機；合併提交本身的整輪結果未出；前次 074501e：全新安裝、空庫無復原點，見 evidence/android-22c3b0a/README.md
-Q01,P1,乾淨首次,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,全新安裝、空庫、首頁無測試字樣、「關於」有隱私權政策全文與支援信箱、開啟提醒前不詢問通知,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b、f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,冷開 0 筆，可直接輸入,evidence/native-rc-20261224/README.md,#67,首次安裝須實機；合併提交本身的整輪結果未出；前次 7e45412：乾淨首次啟動，見 evidence/rt62/README.md
+Q01,P1,乾淨首次,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,全新安裝、空庫、首頁無測試字樣、「關於」有隱私權政策全文與支援信箱、開啟提醒前不詢問通知,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,冷開 0 筆，可直接輸入,evidence/native-rc-20261224/README.md,,首次安裝須實機；前次 074501e：全新安裝、空庫無復原點，見 evidence/android-22c3b0a/README.md
+Q01,P1,乾淨首次,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,全新安裝、空庫、首頁無測試字樣、「關於」有隱私權政策全文與支援信箱、開啟提醒前不詢問通知,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae、0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,冷開 0 筆，可直接輸入,evidence/native-rc-20261224/README.md,#67,首次安裝須實機；前次 7e45412：乾淨首次啟動，見 evidence/rt62/README.md
 Q01,P1,乾淨首次,首發必須完成,Android 實機,未測,,,,,,,,
 Q01,P1,乾淨首次,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q01,P1,乾淨首次,首發必須完成,人工,未測,,,,,,,,
 Q02,P0,中文輸入,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,合成組字與送出，非真注音,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q02,P0,中文輸入,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,已存中文與表情的顯示、保存,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,冷開後逐字相符,evidence/native-rc-20261224/README.md,,測試工具不能輸入中文，注音組字與選字須實機；合併提交本身的整輪結果未出
-Q02,P0,中文輸入,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,中文直接輸入、顯示、保存,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7、ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,逐字相符,evidence/native-rc-20261224/README.md,,未經注音鍵盤，本版組字與選字未驗；合併提交本身的整輪結果未出；前次 7e45412：模擬器注音選字，見 evidence/rt62/README.md
+Q02,P0,中文輸入,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,已存中文與表情的顯示、保存,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,冷開後逐字相符,evidence/native-rc-20261224/README.md,,測試工具不能輸入中文，注音組字與選字須實機
+Q02,P0,中文輸入,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,中文直接輸入、顯示、保存,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad、6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,逐字相符,evidence/native-rc-20261224/README.md,,未經注音鍵盤，本版組字與選字未驗；前次 7e45412：模擬器注音選字，見 evidence/rt62/README.md
 Q02,P0,中文輸入,首發必須完成,Android 實機,未測,,,,,,,,
 Q02,P0,中文輸入,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q02,P0,中文輸入,首發必須完成,人工,未測,,,,,,,,
 Q03,P0,落地與重試,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,兩筆後拒寫，保稿重試一次，冷開三筆；編輯失敗及雙頁衝突,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#39,同版原生、實機及其餘子項待補
-Q03,P0,落地與重試,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,確認後終止 20 次、確認前終止 10 次、網頁儲存清掉後還原、新增後立刻回主畫面,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,已確認的 20 次皆留存，無重複，還原後資料碼相同,evidence/native-rc-20261224/README.md,,拒寫與重試、斷電未驗；合併提交本身的整輪結果未出；前次 074501e：兩筆後拒寫保稿、重試及強制停止後三筆，見 evidence/rc1-7e45412/README.md
-Q03,P0,落地與重試,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,確認後終止 20 次、確認前終止 10 次、網頁儲存清掉後還原、新增後立刻回主畫面,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,已確認的 20 次皆留存，無重複，還原後資料碼相同,evidence/native-rc-20261224/README.md,,拒寫與重試、斷電未驗；合併提交本身的整輪結果未出；前次 7e45412：空庫新增勾選後快速終止，見 evidence/rt62/README.md
+Q03,P0,落地與重試,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,確認後終止 20 次、確認前終止 10 次、網頁儲存清掉後還原、新增後立刻回主畫面,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,已確認的 20 次皆留存，無重複，還原後資料碼相同,evidence/native-rc-20261224/README.md,,拒寫與重試、斷電未驗；前次 074501e：兩筆後拒寫保稿、重試及強制停止後三筆，見 evidence/rc1-7e45412/README.md
+Q03,P0,落地與重試,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,確認後終止 20 次、確認前終止 10 次、網頁儲存清掉後還原、新增後立刻回主畫面,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,已確認的 20 次皆留存，無重複，還原後資料碼相同,evidence/native-rc-20261224/README.md,,拒寫與重試、斷電未驗；前次 7e45412：空庫新增勾選後快速終止，見 evidence/rt62/README.md
 Q03,P0,落地與重試,首發必須完成,Android 實機,未測,,,,,,,,
 Q03,P0,落地與重試,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q03,P0,落地與重試,首發必須完成,人工,未測,,,,,,,,
 Q04,P0,跨日草稿,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,跨午夜游標及目標日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q04,P0,跨日草稿,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,開著跨過午夜、回主畫面後程序終止再隔天重開、送出途中終止,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,草稿留在原日，送出後也歸原日，今天的輸入欄保持空白,evidence/native-rc-20261224/README.md,,游標位置未核對；合併提交本身的整輪結果未出
-Q04,P0,跨日草稿,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,回主畫面後程序終止再隔天重開、送出途中終止,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,草稿留在原日，送出後也歸原日，今天的輸入欄保持空白,evidence/native-rc-20261224/README.md,,模擬器不能調整時鐘，開著跨過午夜須實機；游標位置未核對；合併提交本身的整輪結果未出
+Q04,P0,跨日草稿,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,開著跨過午夜、回主畫面後程序終止再隔天重開、送出途中終止,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,草稿留在原日，送出後也歸原日，今天的輸入欄保持空白,evidence/native-rc-20261224/README.md,,游標位置未核對
+Q04,P0,跨日草稿,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,回主畫面後程序終止再隔天重開、送出途中終止,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,草稿留在原日，送出後也歸原日，今天的輸入欄保持空白,evidence/native-rc-20261224/README.md,,模擬器不能調整時鐘，開著跨過午夜須實機；游標位置未核對
 Q04,P0,跨日草稿,首發必須完成,Android 實機,未測,,,,,,,,
 Q04,P0,跨日草稿,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q04,P0,跨日草稿,首發必須完成,人工,未測,,,,,,,,
 Q05,P1,週與日,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,日週切換,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q05,P1,週與日,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,上一週、下一週、點週列日期、左右滑動、只滑一小段、回今天,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,日期與筆數相符，短滑不換日，資料碼不變,evidence/native-rc-20261224/README.md,87890fa 的換週一步未通過，本版通過,選中與有資料的標示未以畫面核對；合併提交本身的整輪結果未出
-Q05,P1,週與日,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,上一週、下一週、點週列日期、左右滑動、只滑一小段、回今天,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7、ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,日期與筆數相符，短滑不換日，資料碼不變,evidence/native-rc-20261224/README.md,,選中與有資料的標示未以畫面核對；合併提交本身的整輪結果未出
+Q05,P1,週與日,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,上一週、下一週、點週列日期、左右滑動、只滑一小段、回今天,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,日期與筆數相符，短滑不換日，資料碼不變,evidence/native-rc-20261224/README.md,87890fa 的換週一步未通過，本版通過,選中與有資料的標示未以畫面核對
+Q05,P1,週與日,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,上一週、下一週、點週列日期、左右滑動、只滑一小段、回今天,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad、6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,日期與筆數相符，短滑不換日，資料碼不變,evidence/native-rc-20261224/README.md,,選中與有資料的標示未以畫面核對
 Q05,P1,週與日,首發必須完成,Android 實機,未測,,,,,,,,
 Q05,P1,週與日,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q05,P1,週與日,首發必須完成,人工,未測,,,,,,,,
 Q06,P1,月與年,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,週一首欄、筆數、十二月及閏日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#59 修前不符,同版原生、實機及其餘子項待補
-Q06,P1,月與年,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,當月筆數、選月份、上一年、平年二月天數、回今天,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,筆數與日期相符，資料碼不變,evidence/native-rc-20261224/README.md,,閏日與跨到下一年未驗；合併提交本身的整輪結果未出；前次 074501e：週一起始、12 月份及跨年預覽，見 evidence/rc1-7e45412/README.md
-Q06,P1,月與年,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,當月筆數、選月份、上一年、平年二月天數、回今天,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,筆數與日期相符，資料碼不變,evidence/native-rc-20261224/README.md,,閏日與跨到下一年未驗；合併提交本身的整輪結果未出
+Q06,P1,月與年,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,當月筆數、選月份、上一年、平年二月天數、回今天,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,筆數與日期相符，資料碼不變,evidence/native-rc-20261224/README.md,,閏日與跨到下一年未驗；前次 074501e：週一起始、12 月份及跨年預覽，見 evidence/rc1-7e45412/README.md
+Q06,P1,月與年,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,當月筆數、選月份、上一年、平年二月天數、回今天,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,筆數與日期相符，資料碼不變,evidence/native-rc-20261224/README.md,,閏日與跨到下一年未驗
 Q06,P1,月與年,首發必須完成,Android 實機,未測,,,,,,,,
 Q06,P1,月與年,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q06,P1,月與年,首發必須完成,人工,未測,,,,,,,,
 Q07,P1,附近日期,首發建議完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,附近日期限四筆,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#59 修前不符,同版原生、實機及其餘子項待補
-Q07,P1,附近日期,首發建議完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,翻閱前一天、返回日頁,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變,evidence/native-rc-20261224/README.md,,點預覽與查看整月未驗；合併提交本身的整輪結果未出
-Q07,P1,附近日期,首發建議完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,翻閱前一天、返回日頁,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變,evidence/native-rc-20261224/README.md,,點預覽與查看整月未驗；合併提交本身的整輪結果未出
+Q07,P1,附近日期,首發建議完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,翻閱前一天、返回日頁,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變,evidence/native-rc-20261224/README.md,,點預覽與查看整月未驗
+Q07,P1,附近日期,首發建議完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,翻閱前一天、返回日頁,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變,evidence/native-rc-20261224/README.md,,點預覽與查看整月未驗
 Q07,P1,附近日期,首發建議完成,Android 實機,未測,,,,,,,,
 Q07,P1,附近日期,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q07,P1,附近日期,首發建議完成,人工,未測,,,,,,,,
@@ -48,68 +48,68 @@ Q08,P1,設定與回顧,首發建議完成,Android 實機,未測,,,,,,,,
 Q08,P1,設定與回顧,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q08,P1,設定與回顧,首發建議完成,人工,未測,,,,,,,,
 Q09,P1,勾選與印章,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,勾選與取消,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q09,P1,勾選與印章,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,全部完成蓋章、冷開保留、取消即撤章,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,與預期相符,evidence/native-rc-20261224/README.md,,空白日的說法未驗；合併提交本身的整輪結果未出；前次 074501e：回復後勾選、匯入後勾選、回復及取消勾選，見 evidence/rc1-7e45412/README.md
-Q09,P1,勾選與印章,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,全部完成蓋章、冷開保留、取消即撤章,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7、ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,與預期相符,evidence/native-rc-20261224/README.md,,空白日的說法未驗；合併提交本身的整輪結果未出；前次 7e45412：匯入後取消與重新勾選，提示後快速終止，見 evidence/postimport71/README.md
+Q09,P1,勾選與印章,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,全部完成蓋章、冷開保留、取消即撤章,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,與預期相符,evidence/native-rc-20261224/README.md,,空白日的說法未驗；前次 074501e：回復後勾選、匯入後勾選、回復及取消勾選，見 evidence/rc1-7e45412/README.md
+Q09,P1,勾選與印章,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,全部完成蓋章、冷開保留、取消即撤章,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad、6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,與預期相符,evidence/native-rc-20261224/README.md,,空白日的說法未驗；前次 7e45412：匯入後取消與重新勾選，提示後快速終止，見 evidence/postimport71/README.md
 Q09,P1,勾選與印章,首發必須完成,Android 實機,未測,,,,,,,,
 Q09,P1,勾選與印章,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q09,P1,勾選與印章,首發必須完成,人工,未測,,,,,,,,
 Q10,P0,文字與日期,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,編輯及移日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q10,P0,文字與日期,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,編輯、取消編輯、改文字並移到明天、有提醒的記事移到明天,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,文字與日期相符，提醒時刻保留並送達，點開到新日期,evidence/native-rc-20261224/README.md,,寫下時間未核對；合併提交本身的整輪結果未出；前次 074501e：編輯及移日至明天，冷開完整快照相符，見 evidence/android-22c3b0a/README.md
-Q10,P0,文字與日期,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,編輯、取消編輯、改文字並移到明天、有提醒的記事移到明天,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7、482d286，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,文字與日期相符，提醒時刻保留並送達，點開到新日期,evidence/native-rc-20261224/README.md,,寫下時間未核對；合併提交本身的整輪結果未出；前次 7e45412：注音改名並同時設定每日重複，見 evidence/postimport71/README.md
+Q10,P0,文字與日期,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,編輯、取消編輯、改文字並移到明天、有提醒的記事移到明天,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,文字與日期相符，提醒時刻保留並送達，點開到新日期,evidence/native-rc-20261224/README.md,,寫下時間未核對；前次 074501e：編輯及移日至明天，冷開完整快照相符，見 evidence/android-22c3b0a/README.md
+Q10,P0,文字與日期,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,編輯、取消編輯、改文字並移到明天、有提醒的記事移到明天,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad、6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,文字與日期相符，提醒時刻保留並送達，點開到新日期,evidence/native-rc-20261224/README.md,,寫下時間未核對；前次 7e45412：注音改名並同時設定每日重複，見 evidence/postimport71/README.md
 Q10,P0,文字與日期,首發必須完成,Android 實機,未測,,,,,,,,
 Q10,P0,文字與日期,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q10,P0,文字與日期,首發必須完成,人工,未測,,,,,,,,
 Q11,P0,跨日整理,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,跨日整理,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q11,P0,跨日整理,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,選取移到今天、已完成留原日、今天略過、留原日不再提示,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,內容與日期相符,evidence/native-rc-20261224/README.md,87890fa 的換週一步未通過，本版通過,復原、零選與寫入失敗未驗；合併提交本身的整輪結果未出
-Q11,P0,跨日整理,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,選取移到今天、已完成留原日、今天略過、留原日不再提示,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,內容與日期相符,evidence/native-rc-20261224/README.md,,復原、零選與寫入失敗未驗；合併提交本身的整輪結果未出
+Q11,P0,跨日整理,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,選取移到今天、已完成留原日、今天略過、留原日不再提示,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,內容與日期相符,evidence/native-rc-20261224/README.md,87890fa 的換週一步未通過，本版通過,復原、零選與寫入失敗未驗
+Q11,P0,跨日整理,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,選取移到今天、已完成留原日、今天略過、留原日不再提示,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,內容與日期相符,evidence/native-rc-20261224/README.md,,復原、零選與寫入失敗未驗
 Q11,P0,跨日整理,首發必須完成,Android 實機,未測,,,,,,,,
 Q11,P0,跨日整理,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q11,P0,跨日整理,首發必須完成,人工,未測,,,,,,,,
 Q12,P0,批次動作,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,批次順序,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q12,P0,批次動作,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,單筆上移、下移、移到明天、全選刪除,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,冷開後順序與日期相符,evidence/native-rc-20261224/README.md,,多筆移動與含已完成的全選未驗；合併提交本身的整輪結果未出；前次 074501e：第 3 筆上移後強制停止，見 evidence/rc1-7e45412/README.md
-Q12,P0,批次動作,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,單筆上移、下移、移到明天、全選刪除,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,冷開後順序與日期相符,evidence/native-rc-20261224/README.md,,多筆移動與含已完成的全選未驗；合併提交本身的整輪結果未出
+Q12,P0,批次動作,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,單筆上移、下移、移到明天、全選刪除,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,冷開後順序與日期相符,evidence/native-rc-20261224/README.md,,多筆移動與含已完成的全選未驗；前次 074501e：第 3 筆上移後強制停止，見 evidence/rc1-7e45412/README.md
+Q12,P0,批次動作,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,單筆上移、下移、移到明天、全選刪除,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,冷開後順序與日期相符,evidence/native-rc-20261224/README.md,,多筆移動與含已完成的全選未驗
 Q12,P0,批次動作,首發必須完成,Android 實機,未測,,,,,,,,
 Q12,P0,批次動作,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q12,P0,批次動作,首發必須完成,人工,未測,,,,,,,,
 Q13,P0,刪除與復原,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,刪除復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q13,P0,刪除與復原,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,單筆與全選刪除後復原,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,順序與內容復原，冷開一致,evidence/native-rc-20261224/README.md,,按取消不刪除、提醒與識別保留未驗；合併提交本身的整輪結果未出；前次 074501e：單筆取消刪除，見 evidence/native67/README.md
-Q13,P0,刪除與復原,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,單筆與全選刪除後復原,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,順序與內容復原，冷開一致,evidence/native-rc-20261224/README.md,,按取消不刪除、提醒與識別保留未驗；合併提交本身的整輪結果未出
+Q13,P0,刪除與復原,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,單筆與全選刪除後復原,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,順序與內容復原，冷開一致,evidence/native-rc-20261224/README.md,,按取消不刪除、提醒與識別保留未驗；前次 074501e：單筆取消刪除，見 evidence/native67/README.md
+Q13,P0,刪除與復原,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,單筆與全選刪除後復原,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,順序與內容復原，冷開一致,evidence/native-rc-20261224/README.md,,按取消不刪除、提醒與識別保留未驗
 Q13,P0,刪除與復原,首發必須完成,Android 實機,未測,,,,,,,,
 Q13,P0,刪除與復原,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q13,P0,刪除與復原,首發必須完成,人工,未測,,,,,,,,
 Q14,P0,重新載入失敗,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,壞庫、拒讀與延遲,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q14,P0,重新載入失敗,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,網頁儲存被清掉後詢問並還原；網頁程序被收回後恢復，持續連線的讀屏服務三輪,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變，三輪都讀得到整頁,evidence/native-rc-20261224/README.md,87890fa 的網頁程序被收回未通過，#93 修正,只驗 WebView 133，較新版本與實機 TalkBack 未驗；拒讀、壞庫與延遲載入未驗；合併提交本身的整輪結果未出
-Q14,P0,重新載入失敗,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,網頁儲存被清掉後詢問並還原；網頁程序被收回後恢復,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b、f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變,evidence/native-rc-20261224/README.md,,拒讀、壞庫與延遲載入未驗；合併提交本身的整輪結果未出
+Q14,P0,重新載入失敗,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,網頁儲存被清掉後詢問並還原；網頁程序被收回後恢復，持續連線的讀屏服務三輪,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變，三輪都讀得到整頁,evidence/native-rc-20261224/README.md,87890fa 的網頁程序被收回未通過，#93 修正,只驗 WebView 133，較新版本與實機 TalkBack 未驗；拒讀、壞庫與延遲載入未驗
+Q14,P0,重新載入失敗,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,網頁儲存被清掉後詢問並還原；網頁程序被收回後恢復,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae、0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,資料碼不變,evidence/native-rc-20261224/README.md,,拒讀、壞庫與延遲載入未驗
 Q14,P0,重新載入失敗,首發必須完成,Android 實機,未測,,,,,,,,
 Q14,P0,重新載入失敗,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q14,P0,重新載入失敗,首發必須完成,人工,未測,,,,,,,,
 Q15,P0,重複實例,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,週期、例外及復原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q15,P0,重複實例,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,每天重複、只略過這次、復原、停止往後重複,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,無重複記事，停止後紀錄保留,evidence/native-rc-20261224/README.md,87890fa 的換週一步未通過，本版通過,指定星期未驗；合併提交本身的整輪結果未出；前次 074501e：每日規則、略過、復原與快速停止，見 evidence/rc1-7e45412/README.md
-Q15,P0,重複實例,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,每天重複、只略過這次、復原、停止往後重複,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,無重複記事，停止後紀錄保留,evidence/native-rc-20261224/README.md,,指定星期未驗；合併提交本身的整輪結果未出；前次 7e45412：改名同時建立每日重複，見 evidence/postimport71/README.md
+Q15,P0,重複實例,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,每天重複、只略過這次、復原、停止往後重複,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,無重複記事，停止後紀錄保留,evidence/native-rc-20261224/README.md,87890fa 的換週一步未通過，本版通過,指定星期未驗；前次 074501e：每日規則、略過、復原與快速停止，見 evidence/rc1-7e45412/README.md
+Q15,P0,重複實例,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,每天重複、只略過這次、復原、停止往後重複,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,無重複記事，停止後紀錄保留,evidence/native-rc-20261224/README.md,,指定星期未驗；前次 7e45412：改名同時建立每日重複，見 evidence/postimport71/README.md
 Q15,P0,重複實例,首發必須完成,Android 實機,未測,,,,,,,,
 Q15,P0,重複實例,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q15,P0,重複實例,首發必須完成,人工,未測,,,,,,,,
 Q16,P0,單筆通知,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,過期時間及導航，未驗 OS,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#56,同版原生、實機及其餘子項待補
-Q16,P0,單筆通知,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,拒絕、開啟、私人不排程、背景與已結束及開著時點通知、重新開機後仍有排程、選過去時間、改期、過期後存檔、關閉,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,回到原日，通知不含原文，過去時間不存，改期後只在新時刻送達，關閉後排程歸零,evidence/native-rc-20261224/README.md,舊版關閉後回到啟用,系統開關以指令代替；撤權未驗；未授權準時鬧鐘，晚到 173、445 秒；省電與勿擾須實機；合併提交本身的整輪結果未出；前次 074501e：拒絕後停用、過期時間阻擋，見 evidence/native67/README.md
-Q16,P0,單筆通知,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,拒絕、由系統設定開啟、背景與已結束及開著時點通知、選過去時間、改期、過期後存檔、關閉,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7、15cc42f，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,回到原日，通知不含原文，過去時間不存，改期後在新時刻送達,evidence/native-rc-20261224/README.md,,改期一項先前兩次因測試工具未完成，第三次通過；模擬器讀不到排程數；撤權未驗，勿擾須實機；合併提交本身的整輪結果未出
+Q16,P0,單筆通知,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,拒絕、開啟、私人不排程、背景與已結束及開著時點通知、重新開機後仍有排程、選過去時間、改期、過期後存檔、關閉、準時授權的開啟與收回、強制停止後重排,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f、c7db5a8，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,回到原日，通知不含原文，過去時間不存，改期後只在新時刻送達，關閉後排程歸零,evidence/native-rc-20261224/README.md,舊版關閉後回到啟用；準時提醒首輪因量法記為未通過，改正後通過,系統開關以指令代替；撤權未驗；未授權準時鬧鐘時晚到 185～464 秒，授權後系統送出晚 0.1 秒；省電與勿擾須實機；前次 074501e：拒絕後停用、過期時間阻擋，見 evidence/native67/README.md
+Q16,P0,單筆通知,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,拒絕、由系統設定開啟、背景與已結束及開著時點通知、選過去時間、改期、過期後存檔、關閉,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad、6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,回到原日，通知不含原文，過去時間不存，改期後在新時刻送達,evidence/native-rc-20261224/README.md,,模擬器讀不到排程數；撤權未驗，時效性通知在專注模式的效果須實機
 Q16,P0,單筆通知,首發必須完成,Android 實機,未測,,,,,,,,
 Q16,P0,單筆通知,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q16,P0,單筆通知,首發必須完成,人工,未測,,,,,,,,
 Q17,P0,晚間與鎖屏,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,晚間與單筆分離、私人和完成不排程,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,仍缺核心版及原生安全回歸
-Q17,P0,晚間與鎖屏,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,今天有未完成時的晚間提醒,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,調整時鐘後送達，不含原文，點開回今天,evidence/native-rc-20261224/README.md,,全完成與全私人的情況未驗，鎖屏須實機；合併提交本身的整輪結果未出
+Q17,P0,晚間與鎖屏,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,今天有未完成時的晚間提醒,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,調整時鐘後送達，不含原文，點開回今天,evidence/native-rc-20261224/README.md,,全完成與全私人的情況未驗，鎖屏須實機
 Q17,P0,晚間與鎖屏,首發必須完成,iOS Simulator,未測,,,,,,,,模擬器不能調整時鐘，晚間提醒與鎖屏須實機
 Q17,P0,晚間與鎖屏,首發必須完成,Android 實機,未測,,,,,,,,
 Q17,P0,晚間與鎖屏,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q17,P0,晚間與鎖屏,首發必須完成,人工,未測,,,,,,,,
 Q18,P0,備份往返,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,"20,000／20,001 筆下載至第二空庫，重開逐欄相符",Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q18,P0,備份往返,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,系統選檔匯出、匯入預覽、取代、回復取代前、暫存檔清除,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,與匯出時相同，回復後冷開相符，暫存空間沒有留下備份,evidence/native-rc-20261224/README.md,,長文與大量筆數未驗，其他檔案供應者須實機；合併提交本身的整輪結果未出；前次 074501e：本機選檔、取代、回復及取消，見 evidence/rt62/README.md
-Q18,P0,備份往返,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,系統選檔匯出、匯入預覽、取代、回復取代前、暫存檔清除,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,與匯出時相同，回復後冷開相符，暫存空間沒有留下備份,evidence/native-rc-20261224/README.md,,長文與大量筆數未驗，其他檔案供應者須實機；合併提交本身的整輪結果未出；前次 7e45412：匯入核對中止、冷開快照與原匯出庫相同，見 evidence/native67/README.md
+Q18,P0,備份往返,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,系統選檔匯出、匯入預覽、取代、回復取代前、暫存檔清除,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,與匯出時相同，回復後冷開相符，暫存空間沒有留下備份,evidence/native-rc-20261224/README.md,,長文與大量筆數未驗，其他檔案供應者須實機；前次 074501e：本機選檔、取代、回復及取消，見 evidence/rt62/README.md
+Q18,P0,備份往返,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,系統選檔匯出、匯入預覽、取代、回復取代前、暫存檔清除,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,與匯出時相同，回復後冷開相符，暫存空間沒有留下備份,evidence/native-rc-20261224/README.md,,長文與大量筆數未驗，其他檔案供應者須實機；前次 7e45412：匯入核對中止、冷開快照與原匯出庫相同，見 evidence/native67/README.md
 Q18,P0,備份往返,首發必須完成,Android 實機,未測,,,,,,,,
 Q18,P0,備份往返,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q18,P0,備份往返,首發必須完成,人工,未測,,,,,,,,
 Q19,P0,合併與衝突,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,同檔衝突與重送,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q19,P0,合併與衝突,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,改動後合併舊備份,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,只補回缺少的一筆，現有內容不變,evidence/native-rc-20261224/README.md,,同號異文、異源同號與重複匯入未驗；合併提交本身的整輪結果未出；前次 074501e：範例合併預覽取消，見 evidence/native67/README.md
-Q19,P0,合併與衝突,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,改動後合併舊備份,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,只補回缺少的一筆，現有內容不變,evidence/native-rc-20261224/README.md,,同號異文、異源同號與重複匯入未驗；合併提交本身的整輪結果未出
+Q19,P0,合併與衝突,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,改動後合併舊備份,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,只補回缺少的一筆，現有內容不變,evidence/native-rc-20261224/README.md,,同號異文、異源同號與重複匯入未驗；前次 074501e：範例合併預覽取消，見 evidence/native67/README.md
+Q19,P0,合併與衝突,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,改動後合併舊備份,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,只補回缺少的一筆，現有內容不變,evidence/native-rc-20261224/README.md,,同號異文、異源同號與重複匯入未驗
 Q19,P0,合併與衝突,首發必須完成,Android 實機,未測,,,,,,,,
 Q19,P0,合併與衝突,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q19,P0,合併與衝突,首發必須完成,人工,未測,,,,,,,,
@@ -126,56 +126,56 @@ Q21,P0,跨版遷移,首發必須完成,Android 實機,未測,,,,,,,,
 Q21,P0,跨版遷移,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q21,P0,跨版遷移,首發必須完成,人工,未測,,,,,,,,
 Q22,P0,離線與更新,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,離線重啟與完整快照，未驗跨版覆蓋,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q22,P0,離線與更新,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,同識別覆蓋安裝、飛航模式下全程操作與冷開,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,覆蓋前後資料碼相同,evidence/native-rc-20261224/README.md,,升版與正式簽署包覆蓋未驗；合併提交本身的整輪結果未出；前次 074501e：同識別同版號從 #61 覆蓋至 #62，保留兩筆測試資料，未驗正式升版，見 evidence/android-22c3b0a/README.md
-Q22,P0,離線與更新,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,同識別覆蓋安裝、冷開,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,覆蓋前後資料碼相同，對外連線 0,evidence/native-rc-20261224/README.md,,未開飛航模式；升版與正式簽署包覆蓋未驗；合併提交本身的整輪結果未出；前次 7e45412：同版覆蓋，見 evidence/rt62/README.md
+Q22,P0,離線與更新,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,同識別覆蓋安裝、飛航模式下全程操作與冷開,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,覆蓋前後資料碼相同,evidence/native-rc-20261224/README.md,,升版與正式簽署包覆蓋未驗；前次 074501e：同識別同版號從 #61 覆蓋至 #62，保留兩筆測試資料，未驗正式升版，見 evidence/android-22c3b0a/README.md
+Q22,P0,離線與更新,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,同識別覆蓋安裝、冷開,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,覆蓋前後資料碼相同，對外連線 0,evidence/native-rc-20261224/README.md,,未開飛航模式；升版與正式簽署包覆蓋未驗；前次 7e45412：同版覆蓋，見 evidence/rt62/README.md
 Q22,P0,離線與更新,首發必須完成,Android 實機,未測,,,,,,,,
 Q22,P0,離線與更新,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q22,P0,離線與更新,首發必須完成,人工,未測,,,,,,,,
 Q23,P1,本機關鍵字,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,關鍵字 6/4/5,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#57,同版原生、實機及其餘子項待補
-Q23,P1,本機關鍵字,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,關鍵字、全部與近 30 天切換、點結果回原日、14 筆結果時的版面,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,命中與日期相符，搜尋後各日記事仍在，輸入欄與「完成」留在畫面內,evidence/native-rc-20261224/README.md,,近 90 天、查無結果與原題 6／4／5 未驗；合併提交本身的整輪結果未出；前次 074501e：本機搜尋命中、回原日、範圍切換、清空及重查，見 evidence/native67/README.md
-Q23,P1,本機關鍵字,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,關鍵字、全部與近 30 天切換、點結果回原日、14 筆結果時的版面,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,命中與日期相符，搜尋後各日記事仍在，輸入欄與「完成」留在畫面內,evidence/native-rc-20261224/README.md,,近 90 天、查無結果與原題 6／4／5 未驗；合併提交本身的整輪結果未出
+Q23,P1,本機關鍵字,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,關鍵字、全部與近 30 天切換、點結果回原日、14 筆結果時的版面,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,命中與日期相符，搜尋後各日記事仍在，輸入欄與「完成」留在畫面內,evidence/native-rc-20261224/README.md,,近 90 天、查無結果與原題 6／4／5 未驗；前次 074501e：本機搜尋命中、回原日、範圍切換、清空及重查，見 evidence/native67/README.md
+Q23,P1,本機關鍵字,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,關鍵字、全部與近 30 天切換、點結果回原日、14 筆結果時的版面,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,命中與日期相符，搜尋後各日記事仍在，輸入欄與「完成」留在畫面內,evidence/native-rc-20261224/README.md,,近 90 天、查無結果與原題 6／4／5 未驗
 Q23,P1,本機關鍵字,首發必須完成,Android 實機,未測,,,,,,,,
 Q23,P1,本機關鍵字,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q23,P1,本機關鍵字,首發必須完成,人工,未測,,,,,,,,
 Q24,P0,購買證據,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,購買原文與修改,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q24,P0,購買證據,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問最後一次購買,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,已購 3 筆、最近日期與金額正確，排除私人，附原文並可回原日,evidence/native-rc-20261224/README.md,,改字或刪除後的失效未驗；合併提交本身的整輪結果未出
-Q24,P0,購買證據,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問最後一次購買,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,已購 3 筆、最近日期與金額正確，排除私人，附原文並可回原日,evidence/native-rc-20261224/README.md,,改字或刪除後的失效未驗；合併提交本身的整輪結果未出
+Q24,P0,購買證據,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問最後一次購買,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,已購 3 筆、最近日期與金額正確，排除私人，附原文並可回原日,evidence/native-rc-20261224/README.md,,改字或刪除後的失效未驗
+Q24,P0,購買證據,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問最後一次購買,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,已購 3 筆、最近日期與金額正確，排除私人，附原文並可回原日,evidence/native-rc-20261224/README.md,,改字或刪除後的失效未驗
 Q24,P0,購買證據,首發必須完成,Android 實機,未測,,,,,,,,
 Q24,P0,購買證據,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q24,P0,購買證據,首發必須完成,人工,未測,,,,,,,,
 Q25,P0,取件時間線,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,原句、時間線及回原日,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#53,同版原生、實機及其餘子項待補
-Q25,P0,取件時間線,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問取件提醒,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,答出排定時刻並註明送達未知，附原文,evidence/native-rc-20261224/README.md,,從來源看時間線與勾選時刻未驗；合併提交本身的整輪結果未出
-Q25,P0,取件時間線,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問取件提醒,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,答出排定時刻並註明送達未知，附原文,evidence/native-rc-20261224/README.md,,從來源看時間線與勾選時刻未驗；合併提交本身的整輪結果未出
+Q25,P0,取件時間線,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問取件提醒,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,答出排定時刻並註明送達未知，附原文,evidence/native-rc-20261224/README.md,,從來源看時間線與勾選時刻未驗
+Q25,P0,取件時間線,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問取件提醒,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,答出排定時刻並註明送達未知，附原文,evidence/native-rc-20261224/README.md,,從來源看時間線與勾選時刻未驗
 Q25,P0,取件時間線,首發必須完成,Android 實機,未測,,,,,,,,
 Q25,P0,取件時間線,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q25,P0,取件時間線,首發必須完成,人工,未測,,,,,,,,
 Q26,P0,預約,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,預約過期,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q26,P0,預約,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問下次預約,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,答出時刻並註明僅依本人紀錄，附原文,evidence/native-rc-20261224/README.md,,過期後不再稱下次未驗；合併提交本身的整輪結果未出
-Q26,P0,預約,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問下次預約,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,答出時刻並註明僅依本人紀錄，附原文,evidence/native-rc-20261224/README.md,,過期後不再稱下次未驗；合併提交本身的整輪結果未出
+Q26,P0,預約,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問下次預約,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,答出時刻並註明僅依本人紀錄，附原文,evidence/native-rc-20261224/README.md,,過期後不再稱下次未驗
+Q26,P0,預約,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問下次預約,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,答出時刻並註明僅依本人紀錄，附原文,evidence/native-rc-20261224/README.md,,過期後不再稱下次未驗
 Q26,P0,預約,首發必須完成,Android 實機,未測,,,,,,,,
 Q26,P0,預約,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q26,P0,預約,首發必須完成,人工,未測,,,,,,,,
 Q27,P0,金額,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,金額及缺額,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q27,P0,金額,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問近 30 天金額,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,合計正確，不含期間外與私人記事,evidence/native-rc-20261224/README.md,,缺額、改日期與重複事件未驗；合併提交本身的整輪結果未出
-Q27,P0,金額,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,問近 30 天金額,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,合計正確，不含期間外與私人記事,evidence/native-rc-20261224/README.md,,缺額、改日期與重複事件未驗；合併提交本身的整輪結果未出
+Q27,P0,金額,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問近 30 天金額,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,合計正確，不含期間外與私人記事,evidence/native-rc-20261224/README.md,,缺額、改日期與重複事件未驗
+Q27,P0,金額,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,問近 30 天金額,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,合計正確，不含期間外與私人記事,evidence/native-rc-20261224/README.md,,缺額、改日期與重複事件未驗
 Q27,P0,金額,首發必須完成,Android 實機,未測,,,,,,,,
 Q27,P0,金額,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q27,P0,金額,首發必須完成,人工,未測,,,,,,,,
 Q28,P0,缺證與否定,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,否定與缺證,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q28,P0,缺證與否定,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,只有「想買」時問花費,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,回答查無已確認的購買，不給金額，列出未採用筆數,evidence/native-rc-20261224/README.md,,否定句、取消預約與含指令的記事未驗；合併提交本身的整輪結果未出
-Q28,P0,缺證與否定,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,只有「想買」時問花費,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,回答查無已確認的購買，不給金額，列出未採用筆數,evidence/native-rc-20261224/README.md,,否定句、取消預約與含指令的記事未驗；合併提交本身的整輪結果未出
+Q28,P0,缺證與否定,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,只有「想買」時問花費,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,回答查無已確認的購買，不給金額，列出未採用筆數,evidence/native-rc-20261224/README.md,,否定句、取消預約與含指令的記事未驗
+Q28,P0,缺證與否定,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,只有「想買」時問花費,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,回答查無已確認的購買，不給金額，列出未採用筆數,evidence/native-rc-20261224/README.md,,否定句、取消預約與含指令的記事未驗
 Q28,P0,缺證與否定,首發必須完成,Android 實機,未測,,,,,,,,
 Q28,P0,缺證與否定,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q28,P0,缺證與否定,首發必須完成,人工,未測,,,,,,,,
 Q29,P1,語意與降級,基本必驗，進階延後,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,離線問答及無模型，未驗原生 AI,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#38,同版原生、實機及其餘子項待補
-Q29,P1,語意與降級,基本必驗，進階延後,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,沒有模型時，五類問題由本機規則回答,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,標示本機規則並附原文,evidence/native-rc-20261224/README.md,,改寫句與未見過的品項未驗；合併提交本身的整輪結果未出
-Q29,P1,語意與降級,基本必驗，進階延後,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,沒有模型時，五類問題由本機規則回答,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,標示本機規則並附原文,evidence/native-rc-20261224/README.md,,改寫句與未見過的品項未驗；合併提交本身的整輪結果未出
+Q29,P1,語意與降級,基本必驗，進階延後,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,沒有模型時，五類問題由本機規則回答,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,標示本機規則並附原文,evidence/native-rc-20261224/README.md,,改寫句與未見過的品項未驗
+Q29,P1,語意與降級,基本必驗，進階延後,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,沒有模型時，五類問題由本機規則回答,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,標示本機規則並附原文,evidence/native-rc-20261224/README.md,,改寫句與未見過的品項未驗
 Q29,P1,語意與降級,基本必驗，進階延後,Android 實機,未測,,,,,,,,
 Q29,P1,語意與降級,基本必驗，進階延後,iPhone 實機,未測,,,,,,,,
 Q29,P1,語意與降級,基本必驗，進階延後,人工,未測,,,,,,,,
 Q30,P0,權限邊界,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,30／90／365 天及金額切換,Chromium 140.0.7339.16 隔離 lab,依 plans/green-v1/acceptance.csv 對應子項,僅所列模擬通過，未驗真服務或系統行為,evidence/rc1-7e45412/README.md,,仍缺核心版及原生安全回歸
-Q30,P0,權限邊界,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,安裝包權限逐項核對,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,通知、開機後還原、震動、喚醒與系統自訂權限，另有 16 項桌面角標宣告；沒有網路權限,evidence/native-rc-20261224/README.md,,查詢期間與金額限制未驗；合併提交本身的整輪結果未出
-Q30,P0,權限邊界,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,安裝包權限說明與執行中連線核對,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,沒有權限說明項目，對外連線 0,evidence/native-rc-20261224/README.md,,查詢期間與金額限制未驗；合併提交本身的整輪結果未出
+Q30,P0,權限邊界,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,安裝包權限逐項核對,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,通知、準時鬧鐘、開機後還原、震動、喚醒與系統自訂權限，另有 16 項桌面角標宣告；沒有網路權限,evidence/native-rc-20261224/README.md,,查詢期間與金額限制未驗
+Q30,P0,權限邊界,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,安裝包權限說明與執行中連線核對,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,沒有權限說明項目，對外連線 0,evidence/native-rc-20261224/README.md,,查詢期間與金額限制未驗
 Q30,P0,權限邊界,首發必須完成,Android 實機,未測,,,,,,,,
 Q30,P0,權限邊界,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q30,P0,權限邊界,首發必須完成,人工,未測,,,,,,,,
@@ -192,8 +192,8 @@ Q32,P0,交易,首發必須完成,Android 實機,未測,,,,,,,,
 Q32,P0,交易,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q32,P0,交易,首發必須完成,人工,未測,,,,,,,,
 Q33,P0,文字安全與失敗,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,文字、日誌及還原,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q33,P0,文字安全與失敗,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,"標籤、跳脫字元、引號、指令樣文字、表情、換行與 6,408 字長文的顯示、編輯、搜尋與冷開",Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,照原樣顯示，不執行內容，存回後逐字相同,evidence/native-rc-20261224/README.md,,備份再還原與日誌內容未驗；合併提交本身的整輪結果未出
-Q33,P0,文字安全與失敗,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,"標籤、跳脫字元、引號、指令樣文字、表情、換行與 6,408 字長文的顯示、編輯、搜尋與冷開",iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,照原樣顯示，不執行內容，存回後逐字相同,evidence/native-rc-20261224/README.md,,備份再還原與日誌內容未驗；合併提交本身的整輪結果未出
+Q33,P0,文字安全與失敗,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,"標籤、跳脫字元、引號、指令樣文字、表情、換行與 6,408 字長文的顯示、編輯、搜尋與冷開",Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,照原樣顯示，不執行內容，存回後逐字相同,evidence/native-rc-20261224/README.md,,備份再還原與日誌內容未驗
+Q33,P0,文字安全與失敗,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,"標籤、跳脫字元、引號、指令樣文字、表情、換行與 6,408 字長文的顯示、編輯、搜尋與冷開",iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,照原樣顯示，不執行內容，存回後逐字相同,evidence/native-rc-20261224/README.md,,備份再還原與日誌內容未驗
 Q33,P0,文字安全與失敗,首發必須完成,Android 實機,未測,,,,,,,,
 Q33,P0,文字安全與失敗,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q33,P0,文字安全與失敗,首發必須完成,人工,未測,,,,,,,,
@@ -204,19 +204,19 @@ Q34,P1,60 情境巡覽,首發建議完成,Android 實機,未測,,,,,,,,
 Q34,P1,60 情境巡覽,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q34,P1,60 情境巡覽,首發建議完成,人工,未測,,,,,,,,
 Q35,P1,外觀與可達性,首發必須完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,兩尺寸 axe、16 組外觀、焦點及深色模式,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,#59 2472963 axe,同版原生、實機及其餘子項待補
-Q35,P1,外觀與可達性,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,深色、大字、狀態列底色、鍵盤不遮輸入欄,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,主要按鈕都在畫面內,evidence/native-rc-20261224/README.md,,讀屏實際操作與窄螢幕未驗；合併提交本身的整輪結果未出
-Q35,P1,外觀與可達性,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,深色、大字、狀態列底色、鍵盤不遮輸入欄,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,主要按鈕都在畫面內,evidence/native-rc-20261224/README.md,,讀屏實際操作與窄螢幕未驗；合併提交本身的整輪結果未出
+Q35,P1,外觀與可達性,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,深色、大字、狀態列底色、鍵盤不遮輸入欄,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,主要按鈕都在畫面內,evidence/native-rc-20261224/README.md,,讀屏實際操作與窄螢幕未驗
+Q35,P1,外觀與可達性,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,深色、大字、狀態列底色、鍵盤不遮輸入欄,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,主要按鈕都在畫面內,evidence/native-rc-20261224/README.md,,讀屏實際操作與窄螢幕未驗
 Q35,P1,外觀與可達性,首發必須完成,Android 實機,未測,,,,,,,,
 Q35,P1,外觀與可達性,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q35,P1,外觀與可達性,首發必須完成,人工,未測,,,,,,,,
 Q36,P0,iOS 候選,首發必須完成,桌面,受阻,,,,,,,,原生建置容量不足，無安裝包
 Q36,P0,iOS 候選,首發必須完成,Android Emulator,未測,,,,,,,,本列非指定平台，未計為通過
-Q36,P0,iOS 候選,首發必須完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,Release 可獨立執行、iOS 26 SDK、宣告繁體中文、隱私清單,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 ae7918b、f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,核對通過，當機 0,evidence/native-rc-20261224/README.md,,iPad 相容模式 9 項通過 7 項，匯出匯入與深色大字未驗；仍是測試識別，正式簽署與實機未驗；合併提交本身的整輪結果未出；前次 7e45412：Release 建置、臨時簽署、安裝、冷開與同版覆蓋，見 evidence/rt62/README.md
+Q36,P0,iOS 候選,首發必須完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,Release 可獨立執行、iOS 26 SDK、宣告繁體中文、隱私清單,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 6251aae、0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,核對通過，當機 0,evidence/native-rc-20261224/README.md,,iPad 相容模式只測過前一版，9 項通過 7 項，匯出匯入與深色大字未驗；已用正式識別，正式簽署與實機未驗；前次 7e45412：Release 建置、臨時簽署、安裝、冷開與同版覆蓋，見 evidence/rt62/README.md
 Q36,P0,iOS 候選,首發必須完成,Android 實機,未測,,,,,,,,
 Q36,P0,iOS 候選,首發必須完成,iPhone 實機,未測,,,,,,,,
 Q36,P0,iOS 候選,首發必須完成,人工,未測,,,,,,,,
 Q37,P0,Android 候選,首發必須完成,桌面,受阻,,,,,,,,原生建置容量不足，無安裝包
-Q37,P0,Android 候選,首發必須完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,Release 可獨立執行、目標 API 36、16 KB 對齊（x86_64）、返回鍵,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,核對通過，當機與無回應 0,evidence/native-rc-20261224/README.md,,仍是測試識別，實機架構包只編譯未安裝，正式簽署與實機未驗；合併提交本身的整輪結果未出；前次 074501e：本機測試簽署、安裝及無 Metro 離線冷開，見 evidence/android-22c3b0a/README.md
+Q37,P0,Android 候選,首發必須完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,Release 可獨立執行、目標 API 36、16 KB 對齊（x86_64）、返回鍵,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,核對通過，當機與無回應 0,evidence/native-rc-20261224/README.md,,已用正式識別，實機架構包只編譯未安裝，正式簽署與實機未驗；前次 074501e：本機測試簽署、安裝及無 Metro 離線冷開，見 evidence/android-22c3b0a/README.md
 Q37,P0,Android 候選,首發必須完成,iOS Simulator,未測,,,,,,,,本列非指定平台，未計為通過
 Q37,P0,Android 候選,首發必須完成,Android 實機,未測,,,,,,,,
 Q37,P0,Android 候選,首發必須完成,iPhone 實機,未測,,,,,,,,
@@ -228,8 +228,8 @@ Q38,P1,系統入口,安全必驗，未過入口延後,Android 實機,未測,,,,,
 Q38,P1,系統入口,安全必驗，未過入口延後,iPhone 實機,未測,,,,,,,,
 Q38,P1,系統入口,安全必驗，未過入口延後,人工,未測,,,,,,,,
 Q39,P1,大量跨期,首發建議完成,桌面,部分通過,7e4541234dd3f568185f4cbc4f7cc60915517125,1 萬及 5 萬筆合成庫查詢及修改後筆數,Chromium 140.0.7339.16,依 plans/green-v1/acceptance.csv 對應子項,通過所列子項，詳見 desktop.json,evidence/rc1-7e45412/README.md,,同版原生、實機及其餘子項待補
-Q39,P1,大量跨期,首發建議完成,Android Emulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,一萬筆跨一千天的重建、冷開、新增、搜尋,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,資料一致，時間見報告,evidence/native-rc-20261224/README.md,,五萬筆與統計正確率未驗；合併提交本身的整輪結果未出
-Q39,P1,大量跨期,首發建議完成,iOS Simulator,部分通過,66dba5bc2c01f7f87931b958244bebaaaf3f7740,一萬筆跨一千天的重建、冷開、新增、搜尋,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 f7de0d7，R1-05 樹 ca356cc7 與來源 SHA 相同,狀態正確，冷開資料相符,資料一致，時間見報告,evidence/native-rc-20261224/README.md,,五萬筆與統計正確率未驗；合併提交本身的整輪結果未出
+Q39,P1,大量跨期,首發建議完成,Android Emulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,一萬筆跨一千天的重建、冷開、新增、搜尋,Android 16 x86_64、WebView 133 Release，GitHub 模擬器，拋棄式測試簽署。實測提交 518cb3f，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,資料一致，時間見報告,evidence/native-rc-20261224/README.md,,五萬筆與統計正確率未驗
+Q39,P1,大量跨期,首發建議完成,iOS Simulator,部分通過,316cb4dd60f1212d8d48fe212e658d3c5965ce6c,一萬筆跨一千天的重建、冷開、新增、搜尋,iOS 26.5 iPhone 17 Release，GitHub 模擬器，臨時簽署。實測提交 0cf8dad，R1-05 樹 3353bcea 與來源 SHA 相同,狀態正確，冷開資料相符,資料一致，時間見報告,evidence/native-rc-20261224/README.md,,五萬筆與統計正確率未驗
 Q39,P1,大量跨期,首發建議完成,Android 實機,未測,,,,,,,,
 Q39,P1,大量跨期,首發建議完成,iPhone 實機,未測,,,,,,,,
 Q39,P1,大量跨期,首發建議完成,人工,未測,,,,,,,,
