@@ -7,7 +7,7 @@ function localTime(v){const d=new Date(v);return dkey(d)+'T'+pad(d.getHours())+'
 function factEditor(f){
  const x=f.note.detail?.fact;
  $('#editWarn').insertAdjacentHTML('beforebegin','<details id="facts"><summary>事件資料 · '+(x?(x.kind==='buy'?'已購':'已預約'):'選填')+'</summary><label>事件 <select id="kind"><option value="">不列入核算</option><option value="buy">已購買</option><option value="visit">已預約</option></select></label><div id="buy"><label>交易日 <input id="buyDay" type="date"></label><label>新台幣（可留空）<input id="amount" inputmode="numeric" type="text"></label></div><label id="visit">預約時間 <input id="visitAt" type="datetime-local"></label><small>只核算本人確認的單一事件。改字後請重新確認，取消預約請改為不列入。</small></details>');
- $('#kind').value=x?.kind||'';$('#buyDay').value=x?.kind==='buy'?x.at:f.k;$('#amount').value=x?.amount??'';$('#visitAt').value=x?.kind==='visit'?localTime(x.at):'';
+ $('#kind').value=x?.kind||'';$('#buyDay').value=x?.kind==='buy'?x.at:f.k;$('#amount').value=x?.amount??'';$('#visitAt').value=x?.kind==='visit'?localTime(x.at):'';spellTime('#visitAt');
  function draw(){$('#buy').hidden=$('#kind').value!=='buy';$('#visit').hidden=$('#kind').value!=='visit'}
  $('#kind').onchange=draw;draw();
  if(x)$('#editTa').addEventListener('input',()=>{if($('#editTa').value.trim()!==f.note.text){$('#kind').value='';draw();$('#facts').open=true;$('#editWarn').textContent='原文已改，舊事件已取消選取。請重新確認。'}})

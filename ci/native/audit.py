@@ -91,7 +91,7 @@ def apk(package):
         assert gone not in tree, '仍有遠端推播元件 ' + gone
     clean(packed(package))
     return {'權限': sorted(asked & NEEDED), '桌面角標宣告': len(asked) - len(asked & NEEDED), '目標 API': target, '最低 API': int(re.search(r"(?:minSdkVersion|sdkVersion):'(\d+)'", badging)[1]),
-            '名稱': re.search(r"application-label:'([^']*)'", badging)[1], '版本': re.search(r"versionName='([^']*)'", badging)[1], '程式庫 16 KB 對齊': libraries(package, True), '位元組': package.stat().st_size}
+            '名稱': re.search(r"application-label:'([^']*)'", badging)[1], '版本': re.search(r"versionName='([^']*)'", badging)[1], '組建編號': re.search(r"versionCode='(\d+)'", badging)[1], '程式庫 16 KB 對齊': libraries(package, True), '位元組': package.stat().st_size}
 
 
 def aab(package):
@@ -128,7 +128,7 @@ def app(package):
     assert not (package / 'PlugIns').exists(), '不應有擴充元件'
     clean((str(f.relative_to(package)), f.read_bytes()) for f in package.rglob('*') if f.is_file())
     size = sum(f.stat().st_size for f in package.rglob('*') if f.is_file())
-    return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '權限說明': '無', '語言': sorted(languages), '隱私清單理由': reasons, '位元組': size}
+    return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '組建編號': info['CFBundleVersion'], '權限說明': '無', '語言': sorted(languages), '隱私清單理由': reasons, '位元組': size}
 
 
 if __name__ == '__main__':

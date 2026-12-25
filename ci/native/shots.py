@@ -74,8 +74,19 @@ def scenes(p, shoot):
     run.alerts_on(p)
     p.menu('本機提醒')
     p.wait('已啟用', 60, exact=True)
+    if isinstance(p, run.Android):
+        # 中文系統的時間欄位只寫「9:00」。旁邊的文字要分得出早晚，每次拍都順便核對。
+        p.wait('晚上 9:00')
     time.sleep(2)
     shoot('5-reminder')
+    if isinstance(p, run.Android):
+        p.press('完成', exact=True)
+        p.press('完成', exact=True)
+        p.press('訂生日蛋糕')
+        p.wait('記事內容')
+        p.wait('上午 10:00')
+        time.sleep(2)
+        shoot('check-edit')
     p.appearance(dark=True)
     p.plant(raw)
     time.sleep(4)

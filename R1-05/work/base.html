@@ -351,6 +351,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 .compact104 .note-card.done,.folded-done .fold104{display:none}
 .xhead,.xline{justify-content:space-between;flex:none}
 .xline{min-height:44px}
+.clock{display:block;flex-basis:100%;text-align:right}.clock:empty{display:none}.xline:has(>.clock){flex-wrap:wrap}
 .xhead h3,.xbody h4{margin:10px 0}
 .xbody,.sheet{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 .sheet{max-height:93%}
@@ -2990,6 +2991,16 @@ function panel(title,body,exit=closeSheet){
 }
 const listen=(id,fn)=>$('#'+id).onclick=fn;
 const when=v=>v?new Date(v).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+// Android 的時間欄位遇到中文時會漏掉上午、下午，21:00 只顯示 9:00。在欄位下方補一行文字。
+function spellTime(id){
+ const box=$(id);if(!box||!/Android/.test(navigator.userAgent))return;
+ const line=document.createElement('small');line.className='clock';box.after(line);
+ const write=()=>{
+  const t=/(\d\d):(\d\d)$/.exec(box.value),h=t?Number(t[1]):0;
+  line.textContent=t?(h<6?'凌晨':h<12?'上午':h<13?'中午':h<18?'下午':'晚上')+' '+(h%12||12)+':'+t[2]:'';
+ };
+ box.addEventListener('input',write);box.addEventListener('change',write);write();
+}
 function markDone(n,yes){
  if(n.done===yes)return;
  n.done=yes;delete n.generated;
@@ -3003,6 +3014,7 @@ function setupEdit(f){
  $('#editWarn').before(Object.assign(document.createElement('label'),{className:'xline',innerHTML:'<span>提醒紀錄<br><small>只記時間，不通知</small></span><input id="rem104" type="datetime-local">'}));
  if(m.remind){const d=new Date(m.remind);$('#rem104').value=dkey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
  $('#rem104').oninput=()=>$('#rem104').dataset.dirty='yes';
+ spellTime('#rem104');
  $('#editWarn').textContent=[m.created?'寫下 '+when(m.created):'',m.doneAt?'完成 '+when(m.doneAt):'',m.remind?'提醒紀錄 '+when(m.remind)+'（未排程）':''].filter(Boolean).join(' · ');
  listen('tomorrow',()=>$('#editDay').value=dkey(addDays(today,1)));
  $('#editMove').textContent='取消';listen('editMove',closeSheet);

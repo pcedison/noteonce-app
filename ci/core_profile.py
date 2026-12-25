@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.click('#prefs104')
         page.click('#about104')
         shown = page.inner_text('#sheet')
-        assert all(x in shown for x in ('1.1.0', '不需要帳號', about['support'], about['policyUrl'])), shown
+        assert all(x in shown for x in ('版本　' + json.loads((root / 'core/version.json').read_text())['version'], '不需要帳號', about['support'], about['policyUrl'])), shown
         selectable = "()=>getComputedStyle(document.querySelector('.read105 b')).userSelect"
         held = "q=>document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"
         assert page.evaluate(selectable) == 'text' and page.evaluate(held, '.read105 b')
@@ -254,4 +254,36 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert not errors and not external, (errors, external)
         page.close()
         print('PASS', 'upgrade' if upgrade else 'fresh')
+    # Android 的中文時間欄位不寫上午、下午，頁面要自己補。iPhone 的欄位本來就有，不重複。
+    html = json.loads((core / 'src/r105.json').read_text())['html']
+    for agent, shown in (('Mozilla/5.0 (Linux; Android 16)', True), ('Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X)', False)):
+        page = browser.new_page(timezone_id='Asia/Taipei', viewport={'width': 360, 'height': 780}, user_agent=agent)
+        page.set_default_timeout(5000)
+        page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html'))
+        page.add_init_script("window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);x.copy&&queueMicrotask(()=>window.noteOnceCopyReply({id:x.id,state:x.last?'saved':'ok',items:[],damaged:0}))}}")
+        page.goto(identity['origin'])
+        page.fill('#noteInput', '看牙')
+        page.click('#addBtn')
+        page.locator('.note-text').first.click()
+        page.evaluate("document.querySelector('#facts').open=true")
+        page.select_option('#kind', 'visit')
+        def spelled(box):
+            line = page.locator(box + '+.clock')
+            return line.inner_text() if line.count() and line.is_visible() else ''
+        for box in ('#rem104', '#visitAt'):
+            assert spelled(box) == ''
+            for value, words in (('00:30', '凌晨 12:30'), ('09:00', '上午 9:00'), ('12:05', '中午 12:05'), ('13:00', '下午 1:00'), ('21:00', '晚上 9:00')):
+                page.fill(box, '2030-12-26T' + value)
+                assert spelled(box) == (words if shown else ''), (box, value, spelled(box))
+            page.locator(box).scroll_into_view_if_needed()
+            place = page.locator(box).bounding_box()
+            assert place['x'] >= 0 and place['x'] + place['width'] <= 360, place
+        page.click('#editSave')
+        page.locator('.note-text').first.click()
+        assert spelled('#rem104') == ('晚上 9:00' if shown else ''), spelled('#rem104')
+        page.click('#editMove')
+        page.click('#prefs104')
+        page.click('#alerts105')
+        assert spelled('#nightTime') == ('晚上 9:00' if shown else ''), spelled('#nightTime')
+        page.close()
     browser.close()
