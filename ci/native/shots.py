@@ -33,7 +33,7 @@ def scenes(p, shoot):
 
     def pack():
         # 寫下的時間照模擬器的時區排成早上，一則比一則晚。
-        return run.library({str(d): [(text, done, {'created': at(d, 8, 5 + 17 * n), **(more[0] if more else {})}) for n, (text, done, *more) in enumerate(rows)]
+        return run.library({str(d): [(text, done, {'created': at(d, 8 + n // 3, 5 + 17 * (n % 3)), **(more[0] if more else {})}) for n, (text, done, *more) in enumerate(rows)]
                             for d, rows in days.items() if rows})
 
     raw = pack()
