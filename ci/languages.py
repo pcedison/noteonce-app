@@ -29,9 +29,9 @@ WIDE = """()=>[...document.querySelectorAll('body *')].filter(e=>e.checkVisibili
  ||e.matches('button,h3,h4,label,.brief')&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)).map(e=>(e.id||e.className||e.tagName)+'｜'+(e.innerText||'').slice(0,40))"""
 CHINESE = re.compile(r'[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]')
 WORDS = {
-    'en': dict(add='Buy oat milk', edited='Buy two oat milks', find='two oat', done='Everything here is done', undo='Undo', daily='Daily', month='Dec · ', today='Today · Done 0 / 1', date='Dec 25', kept='Settings', version='Version 1.1.0', evening='Reminders',
+    'en': dict(start='Start writing', add='Buy oat milk', edited='Buy two oat milks', find='two oat', done='Everything here is done', undo='Undo', daily='Daily', month='Dec · ', today='Today · Done 0 / 1', date='Dec 25', kept='Settings', version='Version 1.1.0', evening='Reminders',
                clock='', states={'ready': 'On', 'off': 'Off', 'denied': 'Notifications are not allowed', 'late': 'On', 'error': 'did not confirm', 'waiting': 'Checking'}),
-    'hans': dict(add='买燕麦奶', edited='买两瓶燕麦奶', find='两瓶', done='这一页，都完成了', undo='撤销', daily='每天', month='12月 · ', today='今天　已完成 0 / 1', date='12月25日', kept='设置', version='版本　1.1.0', evening='本机提醒',
+    'hans': dict(start='开始写', add='买燕麦奶', edited='买两瓶燕麦奶', find='两瓶', done='这一页，都完成了', undo='撤销', daily='每天', month='12月 · ', today='今天　已完成 0 / 1', date='12月25日', kept='设置', version='版本　1.1.0', evening='本机提醒',
                  clock='晚上 9:00', states={'ready': '已开启', 'off': '已关闭', 'denied': '手机没有允许通知', 'late': '已开启', 'error': '系统未确认', 'waiting': '正在核对'}),
 }
 
@@ -77,10 +77,11 @@ def main():
                 stage = [0]
 
                 def start(raw=None):
+                    # 空字串是把資料全部清掉，回到第一次打開的樣子。
                     if raw is not None:
                         # 連保護副本一起換掉，否則 App 會正確地停下來問要用哪一份。
                         page.goto(IDENTITY['origin'] + 'empty')
-                        page.evaluate('''async([k,v])=>{localStorage.clear();localStorage.setItem(k,v);
+                        page.evaluate('''async([k,v])=>{localStorage.clear();if(v)localStorage.setItem(k,v);
                           for(const d of await indexedDB.databases())await new Promise(r=>indexedDB.deleteDatabase(d.name).onsuccess=r)}''', [KEY, raw])
                     page.goto(IDENTITY['origin'])
                     assert page.evaluate('window.noteOnceReady') is not None
@@ -108,6 +109,19 @@ def main():
                     return json.loads(page.evaluate('k=>localStorage.getItem(k)', KEY))
 
                 start()
+                # 第一次打開的歡迎頁。只出現一次，後面的頁面這時不能被讀屏或鍵盤走到。
+                look('welcome')
+                assert page.evaluate("document.activeElement.id==='welcomeTitle'&&$('#screen').inert")
+                start()
+                assert not page.locator('#welcome').count(), '有記事庫之後仍出現歡迎頁'
+                start('')
+                page.click('#welcomeImport')
+                expect(page.locator('#importBtn')).to_be_visible()
+                assert page.evaluate("events.some(x=>x.event==='pick'||x.action==='pick'||JSON.stringify(x).includes('pick'))"), '沒有直接打開選檔'
+                assert not page.evaluate("$('#screen').inert")
+                start('')
+                page.get_by_text(words['start'], exact=True).click()
+                assert page.evaluate("document.activeElement.id") == 'noteInput'
                 if large:
                     page.click('#prefs104')
                     page.click('#large')

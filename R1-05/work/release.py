@@ -40,6 +40,12 @@ function config104(){""")
 edit("</style>",".read105{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}.read105 p{font-size:15px;line-height:1.7;margin:8px 0;color:var(--text)}.read105 h4{margin:18px 0 4px}.big104 .read105 p{font-size:19px}.big104 .read105 h4{font-size:20px}</style>")
 # 長按選取會先觸發 contextmenu，擋掉就選不到字。
 edit("screenEl.addEventListener('contextmenu', e => e.preventDefault());","screenEl.addEventListener('contextmenu', e => { if (!e.target.closest?.('.read105')) e.preventDefault(); });")
+# 歡迎頁只在首發版的 App 裡出現。圖示縮小後放進頁面，App 不連網也不讀外部檔。
+import base64 as _base64
+_icon='data:image/png;base64,'+_base64.b64encode(Path('../core/assets/welcome.png').read_bytes()).decode()
+edit("window.noteOnceReady = loadAlertConfig()",Path('welcome.js').read_text().replace('WELCOME_ICON',_icon)+"\nwindow.noteOnceReady = loadAlertConfig()")
+edit("  await renderDay(0);\n  if (storageState === 'ready') {\n","  await renderDay(0);\n  if (storageState === 'ready') {\n    if (raw === null) welcome();\n")
+edit("</style>",Path('welcome.css').read_text()+"</style>")
 # 首發沒有舊版。轉換功能留著供測試，只拿掉入口。
 edit('<button id="legacy" class="act soft bkFull">轉換舊版匯出檔</button>','')
 edit("$('#legacy').onclick=()=>pickBackup(true);",'')

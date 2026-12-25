@@ -405,7 +405,17 @@
   "下一年": "Next year",
   "無法核對檔案": "The file could not be checked",
   "版本　": "Version ",
-  "=還有 ": " Unfinished: "
+  "=還有 ": " Unfinished: ",
+  "一天一頁，": "One page a day.",
+  "打開就寫。": "Open it and write.",
+  "做完打勾": "Check things off",
+  "整頁都完成，會蓋上「完」。": "Finish the whole page and it gets a stamp.",
+  "沒做完不會消失": "Nothing disappears",
+  "由你決定帶到今天，或留在那一天。": "You decide whether unfinished notes move to today or stay on their day.",
+  "只存在這支手機": "Only on this phone",
+  "沒有帳號，沒有廣告。換手機或刪除 App 前，記得先匯出。": "No account and no ads. Export your notes before you change phones or delete the app.",
+  "開始寫": "Start writing",
+  "從備份匯入": "Import a backup"
  },
  "code": [
   [

@@ -50,6 +50,9 @@ class Phone:
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         self.page.goto(origin)
         self.ready = self.page.evaluate('window.noteOnceReady')
+        # 第一次打開才有歡迎頁。清掉網頁儲存之後不是第一次，要問的是用不用副本。
+        if self.page.locator('#welcome').count():
+            self.page.click('#welcomeStart')
 
     def reload(self):
         self.page.reload()

@@ -308,6 +308,22 @@ class Phone:
                 found.append((m[1] + m[2], m[3], sorted((n['text'], n['done']) for n in rows)))
         return sorted(found, reverse=True)
 
+    def begin(self):
+        """從空白開始：第一次打開先看到歡迎頁，按「開始寫」就能打字。"""
+        self.launch()
+        self.wait('開始寫', 120, exact=True)
+        for last in (False, True):
+            self.press('開始寫', exact=True)
+            try:
+                self.gone('從備份匯入', 12)
+                break
+            except AssertionError:
+                if last:
+                    raise
+                print('「開始寫」沒有反應，再按一次', flush=True)
+        self.hush()
+        self.wait('已完成 0 / 0')
+
     def plant(self, raw):
         """把一份副本檔放進 App 的文件資料夾並清空網頁儲存，再走使用者看得到的「用保護副本重建」。
 
@@ -1338,8 +1354,30 @@ def thumbnail(p, name):
 def cold_start(p, report):
     started = time.time()
     p.launch()
-    p.wait('已完成 0 / 0', 240)
+    p.wait('開始寫', 240, exact=True)
     report['首次可見秒數'] = round(time.time() - started, 1)
+    p.snap('01-welcome')
+    width, height = p.size
+    for word in ('一天一頁，', '只存在這支手機', '開始寫', '從備份匯入'):
+        n = p.wait(word)
+        assert n.x >= -1 and n.x + n.w <= width + 1 and n.y + n.h <= height + 1, '歡迎頁的「%s」超出畫面' % word
+    assert not p.find('送出記事') and not p.find('設定', exact=True), '歡迎頁後面的頁面仍可被讀屏走到'
+    p.press('開始寫', exact=True)
+    p.gone('從備份匯入')
+    # 按下後直接可以打字，不用再點一次輸入欄。
+    p.type('HI')
+    end = time.time() + 20
+    while p.typed(raw=True).strip() != 'HI':
+        assert time.time() < end, '按「開始寫」後不能直接打字：「%s」' % p.typed(raw=True)
+    p.hush()
+    p.press('送出記事')
+    p.wait('已完成 0 / 1')
+    p.stop()
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    assert not p.find('開始寫'), '第二次打開又出現歡迎頁'
+    p.reset()
+    p.begin()
     p.snap('01-first')
     if os.environ.get('SHOW_TREE'):
         for n in p.nodes():
@@ -1394,8 +1432,7 @@ def confirmed_round(p, attempt):
     text, harsh = 'R%02d' % attempt, attempt % 2 == 0
     p.acknowledged = None
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add(text, 1)
     box = p.steady('完成', 30, exact=True)
     p.aim(harsh)
@@ -1426,8 +1463,7 @@ def unconfirmed_kills(p, report):
     rows, chance = [], random.Random(20261223)
     report['逐輪'], report['工具中斷重做'] = rows, 0
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add('START', 1)
     total, low, high, tries = 1, 0.0, 1.2, 0
     while len(rows) < UNCONFIRMED or not {True, False} <= {r['有存成'] for r in rows}:
@@ -1481,8 +1517,7 @@ def unconfirmed_kills(p, report):
 def evicted_store(p, report):
     """清掉整個網頁儲存。不得開成空庫，必須詢問，同意後逐位元還原。"""
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     for n, text in enumerate(('E1', 'E2', 'E3'), 1):
         p.add(text, n)
     p.press('完成', exact=True)
@@ -1854,8 +1889,7 @@ def backup(p, report):
 def reclaimed(p, report):
     """系統收回網頁程序時自動恢復一次。短時間內再發生就停下來，由使用者按「重新載入」。"""
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add('AA', 1)
     before = p.code()
     if isinstance(p, Android):

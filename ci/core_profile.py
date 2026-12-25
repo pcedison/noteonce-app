@@ -50,6 +50,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             html = json.loads((source / 'src/r105.json').read_text())['html'].replace('noteonce.r110.expo.device.20261220', identity['storageKey'])
             page.goto(origin)
             assert page.evaluate('window.noteOnceReady')
+            # 歡迎頁只在首發版、第一次打開時出現。從舊版升級時已經有記事，不能擋在前面。
+            assert page.locator('#welcome').count() == (source == core and not upgrade)
+            if page.locator('#welcome').count():
+                page.click('#welcomeStart')
             expect(page.locator('#dBig')).to_have_text('12月17日')
             expect(page.locator('#dWeek')).to_have_text('星期四')
             expect(page.locator('#yearChipText')).to_have_text('2026年')
@@ -262,6 +266,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html'))
         page.add_init_script("window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);x.copy&&queueMicrotask(()=>window.noteOnceCopyReply({id:x.id,state:x.last?'saved':'ok',items:[],damaged:0}))}}")
         page.goto(identity['origin'])
+        page.click('#welcomeStart')
         page.fill('#noteInput', '看牙')
         page.click('#addBtn')
         page.locator('.note-text').first.click()
