@@ -945,7 +945,7 @@ class Android(Phone):
     def steady(self, wanted, timeout=30, exact=False):
         # 每讀一次畫面要幾秒。先等動畫播完再讀，多半一次就準。
         time.sleep(max(0, 1 - (time.time() - getattr(self, 'tapped', 0))))
-        node, end = self.wait(wanted, timeout, exact), time.time() + timeout
+        node, end, nudged = self.wait(wanted, timeout, exact), time.time() + timeout, False
         while wanted in ('記事內容', '搜尋原文', '上一週', '下一週'):
             # 輸入欄會隨鍵盤往上移，換週時整頁會滑動。連續兩次相同才算數，否則會按到隔壁。
             time.sleep(1.5)
@@ -955,6 +955,15 @@ class Android(Phone):
             level = not other or abs(again.center[0] + other.center[0] - self.size[0]) < 12
             if level and abs(again.x - node.x) + abs(again.y - node.y) < 3:
                 break
+            if not level and not nudged and time.time() > end - timeout / 2:
+                # 畫面早就停了，無障礙樹卻一直停在滑到一半的位置。回主畫面再回來，讓系統重新讀取，只做一次。
+                nudged, end = True, time.time() + timeout
+                self.reread = getattr(self, 'reread', 0) + 1
+                print('「%s」的位置停在半路，重新讀取：%s、%s' % (wanted, again.center, other.center), flush=True)
+                self.adb('input keyevent HOME')
+                time.sleep(2)
+                self.adb('am start -n ' + ID + '/.MainActivity')
+                time.sleep(2)
             assert time.time() < end, '「%s」一直在移動' % wanted
             node = again
         return node
