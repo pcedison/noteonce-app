@@ -676,7 +676,13 @@ class IOS(Phone):
                 step = 'Browse'
             if route[-1:] == ['Browse'] and set(self.words['On My iPhone']) & set(seen):
                 step = 'On My iPhone'
-            self.press(step, exact=True)
+            try:
+                self.press(step, exact=True)
+            except AssertionError:
+                # 按了「Open」之後視窗正在收起，這一輪讀到的是還沒消失的舊畫面。已經收起就不用再按。
+                if route[-1:] == ['Open'] and not self.find('Open', exact=True):
+                    return
+                raise
             route.append(step)
             time.sleep(3)
 
