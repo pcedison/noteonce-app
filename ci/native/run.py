@@ -2631,7 +2631,8 @@ def punctual(p, report):
 
 
 # 啟動畫面的底色，依序是淺色與深色，以及圖示邊緣的顏色。
-GROUNDS, ICON = ((238, 243, 233), (21, 35, 32)), (27, 69, 55)
+# 圖示邊緣的顏色依序是 Android 與 iPhone 的截圖，後者是廣色域。
+GROUNDS, ICON = ((238, 243, 233), (21, 35, 32)), ((27, 69, 55), (0, 70, 54))
 
 
 def near(colour, wanted, slack=9):
@@ -2641,8 +2642,8 @@ def near(colour, wanted, slack=9):
 def icon_at(shot):
     """啟動圖示的左緣與上緣，單位是截圖的像素。從左邊與上方往正中央找，找不到就是 None。"""
     w, h, at = shot
-    # 往內再看一點，才不會把一小筆深綠色的字當成圖示。iPhone 截圖是廣色域，紅色會多十左右。
-    deep, green = w // 40, lambda x, y: near(at(x, y), ICON, 15)
+    # 往內再看一點，才不會把一小筆深綠色的字當成圖示。
+    deep, green = w // 40, lambda x, y: any(near(at(x, y), c, 15) for c in ICON)
     left = next((x for x in range(w // 4, w // 2) if green(x, h // 2) and green(x + deep, h // 2)), None)
     top = next((y for y in range(h // 3, h // 2) if green(w // 2, y) and green(w // 2, y + deep)), None)
     return None if left is None or top is None else (left, top)
