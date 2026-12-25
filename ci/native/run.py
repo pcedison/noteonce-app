@@ -634,7 +634,8 @@ class IOS(Phone):
         lines = sh('lsof', '-nP', '-a', '-i', '-p', pids, check=False).splitlines()[1:] if pids else []
         memory = sh('ps', '-o', 'rss=', '-p', pids, check=False).split() if pids else []
         folder = Path.home() / 'Library/Logs/DiagnosticReports'
-        name = Path(self.bundle).stem
+        # 紀錄檔與系統紀錄用的是執行檔的名稱，和安裝包資料夾的大小寫不同。
+        name = plistlib.loads((Path(self.bundle) / 'Info.plist').read_bytes())['CFBundleExecutable']
         crashed = [f.name for f in folder.glob(name + '-*.ips') if f.stat().st_mtime > self.began] if folder.exists() else []
         # 遠端推播註冊會去讀鑰匙圈，沒有對應權限時在系統紀錄留下錯誤。App 只用本機提醒，一筆都不該有。
         since = datetime.datetime.fromtimestamp(self.began).strftime('%Y-%m-%d %H:%M:%S')
@@ -2375,8 +2376,15 @@ def five_questions(p, report):
         report[kind] = '、'.join(answer)
         if kind == '購買':
             p.snap('24-ask')
-            p.press('燕麥奶 一瓶')
-            p.wait('原文與時間線')
+            for last in (False, True):
+                p.press('燕麥奶 一瓶')
+                try:
+                    p.wait('原文與時間線', 20)
+                    break
+                except AssertionError:
+                    if last:
+                        raise
+                    print('「燕麥奶 一瓶」沒有反應，再按一次', flush=True)
             p.press('回原日')
             p.wait(heading(day(-3)))
             p.press('回今天')
