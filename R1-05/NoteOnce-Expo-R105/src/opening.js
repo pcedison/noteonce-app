@@ -24,7 +24,8 @@ export function Opening({ready,dark}){
  },[]);
  useEffect(()=>{
    if(!ready){
-     const id=setTimeout(()=>setSlow(true),4000);
+     // 圖片若一直沒畫出來，也不能讓系統開場停在那裡。
+     const id=setTimeout(()=>{setSlow(true);reveal()},4000);
      return ()=>clearTimeout(id);
    }
    reveal();
@@ -50,7 +51,7 @@ const s=StyleSheet.create({
  icon:{width:92,height:92},
  words:{position:'absolute',top:'50%',left:0,right:0,marginTop:64,paddingHorizontal:24,alignItems:'center'},
  brand:{fontFamily:Platform.OS==='ios'?'Georgia':'serif',fontSize:25,fontWeight:'700',letterSpacing:-1,color:'#164331'},
- dot:{color:'#6aa34a'},
+ dot:{color:'#87ac56'},
  line:{fontSize:15,marginTop:6,textAlign:'center',color:'#365a48'},
  pale:{color:'#d9eadd'}
 });
