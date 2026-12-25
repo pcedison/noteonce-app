@@ -53,8 +53,13 @@ def scenes(p, shoot):
         # 問完就把那則私人記事拿掉，重新放入乾淨的內容。
         days[day(0)].pop()
         raw = pack()
-        # 時間欄位照台灣的習慣顯示。複製貼上要認英文選單，所以做完才換。
-        p.adb('cmd locale set-app-locales ' + run.ID + ' --user 0 --locales zh-TW')
+        # 時間欄位照台灣的習慣顯示。複製貼上要認英文選單，所以做完才把整台模擬器換成繁體中文。
+        p.adb('setprop persist.sys.locale zh-TW')
+        run.sh('adb', 'reboot', check=False)
+        time.sleep(15)
+        p.boot()
+        p.adb('wm size 1080x1920; wm density 380')
+        time.sleep(5)
         p.plant(raw)
         time.sleep(4)
         shoot('1-today')
