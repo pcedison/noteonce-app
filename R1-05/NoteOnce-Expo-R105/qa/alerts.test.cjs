@@ -102,3 +102,13 @@ test('Android 改變「鬧鐘和提醒」授權後重排，每次開啟後的第
  const ios=scheduler({...api,getExactAlarmPermissionsAsync(){throw Error('iOS 沒有這項')}},false);
  a.equal(await ios(msg),'ready');a.equal(posted,1)
 })
+test('只有 iPhone 的提醒標成時效性通知，內容仍不含原文',async()=>{
+ for(const android of [false,true]){
+  const sent=[],driver=scheduler({async setNotificationChannelAsync(){},async getExactAlarmPermissionsAsync(){return {granted:true}},
+   async getPermissionsAsync(){return {granted:true}},async getAllScheduledNotificationsAsync(){return sent},async scheduleNotificationAsync(r){sent.push(r)}},android);
+  const msg={enabled:true,ask:false,items:[{id:'one-1',day:'2028-02-29',time:Date.now()+3600000},{id:'evening',day:'2028-02-29',time:Date.now()+7200000}]};
+  a.equal(await driver(msg),'ready');a.equal(await driver(msg),'ready');
+  a.deepEqual(sent.map(r=>r.content.interruptionLevel),android?[undefined,undefined]:['timeSensitive','timeSensitive']);
+  a.deepEqual(Object.keys(sent[0].content.data),['when','day'])
+ }
+})

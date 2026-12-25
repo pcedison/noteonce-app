@@ -71,7 +71,7 @@ function notifySync(ask=false,force=false){
  },120)
 }
 function reminders(){
- panel('本機提醒','<p class="brief" id="alertStatus" role="status"></p><div id="alertLate" hidden><p>手機可能讓提醒晚到，最多約一小時。想要準時，請在系統設定允許「鬧鐘和提醒」。</p>'+btn('exact105','讓提醒準時')+'</div><p>單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則。省電或專注模式可能讓提醒晚到。</p><label class="xline">今日晚間整理 <input id="evening" type="checkbox"></label><label class="xline">時間 <input id="nightTime" type="time"></label><p>只為今天尚有非私人待辦時安排。隔日請開啟記事以更新。</p>'+btn('enable105','允許並套用')+btn('disable105','關閉並取消提醒')+btn('openSettings','開啟系統設定'),config104);
+ panel('本機提醒','<p class="brief" id="alertStatus" role="status"></p><div id="alertLate" hidden><p>手機可能讓提醒晚到，最多約一小時。想要準時，請在系統設定允許「鬧鐘和提醒」。</p>'+btn('exact105','讓提醒準時')+'</div><p>單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則。手機的勿擾或省電設定可能影響提醒。</p><label class="xline">今日晚間整理 <input id="evening" type="checkbox"></label><label class="xline">時間 <input id="nightTime" type="time"></label><p>只為今天尚有非私人待辦時安排。隔日請開啟記事以更新。</p>'+btn('enable105','允許並套用')+btn('disable105','關閉並取消提醒')+btn('openSettings','開啟系統設定'),config104);
  const ready=!!window.ReactNativeWebView;
  $('#evening').checked=alertConfig.evening;$('#nightTime').value=alertConfig.time;
  $('#enable105').disabled=$('#disable105').disabled=!ready;

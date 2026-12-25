@@ -2,6 +2,7 @@
 // Expo 的重要性與鎖屏編號和 Android 原生不同。5 是一般提醒，3 是最低、會被系統收在通知欄最底下。2 是鎖屏不顯示內容。
 // 頻道建立後不能改重要性，所以換一個名稱。
 const ns='noteonce-r110-',channel=ns+'reminders',IMPORTANCE=5,PRIVATE=2;
+// 提醒時間是使用者自己設的，iPhone 在專注模式與排程摘要下也要準時顯示。使用者可以在系統設定關掉。
 function contentFor(x){
  return {title:'noteonce',body:x.id==='evening'?'今晚，留一點時間整理。':'有一則記事提醒。',sound:'default',data:{when:x.time,day:x.day}}
 }
@@ -46,7 +47,7 @@ function scheduler(api,android){
    for(const [identifier,x] of plan){
     if(seq!==revision)return 'stale';
     if(x.time<=Date.now())continue;
-    await api.scheduleNotificationAsync({identifier,content:contentFor(x),trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
+    await api.scheduleNotificationAsync({identifier,content:{...contentFor(x),...(android?{}:{interruptionLevel:'timeSensitive'})},trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
    }
    settled=exact;
    return exact?'ready':'late'

@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert re.findall(r"(?:applicationId|namespace) '([^']+)'",gradle)==[identity['package']]*2
     targets=[p for p in (app/'ios').iterdir() if p.suffix=='.xcodeproj'];assert len(targets)==1
     name=targets[0].stem
-    entitlements=plistlib.loads((app/'ios'/name/(name+'.entitlements')).read_bytes());assert entitlements=={},entitlements
+    entitlements=plistlib.loads((app/'ios'/name/(name+'.entitlements')).read_bytes());assert entitlements=={'com.apple.developer.usernotifications.time-sensitive':True},entitlements
     info=plistlib.loads((app/'ios'/name/'Info.plist').read_bytes())
     assert not info.get('UIBackgroundModes') and not [k for k in info if k.endswith('UsageDescription')],info
     assert info['NSAppTransportSecurity']['NSAllowsArbitraryLoads'] is False

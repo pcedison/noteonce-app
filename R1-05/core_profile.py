@@ -126,6 +126,7 @@ def stage(target):
     # 只用 SHA-256 核對內容，沒有加密功能。
     expo['ios']['config'] = {'usesNonExemptEncryption': False}
     # 介面只有繁體中文。沒有宣告時，App Store 會標成英文，系統選檔與日期畫面也會跟著用英文。
+    expo['ios']['entitlements'] = {'com.apple.developer.usernotifications.time-sensitive': True}
     expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'zh-Hant', 'CFBundleLocalizations': ['zh-Hant']}
     expo['ios']['privacyManifests'] = {
         'NSPrivacyTracking': False, 'NSPrivacyTrackingDomains': [], 'NSPrivacyCollectedDataTypes': [],
