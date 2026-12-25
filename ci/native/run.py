@@ -389,7 +389,7 @@ class IOS(Phone):
     # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
     words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的 iPhone'),
              'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許'),
-             'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月')}
+             'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月'), 'No Recents': ('No Recents',)}
 
     def __init__(self, out, proof):
         self.proof, self.began = proof, time.time()
@@ -400,8 +400,8 @@ class IOS(Phone):
         kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in wanted)
         self.pad = kind['name'].startswith('iPad')
         if self.pad:
-            # 選檔畫面靠文字辨識讀，每找一個詞就要拍一次，只找英文系統上會出現的那一個。
-            self.words = {**self.words, 'Open': ('Open',), 'Browse': ('Browse',), 'On My iPhone': ('On My iPad',)}
+            # 選檔畫面跟著 App 的語言，是繁體中文。靠文字辨識讀時每找一個詞就要拍一次，只找會出現的那一個。
+            self.words = {**self.words, 'Open': ('打開',), 'Browse': ('瀏覽',), 'On My iPhone': ('我的iPad',), 'No Recents': ('沒有最近項目',)}
         # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
         name = 'noteonce-core-lab'
         owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]
@@ -512,7 +512,8 @@ class IOS(Phone):
         for line in sh(self.eye, shot).splitlines():
             *box, text = line.split('\t', 4)
             x, y, w, h = (float(part) * side for part, side in zip(box, self.screen * 2))
-            rows.append(Node(text, '', (x - left) / times, y / times, w / times, h / times))
+            # 中文旁邊有沒有空格，每次辨識不一定相同，一律去掉。
+            rows.append(Node(re.sub(r'(?<=[\u4e00-\u9fff]) | (?=[\u4e00-\u9fff])', '', text), '', (x - left) / times, y / times, w / times, h / times))
         seen = ' | '.join(n.label for n in rows)
         if seen != getattr(self, 'said', None):
             self.said = seen
@@ -539,8 +540,9 @@ class IOS(Phone):
 
     def measure(self):
         # 視窗不一定在中間：從系統設定回來後會停在右側。連續兩次量到同一個位置才算停穩。
-        end, before = time.time() + 40, None
-        while time.time() < end:
+        end, before, tries = time.time() + 40, None, 0
+        while tries < 3 or time.time() < end:
+            tries += 1
             wide, high, at = self.picture()
             left, share = window_left(wide, high, at, self.size)
             if share < .5:
@@ -792,14 +794,14 @@ class IOS(Phone):
         if self.pad:
             # 先編譯好，才不會用掉等選檔畫面的時間。
             self.eye
-        # iPad 上還不能按的「Open」是淺灰底白字，文字辨識不一定讀得到。改等「Browse」，並以 App 是否還被蓋住判斷有沒有收起。
+        # iPad 上還不能按的「Open」是淺灰底白字，文字辨識不一定讀得到。改等「瀏覽」，並以 App 是否還被蓋住判斷有沒有收起。
         self.wait('Browse' if self.pad else 'Open', 60, exact=True)
         picking = lambda: self.find('Open', exact=True) or self.covered
         while picking():
             assert time.time() < end, '選檔器沒有接受資料夾：' + ' → '.join(route)
             seen = [n.label.strip() for n in self.nodes()]
             step = 'Open'
-            if 'No Recents' in seen or route[-1:] == ['Open']:
+            if self.words['No Recents'][0] in seen or route[-1:] == ['Open']:
                 step = 'Browse'
             if route[-1:] == ['Browse'] and set(self.words['On My iPhone']) & set(seen):
                 step = 'On My iPhone'

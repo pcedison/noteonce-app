@@ -116,6 +116,23 @@ class Pad(unittest.TestCase):
             self.assertAlmostEqual(x, left / 2 + 328 * 1180 / 667, delta=3)
             self.assertAlmostEqual(y, 53 * 1180 / 667, delta=.1)
 
+    def test_a_slow_host_still_gets_enough_tries(self):
+        clock = iter(range(0, 100000, 60))
+        with mock.patch.object(run.time, 'time', lambda: next(clock)):
+            self.assertAlmostEqual(fake('iPad', 157).measure(), 78.5, delta=3)
+
+    def test_words_read_from_the_picture_are_tapped_where_they_were_seen(self):
+        phone = fake('iPad', 313)
+        phone.sim, phone.eye = 'x', 'read'
+        # 螢幕上 (700, 1080) 附近的「瀏覽」，以及有空格的「我的 iPad」。
+        shown = '0.829\t0.907\t0.05\t0.017\t瀏覽\n0.5\t0.1\t0.1\t0.02\t我的 iPad\n'
+        with mock.patch.object(run, 'sh', lambda *a, **k: shown), mock.patch.dict(run.os.environ, RUNNER_TEMP='/tmp'), contextlib.redirect_stdout(io.StringIO()):
+            tab, title = phone.read()
+        self.assertEqual((tab.label, title.label), ('瀏覽', '我的iPad'))
+        phone.tap(*tab.center)
+        self.assertAlmostEqual(phone.asked[-1]['x'], (.829 + .025) * 820, delta=.1)
+        self.assertAlmostEqual(phone.asked[-1]['y'], (.907 + .0085) * 1180, delta=.1)
+
     def test_no_window_is_an_error_not_a_guess(self):
         self.assertLess(run.window_left(1640, 2360, lambda x, y: (15, 36, 90), (375, 667))[1], .5)
 
