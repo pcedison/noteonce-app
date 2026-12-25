@@ -4,7 +4,9 @@
 
 #89、#79、#90、#91、#92、#93、#95 已依序合併，`integration/next` 為 `66dba5bc2c01f7f87931b958244bebaaaf3f7740`，`R1-05` 樹是 `ca356cc7e561edfcd6af2491dfd0f21674f23afa`。以下稱這份內容為**候選版**。
 
-之後 #96 合併，`integration/next` 為 `316cb4dd60f1212d8d48fe212e658d3c5965ce6c`，`R1-05` 樹是 `3353bcea4a5a62f9d1ced9d55f93ecb4ada25844`。以下稱**正式識別版**，這是目前最新的內容。
+之後 #96 合併，`integration/next` 為 `316cb4dd60f1212d8d48fe212e658d3c5965ce6c`，`R1-05` 樹是 `3353bcea4a5a62f9d1ced9d55f93ecb4ada25844`。以下稱**正式識別版**。
+
+#99 與 #101 合併後，`integration/next` 為 `3650cb5fbdcda5326acaebe49f91bb1acdba9305`，`R1-05` 樹是 `cb4aa91d43c87ade4e88d95f36608bbfaa0bd720`。以下稱**三語言版**，這是目前最新的內容。
 
 ## 判定
 
@@ -12,6 +14,35 @@
 - 這些紀錄來自合併前的測試分支，`R1-05` 樹與合併提交完全相同，差別只在測試工具。`66dba5b` 本身的整輪測試 [run 51689995013](https://github.com/pcedison/noteonce-app/actions/runs/51689995013) 已取消，改測 #96 的內容，沒有結果可用。同一提交的 CI 與回歸已成功。
 - Android「網頁程序被收回」後讀不到內容的原因已查明，由 #93 修正。候選版三輪都讀得到整頁，只驗過 WebView 133。
 - 實機全部未測，RC1 未凍結。[分層表](../../RC1.csv) 最高記為部分通過。
+
+## 三語言版（#99、#101）
+
+內容：英文、繁體、簡體三種介面，開場與歡迎頁，提醒狀態即時更新，Android 時間欄位補上午與晚上。畫面文字全部換過，所以全部重測。紀錄來自合併前的測試分支，`R1-05` 樹與合併提交相同，差別只在測試工具。
+
+- **Android 31 項全部通過**：30 項同一輪，「文字安全」單獨重跑。沒過的原因是 App 換成中文後，系統鍵盤也跟著換成中文，把測試打的 `<` 改成「《」。改正輸入方式後通過。
+- **iPhone 適用的 28 項全部通過**：25 項同一輪，「備份往返」「合併備份」「啟動時間」單獨重跑。前兩項是工具認不得選檔畫面上的「我的iPhone」，第三項是主機太慢，12 秒只拍到 4 張，錯過開場圖示。「返回鍵」「晚間提醒」「準時提醒」不適用。
+- **iPad 上的 iPhone 相容模式 12 項都通過過**，其中 10 項在較早的 `R1-05` 樹 0177f77b 上測，之後的差異只有英文日期說明換行與提醒狀態即時更新。「備份往返」與「全程穩定」在 cb4aa91d 上通過，匯出、匯入、取代、回復都走完。先前沒過的兩項是工具問題，App 沒有改。
+
+| 檔案 | 提交 | 系統 | 項目 | 通過 | 未通過 | 不適用 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [cb4aa91-android-features.json](cb4aa91-android-features.json) | `89f9d62` | Android 16 | 19 | 19 | 0 | 0 |
+| [cb4aa91-android-safety.json](cb4aa91-android-safety.json) | `89f9d62` | Android 16 | 12 | 11 | **1** | 0 |
+| [cb4aa91-android-text.json](cb4aa91-android-text.json) | `2b96c82` | Android 16 | 2 | 2 | 0 | 0 |
+| [cb4aa91-ios-safety.json](cb4aa91-ios-safety.json) | `73ee4f7` | iOS 26.5 | 12 | 11 | 0 | 1 |
+| [cb4aa91-ios-features.json](cb4aa91-ios-features.json) | `a235a1d` | iOS 26.5 | 19 | 14 | **3** | 2 |
+| [cb4aa91-ios-rest.json](cb4aa91-ios-rest.json) | `c09b3bd` | iOS 26.5 | 4 | 4 | 0 | 0 |
+| [0177f77-ipad.json](0177f77-ipad.json) | `8c0906e` | iPad Air，iOS 26.5 | 11 | 10 | **1** | 0 |
+| [0177f77-ipad-reminders.json](0177f77-ipad-reminders.json) | `8c0906e` | iPad Air，iOS 26.5 | 5 | 3 | **2** | 0 |
+| [cb4aa91-ipad-rest.json](cb4aa91-ipad-rest.json) | `05262da` | iPad Air，iOS 26.5 | 3 | 2 | **1** | 0 |
+| [cb4aa91-ipad-backup.json](cb4aa91-ipad-backup.json) | `c09b3bd` | iPad Air，iOS 26.5 | 2 | 2 | 0 | 0 |
+
+**更正**：iPhone 的「當機紀錄」以前用安裝包資料夾的名稱 `NoteOnce` 找檔案，實際程序是 `noteonce`，所以下面各版寫的 iPhone「當機 0」不算數。這一版改用正確名稱，三次都是 0。同時開始讀系統紀錄，沒有遠端推播註冊或鑰匙圈錯誤，也沒有對外連線（#33）。
+
+強制終止與資料保留，兩端各 20 次確認後終止，**20 次都完整保留、沒有重複**。確認前終止 10 次，有存成 8、沒有存成 2，都能繼續寫。點擊到終止為 iPhone 935～2218 ms、Android 1074～1907 ms。準時提醒（Android）授權後可延後 0，系統晚 0.1 秒送出。
+
+開場逐格畫面（#67）：圖示從系統開場到 App 接手沒有移動，沒有全白或全黑的畫面，深色手機沒有閃亮色。冷啟動到看見記事，iPhone 6.0～6.3 秒，Android 7.1～7.9 秒，暖啟動 iPhone 0.6～1.7 秒，Android 2.9～3.0 秒，都含工具往返，不可換算手機。
+
+Android 上架包的 DEX 為 5.0 MB，沒有網路權限。
 
 ## 正式識別版（#96）
 
