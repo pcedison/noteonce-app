@@ -9,6 +9,30 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / 'NoteOnce-Expo-R105'
+IDENTITY = ROOT / 'core/identity.json'
+# 原始碼一律是測試識別。首發版的識別只從 identity.json 來，兩者相同時輸出不變。
+# 第一次公開後，identity.json 裡除了 slug 都不能再改，否則使用者的記事或提醒會看似消失。
+LAB = {
+    'bundleIdentifier': 'invalid.noteonce.lab.r110',
+    'package': 'invalid.noteonce.lab.r110',
+    'slug': 'noteonce-r110-device-lab',
+    'origin': 'https://noteonce-r110-device.invalid/',
+    'storageKey': 'noteonce.r110.expo.device.20261220',
+    'notificationPrefix': 'noteonce-r110-',
+}
+PAGE_KEY = 'noteonce.r110.sandbox.20261220'
+SHAPES = {
+    # invalid. 開頭一律視為測試識別，不能當成正式值。
+    'bundleIdentifier': r'(?!invalid\.)[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9][A-Za-z0-9-]*)+',
+    'package': r'(?!invalid\.)[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+',
+    'slug': r'[a-z0-9]+(-[a-z0-9]+)*',
+    # 虛構網域，不會連線。結尾斜線要保留，外殼逐字比對網址。
+    'origin': r'https://[a-z0-9-]+(\.[a-z0-9-]+)*\.invalid/',
+    # noteonce.v1 是最早的網頁版用過的鍵，generate.cjs 會拒絕。
+    'storageKey': r'(?!.*noteonce\.v1)[a-z0-9]+([.-][a-z0-9]+)*',
+    'notificationPrefix': r'[a-z0-9]+(-[a-z0-9]+)*-',
+}
+TRACE = re.compile(r'r110|device\.invalid|expo\.device|(?<![a-z])(lab|dev|sandbox)(?![a-z])', re.I)
 
 
 def offline_host(source):
@@ -30,6 +54,38 @@ def offline_host(source):
     if skipping or sections != 6 or any(s in host for s in ('getInitialURL','Linking.addEventListener','openURL','NoteQuery','queryPlan','queryStatus','openDay(')):
         raise ValueError('Review optional host entries')
     return host
+
+
+def identity():
+    """讀取識別。只接受全部是測試值，或全部是正式值，改一半就拒絕。"""
+    values = json.loads(IDENTITY.read_text())
+    if values == LAB:
+        return values
+    if set(values) != set(LAB):
+        raise ValueError('identity.json needs exactly: ' + ', '.join(LAB))
+    for name, shape in SHAPES.items():
+        if not isinstance(values[name], str) or not re.fullmatch(shape, values[name]) or TRACE.search(values[name]):
+            raise ValueError('Review %s in identity.json: %r' % (name, values[name]))
+    return values
+
+
+def swap(path, old, new):
+    text = path.read_text()
+    if text.count(old) != 1:
+        raise ValueError('Expected one %s in %s' % (old, path.name))
+    path.write_text(text.replace(old, new))
+
+
+def traces(folder):
+    """列出留在產出檔裡的測試識別。鎖檔只看專案自己的欄位，其餘是第三方套件的名稱與摘要。"""
+    found = []
+    for f in sorted(p for p in folder.rglob('*') if p.is_file() and p.suffix != '.png'):
+        text = f.read_text()
+        if f.name == 'package-lock.json':
+            lock = json.loads(text)
+            text = json.dumps([lock['name'], lock['version'], lock['packages']['']])
+        found += ['%s: %s' % (f.relative_to(folder), text[max(0, m.start() - 30):m.end() + 30]) for m in TRACE.finditer(f.name + '\n' + text)]
+    return found
 
 
 # 套件各自說明了用到哪些系統介面。靜態連結後商店只看主清單，所以全部寫進主清單。
@@ -58,13 +114,19 @@ def stage(target):
         raise FileExistsError(target)
     if not target.parent.is_dir():
         raise NotADirectoryError(target.parent)
+    values = identity()
+    release = values != LAB
     config = json.loads((APP / 'app.json').read_text())
     expo = config['expo']
     expo.pop('scheme')
     expo['name'] = 'noteonce'
+    expo['slug'] = values['slug']
+    expo['ios']['bundleIdentifier'] = values['bundleIdentifier']
+    expo['android']['package'] = values['package']
     # 只用 SHA-256 核對內容，沒有加密功能。
     expo['ios']['config'] = {'usesNonExemptEncryption': False}
     # 介面只有繁體中文。沒有宣告時，App Store 會標成英文，系統選檔與日期畫面也會跟著用英文。
+    expo['ios']['entitlements'] = {'com.apple.developer.usernotifications.time-sensitive': True}
     expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'zh-Hant', 'CFBundleLocalizations': ['zh-Hant']}
     expo['ios']['privacyManifests'] = {
         'NSPrivacyTracking': False, 'NSPrivacyTrackingDomains': [], 'NSPrivacyCollectedDataTypes': [],
@@ -78,6 +140,8 @@ def stage(target):
         raise ValueError('Review plugins')
     # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
     expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
+    # 由使用者自己到系統設定打開，提醒才會準時。沒有打開也能用，只是系統可能延後。
+    expo['android']['permissions'] = ['android.permission.SCHEDULE_EXACT_ALARM']
     expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'monochromeImage': './assets/monochrome.png', 'backgroundColor': '#133f32'}
     # First in the list means last to run, so remote-push defaults cannot come back.
     expo['plugins'].insert(0, './local-only.cjs')
@@ -87,6 +151,9 @@ def stage(target):
     lock['packages']['']['dependencies'].pop('expo-widgets')
     lock['packages'].pop('node_modules/expo-widgets')
     package['scripts'].pop('test')
+    if release:
+        for own in (package, lock, lock['packages']['']):
+            own.update(name=values['slug'], version=expo['version'])
 
     host = offline_host((APP / 'App.js').read_text())
 
@@ -98,6 +165,10 @@ def stage(target):
         for name in ('generate.cjs','page-bridge.js'):
             shutil.copyfile(APP / 'source' / name, build / 'source' / name)
         subprocess.run([sys.executable, 'build.py', '--core', build / 'source/trial.html'], cwd=ROOT / 'work', check=True)
+        swap(build / 'source/generate.cjs', LAB['storageKey'], values['storageKey'])
+        if release:
+            for name in ('trial.html', 'generate.cjs'):
+                swap(build / 'source' / name, PAGE_KEY, values['storageKey'])
         subprocess.run(['node', 'source/generate.cjs'], cwd=build, check=True)
         html = json.loads((build / 'src/r105.json').read_text())['html']
         if any(x in html for x in ('deviceAsk','queryStatus','queryPlan','consent110','fakeService','fakePurchase','demo105')):
@@ -105,6 +176,8 @@ def stage(target):
         for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js'):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
+        swap(build / 'src/transport.js', LAB['origin'], values['origin'])
+        swap(build / 'src/alerts.js', LAB['notificationPrefix'], values['notificationPrefix'])
         shutil.copyfile(ROOT / 'core/local-only.cjs', build / 'local-only.cjs')
         for f in ('adaptive.png', 'monochrome.png', 'notification.png'):
             shutil.copyfile(ROOT / 'core/assets' / f, build / 'assets' / f)
@@ -117,6 +190,9 @@ def stage(target):
         for word in ('虛構', '驗收', '隔離試用', '測試庫', '測試版', 'dev.1', '1.1 dev'):
             if word in shipped:
                 raise ValueError('Test wording in the release: ' + word)
+        left = traces(build) if release else []
+        if left:
+            raise ValueError('Test identity in the release:\n' + '\n'.join(left))
         settled(shipped, expo)
         shutil.copytree(build, target)
 

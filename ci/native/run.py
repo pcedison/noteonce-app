@@ -30,8 +30,8 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-ID = 'invalid.noteonce.lab.r110'
 HERE = Path(__file__).resolve().parent
+ID = json.loads((HERE.parents[1] / 'R1-05/core/identity.json').read_text())['package' if sys.argv[1:2] == ['android'] else 'bundleIdentifier']
 LOCAL = os.environ.get('NOTEONCE_LOCAL') == '1'
 ROUNDS = int(os.environ.get('KILL_ROUNDS', '20'))
 UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
@@ -397,7 +397,7 @@ class IOS(Phone):
         self.log = open(Path(os.environ['RUNNER_TEMP']) / 'driver.log', 'w')
         self.runner = subprocess.Popen(['xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', str(self.build),
                                         '-parallel-testing-enabled', 'NO', '-test-timeouts-enabled', 'NO', 'test-without-building'],
-                                       stdout=self.log, stderr=subprocess.STDOUT, env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1])})
+                                       stdout=self.log, stderr=subprocess.STDOUT, env={**os.environ, 'TEST_RUNNER_DRIVER_PORT': str(server.getsockname()[1]), 'TEST_RUNNER_DRIVER_APP': ID})
         end, self.wire = time.time() + 900, None
         while self.wire is None:
             try:
@@ -569,18 +569,23 @@ class IOS(Phone):
             time.sleep(1.5)
         self.wait('記事內容')
 
-    def arrive(self, text, timeout):
-        """等通知出現並立刻點開，回傳通知上的文字。橫幅只停留幾秒，看見就要點，不能先截圖。"""
-        end = time.time() + timeout
+    def arrive(self, text, timeout, due=None):
+        """等通知出現並立刻點開，回傳通知上的文字。橫幅只停留幾秒，看見就要點，不能先截圖。due 是應該送達的時刻，過了還沒看到橫幅就去通知中心找。"""
+        end, steps = time.time() + timeout, []
+        search = min(end - 60, due + 30) if due else end - 60
         while time.time() < end:
             answer = self.ask(do='press', app=self.springboard, text=text, wait=min(20, max(1, end - time.time())))
             if answer['ok'] and self.ask(do='front', wait=8)['ok']:
                 self.trail = (getattr(self, 'trail', []) + ['點通知「%s」' % answer.get('label', '')])[-14:]
+                if steps:
+                    print('點通知前的經過：' + '、'.join(steps[-8:]), flush=True)
                 return answer.get('label', '')
-            if answer['ok'] or time.time() > end - 60:
+            steps.append('%s %s' % (datetime.datetime.now().strftime('%H:%M:%S'), '點了「%s」但 App 沒有到前景' % answer.get('label', '') if answer['ok'] else '沒看到'))
+            if answer['ok'] or time.time() > search:
                 # 橫幅可能剛好收起，改到通知中心點。
                 self.ask(do='center')
                 time.sleep(2)
+        print('點通知的經過：' + '、'.join(steps[-30:]), flush=True)
         raise AssertionError('通知沒有出現，或點了沒有打開 App')
 
     def put(self, name, data):
@@ -982,8 +987,11 @@ class Android(Phone):
             time.sleep(2)
         raise AssertionError('沒有出現通知「%s」，排程剩 %s' % (text, self.scheduled()))
 
-    def arrive(self, text, timeout):
+    def arrive(self, text, timeout, due=None):
         record = self.notice(text, timeout)
+        # 系統送出這則通知的時刻，和 App 排程用的是同一個時鐘。
+        posted = re.search(r'mCreationTimeMs=(\d{13})\b', record)
+        self.posted = int(posted[1]) / 1000 if posted else None
         self.adb('cmd statusbar expand-notifications')
         self.snap('09-notice')
         self.press(text)
@@ -995,6 +1003,17 @@ class Android(Phone):
 
     def scheduled(self):
         return len(self.alarms())
+
+    def windows(self):
+        """這個 App 每一則排程允許系統延後多久，單位毫秒。0 是準時，負數是由系統自行決定。"""
+        text, found = self.adb('dumpsys alarm'), []
+        for key in self.alarms():
+            rest = text[text.index('Alarm{' + key):][:1500]
+            value = re.search(r'window=([+-]?)(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+)s)?(?:(\d+)ms|(\d+))?', rest)
+            if value:
+                d, h, m, s, ms, plain = (int(x or 0) for x in value.groups()[1:])
+                found.append((-1 if value[1] == '-' else 1) * ((((d * 24 + h) * 60 + m) * 60 + s) * 1000 + ms + plain))
+        return found
 
     def due(self):
         times = [re.search(r'origWhen (\d+)', x) for x in self.alarms().values()]
@@ -1680,7 +1699,7 @@ def reminders(p, report):
     p.press('完成', exact=True)
     p.press('完成', exact=True)
     p.home()
-    waited = p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420)
+    waited = p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420, soon)
     report['第一則晚到秒數含工具往返'] = round(time.time() - soon)
     assert secret not in waited, '通知露出記事原文'
     p.wait(heading(first), 60)
@@ -1688,7 +1707,7 @@ def reminders(p, report):
     report['App 在背景時點通知'] = '回到 ' + str(first)
     p.home()
     p.vanish()
-    p.arrive('有一則記事提醒。', max(1, soon + p.remind_gap - time.time()) + 600)
+    p.arrive('有一則記事提醒。', max(1, soon + p.remind_gap - time.time()) + 600, soon + p.remind_gap)
     p.wait(heading(second), 120)
     p.wait(secret + '乙')
     report['App 已結束時點通知'] = '回到 ' + str(second)
@@ -1716,7 +1735,7 @@ def while_open(p, report):
     p.press('完成', exact=True)
     p.wait(heading(today))
     assert time.time() < soon, '準備太久，提醒在畫面就緒前就到期'
-    assert secret not in p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420), '通知露出記事原文'
+    assert secret not in p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420, soon), '通知露出記事原文'
     p.wait(heading(day), 60)
     p.wait(secret)
     report['記事開著時點通知'] = '回到 ' + str(day)
@@ -2259,8 +2278,11 @@ def ask(p, question):
         p.type(question)
     else:
         p.paste()
-    got = p.wait('搜尋原文').value.strip()
-    assert got == question, '問題欄應該是「%s」，實際是「%s」' % (question, got)
+    end = time.time() + 15
+    # 字可能還在陸續送進欄位，等到齊再判定。少一個字或多一個字都不算。
+    while (got := p.wait('搜尋原文').value.strip()) != question:
+        assert time.time() < end, '問題欄應該是「%s」，實際是「%s」' % (question, got)
+        time.sleep(.5)
     p.hush()
     p.press('問一句')
     p.wait('本機規則核對')
@@ -2435,6 +2457,62 @@ def rescheduled(p, report):
     report['過期後仍可存檔'] = True
 
 
+def punctual(p, report):
+    """Android 沒有「鬧鐘和提醒」授權時說明會晚到，打開後準時送達。強制停止或收回授權後再開 App，提醒要重新排上。"""
+    if not isinstance(p, Android):
+        report['結論'] = 'iOS 不適用：系統沒有這項授權，提醒本來就在指定時間送出'
+        return
+    allow = lambda yes: p.adb('appops set ' + ID + ' SCHEDULE_EXACT_ALARM ' + ('allow' if yes else 'deny'))
+    today = p.today()
+    later = minute_after(p, 3600)
+    p.plant(library({str(today): [('遠的', False, {'remind': stamp(later)})]}))
+    allow(False)
+    alerts_on(p)
+    p.menu('本機提醒')
+    p.wait('已啟用', 60, exact=True)
+    p.wait('手機可能讓提醒晚到')
+    p.snap('26-late')
+    report['沒有授權時可延後毫秒'] = p.windows()
+    planned(p, later)
+    p.press('讓提醒準時')
+    p.allow_in_settings()
+    allow(True)
+    p.foreground()
+    p.gone('手機可能讓提醒晚到')
+    p.wait('已啟用', 60, exact=True)
+    planned(p, later)
+    report['授權後可延後毫秒'] = p.windows()
+    assert all(x == 0 for x in report['授權後可延後毫秒']), '打開授權後仍是可延後的排程：%s' % report['授權後可延後毫秒']
+    p.snap('26-punctual')
+    # 強制停止會清掉系統的排程，套件自己的清單卻還在。
+    p.stop()
+    assert p.due() in (None, []), '強制停止後系統仍有排程，這項檢查失去意義'
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    planned(p, later)
+    report['強制停止後再開'] = '提醒重新排上'
+    # 收回授權時系統會終止 App 並清掉準時的排程。
+    allow(False)
+    time.sleep(3)
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    planned(p, later)
+    report['收回授權後再開'] = '改用可延後的方式重新排上'
+    soon = minute_after(p, 300)
+    p.plant(library({str(today): [('近的', False, {'remind': stamp(soon)})]}))
+    allow(True)
+    alerts_on(p)
+    planned(p, soon)
+    p.home()
+    p.arrive(NOTICE, soon - time.time() + 300)
+    report['點開時晚到秒數含工具往返'] = round(time.time() - soon)
+    # 主機忙碌時，光是找到通知再點下去就可能超過一分鐘，所以只看系統記下的送出時刻。
+    assert p.posted, '系統沒有列出通知送出的時刻'
+    report['系統送出時晚到秒數'] = late = round(p.posted - soon, 1)
+    assert -1 <= late <= 60, '打開授權後，系統送出時晚了 %s 秒' % late
+    allow(False)
+
+
 def stable(p, report):
     """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
     p.launch()
@@ -2449,10 +2527,10 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
-         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('全程穩定', stable))
-# 前五項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
+         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('全程穩定', stable))
+# 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
 SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
-          '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期'}
+          '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}
 
 
 def main():

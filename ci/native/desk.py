@@ -24,7 +24,7 @@ PASTE = os.environ.get('DESK_PASTE') == '1'
 CLOCK = """(()=>{const Real=Date;let shift=%d;window.deskShift=x=>{shift=x};
  window.Date=new Proxy(Real,{construct:(T,a,N)=>Reflect.construct(T,a.length?a:[Real.now()+shift],N),
   apply:()=>new Real(Real.now()+shift).toString(),get:(T,k)=>k==='now'?()=>Real.now()+shift:Reflect.get(T,k)})})()"""
-ORIGIN = 'https://noteonce-r110-device.invalid/'
+ORIGIN = json.loads((root / 'core/identity.json').read_text())['origin']
 # 只收看得見、點得到、讀屏走得到的東西。文字直接屬於自己的元素才算一項，和手機的無障礙樹相近。
 NODES = """()=>{const rows=[];for(const el of document.body.querySelectorAll('*')){
  if(['SCRIPT','STYLE','SVG','PATH'].includes(el.tagName.toUpperCase())||el.closest('[inert],[aria-hidden=true],svg'))continue;

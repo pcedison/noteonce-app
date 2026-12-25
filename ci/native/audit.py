@@ -11,9 +11,13 @@ import sys
 import zipfile
 from pathlib import Path
 
-ID = 'invalid.noteonce.lab.r110'
-# 首發版只需要震動、本機提醒、重新開機後還原提醒。通知套件另外帶入各家桌面角標的宣告，不涉及個人資料。
+CONFIG = json.loads((Path(__file__).resolve().parents[2] / 'R1-05/core/identity.json').read_text())
+ID = CONFIG['bundleIdentifier' if sys.argv[1:2] == ['app'] else 'package']
+# 換成正式識別後，包內任何檔案都不得留有這些字。有中文的程式碼以 UTF-16 存放，兩種都找。
+TRACES = [word.encode(code) for word in ('noteonce.lab', 'noteonce.r110', 'noteonce-r110') for code in ('utf-8', 'utf-16-le')]
+# 首發版只需要震動、本機提醒、由使用者打開的準時提醒、重新開機後還原提醒。通知套件另外帶入各家桌面角標的宣告，不涉及個人資料。
 NEEDED = {'android.permission.VIBRATE', 'android.permission.POST_NOTIFICATIONS', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.WAKE_LOCK',
+          'android.permission.SCHEDULE_EXACT_ALARM',
           ID + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
 BADGES = re.compile(r'(com\.(sec|htc|sonymobile|sonyericsson|anddoes|majeur|huawei|oppo)\.|me\.everything\.badger|android\.permission\.READ_APP_BADGE)')
 
@@ -22,6 +26,18 @@ BADGES = re.compile(r'(com\.(sec|htc|sonymobile|sonyericsson|anddoes|majeur|huaw
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'R1-05'))
 from core_profile import REASONS
+
+
+def clean(files):
+    if not ID.startswith('invalid.'):
+        left = [name for name, data in files if any(word in data for word in TRACES)]
+        assert not left, '正式包留有測試識別：' + '、'.join(left[:8])
+
+
+def packed(package):
+    with zipfile.ZipFile(package) as z:
+        for name in z.namelist():
+            yield name, z.read(name)
 
 
 def pages(data):
@@ -73,6 +89,7 @@ def apk(package):
     assert 'default_notification_icon' in tree, '沒有通知圖示'
     for gone in ('FirebaseInitProvider', 'ExpoFirebaseMessagingService', 'FirebaseInstanceIdReceiver'):
         assert gone not in tree, '仍有遠端推播元件 ' + gone
+    clean(packed(package))
     return {'權限': sorted(asked & NEEDED), '桌面角標宣告': len(asked) - len(asked & NEEDED), '目標 API': target, '最低 API': int(re.search(r"(?:minSdkVersion|sdkVersion):'(\d+)'", badging)[1]),
             '名稱': re.search(r"application-label:'([^']*)'", badging)[1], '版本': re.search(r"versionName='([^']*)'", badging)[1], '程式庫 16 KB 對齊': libraries(package, True), '位元組': package.stat().st_size}
 
@@ -83,6 +100,7 @@ def aab(package):
     with zipfile.ZipFile(package) as z:
         assert not [n for n in z.namelist() if re.fullmatch(r'META-INF/.*\.(RSA|DSA|EC)', n)], '上架包不應在這裡簽署'
         assert 'base/assets/index.android.bundle' in z.namelist()
+    clean(packed(package))
     return {'架構': found, '簽署': '無', '位元組': package.stat().st_size}
 
 
@@ -108,6 +126,7 @@ def app(package):
     assert not missing, '隱私清單缺少理由：' + '、'.join(missing)
     assert (package / 'Assets.car').exists() and info.get('CFBundleIcons')
     assert not (package / 'PlugIns').exists(), '不應有擴充元件'
+    clean((str(f.relative_to(package)), f.read_bytes()) for f in package.rglob('*') if f.is_file())
     size = sum(f.stat().st_size for f in package.rglob('*') if f.is_file())
     return {'SDK': info['DTSDKName'], '最低系統': info['MinimumOSVersion'], '版本': info['CFBundleShortVersionString'], '權限說明': '無', '語言': sorted(languages), '隱私清單理由': reasons, '位元組': size}
 

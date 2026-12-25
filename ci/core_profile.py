@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1] / 'R1-05'
 lab = root / 'NoteOnce-Expo-R105'
+identity = json.loads((root / 'core/identity.json').read_text())
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     core = Path(folder) / 'app'
     subprocess.run(['python3', root / 'core_profile.py', core], check=True)
@@ -35,7 +36,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.clock.set_fixed_time('2026-12-17T01:41:00Z')
         errors, external = [], []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        origin = 'https://noteonce-r110-device.invalid/'
+        origin = identity['origin']
         def intercept(route):
             if route.request.url == origin:
                 route.fulfill(body=html, content_type='text/html')
@@ -45,7 +46,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.route('**/*', intercept)
         page.add_init_script("""window.events=[];window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);x.copy?queueMicrotask(()=>window.noteOnceCopyReply({id:x.id,state:x.last?'saved':'ok',items:[],damaged:0})):events.push(x)}}""")
         for source in ([lab, core] if upgrade else [core]):
-            html = json.loads((source / 'src/r105.json').read_text())['html']
+            # 首發版換了儲存鍵之後，舊內容也用同一個鍵，才是同一個 App 的升級。
+            html = json.loads((source / 'src/r105.json').read_text())['html'].replace('noteonce.r110.expo.device.20261220', identity['storageKey'])
             page.goto(origin)
             assert page.evaluate('window.noteOnceReady')
             expect(page.locator('#dBig')).to_have_text('12月17日')

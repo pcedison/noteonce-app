@@ -1,0 +1,8 @@
+{
+  "bundleIdentifier": "com.vibebrick.noteonce",
+  "package": "com.vibebrick.noteonce",
+  "slug": "noteonce",
+  "origin": "https://noteonce.invalid/",
+  "storageKey": "noteonce.library",
+  "notificationPrefix": "noteonce-"
+}

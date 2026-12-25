@@ -5,6 +5,7 @@ mkdir -p R1-05/out R1-05/work/r105/candidate
 node --test R1-05/work/*.test.cjs
 python3 R1-05/regression/process-check.test.py
 python3 ci/native/local.test.py
+python3 ci/identity.py
 python3 ci/about.test.py
 (
   cd R1-05/NoteOnce-Expo-R105

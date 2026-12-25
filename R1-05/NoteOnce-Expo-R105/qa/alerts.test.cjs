@@ -3,6 +3,7 @@ for(const platform of ['ios','android'])test('local scheduling / '+platform,asyn
  let granted=false,saved=[],asked=0,count=0;
  const driver=scheduler({
   async setNotificationChannelAsync(){},
+  async getExactAlarmPermissionsAsync(){return {granted:true}},
   async requestPermissionsAsync(){asked++;return {granted}},
   async getPermissionsAsync(){return {granted}},
   async getAllScheduledNotificationsAsync(){return [...saved]},
@@ -25,6 +26,8 @@ for(const android of [false,true]){
   let saved,posted=0;
   const driver=scheduler({
    async setNotificationChannelAsync(){},
+   async getExactAlarmPermissionsAsync(){return {granted:true}},
+  async getExactAlarmPermissionsAsync(){return {granted:true}},
    async getPermissionsAsync(){return {granted:true}},
    async getAllScheduledNotificationsAsync(){return [{identifier:'unrelated'},saved].filter(Boolean)},
    async cancelScheduledNotificationAsync(id){a.equal(id,identifier);saved=null},
@@ -44,6 +47,8 @@ for(const android of [false,true]){
   let prompts=0;
   const driver=scheduler({
    async setNotificationChannelAsync(){},
+   async getExactAlarmPermissionsAsync(){return {granted:true}},
+  async getExactAlarmPermissionsAsync(){return {granted:true}},
    async requestPermissionsAsync(){prompts++;return {granted:true}},
    async getAllScheduledNotificationsAsync(){return []}
   },android);
@@ -74,4 +79,36 @@ test('a passive refresh preserves an explicit opt-in',async()=>{
  const msg={enabled:true,ask:true,items:[]};
  a.deepEqual(await Promise.all([driver(msg),driver({...msg,ask:false})]),['stale','ready']);
  a.equal(prompts,1)
+})
+test('Android 改變「鬧鐘和提醒」授權後重排，每次開啟後的第一次也重排',async()=>{
+ const day='2028-02-29',time=Date.now()+3600000,msg={enabled:true,ask:false,items:[{id:'one-1',day,time}]};
+ let exact=false,broken=false,saved=new Map(),posted=0,cancelled=0;
+ const api={
+  async setNotificationChannelAsync(){},
+  async getExactAlarmPermissionsAsync(){if(broken)throw Error('x');return {granted:exact}},
+  async getPermissionsAsync(){return {granted:true}},
+  async getAllScheduledNotificationsAsync(){return [...saved.values()]},
+  async cancelScheduledNotificationAsync(id){saved.delete(id);cancelled++},
+  async scheduleNotificationAsync(r){saved.set(r.identifier,r);posted++}
+ };
+ let driver=scheduler(api,true);
+ a.equal(await driver(msg),'late');a.equal(await driver(msg),'late');a.equal(posted,1,'同一種授權不重排');
+ exact=true;a.equal(await driver(msg),'ready');a.equal(posted,2);a.equal(await driver(msg),'ready');a.equal(posted,2);
+ exact=false;a.equal(await driver(msg),'late');a.equal(posted,3);
+ exact=true;broken=true;a.equal(await driver(msg),'late','查不到授權時不宣稱準時');broken=false;
+ // 套件的清單還在，但系統的鬧鐘可能已被清掉。新的程序不能只看清單。
+ posted=0;driver=scheduler(api,true);a.equal(await driver(msg),'ready');a.equal(posted,1);a.equal(await driver(msg),'ready');a.equal(posted,1);
+ a.equal(saved.size,1);a.equal(cancelled,0,'重排時不先取消，中途終止也不會少一則');
+ const ios=scheduler({...api,getExactAlarmPermissionsAsync(){throw Error('iOS 沒有這項')}},false);
+ a.equal(await ios(msg),'ready');a.equal(posted,1)
+})
+test('只有 iPhone 的提醒標成時效性通知，內容仍不含原文',async()=>{
+ for(const android of [false,true]){
+  const sent=[],driver=scheduler({async setNotificationChannelAsync(){},async getExactAlarmPermissionsAsync(){return {granted:true}},
+   async getPermissionsAsync(){return {granted:true}},async getAllScheduledNotificationsAsync(){return sent},async scheduleNotificationAsync(r){sent.push(r)}},android);
+  const msg={enabled:true,ask:false,items:[{id:'one-1',day:'2028-02-29',time:Date.now()+3600000},{id:'evening',day:'2028-02-29',time:Date.now()+7200000}]};
+  a.equal(await driver(msg),'ready');a.equal(await driver(msg),'ready');
+  a.deepEqual(sent.map(r=>r.content.interruptionLevel),android?[undefined,undefined]:['timeSensitive','timeSensitive']);
+  a.deepEqual(Object.keys(sent[0].content.data),['when','day'])
+ }
 })

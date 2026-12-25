@@ -2,6 +2,7 @@
 // Expo 的重要性與鎖屏編號和 Android 原生不同。5 是一般提醒，3 是最低、會被系統收在通知欄最底下。2 是鎖屏不顯示內容。
 // 頻道建立後不能改重要性，所以換一個名稱。
 const ns='noteonce-r110-',channel=ns+'reminders',IMPORTANCE=5,PRIVATE=2;
+// 提醒時間是使用者自己設的，iPhone 在專注模式與排程摘要下也要準時顯示。使用者可以在系統設定關掉。
 function contentFor(x){
  return {title:'noteonce',body:x.id==='evening'?'今晚，留一點時間整理。':'有一則記事提醒。',sound:'default',data:{when:x.time,day:x.day}}
 }
@@ -11,7 +12,7 @@ function matches(content,x){
   d?.when===x.time&&d.day===x.day&&Object.keys(d).length===2
 }
 function scheduler(api,android){
- let tail=Promise.resolve(),revision=0,lastOptOut=0;
+ let tail=Promise.resolve(),revision=0,lastOptOut=0,settled=null;
  return (msg)=>{
   const seq=++revision;
   // A passive refresh must not suppress a tap on Allow. An opt-out must.
@@ -29,11 +30,16 @@ function scheduler(api,android){
    if(seq<lastOptOut)return 'stale';
    const granted=enabled&&(await (ask?api.requestPermissionsAsync():api.getPermissionsAsync())).granted;
    if(seq!==revision)return 'stale';
+   // Android 沒有「鬧鐘和提醒」授權時會把提醒延後。授權變了，已排好的要用新的方式重排。
+   // 強制停止或收回授權時，系統會清掉鬧鐘，套件的清單卻還在，所以每次開啟 App 後的第一次也全部重排。
+   const exact=!android||granted&&(await api.getExactAlarmPermissionsAsync().catch(()=>null))?.granted===true;
+   if(seq!==revision)return 'stale';
+   const renew=android&&settled!==exact;
    const pending=await api.getAllScheduledNotificationsAsync();
    for(const r of pending){
     if(!r.identifier.startsWith(ns))continue;
     const x=plan.get(r.identifier);
-    if(granted&&x&&matches(r.content,x)){plan.delete(r.identifier);continue}
+    if(granted&&x&&matches(r.content,x)){if(!renew)plan.delete(r.identifier);continue}
     await api.cancelScheduledNotificationAsync(r.identifier)
    }
    if(!enabled)return 'off';
@@ -41,9 +47,10 @@ function scheduler(api,android){
    for(const [identifier,x] of plan){
     if(seq!==revision)return 'stale';
     if(x.time<=Date.now())continue;
-    await api.scheduleNotificationAsync({identifier,content:contentFor(x),trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
+    await api.scheduleNotificationAsync({identifier,content:{...contentFor(x),...(android?{}:{interruptionLevel:'timeSensitive'})},trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
    }
-   return 'ready'
+   settled=exact;
+   return exact?'ready':'late'
   }
   const job=tail.then(work);tail=job.catch(()=>{});return job
  }

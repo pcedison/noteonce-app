@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory() as folder:
     tree = Path(folder) / 'R1-05'
     shutil.copytree(ROOT / 'R1-05', tree, ignore=shutil.ignore_patterns('node_modules', '__pycache__', 'out', 'evidence'))
     about = json.loads((tree / 'core/about.json').read_text())
+    # 這裡驗的是測試識別的行為。正式識別的由 ci/identity.py 核對。
+    (tree / 'core/identity.json').write_text(json.dumps(profile.LAB))
     count = 0
 
     def build(values):
