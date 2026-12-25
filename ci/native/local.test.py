@@ -133,6 +133,29 @@ class Pad(unittest.TestCase):
         self.assertAlmostEqual(phone.asked[-1]['x'], (.829 + .025) * 820, delta=.1)
         self.assertAlmostEqual(phone.asked[-1]['y'], (.907 + .0085) * 1180, delta=.1)
 
+    def test_the_keyboard_is_switched_without_touching_the_field(self):
+        phone, layouts = fake('iPad', 157), [['ㄅ', 'ㄆ'], ['Q', 'W']]
+        at = [0]
+        phone.keyboard = lambda: 430
+        phone.nodes = lambda: [run.Node(k, '', 10, 500, 30, 40) for k in layouts[at[0]]] + [run.Node('下一個鍵盤', '', 55, 625, 40, 40)]
+
+        def ask(**m):
+            phone.asked.append(m)
+            at[0] += m['do'] == 'tap'
+        phone.ask = ask
+        with mock.patch.object(run.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()):
+            phone.type('HI')
+            phone.type('x')
+        self.assertEqual([m['do'] for m in phone.asked], ['tap', 'type', 'type'])
+        self.assertAlmostEqual(phone.asked[0]['y'], 645 * 1180 / 667, delta=.1)
+
+    def test_a_missing_focus_is_not_repaired(self):
+        phone, clock = fake('iPad', 157), iter(range(0, 1000, 4))
+        phone.keyboard = lambda: None
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'):
+            phone.type('HI')
+        self.assertEqual([m['do'] for m in phone.asked], ['type'])
+
     def test_no_window_is_an_error_not_a_guess(self):
         self.assertLess(run.window_left(1640, 2360, lambda x, y: (15, 36, 90), (375, 667))[1], .5)
 
@@ -144,7 +167,8 @@ class Pad(unittest.TestCase):
         phone = fake('iPhone')
         phone.tap(328, 53)
         phone.drag(1, 2, 3, 4)
-        self.assertEqual(phone.asked, [dict(do='tap', x=328, y=53), dict(do='drag', x=1, y=2, to_x=3, to_y=4)])
+        phone.type('HI')
+        self.assertEqual(phone.asked, [dict(do='tap', x=328, y=53), dict(do='drag', x=1, y=2, to_x=3, to_y=4), dict(do='type', text='HI')])
         phone.pixel()
         self.assertEqual(phone.looked, [(12, 200)])
 

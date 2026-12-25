@@ -776,8 +776,8 @@ class IOS(Phone):
         for f in self.device_data.glob('Containers/Shared/AppGroup/*/File Provider Storage/noteonce-*.json'):
             f.unlink()
 
-    def browse(self, wanted, exact):
-        """在系統選檔器裡走到「On My iPhone」，直到看見要找的項目。"""
+    def browse(self, wanted, exact, above=0):
+        """在系統選檔器裡走到「On My iPhone」，直到看見要找的項目並按下。iPad 只讀得到檔名，點檔名不會選取，要點上方 above 處的縮圖。"""
         end = time.time() + (180 if self.pad else 90)  # iPad 每找一次都要拍照辨識
         while not self.find(wanted, exact):
             for place in ('On My iPhone', 'Browse'):
@@ -786,7 +786,11 @@ class IOS(Phone):
                     break
             time.sleep(1)
             assert time.time() < end, '選檔畫面沒有「%s」：' % wanted + ' | '.join(n.label[:30] for n in self.nodes())[:900]
-        self.press(wanted, exact=exact)
+        if not above:
+            return self.press(wanted, exact=exact)
+        x, y = self.steady(wanted, exact=exact).center
+        self.trail = (getattr(self, 'trail', []) + ['按「%s」上方的縮圖 %d,%d' % (wanted, x, y - above)])[-14:]
+        self.tap(x, y - above)
 
     def choose_folder(self):
         # 選檔器有時停在「最近項目」，那裡沒有資料夾，「Open」看得到但按了沒有作用。
@@ -816,8 +820,18 @@ class IOS(Phone):
             time.sleep(3)
 
     def choose_file(self, name):
-        # iPad 上長檔名會折行或省略中段，辨識得到的是開頭。先前已清掉其他匯出檔，不會選錯。
-        self.browse('noteonce-' if self.pad else name.rsplit('.', 1)[0], False)
+        if not self.pad:
+            return self.browse(name.rsplit('.', 1)[0], False)
+        # iPad 上長檔名會折行並省略中段，辨識得到的是開頭。先前已清掉其他匯出檔，不會選錯。
+        for _ in range(3):
+            self.browse('noteonce-', False, 55)
+            end = time.time() + 15
+            while time.time() < end:
+                self.nodes()
+                if not self.covered:
+                    return
+            print('點了檔案但選檔畫面沒有收起，再點一次', flush=True)
+        raise AssertionError('選檔畫面沒有接受檔案')
 
     def today(self):
         return datetime.date.today()
@@ -834,7 +848,26 @@ class IOS(Phone):
         self.ask(do='drag', x=x, y=y, to_x=to_x, to_y=to_y)
 
     def type(self, text):
+        if self.pad:
+            self.latin()
         self.ask(do='type', text=text)
+
+    def latin(self):
+        """等鍵盤打開並換成英文。App 是中文時，iPad 的鍵盤一開始是注音，英文字可能整段送不進去。只按地球鍵，不碰輸入欄。"""
+        end = time.time() + 10
+        while self.keyboard() is None:
+            if time.time() > end:
+                # 沒有鍵盤就是沒有輸入焦點。不替 App 補點，由輸入欄的內容判定。
+                return
+            time.sleep(.5)
+        for _ in range(4):
+            keys = self.nodes()
+            globe = next((n for n in keys if n.label.strip() in ('下一個鍵盤', '下一个键盘', 'Next keyboard')), None)
+            if not globe or any(n.label.strip().upper() == 'Q' for n in keys):
+                return
+            print('鍵盤不是英文，按地球鍵：' + ' '.join(n.label.strip()[:5] for n in keys[-44:]), flush=True)
+            self.tap(*globe.center)
+            time.sleep(1.5)
 
     def dismiss(self, button):
         assert self.ask(do='dismiss', text=button)['ok'], '找不到「%s」' % button
