@@ -1,0 +1,79 @@
+{
+ "commit": "66fd9f8426a9aeba00c0e92339ca4c77d9691245",
+ "platform": "android",
+ "page_sha256": "21d061fb4534ce66f57f6052c173c03877b2474294bff31dce794ffdb219dcd3",
+ "product_tree": "3353bcea4a5a62f9d1ced9d55f93ecb4ada25844",
+ "apk_sha256": "d0cb87a70628447d0d156c6ad2738a961dec6c1f2d92f69fe608f6c9142ba258",
+ "上架條件": {
+  "權限": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.VIBRATE",
+   "android.permission.WAKE_LOCK",
+   "com.vibebrick.noteonce.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "桌面角標宣告": 16,
+  "目標 API": 36,
+  "最低 API": 24,
+  "名稱": "noteonce",
+  "版本": "1.1.0",
+  "程式庫 16 KB 對齊": {
+   "x86_64": 18
+  },
+  "位元組": 22626883
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "文字安全": {
+   "無障礙樹讀得到完整的表情符號": true,
+   "長文字數": 6408,
+   "編輯欄讀到的字數": 3333,
+   "結果": "通過",
+   "耗時秒數": 383
+  },
+  "啟動時間": {
+   "冷啟動": {
+    "看見記事秒數": [
+     8.2,
+     8.1,
+     8.3,
+     8.0,
+     8.1
+    ],
+    "打進第一個字秒數": [
+     13.0,
+     12.8,
+     13.1,
+     12.8,
+     12.7
+    ]
+   },
+   "暖啟動": {
+    "看見記事秒數": [
+     2.9,
+     2.9,
+     3.0,
+     2.9,
+     3.0
+    ],
+    "打進第一個字秒數": [
+     7.1,
+     7.1,
+     7.4,
+     7.2,
+     7.2
+    ]
+   },
+   "結果": "通過",
+   "耗時秒數": 204
+  }
+ },
+ "environment": {
+  "os": "Android 16",
+  "device": "pixel_5 x86_64",
+  "webview": "com.google.android.webview, 133.0.6943.137",
+  "network": "飛航模式 1"
+ },
+ "part": "all"
+}
