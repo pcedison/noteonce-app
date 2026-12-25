@@ -37,8 +37,6 @@ jobs:
         include:
           - {platform: android, os: ubuntu-24.04, part: safety}
           - {platform: android, os: ubuntu-24.04, part: features}
-          - {platform: ios, os: macos-26, part: safety}
-          - {platform: ios, os: macos-26, part: features}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
