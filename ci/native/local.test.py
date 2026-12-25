@@ -1,7 +1,11 @@
-"""不需要 Mac。核對只會選到自己的模擬器，以及空間與記憶體的停止條件。"""
+"""不需要 Mac。核對只會選到自己的模擬器、iPad 上的座標換算，以及空間與記憶體的停止條件。"""
+import contextlib
 import importlib.util
+import io
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 here = Path(__file__).resolve().parent
 
@@ -36,11 +40,160 @@ class Scope(unittest.TestCase):
     def test_evidence_hides_ids_and_home(self):
         self.assertEqual(run.clean(str(Path.home()) + '/x ' + MINE), '~/x <id>')
 
+    def test_opening_frames(self):
+        def frame(ground, left=154, top=354, words=False, w=400, h=800):
+            def at(x, y):
+                if left is not None and left <= x < left + 92 and top <= y < top + 92:
+                    return bytes((246, 249, 233) if left + 18 <= x < left + 74 and top + 13 <= y < top + 77 else (27, 69, 55))
+                return bytes((22, 67, 49) if words and 464 <= y < 484 and 150 <= x < 250 and x % 4 < 2 else ground)
+            return w, h, at
+
+        pale, night, desk = (238, 243, 233), (21, 35, 32), (90, 120, 200)
+        self.assertEqual(run.icon_at(frame(pale)), (154, 354))
+        self.assertEqual(run.icon_at(frame(night)), (154, 354))
+        self.assertIsNone(run.icon_at(frame(pale, None, words=True)))
+        a, b = (154, 354), (154, 366)
+        for places, wanted in (((a, a, a), False), ((None, a, (155, 354), None, None), False), ((a, a, b, b), True), ((a, a, None, a), True),
+                               (((120, 300), (140, 330), a, a, None), False), ((None, None), False), ((a, b), False)):
+            self.assertEqual(run.moved(places), wanted, places)
+
+        class Fake:
+            appearance = home = launch = stop = wait = lambda self, *a, **k: None
+            picture = lambda self: clock.append(1) or next(self.frames)
+
+        def play(*frames, dark=False):
+            phone, report = Fake(), {}
+            clock.clear()
+            phone.frames = iter(frames + frames[-1:] * 90)
+            sides = run.opening(phone, report, dark)
+            return sides, report, [name for name, _ in shown]
+
+        clock, shown = [], []
+        page = frame((238, 245, 233), None)
+        with mock.patch.object(run, 'time', types.SimpleNamespace(time=lambda: len(clock), sleep=lambda _: None)), \
+                mock.patch.object(run, 'thumbnail', lambda p, name, shot: shown.append((name, shot))), contextlib.redirect_stdout(io.StringIO()):
+            sides, report, names = play(frame(desk, None), frame(desk, None), frame(pale), frame(pale), frame(pale, words=True), page)
+            self.assertEqual((len(sides), names), (10, ['opening-light-1', 'opening-light-2', 'opening-light-3']))
+            self.assertTrue(report['淺色啟動圖示位置'].startswith('154,354 154,354 154,354 - '))
+            shown.clear()
+            self.assertEqual(play(frame(night), frame(night), dark=True)[0][0], night)
+            # 第一次啟動只拍到記事頁，重開後拍到圖示就算數。
+            self.assertIn('154,354', play(*[page] * 11, frame(pale), frame(pale), page)[1]['淺色啟動圖示位置'])
+            with self.assertRaisesRegex(AssertionError, '閃了'):
+                play(frame(night), frame(night), frame(pale), frame(night), dark=True)
+            for frames, wrong in (((frame(pale), frame((255, 255, 255), None), page), '全白或全黑'), ((frame(pale), frame((0, 0, 0), None), page), '全白或全黑'),
+                                  ((page,), '沒有拍到圖示'), ((frame(desk, None),), '沒有拍到啟動畫面'),
+                                  ((frame(pale), frame(pale), frame(pale, top=366), page), '移動或消失')):
+                with self.assertRaisesRegex(AssertionError, wrong):
+                    play(*frames)
+
     def test_limits(self):
         self.assertIsNone(local.verdict(15, 1, local.START))
         self.assertIn('空間', local.verdict(14.9, 1, local.START))
         self.assertIn('綠燈', local.verdict(30, 2, local.START))
         self.assertEqual((local.START, local.PAUSE, local.STOP), (15, 12, 10))
+
+
+def fake(kind, left=0):
+    """沒有模擬器的 IOS。iPad 的截圖是 1640×2360，App 視窗寬 1327，視窗外是深色底圖。"""
+    phone, pad = object.__new__(run.IOS), kind == 'iPad'
+    phone.pad, phone.info, phone.screen = pad, {}, (820, 1180) if pad else (402, 874)
+    paper, back = (238, 243, 233), (15, 36, 90)
+    phone.asked, phone.looked = [], []
+    phone.ask = lambda **m: phone.asked.append(m) or {}
+
+    def picture():
+        def at(x, y):
+            phone.looked.append((x, y))
+            return paper if not pad or left <= x < left + 1327 else back
+        return (1640, 2360, at) if pad else (1206, 2622, at)
+    phone.picture = picture
+    return phone
+
+
+class Pad(unittest.TestCase):
+    def test_the_window_is_found_wherever_it_sits(self):
+        for left in (0, 157, 313):
+            phone = fake('iPad', left)
+            phone.tap(328, 53)
+            x, y = phone.asked[-1]['x'], phone.asked[-1]['y']
+            self.assertAlmostEqual(x, left / 2 + 328 * 1180 / 667, delta=3)
+            self.assertAlmostEqual(y, 53 * 1180 / 667, delta=.1)
+
+    def test_a_slow_host_still_gets_enough_tries(self):
+        clock = iter(range(0, 100000, 60))
+        with mock.patch.object(run.time, 'time', lambda: next(clock)):
+            self.assertAlmostEqual(fake('iPad', 157).measure(), 78.5, delta=3)
+
+    def test_words_read_from_the_picture_are_tapped_where_they_were_seen(self):
+        phone = fake('iPad', 313)
+        phone.sim, phone.eye = 'x', 'read'
+        # 螢幕上 (700, 1080) 附近的「瀏覽」，以及有空格的「我的 iPad」。
+        shown = '0.829\t0.907\t0.05\t0.017\t瀏覽\n0.5\t0.1\t0.1\t0.02\t我的 iPad\n'
+        with mock.patch.object(run, 'sh', lambda *a, **k: shown), mock.patch.dict(run.os.environ, RUNNER_TEMP='/tmp'), contextlib.redirect_stdout(io.StringIO()):
+            tab, title = phone.read()
+        self.assertEqual((tab.label, title.label), ('瀏覽', '我的iPad'))
+        phone.tap(*tab.center)
+        self.assertAlmostEqual(phone.asked[-1]['x'], (.829 + .025) * 820, delta=.1)
+        self.assertAlmostEqual(phone.asked[-1]['y'], (.907 + .0085) * 1180, delta=.1)
+
+    def test_typing_waits_for_the_keyboard_to_settle(self):
+        phone, tops = fake('iPad', 157), [None, 600, 480, 430, 430]
+        phone.keyboard = lambda: phone.asked.append(dict(do='keys')) or tops.pop(0)
+        with mock.patch.object(run.time, 'sleep'):
+            phone.type('HI')
+        self.assertEqual(([m['do'] for m in phone.asked], tops), (['keys'] * 5 + ['type'], []))
+
+    def test_a_chosen_file_is_not_looked_for_again(self):
+        # 選檔畫面收起要一段時間，之後是 App 的預覽。只能點一次檔案，等待時也不能做文字辨識。
+        phone, clock = fake('iPad', 157), iter(range(0, 1000, 4))
+        cover = [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]
+        frames = [cover, cover, [['noteonce', '', 0, 0, 375, 667]], cover[:1] + [['確認還原', '', 10, 100 + n, 100, 20] for n in range(5)]]
+        phone.ask, phone.browse, phone.read = lambda **m: {'nodes': frames.pop(0)}, mock.Mock(), mock.Mock()
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'):
+            phone.choose_file('noteonce-x.json')
+        self.assertEqual((phone.browse.call_count, phone.read.call_count, frames), (1, 0, []))
+
+    def test_a_file_that_never_opens_is_a_failure(self):
+        phone, clock = fake('iPad', 157), iter(range(0, 10000, 4))
+        phone.ask = lambda **m: {'nodes': [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]}
+        phone.browse = mock.Mock()
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()):
+            self.assertRaises(AssertionError, phone.choose_file, 'noteonce-x.json')
+        self.assertEqual(phone.browse.call_count, 3)
+
+    def test_a_missing_focus_is_not_repaired(self):
+        phone, clock = fake('iPad', 157), iter(range(0, 1000, 4))
+        phone.keyboard = lambda: None
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'):
+            phone.type('HI')
+        self.assertEqual([m['do'] for m in phone.asked], ['type'])
+
+    def test_no_window_is_an_error_not_a_guess(self):
+        self.assertLess(run.window_left(1640, 2360, lambda x, y: (15, 36, 90), (375, 667))[1], .5)
+
+    def test_the_status_bar_colour_is_read_inside_the_window(self):
+        for left in (157, 313):
+            self.assertEqual(fake('iPad', left).pixel(), (238, 243, 233))
+
+    def test_iphone_is_untouched(self):
+        phone = fake('iPhone')
+        phone.tap(328, 53)
+        phone.drag(1, 2, 3, 4)
+        phone.type('HI')
+        self.assertEqual(phone.asked, [dict(do='tap', x=328, y=53), dict(do='drag', x=1, y=2, to_x=3, to_y=4), dict(do='type', text='HI')])
+        phone.pixel()
+        self.assertEqual(phone.looked, [(12, 200)])
+
+    def test_only_a_covered_ipad_app_is_read_from_the_picture(self):
+        bare = {'nodes': [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]}
+        for kind, wanted in (('iPad', ['Browse']), ('iPhone', ['noteonce', '取消'])):
+            phone = fake(kind)
+            phone.ask, phone.read = lambda **m: bare, lambda: [run.Node('Browse', '', 250, 600, 50, 20)]
+            self.assertEqual([n.label for n in phone.nodes()], wanted)
+        phone = fake('iPad')
+        phone.ask = lambda **m: {'nodes': bare['nodes'] + [['設定', '', 300, 40, 50, 20], ['搜尋', '', 250, 40, 50, 20]]}
+        self.assertEqual(len(phone.nodes()), 4)
 
 
 if __name__ == '__main__':

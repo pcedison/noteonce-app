@@ -8,7 +8,7 @@ import {scheduler,route,whileOpen} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
 Notifications.setNotificationHandler(whileOpen);
 import React, {useRef,useState,useEffect} from 'react';
-import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
+import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard,useColorScheme} from 'react-native';
 import {SafeAreaProvider,SafeAreaView,initialWindowMetrics,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WebView} from 'react-native-webview';
 import {StatusBar} from 'expo-status-bar';
@@ -17,9 +17,10 @@ import * as Picker from 'expo-document-picker';
 import * as Share from 'expo-sharing';
 import {transport,navigation,origin,CHARS} from './src/transport';
 import {makeIO} from './src/io';
+import {pageHtml,t} from './src/language';
 import {copyStore} from './src/copies';
 import {Top,words,follow} from './src/top';
-const source={html:require('./src/r105.json').html,baseUrl:origin};
+import {Opening} from './src/opening';
 // Android 的讀屏程式在網頁重新建立時持續讀取，WebView 常會漏送一部分內容，畫面正常但讀屏讀不到。
 // 就緒後把畫面暫時移出再放回，網頁就會重新送出全部項目。要逐塊處理，整頁一起移出反而會全部漏掉。
 // 已經打了字就先不動，清空或送出後再做。原本停在輸入欄的，放回後仍停在那裡。
@@ -45,6 +46,7 @@ function Host({previous,again,restart,recover}){
    (key,value)=>{if(alive.current)web.current?.injectJavaScript('window.noteOncePlan?.('+JSON.stringify(key)+','+JSON.stringify(value)+');true;')}
  );
 // END OPTIONAL LAB
+ const [source]=useState(()=>({html:pageHtml(),baseUrl:origin}));
  const [status,setStatus]=useState(words.opening);
  const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(false);
  const [checking,setChecking]=useState(false);
@@ -59,7 +61,7 @@ function Host({previous,again,restart,recover}){
    });
    return ()=>sub.remove();
  },[]);
- function fail(){setStatus('記事頁未回應');setError(true)}
+ function fail(){setStatus(t('記事頁未回應'));setError(true)}
  // 系統常在背景收回網頁的程序。已存好的記事和草稿都在，直接重新載入。短時間內再次發生才停下來，由使用者決定。
  function gone(){if(!recover())fail()}
  useEffect(()=>{
@@ -86,8 +88,8 @@ function Host({previous,again,restart,recover}){
  }
  // Drafts are kept by the page. This is the last exit when the page cannot reach its storage.
  function offerReload(reason){
-   Alert.alert('先保留目前的畫面',reason+'\n\n若重試一直沒有作用，可以重新載入記事頁。已存好的記事和草稿會保留，未存成的修改會取消。',[
-     {text:'先保留',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
+   Alert.alert(t('先保留目前的畫面'),reason+t('\n\n若重試一直沒有作用，可以重新載入記事頁。已存好的記事和草稿會保留，未存成的修改會取消。'),[
+     {text:t('先保留'),style:'cancel'},{text:t('重新載入'),onPress:()=>restart(null)}
    ]);
  }
  // Android 15 起內容一路延伸到螢幕底部，系統不再替鍵盤縮小畫面，輸入列會被鍵盤蓋住。
@@ -102,8 +104,8 @@ function Host({previous,again,restart,recover}){
    return ()=>{shown.remove();hidden.remove()};
  },[]);
  function askReload(){
-   Alert.alert('重新載入？','已存好的記事和草稿會保留，未存成的修改會取消。',[
-     {text:'取消',style:'cancel'},{text:'重新載入',onPress:()=>restart(null)}
+   Alert.alert(t('重新載入？'),t('已存好的記事和草稿會保留，未存成的修改會取消。'),[
+     {text:t('取消'),style:'cancel'},{text:t('重新載入'),onPress:()=>restart(null)}
    ]);
  }
  function requestCheck(event){
@@ -112,7 +114,7 @@ function Host({previous,again,restart,recover}){
    setChecking(true);
    purpose.current=event;
    const token=++request.current;
-   timer.current=setTimeout(()=>{timer.current=null;purpose.current=null;setChecking(false);setStatus('無法核對，先保留畫面');if(event==='reopen')offerReload('記事頁沒有回應。')},10000);
+   timer.current=setTimeout(()=>{timer.current=null;purpose.current=null;setChecking(false);setStatus(t('無法核對，先保留畫面'));if(event==='reopen')offerReload(t('記事頁沒有回應。'))},10000);
    web.current?.injectJavaScript((event==='reopen'?'window.r105Reopen?.(':'window.r105Review?.(')+token+');true;');
  }
  function reopen(){requestCheck('reopen')}
@@ -202,10 +204,10 @@ function Host({previous,again,restart,recover}){
     case 'stuck':
      setStuck(r.stuck===true);return;
     case 'settings':
-     void Linking.openSettings().catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定，允許 noteonce 的通知。'));return;
+     void Linking.openSettings().catch(()=>Alert.alert(t('無法開啟系統設定'),t('請自行到系統設定，允許 noteonce 的通知。')));return;
     case 'exact':
      // 只有 Android 會送來。開啟系統的「鬧鐘和提醒」頁，回來後由頁面重新套用。
-     void Notifications.requestExactAlarmPermissionsAsync().catch(()=>Alert.alert('無法開啟系統設定','請自行到系統設定的「鬧鐘和提醒」，允許 noteonce。'));return;
+     void Notifications.requestExactAlarmPermissionsAsync().catch(()=>Alert.alert(t('無法開啟系統設定'),t('請自行到系統設定的「鬧鐘和提醒」，允許 noteonce。')));return;
     case 'dayRoute':{
      if(!inFlight.current||inFlight.current.token!==r.token)return;
      clearTimeout(inFlight.current.timer);inFlight.current=null;
@@ -218,13 +220,13 @@ function Host({previous,again,restart,recover}){
      setLoaded(true);setError(false);
      if(!previous){setStatus(words.ready);return}
      const same=previous.hash===r.hash&&previous.count===r.count&&previous.rules===r.rules;
-     setStatus(same?'重開核對一致':'重開資料不同');
-     Alert.alert(same?'重開核對一致':'重開資料不同',
-       '重開後共 '+r.count+' 筆，'+r.rules+' 條規則。'+(same?'內容與設定摘要一致。':'請保留畫面，暫停操作。'));
+     setStatus(same?t('重開核對一致'):t('重開資料不同'));
+     Alert.alert(same?t('重開核對一致'):t('重開資料不同'),
+       t('重開後共 ')+r.count+t(' 筆，')+r.rules+t(' 條規則。')+(same?t('內容與設定摘要一致。'):t('請保留畫面，暫停操作。')));
      return;
     }
     case 'unconfirmed':
-     setLoaded(true);setError(false);setStatus('暫時無法核對，請看記事頁');return;
+     setLoaded(true);setError(false);setStatus(t('暫時無法核對，請看記事頁'));return;
     case 'blocked':case 'review':case 'reopen':{
      if(!timer.current||r.token!==request.current||(r.event!=='blocked'&&r.event!==purpose.current))return;
      const wanted=purpose.current;
@@ -234,31 +236,33 @@ function Host({previous,again,restart,recover}){
        return;
      }
      if(busy||r.event!=='reopen'||!check(r)){
-       const reason='請先關閉面板、處理草稿及待確認的寫入，再重開記事。';
-       if(busy||wanted!=='reopen')Alert.alert('先保留目前的畫面',reason);else offerReload(reason);
+       const reason=t('請先關閉面板、處理草稿及待確認的寫入，再重開記事。');
+       if(busy||wanted!=='reopen')Alert.alert(t('先保留目前的畫面'),reason);else offerReload(reason);
        return;
      }
      restart({hash:r.hash,count:r.count,rules:r.rules});return;
     }
     case 'io-error':
-     setStatus('檔案未確認');
-     Alert.alert('檔案未確認',r.limit?'手機上只能處理 16 MiB 以內的檔案。請保留原檔。':
-       '請檢查檔案、空間與資料夾權限。請選擇 noteonce 匯出的 JSON 檔。若無法寫入資料夾，可另選系統分享面板。');return;
+     setStatus(t('檔案未確認'));
+     Alert.alert(t('檔案未確認'),r.limit?t('手機上只能處理 16 MiB 以內的檔案。請保留原檔。'):
+       t('請檢查檔案、空間與資料夾權限。請選擇 noteonce 匯出的 JSON 檔。若無法寫入資料夾，可另選系統分享面板。'));return;
    }
  }
  // Keep the WebView mounted so it can finish opening or show storage recovery.
  const covered=!loaded||error;
  const paint=follow&&!covered?look:null,insets=useSafeAreaInsets();
- return <SafeAreaView edges={['top','left','right']} style={[s.safe,paint&&{backgroundColor:paint.bg}]}>
-   <StatusBar style={paint?.dark?'light':'dark'}/>
+ // 頁面還沒回報底色之前，先照手機的深淺色，深色模式才不會閃一片亮的。
+ const dark=useColorScheme()==='dark'&&follow,night=dark&&!paint;
+ return <SafeAreaView edges={['top','left','right']} style={[s.safe,night&&s.night,paint&&{backgroundColor:paint.bg}]}>
+   <StatusBar style={night||paint?.dark?'light':'dark'}/>
    <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} review={()=>requestCheck('review')} reload={askReload}/>
    {waitingDay&&<View style={s.top}>
-    <Text style={s.heading}>提醒待開啟，請先完成目前操作。</Text>
+    <Text style={s.heading}>{t('提醒待開啟，請先完成目前操作。')}</Text>
     <Pressable accessibilityRole="button" disabled={busy||checking} onPress={attemptDay} style={s.button}>
-     <Text style={s.action}>前往提醒</Text>
+     <Text style={s.action}>{t('前往提醒')}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" onPress={finishDay} style={s.button}>
-     <Text style={s.action}>取消前往</Text>
+     <Text style={s.action}>{t('取消前往')}</Text>
     </Pressable>
    </View>}
    <View ref={page} collapsable={false} style={[s.page,lift>0&&{paddingBottom:lift}]}>
@@ -269,14 +273,14 @@ function Host({previous,again,restart,recover}){
       allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
       automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
       bounces={false} onError={fail} onRenderProcessGone={gone} onContentProcessDidTerminate={gone} style={s.web}/>
-     {covered&&<View testID="startup-state" style={s.cover} accessible
-        accessibilityRole={error?'alert':'progressbar'} accessibilityLiveRegion="polite"
-        accessibilityLabel={error?'記事頁未回應。請按上方重新載入。':'正在開啟本機記事'}>
-       <Text style={s.brand}>noteonce.</Text>
-       <Text style={s.message}>{error?'記事頁未回應，請按上方「重新載入」。':'正在開啟本機記事…'}</Text>
+     {error&&<View testID="startup-state" style={[s.cover,night&&s.night]} accessible accessibilityRole="alert"
+        accessibilityLiveRegion="polite" accessibilityLabel={t('記事頁未回應。請按上方重新載入。')}>
+       <Text style={[s.brand,night&&s.pale]}>noteonce.</Text>
+       <Text style={[s.message,night&&s.pale]}>{t('記事頁未回應，請按上方「重新載入」。')}</Text>
      </View>}
    </View>
    <View style={{height:insets.bottom,backgroundColor:paint?.foot}}/>
+   {!error&&<Opening ready={loaded} dark={dark}/>}
  </SafeAreaView>
 }
 export default function App(){
@@ -296,6 +300,7 @@ const s=StyleSheet.create({
    justifyContent:'center',backgroundColor:'#eef3e9',padding:24},
  brand:{fontSize:32,fontWeight:'700',color:'#164331'},
  message:{fontSize:16,marginTop:12,textAlign:'center',color:'#365a48'},
+ night:{backgroundColor:'#152320'},pale:{color:'#d9eadd'},
  safe:{flex:1,backgroundColor:'#eef3e9'},web:{flex:1,backgroundColor:'transparent'},
  top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,backgroundColor:'#eef3e9',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
  heading:{flex:1,paddingLeft:3,color:'#164331'},

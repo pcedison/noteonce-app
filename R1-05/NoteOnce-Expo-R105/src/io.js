@@ -1,4 +1,5 @@
 const {LIMIT,sizeOfBase64}=require('./transport');
+const {t}=require('./language');
 // 匯出與匯入會在暫存空間留下沒有加密的檔案，要自己收。
 // 選進來的副本讀完就刪。分享出去的檔案，別的 App 可能過一陣子才讀，所以選回比對相同才立刻刪，
 // 其餘等超過一小時，下次開啟或回到 App 時再刪。
@@ -33,7 +34,7 @@ function makeIO({File,Directory,Paths,Picker,Share,Alert,notify,idle=async()=>{}
   }
   function choose(title,message,actions){
     return new Promise(resolve=>Alert.alert(title,message,[
-      {text:'取消',style:'cancel',onPress:()=>resolve('cancel')},
+      {text:t('取消'),style:'cancel',onPress:()=>resolve('cancel')},
       ...actions.map(([text,key])=>({text,onPress:()=>resolve(key)}))
     ],{cancelable:true,onDismiss:()=>resolve('cancel')}));
   }
@@ -61,8 +62,8 @@ function makeIO({File,Directory,Paths,Picker,Share,Alert,notify,idle=async()=>{}
   }
   async function save(b64) {
     if(!sizeOfBase64(b64))throw Error('empty');
-    const mode=await choose('儲存備份','檔案沒有加密，打開就能讀到全部記事，包含標為私人的內容。請存放在只有你能存取的地方。',[
-      ['選擇資料夾','folder'],['系統分享面板','share']
+    const mode=await choose(t('儲存備份'),t('檔案沒有加密，打開就能讀到全部記事，包含標為私人的內容。請存放在只有你能存取的地方。'),[
+      [t('選擇資料夾'),'folder'],[t('系統分享面板'),'share']
     ]);
     if(mode==='cancel')return false;
     await idle(); // Allow the native action dialog to dismiss before opening a picker.
@@ -82,11 +83,11 @@ function makeIO({File,Directory,Paths,Picker,Share,Alert,notify,idle=async()=>{}
         file.create({overwrite:false});
         await checkWrite(file,b64);
       }catch(err){remove(file);throw err}
-      await Share.shareAsync(file.uri,{mimeType:'application/json',UTI:'public.json',dialogTitle:'儲存備份'});
+      await Share.shareAsync(file.uri,{mimeType:'application/json',UTI:'public.json',dialogTitle:t('儲存備份')});
       await idle();
       // The OS resolves both cancellation and completion. Never infer a successful save.
-      const verify=await choose('確認檔案已儲存','若已儲存，請選回剛才那份 JSON 比對內容。這一步只讀取，不會匯入。若沒有儲存，請點取消。',[
-        ['選回檔案','verify']
+      const verify=await choose(t('確認檔案已儲存'),t('若已儲存，請選回剛才那份 JSON 比對內容。這一步只讀取，不會匯入。若沒有儲存，請點取消。'),[
+        [t('選回檔案'),'verify']
       ]);
       if(verify!=='verify')return false;
       await idle();
@@ -95,7 +96,7 @@ function makeIO({File,Directory,Paths,Picker,Share,Alert,notify,idle=async()=>{}
       if(actual!==b64)throw Error('verify');
       remove(file);
     }
-    notify('檔案已逐位元核對');
+    notify(t('檔案已逐位元核對'));
     return true;
   }
   return {pick,save:during(save),tidy};

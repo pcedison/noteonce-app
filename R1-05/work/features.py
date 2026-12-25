@@ -159,7 +159,7 @@ edit("""'<div class="wrow">' + WD.map(w => '<span>' + w + '</span>').join('') + 
 edit("const lead = new Date(calY, calM, 1).getDay();","const lead = (new Date(calY, calM, 1).getDay()+6)%7;")
 # The pinned label already says how many days. A reminder shows its time, and is called a record until alerts are on.
 edit("(age ? '<span class=\"tag roll\">","(age && !pinned ? '<span class=\"tag roll\">")
-edit("m.remind?'提醒紀錄':''].filter(Boolean).join(' · ');","m.remind?(alertConfig.enabled?'提醒 ':'提醒紀錄 ')+when(m.remind):''].filter(Boolean).join(' · ');")
+edit("m.remind?'提醒紀錄':''].filter(Boolean).join(' · ');","m.remind?(alertConfig.enabled&&alertStatus!=='denied'&&!m.priv?'提醒 ':'提醒紀錄 ')+when(m.remind):''].filter(Boolean).join(' · ');")
 edit("window.noteOnceReady = boot();","window.noteOnceReady = loadAlertConfig().then(()=>boot()).then(ok=>{if(copyOffer)offerCopy();return ok});")
 
 # 使用者看得到的文字不出現內部版本代號，並在匯出前說清楚檔案含私人記事。

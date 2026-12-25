@@ -3,6 +3,7 @@
 畫面操作與判讀都走系統無障礙樹，App 內沒有任何測試掛鉤。資料全部虛構。
 結果只代表 GitHub 主機上的模擬器，不是使用者的 Mac，也不是實機。
 用法：python3 ci/native/run.py ios|android <build.sh 的輸出目錄> <證據目錄>
+iPhone App 在 iPad 上的相容模式：SIM_DEVICE='iPad Air 11-inch (M4)'，項目用 ONLY 挑。「啟動時間」的逐格取色只適用 iPhone。
 """
 import atexit
 import base64
@@ -56,6 +57,18 @@ def sim_children(listing, sim, name):
     return [int(pid) for pid, parent, command in rows if parent in roots and name in command]
 
 
+def window_left(wide, high, at, view):
+    """在 iPad 截圖上找 App 視窗的左緣。視窗和螢幕一樣高，左右兩側同時換色的位置就是邊界。回傳位置與符合的比例。"""
+    width, near = round(high * view[0] / view[1]), max(2, wide // 200)
+    rows = range(high // 20, high - high // 20, high // 60)
+    differ = lambda x, y: sum(abs(a - b) for a, b in zip(at(x - near, y), at(x + near, y))) > 12
+    # 視窗貼著螢幕邊時，那一側沒有東西可以比，只看另一側。
+    edge = lambda x, y: x < near or x + near >= wide or differ(x, y)
+    hits = [sum(edge(x, y) and edge(x + width, y) for y in rows) for x in range(wide - width + 1)]
+    best = [x for x, n in enumerate(hits) if n == max(hits)]
+    return best[len(best) // 2], max(hits) / len(rows)
+
+
 class ToolLost(RuntimeError):
     """操作畫面的工具中斷。不是 App 的結果，該輪作廢重做並記下次數。"""
 
@@ -72,6 +85,13 @@ class Node:
 
 class Phone:
     chinese = False
+    # App 的語言。流程以繁體字樣描述，拍其他語言的商店截圖時由 say 換成那個語言畫面上的字。
+    tongue = os.environ.get('TONGUE') or 'zh-Hant-TW'
+    counted = r'([\d,]+) 則記事'
+
+    def say(self, text):
+        return text
+
     remind_after, remind_gap, settled_first = 240, 150, True
     asks_after_second_loss = True
     zone = datetime.timezone(datetime.timedelta(hours=8))
@@ -80,6 +100,9 @@ class Phone:
 
     def ready(self):
         pass
+
+    def motion(self, on):
+        """系統的動畫。iPhone 模擬器一直開著，Android 平常關閉。"""
 
     def hush(self):
         pass
@@ -170,6 +193,7 @@ class Phone:
         return None
 
     def find(self, wanted, exact=False):
+        wanted = self.say(wanted)
         for n in self.nodes():
             if n.w > 0 and n.h > 0 and (n.label.strip() == wanted if exact else wanted in n.text):
                 return n
@@ -254,7 +278,7 @@ class Phone:
         end = time.time() + 30
         while True:
             seen = '\n'.join(n.text for n in self.nodes())
-            count, code = re.search(r'([\d,]+) 則記事', seen), re.search(r'資料碼 ([0-9a-f]{16})', seen)
+            count, code = re.search(self.counted, seen), re.search(self.say('資料碼') + ' ([0-9a-f]{16})', seen)
             if count and code:
                 break
             assert time.time() < end, '「資料與備份」沒有顯示資料碼：' + seen[:600]
@@ -300,6 +324,22 @@ class Phone:
                 found.append((m[1] + m[2], m[3], sorted((n['text'], n['done']) for n in rows)))
         return sorted(found, reverse=True)
 
+    def begin(self):
+        """從空白開始：第一次打開先看到歡迎頁，按「開始寫」就能打字。"""
+        self.launch()
+        self.wait('開始寫', 120, exact=True)
+        for last in (False, True):
+            self.press('開始寫', exact=True)
+            try:
+                self.gone('從備份匯入', 12)
+                break
+            except AssertionError:
+                if last:
+                    raise
+                print('「開始寫」沒有反應，再按一次', flush=True)
+        self.hush()
+        self.wait('已完成 0 / 0')
+
     def plant(self, raw):
         """把一份副本檔放進 App 的文件資料夾並清空網頁儲存，再走使用者看得到的「用保護副本重建」。
 
@@ -342,18 +382,26 @@ class IOS(Phone):
     # 模擬器沿用主機的時區。
     zone = None
     springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
+    # 系統的語言。拍商店截圖時由 shots.py 換成和 App 相同，時間欄位才會照當地的習慣顯示。
+    system = 'en-US'
+    # iPad 把 iPhone App 放在視窗裡放大。edge 是視窗左緣的位置，視窗可能移動時清掉重量。
+    pad, edge, covered = False, None, False
     # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
-    words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的 iPhone'),
+    words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的iPhone', '我的 iPhone'),
              'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許'),
-             'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月')}
+             'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月'), 'No Recents': ('No Recents',)}
 
     def __init__(self, out, proof):
         self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
         runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
-        # 拍商店截圖時由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
+        # 拍商店截圖與 iPad 相容模式由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
         wanted = [os.environ['SIM_DEVICE']] if os.environ.get('SIM_DEVICE') else ['iPhone 16', 'iPhone 17']
         kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in wanted)
+        self.pad = kind['name'].startswith('iPad')
+        if self.pad:
+            # 選檔畫面跟著 App 的語言，是繁體中文。靠文字辨識讀時每找一個詞就要拍一次，只找會出現的那一個。
+            self.words = {**self.words, 'Open': ('打開',), 'Browse': ('瀏覽',), 'On My iPhone': ('我的iPad',), 'No Recents': ('沒有最近項目',)}
         # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
         name = 'noteonce-core-lab'
         owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]
@@ -363,18 +411,22 @@ class IOS(Phone):
             # 固定英文鍵盤，輸入測試文字時才不會進入注音組字。只寫這台新裝置自己的設定檔。
             prefs = Path.home() / 'Library/Developer/CoreSimulator/Devices' / self.sim / 'data/Library/Preferences/.GlobalPreferences.plist'
             prefs.parent.mkdir(parents=True, exist_ok=True)
-            # 拍商店截圖時系統用繁體中文，時間欄位才會照台灣的習慣顯示。
-            language = {'AppleLanguages': ['zh-Hant-TW'], 'AppleLocale': 'zh_TW'} if os.environ.get('SIM_DEVICE') else {'AppleLanguages': ['en-US'], 'AppleLocale': 'en_US'}
+            language = {'AppleLanguages': [self.system], 'AppleLocale': self.system[:2] + '_' + self.system[-2:]}
             prefs.write_bytes(plistlib.dumps({**language, 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
         sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
         self.package = out / 'NoteOnce.app'
         self.locate()
+        self.speak()
         self.info = {'os': 'iOS ' + runtime['version'], 'device': kind['name'], 'xcode': sh('xcodebuild', '-version').split('\n')[0]}
         self.build = Path(os.environ['RUNNER_TEMP']) / 'driver'
         sh('xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', self.build, 'build-for-testing', '-quiet', timeout=1200)
         self.connect()
+
+    def speak(self, tag=None):
+        """這個 App 的語言，和使用者在系統「設定」裡替單一 App 選語言相同。系統本身維持英文。App 重開後生效。"""
+        sh('xcrun', 'simctl', 'spawn', self.sim, 'defaults', 'write', self.data / 'Library/Preferences' / ID, 'AppleLanguages', '-array', tag or self.tongue)
 
     def locate(self):
         self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
@@ -429,6 +481,8 @@ class IOS(Phone):
             self.connect()
 
     def ask(self, **message):
+        if message['do'] in ('launch', 'activate', 'home', 'press'):
+            self.edge = None
         try:
             self.wire.sendall((json.dumps(message) + '\n').encode())
             line = self.reader.readline()
@@ -438,12 +492,75 @@ class IOS(Phone):
             raise ToolLost('畫面操作程式已結束' + self.why())
         return json.loads(line)
 
+    def items(self, app=''):
+        rows = [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
+        # iPad 的選檔畫面打開時，App 的畫面項目只剩外框與「取消」，裡面的按鈕一個都沒有。
+        self.covered = self.pad and not app and len(rows) < 4 and any(n.label in ('取消', '關閉', 'Cancel', 'Close') for n in rows)
+        return rows
+
     def nodes(self, app=''):
-        return [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
+        rows = self.items(app)
+        # 讀不到選檔畫面的項目，改讀畫面上看得到的字。
+        return self.read() if self.covered else rows
+
+    @functools.cached_property
+    def eye(self):
+        built = Path(os.environ['RUNNER_TEMP']) / 'read'
+        sh('swiftc', HERE / 'ios/Read.swift', '-o', built, timeout=600)
+        return built
+
+    def read(self):
+        """用 macOS 的文字辨識讀截圖，位置換成 App 視窗內的座標，後面就能和其他步驟一樣點。"""
+        shot, rows = Path(os.environ['RUNNER_TEMP']) / 'read.png', []
+        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', shot)
+        left, times = self.place(0, 0)[0], self.screen[1] / self.size[1]
+        for line in sh(self.eye, shot).splitlines():
+            *box, text = line.split('\t', 4)
+            x, y, w, h = (float(part) * side for part, side in zip(box, self.screen * 2))
+            # 中文旁邊有沒有空格，每次辨識不一定相同，一律去掉。
+            rows.append(Node(re.sub(r'(?<=[\u4e00-\u9fff]) | (?=[\u4e00-\u9fff])', '', text), '', (x - left) / times, y / times, w / times, h / times))
+        seen = ' | '.join(n.label for n in rows)
+        if seen != getattr(self, 'said', None):
+            self.said = seen
+            print('選檔畫面上的字：' + seen[:600], flush=True)
+        return rows
+
+    @functools.cached_property
+    def screen(self):
+        return tuple(self.ask(do='size')['size'])
 
     @functools.cached_property
     def size(self):
-        return tuple(self.ask(do='size')['size'])
+        # iPad 給 iPhone App 的視窗固定是 375×667，再放大到和螢幕一樣高。畫面項目回報的是放大前的座標。
+        return (375, 667) if self.pad else self.screen
+
+    def place(self, x, y):
+        """App 視窗內的座標換成螢幕座標。iPhone 上兩者相同。"""
+        if not self.pad:
+            return x, y
+        if self.edge is None:
+            self.edge = self.measure()
+        times = self.screen[1] / self.size[1]
+        return self.edge + x * times, y * times
+
+    def measure(self):
+        # 視窗不一定在中間：從系統設定回來後會停在右側。連續兩次量到同一個位置才算停穩。
+        end, before, tries = time.time() + 40, None, 0
+        while tries < 3 or time.time() < end:
+            tries += 1
+            wide, high, at = self.picture()
+            left, share = window_left(wide, high, at, self.size)
+            if share < .5:
+                before = None
+            elif before is not None and abs(left - before) < 4:
+                left = left * self.screen[0] / wide
+                seen = self.info.setdefault('視窗左緣與螢幕寬', [])
+                if [round(left), self.screen[0]] not in seen:
+                    seen.append([round(left), self.screen[0]])
+                return left
+            else:
+                before = left
+        raise AssertionError('iPad 畫面上找不到 App 的視窗')
 
     def hush(self):
         self.ask(do='hush')
@@ -454,7 +571,8 @@ class IOS(Phone):
     def picture(self):
         shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
         sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
-        raw = shot.read_bytes()
+        # 整張圖有十幾 MB。取點時不能每次都複製，否則一張縮圖要一分鐘以上。
+        raw = memoryview(shot.read_bytes())
         start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
         depth = struct.unpack('<H', raw[28:30])[0] // 8
         row = (w * depth + 3) // 4 * 4
@@ -603,6 +721,7 @@ class IOS(Phone):
     def reinstall(self):
         sh('xcrun', 'simctl', 'install', self.sim, self.package, timeout=300)
         self.locate()
+        self.speak()
 
     def reclaim(self):
         # 只終止這台模擬器裡的網頁內容程序，App 本身不動。
@@ -619,9 +738,18 @@ class IOS(Phone):
         lines = sh('lsof', '-nP', '-a', '-i', '-p', pids, check=False).splitlines()[1:] if pids else []
         memory = sh('ps', '-o', 'rss=', '-p', pids, check=False).split() if pids else []
         folder = Path.home() / 'Library/Logs/DiagnosticReports'
-        name = Path(self.bundle).stem
+        # 紀錄檔與系統紀錄用的是執行檔的名稱，和安裝包資料夾的大小寫不同。
+        name = plistlib.loads((Path(self.bundle) / 'Info.plist').read_bytes())['CFBundleExecutable']
         crashed = [f.name for f in folder.glob(name + '-*.ips') if f.stat().st_mtime > self.began] if folder.exists() else []
-        return {'當機紀錄': len(crashed), '對外連線': len([x for x in lines if '127.0.0.1' not in x and '[::1]' not in x]), '常駐記憶體 MB': round(sum(map(int, memory)) / 1024)}
+        # 遠端推播註冊會去讀鑰匙圈，沒有對應權限時在系統紀錄留下錯誤。App 只用本機提醒，一筆都不該有。
+        since = datetime.datetime.fromtimestamp(self.began).strftime('%Y-%m-%d %H:%M:%S')
+        words = ' OR '.join('eventMessage CONTAINS[c] "%s"' % w for w in ('getRegistrationInfo', 'keychain', '-34018', 'aps-environment', 'registerForRemoteNotifications'))
+        show = lambda span, more='': [x for x in sh('xcrun', 'simctl', 'spawn', self.sim, 'log', 'show', '--style', 'compact', *span, '--info', '--predicate', 'process == "%s"%s' % (name, more), timeout=900).splitlines()[1:] if x.strip()]
+        remote = show(('--start', since), ' AND (%s)' % words)
+        for line in remote[:10]:
+            print('系統紀錄 ' + line[:400], flush=True)
+        assert remote or show(('--last', '5m')), '讀不到這個 App 的系統紀錄'
+        return {'當機紀錄': len(crashed), '遠端推播或鑰匙圈紀錄': len(remote), '對外連線': len([x for x in lines if '127.0.0.1' not in x and '[::1]' not in x]), '常駐記憶體 MB': round(sum(map(int, memory)) / 1024)}
 
     def audit(self):
         return self.ask(do='a11y').get('issues', [])
@@ -632,8 +760,9 @@ class IOS(Phone):
         sh('xcrun', 'simctl', 'ui', self.sim, 'content_size', 'accessibility-large' if big else 'large')
 
     def pixel(self):
-        # 避開圓角與時鐘。
-        return tuple(self.picture()[2](12, 200))
+        # 避開圓角與時鐘。iPad 取視窗裡的同一點，不能取到視窗外的桌面底圖。
+        (x, y), (wide, high, at) = self.place(4, 200 / 3), self.picture()
+        return tuple(at(round(x * wide / self.screen[0]), round(y * high / self.screen[1])))
 
     @property
     def device_data(self):
@@ -652,9 +781,9 @@ class IOS(Phone):
         for f in self.device_data.glob('Containers/Shared/AppGroup/*/File Provider Storage/noteonce-*.json'):
             f.unlink()
 
-    def browse(self, wanted, exact):
-        """在系統選檔器裡走到「On My iPhone」，直到看見要找的項目。"""
-        end = time.time() + 90
+    def browse(self, wanted, exact, above=0):
+        """在系統選檔器裡走到「On My iPhone」，直到看見要找的項目並按下。iPad 只讀得到檔名，點檔名不會選取，要點上方 above 處的縮圖。"""
+        end = time.time() + (180 if self.pad else 90)  # iPad 每找一次都要拍照辨識
         while not self.find(wanted, exact):
             for place in ('On My iPhone', 'Browse'):
                 if self.find(place, exact=True):
@@ -662,17 +791,29 @@ class IOS(Phone):
                     break
             time.sleep(1)
             assert time.time() < end, '選檔畫面沒有「%s」：' % wanted + ' | '.join(n.label[:30] for n in self.nodes())[:900]
-        self.press(wanted, exact=exact)
+        if not above:
+            return self.press(wanted, exact=exact)
+        x, y = self.steady(wanted, exact=exact).center
+        self.trail = (getattr(self, 'trail', []) + ['按「%s」上方的縮圖 %d,%d' % (wanted, x, y - above)])[-14:]
+        self.tap(x, y - above)
 
     def choose_folder(self):
         # 選檔器有時停在「最近項目」，那裡沒有資料夾，「Open」看得到但按了沒有作用。
-        end, route = time.time() + 120, []
-        self.wait('Open', 60, exact=True)
-        while self.find('Open', exact=True):
+        end, route = time.time() + (240 if self.pad else 120), []
+        if self.pad:
+            # 先編譯好，才不會用掉等選檔畫面的時間。
+            self.eye
+        # iPad 上還不能按的「Open」是淺灰底白字，文字辨識不一定讀得到。改等「瀏覽」，並以 App 是否還被蓋住判斷有沒有收起。
+        self.wait('Browse' if self.pad else 'Open', 60, exact=True)
+        picking = lambda: self.find('Open', exact=True) or self.covered
+        while picking():
             assert time.time() < end, '選檔器沒有接受資料夾：' + ' → '.join(route)
             seen = [n.label.strip() for n in self.nodes()]
+            if self.pad and route[-1:] == ['Open'] and not self.covered:
+                # 辨識一次要好幾秒，剛才判斷時還在收起的畫面已經收好了。
+                return
             step = 'Open'
-            if 'No Recents' in seen or route[-1:] == ['Open']:
+            if self.words['No Recents'][0] in seen or route[-1:] == ['Open']:
                 step = 'Browse'
             if route[-1:] == ['Browse'] and set(self.words['On My iPhone']) & set(seen):
                 step = 'On My iPhone'
@@ -680,14 +821,29 @@ class IOS(Phone):
                 self.press(step, exact=True)
             except AssertionError:
                 # 按了「Open」之後視窗正在收起，這一輪讀到的是還沒消失的舊畫面。已經收起就不用再按。
-                if route[-1:] == ['Open'] and not self.find('Open', exact=True):
+                if route[-1:] == ['Open'] and not picking():
                     return
                 raise
             route.append(step)
             time.sleep(3)
 
     def choose_file(self, name):
-        self.browse(name.rsplit('.', 1)[0], False)
+        if not self.pad:
+            return self.browse(name.rsplit('.', 1)[0], False)
+        # iPad 上長檔名會折行並省略中段，辨識得到的是開頭。先前已清掉其他匯出檔，不會選錯。
+        for _ in range(3):
+            self.browse('noteonce-', False, 55)
+            end = time.time() + 30
+            while time.time() < end:
+                # 只查 App 的項目，不做文字辨識。辨識一次要好幾秒，讀完時畫面可能已經換了。
+                if any('確認還原' in n.text for n in self.items()):
+                    return
+                time.sleep(.5)
+            if not self.covered:
+                # 選檔畫面已經收起，不能再點。App 有沒有讀到檔案由後面的步驟判定。
+                return
+            print('點了檔案但選檔畫面沒有收起，再點一次', flush=True)
+        raise AssertionError('選檔畫面沒有接受檔案')
 
     def today(self):
         return datetime.date.today()
@@ -696,12 +852,23 @@ class IOS(Phone):
         self.ask(do='launch')
 
     def tap(self, x, y):
+        x, y = self.place(x, y)
         self.ask(do='tap', x=x, y=y)
 
     def drag(self, x, y, to_x, to_y):
+        (x, y), (to_x, to_y) = self.place(x, y), self.place(to_x, to_y)
         self.ask(do='drag', x=x, y=y, to_x=to_x, to_y=to_y)
 
     def type(self, text):
+        # 「開始寫」會自己打開鍵盤，還在升起時送字，整段都會不見。iPad 先等鍵盤停穩。
+        # 一直沒有鍵盤就是沒有輸入焦點，不替 App 補點，照樣送出，由輸入欄的內容判定。
+        end, before = time.time() + 10, None
+        while self.pad and time.time() < end:
+            top = self.keyboard()
+            if top is not None and top == before:
+                break
+            before = top
+            time.sleep(.5)
         self.ask(do='type', text=text)
 
     def dismiss(self, button):
@@ -749,6 +916,7 @@ class IOS(Phone):
                 if area == 'Library' and item.name in ('Caches', 'Preferences'):
                     continue
                 shutil.rmtree(item) if item.is_dir() and not item.is_symlink() else item.unlink()
+        self.speak()
 
     def evict(self):
         store = self.data / 'Library/WebKit'
@@ -791,6 +959,7 @@ class Android(Phone):
         self.boot()
         self.package = out / 'app.apk'
         sh('adb', 'install', '-r', self.package, timeout=300)
+        self.speak()
         reader = Path(os.environ['RUNNER_TEMP']) / 'reader.apk'
         sh('bash', HERE / 'reader/build.sh', reader, timeout=300)
         sh('adb', 'install', '-r', reader, timeout=300)
@@ -818,15 +987,25 @@ class Android(Phone):
         end = time.time() + 180
         while 'found' not in self.adb('service check settings', check=False).replace('not found', '') and time.time() < end:
             time.sleep(3)
-        for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
-            self.adb('settings put global ' + setting + ' 0')
+        self.motion(False)
         end = time.time() + 120
         while 'auncher' not in self.adb('dumpsys window | grep mCurrentFocus', check=False) and time.time() < end:
             time.sleep(3)
         self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
 
+    def motion(self, on):
+        for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
+            self.adb('settings put global %s %d' % (setting, on))
+
     def adb(self, command, **options):
         return sh('adb', 'shell', command, **options)
+
+    def speak(self, tag=None):
+        """這個 App 的語言，和使用者在系統「設定」裡替單一 App 選語言相同。系統本身維持英文。App 開著時會立刻換。"""
+        tag = tag or self.tongue
+        self.adb('cmd locale set-app-locales %s --user 0 --locales %s' % (ID, tag))
+        now = self.adb('cmd locale get-app-locales %s --user 0' % ID)
+        assert tag in now, 'App 語言沒有換成 %s：%s' % (tag, now)
 
     heard = False
 
@@ -899,7 +1078,7 @@ class Android(Phone):
         return int(found[1]) if found and int(found[2]) - int(found[1]) > 200 else None
 
     def picture(self):
-        raw = sh('adb', 'exec-out', 'screencap', text=False)
+        raw = memoryview(sh('adb', 'exec-out', 'screencap', text=False))
         w, h = struct.unpack('<II', raw[:8])
         start = len(raw) - w * h * 4
         return w, h, lambda x, y: raw[start + (y * w + x) * 4:][:3]
@@ -1045,10 +1224,15 @@ class Android(Phone):
         return sorted(round(int(x[1]) / 1000) for x in times)
 
     def pick_day(self, was, day):
-        """打開提醒時間的系統轉盤，只改日期，時刻不動。一次撥一格，看到要的日期才按「Set」。"""
-        # 上排是月、日、年，下排是時、分。上排只有「日」是一到兩位數字。
+        """打開提醒時間的系統轉盤，只改日期，時刻不動。一次撥一格，看到要的日期才按「設定」。"""
+        # 上排是年、月、日，下排是時、分。取上排最右邊的一到兩位數字。英文介面的上排是月、日、年，月份是文字，也適用。
         number = lambda n: re.fullmatch(r'\d{1,2}', n.value)
-        dials = lambda seen: sorted((n for n in seen if '輸入欄' in n.text and number(n)), key=lambda n: n.y)
+
+        def dials(seen):
+            boxes = [n for n in seen if '輸入欄' in n.text and number(n)]
+            top = min((n.y for n in boxes), default=0)
+            return sorted((n for n in boxes if n.y - top < n.h / 2), key=lambda n: -n.x)
+
         self.open_picker(lambda: dials(self.nodes()))
         end = time.time() + 90
         while True:
@@ -1066,7 +1250,7 @@ class Android(Phone):
                 self.tap(*(min(near, key=lambda n: abs(n.center[1] - y)).center if near else (x, y + (step if day > was else -step))))
             time.sleep(1)
         self.trail = (getattr(self, 'trail', []) + ['轉盤選 %s' % day])[-14:]
-        assert self.tap_any('Set', 'OK', 'Done'), '轉盤沒有「Set」：' + ' | '.join(n.label[:30] for n in self.nodes())[:900]
+        assert self.tap_any('設定', '確定', 'Set', 'OK'), '轉盤沒有「設定」：' + ' | '.join(n.label[:30] for n in self.nodes())[:900]
         self.wait('記事內容')
 
     def copy_all(self):
@@ -1217,7 +1401,16 @@ class Android(Phone):
         self.tapped = time.time()
 
     def type(self, text):
+        # App 是中文時，系統鍵盤也跟著換成中文，會把 < 和 > 改成《》。那是鍵盤的功能，和 App 無關。要原樣輸入時先停用鍵盤，字會直接送進欄位。
+        board = self.adb('settings get secure default_input_method').strip() if set(text) & set('<>') else ''
+        if board:
+            self.adb('ime disable ' + board)
+            time.sleep(1)
         self.adb('input text ' + shlex.quote(text))
+        if board:
+            time.sleep(1)
+            self.adb('ime enable {0} && ime set {0}'.format(board))
+            time.sleep(1)
 
     def home(self):
         self.adb('input keyevent HOME')
@@ -1256,6 +1449,8 @@ class Android(Phone):
 
     def reset(self):
         self.adb('pm clear ' + ID)
+        # 清掉資料時系統會連這個 App 的語言一起重設。
+        self.speak()
 
     def evict(self):
         assert self.adb('ls ' + self.home_dir + '/app_webview', check=False).strip(), '找不到網頁儲存'
@@ -1277,18 +1472,20 @@ class Android(Phone):
             self.emulator.kill()
 
 
-def thumbnail(p, name):
-    """把縮小的畫面印進紀錄。只在 GitHub 執行時需要，那裡的附件不一定取得到。"""
-    if LOCAL or not hasattr(p, 'picture'):
+def thumbnail(p, name, shot=None):
+    """把縮小的畫面印進紀錄。只在 GitHub 執行時需要，那裡的附件不一定取得到。shot 是先前拍好的畫面，只有縮圖，所以也存成檔案。"""
+    if LOCAL and not shot or not hasattr(p, 'picture'):
         return
     try:
-        w, h, at = p.picture()
+        w, h, at = shot or p.picture()
         step = max(1, w // 300)
         rows = b''.join(b'\0' + b''.join(bytes(at(x, y)) for x in range(0, w - step + 1, step)) for y in range(0, h - step + 1, step))
         size = struct.pack('>II', len(range(0, w - step + 1, step)), len(range(0, h - step + 1, step)))
         chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
         png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', size + b'\x08\x02\0\0\0') + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b'')
-        text = base64.b64encode(png).decode()
+        if shot:
+            (p.proof / (name + '.png')).write_bytes(png)
+        text = '' if LOCAL else base64.b64encode(png).decode()
         for n in range(0, len(text), 4000):
             print('THUMB %s %s' % (name, text[n:n + 4000]), flush=True)
     except Exception as problem:
@@ -1298,8 +1495,30 @@ def thumbnail(p, name):
 def cold_start(p, report):
     started = time.time()
     p.launch()
-    p.wait('已完成 0 / 0', 240)
+    p.wait('開始寫', 240, exact=True)
     report['首次可見秒數'] = round(time.time() - started, 1)
+    p.snap('01-welcome')
+    width, height = p.size
+    for word in ('一天一頁，', '只存在這支手機', '開始寫', '從備份匯入'):
+        n = p.wait(word)
+        assert n.x >= -1 and n.x + n.w <= width + 1 and n.y + n.h <= height + 1, '歡迎頁的「%s」超出畫面' % word
+    assert not p.find('送出記事') and not p.find('設定', exact=True), '歡迎頁後面的頁面仍可被讀屏走到'
+    p.press('開始寫', exact=True)
+    p.gone('從備份匯入')
+    # 按下後直接可以打字，不用再點一次輸入欄。
+    p.type('HI')
+    end = time.time() + 20
+    while p.typed(raw=True).strip() != 'HI':
+        assert time.time() < end, '按「開始寫」後不能直接打字：「%s」' % p.typed(raw=True)
+    p.hush()
+    p.press('送出記事')
+    p.wait('已完成 0 / 1')
+    p.stop()
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    assert not p.find('開始寫'), '第二次打開又出現歡迎頁'
+    p.reset()
+    p.begin()
     p.snap('01-first')
     if os.environ.get('SHOW_TREE'):
         for n in p.nodes():
@@ -1317,6 +1536,8 @@ def cold_start(p, report):
     p.snap('01-about')
     p.press('隱私權政策　›', exact=True)
     p.wait('不會把你的記事傳給我們')
+    for word in ('iPhone', 'iCloud') if isinstance(p, Android) else ('Android', 'Google'):
+        assert not p.find(word), '政策提到另一個平台：' + word
     p.snap('01-policy')
     p.press('完成', exact=True)
     p.wait('support@')
@@ -1354,8 +1575,7 @@ def confirmed_round(p, attempt):
     text, harsh = 'R%02d' % attempt, attempt % 2 == 0
     p.acknowledged = None
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add(text, 1)
     box = p.steady('完成', 30, exact=True)
     p.aim(harsh)
@@ -1386,8 +1606,7 @@ def unconfirmed_kills(p, report):
     rows, chance = [], random.Random(20261223)
     report['逐輪'], report['工具中斷重做'] = rows, 0
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add('START', 1)
     total, low, high, tries = 1, 0.0, 1.2, 0
     while len(rows) < UNCONFIRMED or not {True, False} <= {r['有存成'] for r in rows}:
@@ -1441,8 +1660,7 @@ def unconfirmed_kills(p, report):
 def evicted_store(p, report):
     """清掉整個網頁儲存。不得開成空庫，必須詢問，同意後逐位元還原。"""
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     for n, text in enumerate(('E1', 'E2', 'E3'), 1):
         p.add(text, n)
     p.press('完成', exact=True)
@@ -1814,8 +2032,7 @@ def backup(p, report):
 def reclaimed(p, report):
     """系統收回網頁程序時自動恢復一次。短時間內再發生就停下來，由使用者按「重新載入」。"""
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add('AA', 1)
     before = p.code()
     if isinstance(p, Android):
@@ -2319,10 +2536,10 @@ def five_questions(p, report):
     day = lambda n: today + datetime.timedelta(n)
     local = lambda d, hour: datetime.datetime.combine(d, datetime.time(hour), p.zone).timestamp()
     buy = lambda n, amount: {'fact': {'kind': 'buy', 'at': str(day(n)), 'amount': amount}}
-    asks = (('購買', '我最後一次買燕麥奶是哪天', ('已購 3 筆，最近 %s' % day(-3), 'NT$870'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'), (-45, '燕麥奶 三瓶'))),
+    asks = (('購買', '我最後一次買燕麥奶是哪天', ('已購 3 筆，最近 %s' % day(-3), '合計 870'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'), (-45, '燕麥奶 三瓶'))),
             ('取件', '我最後一次被提醒取件是何時', ('排定 %s 12:00' % day(-3), '送達及實際完成時間未知'), ((-3, '到貨包裹 超商'),)),
             ('預約', '下次牙醫預約是幾號', ('下次預約 %s 14:00' % day(5), '僅依本人紀錄'), ((5, '牙醫 複診'),)),
-            ('金額', '近30天燕麥奶花了多少錢', ('已購 2 筆', 'NT$370'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'))),
+            ('金額', '近30天燕麥奶花了多少錢', ('已購 2 筆', '合計 370'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'))),
             # 只有「想買」，沒有確認過的購買，不能算成已購。
             ('缺證', '買豆漿花了多少錢', ('目前找不到已確認的購買紀錄', '另有 1 筆未採用'), ((-2, '想買豆漿'),)))
     p.plant(library({str(day(-45)): [('燕麥奶 三瓶', True, buy(-45, 500))], str(day(-10)): [('燕麥奶 兩瓶', True, buy(-10, 240))],
@@ -2341,12 +2558,19 @@ def five_questions(p, report):
         shown = {text for text in notes if any(text in x.text for x in seen)}
         assert shown == {text for _, text in evidence}, '%s：列出不相關的記事 %s' % (kind, shown)
         assert not any('999' in x.text for x in seen), kind + '：算進了私人記事'
-        assert kind != '缺證' or not any('NT$' in x.text for x in seen), '沒有證據卻給出金額'
+        assert kind != '缺證' or not any('合計' in x.text for x in seen), '沒有證據卻給出金額'
         report[kind] = '、'.join(answer)
         if kind == '購買':
             p.snap('24-ask')
-            p.press('燕麥奶 一瓶')
-            p.wait('原文與時間線')
+            for last in (False, True):
+                p.press('燕麥奶 一瓶')
+                try:
+                    p.wait('原文與時間線', 20)
+                    break
+                except AssertionError:
+                    if last:
+                        raise
+                    print('「燕麥奶 一瓶」沒有反應，再按一次', flush=True)
             p.press('回原日')
             p.wait(heading(day(-3)))
             p.press('回今天')
@@ -2538,6 +2762,85 @@ def punctual(p, report):
     allow(False)
 
 
+# 啟動畫面的底色，依序是淺色與深色，以及圖示邊緣的顏色。
+# 圖示邊緣的顏色依序是 Android 與 iPhone 的截圖，後者是廣色域。
+GROUNDS, ICON = ((238, 243, 233), (21, 35, 32)), ((27, 69, 55), (0, 70, 54))
+
+
+def near(colour, wanted, slack=9):
+    return all(abs(a - b) < slack for a, b in zip(colour, wanted))
+
+
+def icon_at(shot):
+    """啟動圖示的左緣與上緣，單位是截圖的像素。從左邊與上方往正中央找，找不到就是 None。"""
+    w, h, at = shot
+    # 往內再看一點，才不會把一小筆深綠色的字當成圖示。
+    deep, green = w // 40, lambda x, y: any(near(at(x, y), c, 15) for c in ICON)
+    left = next((x for x in range(w // 4, w // 2) if green(x, h // 2) and green(x + deep, h // 2)), None)
+    top = next((y for y in range(h // 3, h // 2) if green(w // 2, y) and green(w // 2, y + deep)), None)
+    return None if left is None or top is None else (left, top)
+
+
+def moved(places):
+    """圖示從第一次停穩（連續兩格相同）到最後一次出現，有沒有移動或消失。打開 App 的放大動畫在停穩之前，不算。"""
+    same = lambda a, b: a and b and max(abs(a[0] - b[0]), abs(a[1] - b[1])) <= 3
+    settled = next((n for n in range(1, len(places)) if same(places[n - 1], places[n])), None)
+    if settled is None:
+        return False
+    last = max(n for n, place in enumerate(places) if place)
+    return not all(same(places[settled], place) for place in places[settled:last + 1])
+
+
+def check_opening(name, rows):
+    """每一次啟動都不能有全白、全黑，圖示停穩後不能移動，深色手機不能閃亮色。"""
+    blank = [n for n, (_, _, grid) in enumerate(rows) if min(grid) > 250 or max(grid) < 6]
+    assert not blank, '%s啟動時第 %s 格整片全白或全黑' % (name, blank)
+    assert not moved([place for _, place, _ in rows]), '%s啟動時圖示移動或消失：%s' % (name, [place for _, place, _ in rows])
+    light = [side for side, _, _ in rows if name == '深色' and sum(side) > 500]
+    assert not light, '深色啟動時閃了 %d 格亮色' % len(light)
+
+
+def opening(p, report, dark):
+    """冷啟動時連續拍畫面，留下每一格左側的顏色與圖示位置，並印出最多六格看起來不同的縮圖。"""
+    name = '深色' if dark else '淺色'
+    # 主機忙的時候幾秒才拍得到一張，會剛好錯過圖示。沒拍到就重開再拍，最多五次，每一次的畫面都要合格。
+    p.appearance(dark=dark)
+    rows = kept = ()
+    for last in (False, False, False, False, True):
+        p.stop()
+        p.home()
+        time.sleep(3)
+        start, rows, kept = threading.Thread(target=p.launch), [], []
+        began = time.time()
+        start.start()
+        while time.time() - began < 12:
+            w, h, at = shot = p.picture()
+            side = tuple(at(int(w * .06), int(h * .5)))
+            # 桌面底圖的顏色不算，從啟動畫面的底色第一次出現開始看。
+            if not rows and not any(near(side, ground) for ground in GROUNDS):
+                continue
+            # 避開狀態列與底部橫條，整片撒點。橫向較密，才看得出圖示下方的字淡入。只留下和前一張不同的，其餘不佔記憶體。
+            grid = [c for y in range(2, 19) for x in range(1, 60) for c in at(w * x // 60, h * y // 20)]
+            rows.append((side, icon_at(shot), grid))
+            if len(kept) < 24 and (not kept or max(abs(a - b) for a, b in zip(grid, kept[-1][0])) > 12):
+                kept.append((grid, shot))
+        start.join()
+        p.wait('已完成 0 / 1', 120)
+        check_opening(name, rows)
+        if last or any(place for _, place, _ in rows):
+            break
+        print(name + '啟動沒有拍到圖示，重開再拍', flush=True)
+    assert rows, '沒有拍到啟動畫面'
+    report[name + '啟動逐格顏色'] = ' '.join('%02x%02x%02x' % side for side, _, _ in rows)
+    report[name + '啟動圖示位置'] = ' '.join('%d,%d' % place if place else '-' for _, place, _ in rows)
+    print(name + '啟動逐格', report[name + '啟動逐格顏色'], report[name + '啟動圖示位置'], flush=True)
+    picks = sorted({round(n * (len(kept) - 1) / 5) for n in range(6)})
+    for n, pick in enumerate(picks, 1):
+        thumbnail(p, 'opening-%s-%d' % ('dark' if dark else 'light', n), kept[pick][1])
+    assert any(place for _, place, _ in rows), name + '啟動時沒有拍到圖示'
+    return [side for side, _, _ in rows]
+
+
 def start_times(p, report):
     """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。"""
     today = p.today()
@@ -2566,14 +2869,67 @@ def start_times(p, report):
             p.hush()
             assert (p.process() == process) == (way == '暖啟動'), way + '後的程序編號不符'
         print(way, rows, flush=True)
+    # 開場逐格畫面。淺色那次打開系統動畫，看得到淡入淡出；深色那次照舊關閉，等於減少動態效果。
+    p.motion(True)
+    try:
+        opening(p, report, False)
+    finally:
+        p.motion(False)
+    opening(p, report, True)
+    p.appearance()
+
+
+def languages(p, report):
+    """同一份記事換語言。畫面文字跟著換，沒有支援的語言用英文。資料碼與寫到一半的草稿都不能變。"""
+    today = p.today()
+    p.plant(library({str(today): [('買燕麥奶', False), ('AA', True)]}))
+    before = p.code()
+    p.write('HALF')
+    p.hush()
+    english = '%s %d' % (today.strftime('%b'), today.day), 'Settings', 'Data and backup', r'Data code ([0-9a-f]{16})', '2 notes', 'Back to notes', 'Done 1 / 2'
+    chinese = '%d月%d日' % (today.month, today.day)
+    try:
+        for tag, (date, settings, data, code, count, back, done) in (
+                ('en-US', english), ('zh-Hans-CN', (chinese, '设置', '数据与备份', r'数据码 ([0-9a-f]{16})', '2 条记事', '回记事', '已完成 1 / 2')),
+                ('ja-JP', english), ('zh-Hant-TW', (chinese, '設定', '資料與備份', r'資料碼 ([0-9a-f]{16})', '2 則記事', '回記事', '已完成 1 / 2'))):
+            if isinstance(p, IOS) or tag != 'en-US':
+                p.stop()
+            else:
+                # Android 換語言時 App 可能還開著，要能自己換過來。只驗一次，因為網頁在同一個程序裡重建後，讀屏常讀不完整。
+                p.home()
+            p.speak(tag)
+            p.launch()
+            p.wait(done, 120)
+            p.wait(date)
+            p.wait('HALF')
+            p.snap('30-' + tag)
+            if date == english[0]:
+                left = {n.text for n in p.nodes() if n.w > 0 and re.search('[\u4e00-\u9fff]', n.text.replace('買燕麥奶', '').replace('輸入欄', ''))}
+                assert not left, '英文介面還有中文：' + ' | '.join(sorted(left))[:600]
+            p.press(settings)
+            p.press(data)
+            p.wait(count)
+            seen, end = None, time.time() + 30
+            while not (seen := re.search(code, '\n'.join(n.text for n in p.nodes()))):
+                assert time.time() < end, tag + ' 沒有顯示資料碼'
+            assert seen[1] == before[1], '換成 %s 後資料碼變了' % tag
+            p.snap('30-data-' + tag)
+            p.press(back)
+            report[tag] = '文字、日期、草稿與資料碼正確'
+    finally:
+        p.speak()
+        p.stop()
+    p.launch()
+    p.wait('已完成 1 / 2', 120)
+    assert p.code() == before
 
 
 def stable(p, report):
-    """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
+    """全部操作完之後：沒有當機、沒有無回應、沒有對外連線，也沒有遠端推播註冊。"""
     p.launch()
     p.wait('已完成', 120)
     report.update(p.health())
-    assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線'), json.dumps(report, ensure_ascii=False)
+    assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線') and not report.get('遠端推播或鑰匙圈紀錄'), json.dumps(report, ensure_ascii=False)
 
 
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
@@ -2582,7 +2938,7 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
-         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('全程穩定', stable))
+         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('三種語言', languages), ('全程穩定', stable))
 # 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
 SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
           '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}

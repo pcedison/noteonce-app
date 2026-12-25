@@ -26,9 +26,11 @@ BLANKS = {'developer': 'Placeholder', 'effective': '2030-01-02', 'mailKept': '�
 ENV = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}
 SHELL = """
 const a=require('node:assert/strict'),[dir,raw]=process.argv.slice(1),want=JSON.parse(raw);
+const M=require('node:module'),load=M._load;M._load=(id,...x)=>id==='react-native'?{Platform:{OS:'android'},Settings:{}}:load(id,...x);
 a.equal(require(dir+'/src/transport.js').origin,want.origin);
-const html=require(dir+'/src/r105.json').html;
-a.equal(html.split("const LS_KEY = '"+want.storageKey+"';").length,2);
+// 三種語言的頁面要用同一個儲存鍵，換語言時記事才會在。
+for(const f of ['r105','page.en','page.hans']){const html=require(dir+'/src/'+f+'.json').html;
+ a.equal(html.split("const LS_KEY = '"+want.storageKey+"';").length,2);}
 const app=require(dir+'/app.json').expo;
 a.deepEqual([app.ios.bundleIdentifier,app.android.package,app.slug],[want.bundleIdentifier,want.package,want.slug]);
 for(const f of ['package.json','package-lock.json']){const p=require(dir+'/'+f);a.deepEqual([p.name,p.version],[want.slug,app.version])}

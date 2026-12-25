@@ -12,7 +12,18 @@ const compile=file=>babel.transformFileSync(file,{babelrc:false,configFile:false
 const js=compile('App.js');
 // The release swaps only this file. Both profiles must offer the same exports.
 const keyboard={on:{},dismiss(){},addListener(name,cb){this.on[name]=cb;return {remove:()=>{delete this.on[name]}}}};
-const load=(file,fake)=>{const out={};new Function('exports','require',compile(file))(out,key=>{a.ok(fake[key],key);return fake[key]});return out};
+const load=(file,fake,clock=setTimeout)=>{const out={};new Function('exports','require','setTimeout',compile(file))(out,key=>{a.ok(fake[key],key);return fake[key]},clock);return out};
+// 動畫預設立刻播完。held 為真時停在播放中，由 finish 播完，才看得到淡出途中的狀態。
+const motion={reduced:false,held:false,moves:[],hides:0,kept:0,finish(){for(const m of this.moves.splice(0)){m.value.v=m.to;m.done?.({finished:true})}}};
+const screen={Image:'Image',AccessibilityInfo:{isReduceMotionEnabled:async()=>motion.reduced},
+ Animated:{View:'Animated',Value:class{constructor(v){this.v=v}setValue(v){this.v=v}},
+  timing:(value,{toValue:to,duration,useNativeDriver})=>({start(done){a.equal(useNativeDriver,true);motion.moves.push({value,to,duration,done});if(!motion.held)motion.finish()}})}};
+const opening=fake=>{
+ fake['expo-splash-screen']={preventAutoHideAsync:async()=>{motion.kept++},hide(){motion.hides++}};
+ fake['./language']=fake['./src/language'];fake['../assets/opening.png']='opening.png';
+ fake['./src/opening']=load('src/opening.js',fake);
+};
+const flat=node=>Object.assign({},...[node.props.style].flat(9).filter(Boolean));
 test('launch storyboard has an icon, matching background and locked splash module',()=>{
  const plugins=require('../app.json').expo.plugins;
  const splash=plugins.find(p=>Array.isArray(p)&&p[0]==='expo-splash-screen');
@@ -37,13 +48,14 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
   './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{}},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
-   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text',useColorScheme:()=>scheme,...screen},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
-  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':{makeIO:(...x)=>({...require('../src/io').makeIO(...x),tidy(){tidied++}})},'./src/copies':require('../src/copies')
+  './src/language':require('../src/language'),'./src/transport':require('../src/transport'),'./src/io':{makeIO:(...x)=>({...require('../src/io').makeIO(...x),tidy(){tidied++}})},'./src/copies':require('../src/copies')
  };
  fake['./src/top']=load('src/top.js',fake);
+ opening(fake);
  let timeout;
  const clock=(fn,ms)=>{
   if(ms!==25000)return setTimeout(fn,ms);
@@ -64,11 +76,14 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().source.baseUrl,origin);a.equal(web().source.html,bundle.html);
   const panel=()=>root.root.findAllByProps({testID:'startup-state'});
   a.equal(panel().length,1,'loading must be visible before the page replies');
+  a.equal(panel()[0].findAllByType('Image').length,1);
   a.equal(web().pointerEvents,'none');
   await post({event:'ready',hash:'bad',count:0,rules:0});
   a.equal(panel().length,1);
   await act(async()=>timeout());
-  a.equal(panel()[0].props.accessibilityRole,'alert');
+  a.equal(panel().length,1);a.equal(panel()[0].props.accessibilityRole,'alert');
+  a.match(panel()[0].findAllByType('Text')[1].children[0],/記事頁未回應/);
+  a.equal(root.root.findAllByType('Image').length,0,'an error is explained without decoration');
   a.equal(web().pointerEvents,'none');
   const receipt={count:3,rules:1,hash:'0'.repeat(64)};
   await post({...receipt,event:'ready'});const initial=mounts;
@@ -173,19 +188,22 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().pointerEvents,'auto');
  }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
 });
+let scheme='light';
 test('release host stays out of the way until the page needs a reload',async()=>{
+ scheme='light';
  const alerts=[];let opened=0,mounts=0,root;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
   './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null,clearLastNotificationResponse(){}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{opened++}},
    Platform:{OS:'ios'},AppState:{addEventListener:()=>({remove(){}})},Alert:{alert:(...x)=>alerts.push(x)},
-   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text',useColorScheme:()=>scheme,...screen},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{},'expo-sharing':{},
-  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
+  './src/language':require('../src/language'),'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
  };
+ opening(fake);
  const lab=load('src/top.js',fake),release=load('../core/top.js',fake);
  a.deepEqual(Object.keys(release).sort(),Object.keys(lab).sort());
  fake['./src/top']=release;
@@ -198,7 +216,23 @@ test('release host stays out of the way until the page needs a reload',async()=>
   a.deepEqual(buttons(),[]);
   await post({event:'look',bg:'#152320',foot:'#20332e',dark:true});
   a.equal(paint(),'#eef3e9','the opening cover keeps its own colour');
+  // 深色手機的開啟畫面也是深色，頁面回報底色之後才跟著頁面。
+  scheme='dark';await post({event:'look',bg:'#eef5e9',foot:'#ffffff',dark:false});
+  a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
+  const cover=()=>root.root.findAllByProps({testID:'startup-state'}),web=()=>root.root.findByType('WebView').props;
+  a.equal(flat(cover()[0]).backgroundColor,'#152320');
+  // 直接放在最外層，不在記事頁的容器裡，鍵盤留白與安全距離才不會把圖示推離正中央。
+  a.equal(cover()[0].parent.parent.type,'Safe');a.equal(web().pointerEvents,'none');
+  // 頁面一好就交出畫面。淡出途中底色不變，不擋點擊，讀屏也讀不到。
+  motion.held=true;
   await post({event:'ready',count:0,rules:0,hash:'0'.repeat(64)});
+  a.equal(paint(),'#eef5e9');a.equal(web().pointerEvents,'auto');a.equal(web().importantForAccessibility,'auto');
+  const {pointerEvents,accessible,accessibilityElementsHidden,importantForAccessibility}=cover()[0].props;
+  a.deepEqual([pointerEvents,accessible,accessibilityElementsHidden,importantForAccessibility],['none',false,true,'no-hide-descendants']);
+  a.equal(flat(cover()[0]).backgroundColor,'#152320','the fading cover keeps its colour');
+  await act(async()=>motion.finish());motion.held=false;
+  a.equal(cover().length,0);
+  scheme='light';await post({event:'look',bg:'#152320',foot:'#20332e',dark:true});
   a.deepEqual(buttons(),[],'no bar in normal use');a.equal(alerts.length,0);
   a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
   await post({event:'look',bg:'url(x)',foot:'#ffffff',dark:true});a.equal(paint(),'#152320','ignore anything but a colour');
@@ -214,6 +248,56 @@ test('release host stays out of the way until the page needs a reload',async()=>
   await act(async()=>exits[1].onPress());
   a.ok(mounts>before);a.deepEqual(buttons(),[]);
  }finally{await act(async()=>root.unmount())}
+});
+test('the opening icon is the launch image, pixel for pixel',async()=>{
+ // 用系統開場同一套工具重做一次。換了圖示卻沒有重做這幾張，會在這裡停下來。
+ process.env.EXPO_IMAGE_UTILS_NO_SHARP='1';
+ const {generateImageAsync}=require('@expo/image-utils'),fs=require('node:fs');
+ const {imageWidth}=require('../app.json').expo.plugins.find(p=>p[0]==='expo-splash-screen')[1],image='../core/assets/splash.png';
+ for(const n of [1,2,3,4]){
+  const {source}=await generateImageAsync({projectRoot:'.'},{src:image,width:imageWidth*n,height:imageWidth*n});
+  a.ok(source.equals(fs.readFileSync('assets/opening'+(n>1?'@'+n+'x':'')+'.png')),n+'x');
+ }
+});
+for(const os of ['ios','android'])test(os+' opening: same icon, late words, reduced motion',async()=>{
+ const fake={react:React,'react-native':{...screen,Text:'Text',StyleSheet:{create:x=>x},Platform:{OS:os}},'./src/language':require('../src/language')};
+ let late,ms;
+ opening(fake);
+ const {Opening}=load('src/opening.js',fake,(fn,wait)=>{late=fn;ms=wait});
+ const draw=async props=>{let root;motion.moves.length=motion.hides=0;await act(async()=>{root=create(React.createElement(Opening,props))});return root};
+ const show=(root,props)=>act(async()=>root.update(React.createElement(Opening,props)));
+ const said=root=>root.root.findAllByType('Text').map(x=>x.children.filter(c=>typeof c==='string').join(''));
+ const words=root=>flat(root.root.findAllByType('Animated')[1]).opacity.v;
+ try{
+  motion.held=true;motion.reduced=false;
+  let root=await draw({ready:false,dark:false});
+  a.ok(motion.kept>0,'the native launch screen waits for the icon');
+  const icon=root.root.findByType('Image'),cover=root.root.findByProps({testID:'startup-state'});
+  a.deepEqual([icon.props.source,flat(icon).width,flat(icon).height,flat(icon).borderRadius],['opening.png',92,92,undefined]);
+  // 只有圖示佔位置，而且這一層沒有任何內距，正中央才會和系統開場相同。
+  a.deepEqual(cover.children.filter(x=>flat(x).position!=='absolute').map(x=>x.type),['Image']);
+  const {position,top,left,right,bottom,padding,alignItems,justifyContent}=flat(cover);
+  a.deepEqual([position,top,left,right,bottom,padding,alignItems,justifyContent],['absolute',0,0,0,0,undefined,'center','center']);
+  a.equal(motion.hides,0);await act(async()=>icon.props.onLoadEnd());a.equal(motion.hides,1);
+  a.deepEqual(said(root),['noteonce','.','一天一頁']);
+  a.equal(flat(root.root.findAllByType('Text')[0]).fontFamily,os==='ios'?'Georgia':'serif');
+  a.equal(words(root),0);a.deepEqual(motion.moves.map(m=>[m.to,m.duration]),[[1,250]]);motion.finish();a.equal(words(root),1);
+  a.equal(ms,4000);await act(async()=>late());a.equal(said(root)[2],'正在開啟本機記事…');
+  a.equal(cover.props.accessibilityLabel,'正在開啟本機記事');
+  await show(root,{ready:true,dark:false});a.deepEqual(motion.moves.map(m=>[m.to,m.duration]),[[0,200]]);a.ok(root.toJSON());
+  await act(async()=>motion.finish());a.equal(root.toJSON(),null);
+  await act(async()=>root.unmount());
+  // 減少動態效果：字直接出現，頁面好了直接換，沒有任何動畫。
+  motion.reduced=true;root=await draw({ready:false,dark:true});
+  a.equal(words(root),1);a.equal(flat(root.root.findByProps({testID:'startup-state'})).backgroundColor,'#152320');
+  a.equal(flat(root.root.findAllByType('Text')[2]).color,'#d9eadd');
+  await show(root,{ready:true,dark:true});a.equal(root.toJSON(),null);a.equal(motion.moves.length,0);
+  await act(async()=>root.unmount());
+  // 圖示一直沒畫出來時，出錯或頁面先好了，系統開場都要收起來。
+  root=await draw({ready:false,dark:false});a.equal(motion.hides,0);await act(async()=>root.unmount());a.ok(motion.hides>0);
+  root=await draw({ready:true,dark:false});a.equal(root.toJSON(),null,'nothing to show once the page is up');a.ok(motion.hides>0);
+  await act(async()=>root.unmount());
+ }finally{motion.held=motion.reduced=false;motion.moves.length=0}
 });
 test('the Android channel uses Expo numbering, so a reminder is neither hidden nor readable on the lock screen',async()=>{
  const types=require('node:fs').readFileSync(require('node:path').join(__dirname,'../node_modules/expo-notifications/build/NotificationChannelManager.types.js'),'utf8');

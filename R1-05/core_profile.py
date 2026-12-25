@@ -8,6 +8,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'core'))
+import translate
+
 APP = ROOT / 'NoteOnce-Expo-R105'
 IDENTITY = ROOT / 'core/identity.json'
 # 原始碼一律是測試識別。首發版的識別只從 identity.json 來，兩者相同時輸出不變。
@@ -137,9 +140,9 @@ def stage(target):
     expo['android']['package'] = values['package']
     # 只用 SHA-256 核對內容，沒有加密功能。
     expo['ios']['config'] = {'usesNonExemptEncryption': False}
-    # 介面只有繁體中文。沒有宣告時，App Store 會標成英文，系統選檔與日期畫面也會跟著用英文。
     expo['ios']['entitlements'] = {'com.apple.developer.usernotifications.time-sensitive': True}
-    expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'zh-Hant', 'CFBundleLocalizations': ['zh-Hant']}
+    # 沒有宣告語言時，App Store 會標錯，系統選檔與日期畫面也不會跟著換。其他語言的手機一律用英文。
+    expo['ios']['infoPlist'] = {'CFBundleDevelopmentRegion': 'en', 'CFBundleLocalizations': ['en', 'zh-Hans', 'zh-Hant']}
     expo['ios']['privacyManifests'] = {
         'NSPrivacyTracking': False, 'NSPrivacyTrackingDomains': [], 'NSPrivacyCollectedDataTypes': [],
         'NSPrivacyAccessedAPITypes': [{'NSPrivacyAccessedAPIType': 'NSPrivacyAccessedAPICategory' + kind, 'NSPrivacyAccessedAPITypeReasons': reasons} for kind, reasons in REASONS.items()],
@@ -152,6 +155,7 @@ def stage(target):
         raise ValueError('Review plugins')
     # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
     expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
+    expo['plugins'][1][1].update(image='./assets/splash.png', dark={'image': './assets/splash.png', 'backgroundColor': '#152320'})
     # 由使用者自己到系統設定打開，提醒才會準時。沒有打開也能用，只是系統可能延後。
     expo['android']['permissions'] = ['android.permission.SCHEDULE_EXACT_ALARM']
     expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'monochromeImage': './assets/monochrome.png', 'backgroundColor': '#133f32'}
@@ -185,20 +189,26 @@ def stage(target):
         html = json.loads((build / 'src/r105.json').read_text())['html']
         if any(x in html for x in ('deviceAsk','queryStatus','queryPlan','consent110','fakeService','fakePurchase','demo105')):
             raise ValueError('Unexpected optional page entry')
-        for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js'):
+        # 繁體頁面是原稿，另外兩份由它翻譯而來，漏一句就停下來。
+        pages = {name: translate.translate(html, name) for name in translate.LANGUAGES}
+        for name, text in pages.items():
+            (build / 'src' / ('page.%s.json' % name)).write_text(json.dumps({'html': text}, ensure_ascii=False) + '\n')
+        for f in ('index.js','assets/icon.png','assets/opening.png','assets/opening@2x.png','assets/opening@3x.png','assets/opening@4x.png',
+                  'src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js','src/opening.js'):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
         swap(build / 'src/transport.js', LAB['origin'], values['origin'])
         swap(build / 'src/alerts.js', LAB['notificationPrefix'], values['notificationPrefix'])
         shutil.copyfile(ROOT / 'core/local-only.cjs', build / 'local-only.cjs')
-        for f in ('adaptive.png', 'monochrome.png', 'notification.png'):
+        for f in ('adaptive.png', 'monochrome.png', 'notification.png', 'splash.png'):
             shutil.copyfile(ROOT / 'core/assets' / f, build / 'assets' / f)
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
             (build / (name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
         (build / 'App.js').write_text(host)
         shutil.copyfile(ROOT / 'core/top.js', build / 'src/top.js')
+        shutil.copyfile(ROOT / 'core/language.js', build / 'src/language.js')
         # 首發版不得露出測試字樣。
-        shipped = html + host + ''.join(f.read_text() for f in (build / 'src').glob('*.js'))
+        shipped = html + ''.join(pages.values()) + host + ''.join(f.read_text() for f in (build / 'src').glob('*.js'))
         for word in ('虛構', '驗收', '隔離試用', '測試庫', '測試版', 'dev.1', '1.1 dev'):
             if word in shipped:
                 raise ValueError('Test wording in the release: ' + word)

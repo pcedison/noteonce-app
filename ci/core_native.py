@@ -24,6 +24,8 @@ with tempfile.TemporaryDirectory() as folder:
         assert permissions[name]=='remove',name
     application=manifest.find('application')
     assert application.get(A+'allowBackup')=='false' and application.get(A+'usesCleartextTraffic') in (None,'false')
+    assert application.get(A+'localeConfig')=='@xml/locales_config'
+    assert [x.get(A+'name') for x in ET.parse(app/'android/app/src/main/res/xml/locales_config.xml').getroot()]==['en','zh-Hans','zh-Hant']
     assert declared('provider')['com.google.firebase.provider.FirebaseInitProvider']=='remove'
     assert declared('service')['expo.modules.notifications.service.ExpoFirebaseMessagingService']=='remove'
     assert declared('receiver')=={'com.google.firebase.iid.FirebaseInstanceIdReceiver':'remove'}
@@ -43,8 +45,8 @@ with tempfile.TemporaryDirectory() as folder:
     assert not info.get('UIBackgroundModes') and not [k for k in info if k.endswith('UsageDescription')],info
     assert info['NSAppTransportSecurity']['NSAllowsArbitraryLoads'] is False
     # 語言看安裝包，不看後台。範本若帶進其他語言的資料夾，商店也會一併列出。
-    assert info['CFBundleLocalizations']==['zh-Hant'] and info['CFBundleDevelopmentRegion']=='zh-Hant',info
-    assert not {x.stem for x in (app/'ios'/name).rglob('*.lproj')}-{'zh-Hant','Base'}
+    assert info['CFBundleLocalizations']==['en','zh-Hans','zh-Hant'] and info['CFBundleDevelopmentRegion']=='en',info
+    assert not {x.stem for x in (app/'ios'/name).rglob('*.lproj')}-{'en','zh-Hans','zh-Hant','Base'}
     assert not (app/'ios/ExpoWidgetsTarget').exists()
     ids=set(re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)',(targets[0]/'project.pbxproj').read_text()))
     assert ids=={identity['bundleIdentifier']},ids

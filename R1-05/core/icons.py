@@ -1,4 +1,4 @@
-"""由現有的 App 圖示產生 Android 需要的三張圖。圖案不重畫，只拆層與縮放。
+"""由現有的 App 圖示產生 Android 需要的三張圖、歡迎頁的小圖與開場圖示。圖案不重畫，只拆層與縮放。
 用法：python3 R1-05/core/icons.py（需要 Pillow，結果已提交，平常不必重跑）"""
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
@@ -36,5 +36,13 @@ solid = ImageChops.multiply(mask, green)
 white = Image.new('RGB', icon.size, (255, 255, 255))
 centred(white, solid, 1024, 480).save(assets / 'monochrome.png')
 centred(white, solid, 96, 84).save(assets / 'notification.png')
+# 歡迎頁上的小圖，三倍解析度。
+icon.resize((156, 156), Image.LANCZOS).quantize(64).save(assets / 'welcome.png', optimize=True)
+# 開場圖示。系統開場與外殼接手的那一層用同一個形狀，圓角比例和 iPhone 桌面圖示相近。四倍大再縮，邊緣才平滑。
+big = Image.new('L', (4096, 4096))
+ImageDraw.Draw(big).rounded_rectangle((0, 0, 4095, 4095), 916, fill=255)
+opening = icon.convert('RGBA')
+opening.putalpha(big.resize(icon.size, Image.LANCZOS))
+opening.save(assets / 'splash.png', optimize=True)
 # 底色取葉片描邊的顏色，兩層疊起來看不到接縫。
 print('底色 #%02x%02x%02x' % icon.getpixel((660, 490)))

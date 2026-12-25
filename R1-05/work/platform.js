@@ -84,7 +84,9 @@ function reminders(){
   catch{status.textContent='設定未存，請檢查可用空間。';return}
   finally{on.disabled=off.disabled=false}
   try{localStorage.setItem(alertKey,JSON.stringify(x))}catch{}
-  alertConfig=x;window.r105AlertResult('waiting');notifySync(enabled,true)
+  alertConfig=x;window.r105AlertResult('waiting');notifySync(enabled,true);
+  // 記事下方會寫提醒有沒有開，要馬上跟著換。
+  if(canChange())renderDay(0)
  }
  listen('enable105',()=>change(true));listen('disable105',()=>change(false));
  listen('openSettings',()=>window.ReactNativeWebView?.postMessage(JSON.stringify({v:2,event:'settings'})));
@@ -92,7 +94,10 @@ function reminders(){
  window.r105AlertResult(ready?alertStatus:'desktop')
 }
 window.r105AlertResult=state=>{
+ // 手機不允許通知時不會響，記事下方也要照實寫。
+ const turned=(alertStatus==='denied')!==(state==='denied');
  alertStatus=state;
+ if(turned&&canChange())renderDay(0);
  if($('#openSettings'))$('#openSettings').hidden=state!=='denied';
  if($('#alertLate'))$('#alertLate').hidden=state!=='late';
  if($('#alertStatus'))$('#alertStatus').textContent=({desktop:'電腦版只記下時間，不會發出提醒。',waiting:'正在核對…',ready:'已啟用',late:'已啟用',denied:'手機沒有允許通知，記事仍會保存。請到系統設定開啟通知，回來後會自動套用。',off:'目前關閉',error:'系統未確認，請檢查通知設定並重新套用。'})[state]||'尚未核對'

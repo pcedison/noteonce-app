@@ -50,7 +50,7 @@ function addMerge(data,old,plan){
   if(baseline!==plan.before)return;
   if(conflict){b.textContent='識別有衝突，未合併。請保留兩份原檔。';return}
   if(!add&&!rules){b.textContent='沒有新記事，不需合併';return}
-  try{readLibrary(JSON.stringify(merged));previewBackup(merged);$('#merge104')?.remove();$('#importGo').textContent='確認合併';sheet.querySelector('h3').textContent='保留原庫，新增 '+add+' 筆、'+rules+' 條規則'}catch{backupError(new Error())}
+  try{readLibrary(JSON.stringify(merged));previewBackup(merged);$('#merge104')?.remove();$('#importGo').textContent='確認合併';Object.assign(sheet.querySelector('.bkBody>p:last-child'),{className:'bkFacts',textContent:'目前的記事都會保留，只加入備份檔裡多出來的。合併前的內容會留作復原點。'});sheet.querySelector('h3').textContent='保留原庫，新增 '+add+' 筆、'+rules+' 條規則'}catch{backupError(new Error())}
  };
  $('#importGo').parentNode.before(b);
 }
