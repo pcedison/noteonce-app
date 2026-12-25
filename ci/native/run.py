@@ -989,6 +989,9 @@ class Android(Phone):
 
     def arrive(self, text, timeout, due=None):
         record = self.notice(text, timeout)
+        # 系統送出這則通知的時刻，和 App 排程用的是同一個時鐘。
+        posted = re.search(r'mCreationTimeMs=(\d{13})\b', record)
+        self.posted = int(posted[1]) / 1000 if posted else None
         self.adb('cmd statusbar expand-notifications')
         self.snap('09-notice')
         self.press(text)
@@ -2502,8 +2505,11 @@ def punctual(p, report):
     planned(p, soon)
     p.home()
     p.arrive(NOTICE, soon - time.time() + 300)
-    report['準時送達晚到秒數含工具往返'] = late = round(time.time() - soon)
-    assert late <= 60, '打開授權後仍晚了 %d 秒' % late
+    report['點開時晚到秒數含工具往返'] = round(time.time() - soon)
+    # 主機忙碌時，光是找到通知再點下去就可能超過一分鐘，所以只看系統記下的送出時刻。
+    assert p.posted, '系統沒有列出通知送出的時刻'
+    report['系統送出時晚到秒數'] = late = round(p.posted - soon, 1)
+    assert -1 <= late <= 60, '打開授權後，系統送出時晚了 %s 秒' % late
     allow(False)
 
 
