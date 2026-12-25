@@ -11,7 +11,7 @@
   "回到今天": "Back to today",
   "匯出與匯入資料": "Export and import data",
   "切換深淺色": "Switch light or dark",
-  "今日未完": "Left today",
+  "今日未完": "To do",
   "開啟月曆": "Open calendar",
   "載入中…": "Loading…",
   "月曆": "Calendar",
@@ -68,8 +68,8 @@
   "無法解析 JSON。請確認檔案已完整下載。": "The JSON could not be read. Check that the file finished downloading.",
   "無效日期或清單。": "Invalid date or list.",
   "無效文字。": "Invalid text.",
-  "格式錯誤。請選另一份備份。": "The format is wrong. Choose another backup.",
-  "有不支援的欄位。請保留原檔並使用來源版本還原。": "Some fields are not supported. Keep the file and restore it with the version that made it.",
+  "格式錯誤。請選另一份備份。": ": the format is wrong. Choose another backup.",
+  "有不支援的欄位。請保留原檔並使用來源版本還原。": ": some fields are not supported. Keep the file and restore it with the version that made it.",
   "備份": "Backup",
   "備份時間錯誤。請重新匯出。": "The backup time is wrong. Export it again.",
   "缺少記事或重複規則清單。請選完整備份。": "The list of notes or repeat rules is missing. Choose a complete backup.",
@@ -118,7 +118,7 @@
   "預覽後記事有變動。請回記事後再選一次檔案。": "Your notes changed after the preview. Go back to your notes and choose the file again.",
   "寫入後核對失敗，已回復原庫。請檢查儲存權限再試。": "The check after saving failed, so your notes were put back. Check storage permissions and try again.",
   "無法完成寫入。原庫未變，請檢查可用空間或儲存權限。": "Saving failed. Your notes are unchanged. Check free space or storage permissions.",
-  "還有草稿": "You have a draft",
+  "還有草稿": ": you have a draft",
   "前往": "Go",
   "已復原": "Undone",
   "已略過 · ": "Skipped · ",
@@ -154,7 +154,7 @@
   "點一下直接跳到該年": "Tap a year to go to it",
   "移動「": "Move “",
   "」到…": "” to…",
-  "點一下日期直接跳轉，點標題可換年份": "Tap a date to go to it. Tap the title to change the year.",
+  "點一下日期直接跳轉，點標題可換年份": "Tap a date, or tap the title to change the year.",
   "移到指定日期": "Move to a date",
   "選擇日期": "Choose a date",
   "停止往後重複": "Stop repeating",
@@ -318,7 +318,7 @@
   "未選取的記事保留原日。": "Notes you don’t select stay on their day.",
   "全選": "Select all",
   "下一步 · 預覽完成": "Next · Preview",
-  "留原日，不再提示": "Keep on their day, don’t ask again",
+  "留原日，不再提示": "Leave, don’t ask again",
   "上移": "Move up",
   "下移": "Move down",
   "完成選取": "Mark done",
@@ -341,7 +341,7 @@
   "沒有新記事，不需合併": "No new notes to merge",
   "確認合併": "Confirm merge",
   "舊檔有缺欄、重複識別或尚未支援的規則。已保留原庫。": "The old file has missing fields, duplicate IDs or unsupported rules. Your current notes were kept.",
-  "返回日頁": "Back to the day",
+  "返回日頁": "Back",
   "操作": "Options",
   "本機提醒": "Reminders",
   "手機可能讓提醒晚到，最多約一小時。想要準時，請在系統設定允許「鬧鐘和提醒」。": "Your phone may delay reminders by up to about an hour. To get them on time, allow “Alarms & reminders” in system settings.",
@@ -476,7 +476,7 @@
   [
    "function factEditor(f){",
    "function norm(s){",
-   "function factEditor(){}\nfunction saveFact(n){\n if(n.detail?.fact&&$('#editTa').value.trim()!==n.text)delete n.detail.fact;\n return true\n}\n"
+   "function factEditor(){$('#editTa').dataset.was=$('#editTa').value.trim()}\nfunction saveFact(n){\n if(n.detail?.fact&&$('#editTa').value.trim()!==$('#editTa').dataset.was)delete n.detail.fact;\n return true\n}\n"
   ],
   [
    "function norm(s){",
@@ -540,7 +540,7 @@
   ],
   [
    "'先前還有 '+pendingRoll().length+' 筆未完成'",
-   "'Unfinished from earlier: '+pendingRoll().length"
+   "'Unfinished from earlier days: '+pendingRoll().length"
   ],
   [
    "含 '+skipped+' 筆可復原的略過記事。",
@@ -557,6 +557,14 @@
   [
    "arr.length + ' 則記事 · 已完成 ' + done",
    "plural(arr.length,'note') + ' · Done: ' + done"
+  ],
+  [
+   "'<span class=\"pin-label\">最久順延 · ' + age + ' 天</span>'",
+   "'<span class=\"pin-label\">最久順延 · ' + plural(age,'day') + '</span>'"
+  ],
+  [
+   "(alertConfig.enabled?'提醒 ':'提醒紀錄 ')",
+   "(alertConfig.enabled?'提醒 ':'Reminder off · ')"
   ],
   [
    "gap:10px;background:none;border:none;padding:4px 0 0;color:var(--text);text-align:left}",
