@@ -601,6 +601,10 @@
   [
    "還有 ' + (hits.length - 60) + ' 筆，請縮小關鍵字</p>'",
    "' + (hits.length - 60) + ' more. Try a longer keyword.</p>'"
+  ],
+  [
+   ".sheet .sub{text-align:center;font-size:12.5px;",
+   ".sheet p.sub{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.sheet .sub{text-align:center;font-size:12.5px;"
   ]
  ]
 }
