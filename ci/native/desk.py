@@ -207,7 +207,7 @@ class Desk(run.Phone):
         self.press('Allow Notifications')
         return '替身'
 
-    def arrive(self, text, timeout):
+    def arrive(self, text, timeout, due=None):
         end = time.time() + timeout
         while not self.at_home and self.context:
             # 記事開著時跳出的橫幅由系統畫在最上層，替身直接點它。
@@ -270,6 +270,9 @@ class Desk(run.Phone):
         self.close_page()
 
     vanish = kill = stop
+
+    def process(self):
+        return [id(self.context)] if self.context else []
 
     def aim(self, harsh):
         pass
