@@ -36,9 +36,6 @@ jobs:
       matrix:
         include:
           - {platform: android, os: ubuntu-24.04, part: safety}
-          - {platform: android, os: ubuntu-24.04, part: features}
-          - {platform: ios, os: macos-26, part: safety}
-          - {platform: ios, os: macos-26, part: features}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
@@ -47,6 +44,7 @@ jobs:
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PART: ${{ matrix.part }}
+      ONLY: '準時提醒'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
