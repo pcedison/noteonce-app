@@ -193,7 +193,8 @@ def stage(target):
         pages = {name: translate.translate(html, name) for name in translate.LANGUAGES}
         for name, text in pages.items():
             (build / 'src' / ('page.%s.json' % name)).write_text(json.dumps({'html': text}, ensure_ascii=False) + '\n')
-        for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js'):
+        for f in ('index.js','assets/icon.png','assets/opening.png','assets/opening@2x.png','assets/opening@3x.png','assets/opening@4x.png',
+                  'src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js','src/opening.js'):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
         swap(build / 'src/transport.js', LAB['origin'], values['origin'])

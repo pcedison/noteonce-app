@@ -50,7 +50,7 @@ function graph(os){
   'expo-constants':{expoConfig:{}},'expo-task-manager':{},
   'expo-modules-core':{requireOptionalNativeModule:()=>null},
   'react-native-webview':{},'expo-status-bar':{},'react-native-safe-area-context':{},
-  'expo-file-system':{},'expo-document-picker':{},'expo-sharing':{}
+  'expo-file-system':{},'expo-document-picker':{},'expo-sharing':{},'expo-splash-screen':{preventAutoHideAsync:async()=>{}}
  };
  function resolve(file){
   for(const suffix of [`.${os}.js`,'.native.js','.js','.json','/index.js','']){

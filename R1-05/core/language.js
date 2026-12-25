@@ -5,6 +5,7 @@ const WORDS={
  ' 條規則。':[' 条规则。','. '],
  ' 筆，':[' 条，',', repeat rules: '],
  '\n\n若重試一直沒有作用，可以重新載入記事頁。已存好的記事和草稿會保留，未存成的修改會取消。':['\n\n如果重试一直没有作用，可以重新加载记事页。已存好的记事和草稿会保留，未存成的修改会取消。','\n\nIf Retry keeps failing, you can reload the page. Saved notes and drafts are kept. Edits that were not saved are discarded.'],
+ '一天一頁':['一天一页','One page a day'],
  '今晚，留一點時間整理。':['今晚，留一点时间整理。','Take a moment tonight to look over your notes.'],
  '儲存備份':['保存备份','Save backup'],
  '先保留':['先保留','Keep'],
