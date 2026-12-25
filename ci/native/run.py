@@ -1399,7 +1399,16 @@ class Android(Phone):
         self.tapped = time.time()
 
     def type(self, text):
+        # App 是中文時，系統鍵盤也跟著換成中文，會把 < 和 > 改成《》。那是鍵盤的功能，和 App 無關。要原樣輸入時先停用鍵盤，字會直接送進欄位。
+        board = self.adb('settings get secure default_input_method').strip() if set(text) & set('<>') else ''
+        if board:
+            self.adb('ime disable ' + board)
+            time.sleep(1)
         self.adb('input text ' + shlex.quote(text))
+        if board:
+            time.sleep(1)
+            self.adb('ime enable {0} && ime set {0}'.format(board))
+            time.sleep(1)
 
     def home(self):
         self.adb('input keyevent HOME')
