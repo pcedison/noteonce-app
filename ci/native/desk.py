@@ -271,6 +271,9 @@ class Desk(run.Phone):
 
     vanish = kill = stop
 
+    def process(self):
+        return [id(self.context)] if self.context else []
+
     def aim(self, harsh):
         pass
 

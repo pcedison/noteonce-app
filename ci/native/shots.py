@@ -30,8 +30,13 @@ def scenes(p, shoot):
     if not p.chinese:
         # 不能直接輸入中文的平台，問句從一則私人記事複製。放在很久以前，不會出現在任何一張圖。
         days[day(0)].append((question, False, {'priv': True}))
-    raw = run.library({str(d): rows for d, rows in days.items() if rows})
 
+    def pack():
+        # 寫下的時間照模擬器的時區排成早上，一則比一則晚。
+        return run.library({str(d): [(text, done, {'created': at(d, 8, 5 + 17 * n), **(more[0] if more else {})}) for n, (text, done, *more) in enumerate(rows)]
+                            for d, rows in days.items() if rows})
+
+    raw = pack()
     p.appearance()
     p.plant(raw)
     if p.chinese:
@@ -47,7 +52,9 @@ def scenes(p, shoot):
     if not p.chinese:
         # 問完就把那則私人記事拿掉，重新放入乾淨的內容。
         days[day(0)].pop()
-        raw = run.library({str(d): rows for d, rows in days.items() if rows})
+        raw = pack()
+        # 時間欄位照台灣的習慣顯示。複製貼上要認英文選單，所以做完才換。
+        p.adb('cmd locale set-app-locales ' + run.ID + ' --user 0 --locales zh-TW')
         p.plant(raw)
         time.sleep(4)
         shoot('1-today')
@@ -82,11 +89,11 @@ def bars(p):
     """狀態列固定成乾淨的樣子，時間 9:41、電量滿格。只影響拋棄式模擬器。"""
     if isinstance(p, run.IOS):
         run.sh('xcrun', 'simctl', 'status_bar', p.sim, 'override', '--time', '9:41', '--dataNetwork', 'wifi', '--wifiMode', 'active', '--wifiBars', '3',
-               '--cellularMode', 'active', '--cellularBars', '4', '--batteryState', 'charged', '--batteryLevel', '100')
+               '--cellularMode', 'active', '--cellularBars', '4', '--batteryState', 'discharging', '--batteryLevel', '100')
         return
     p.adb('settings put global sysui_demo_allowed 1')
     demo = 'am broadcast -a com.android.systemui.demo -e command '
-    for step in ('enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'network -e airplane hide -e wifi show -e level 4 -e fully true', 'notifications -e visible false'):
+    for step in ('enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'network -e airplane hide -e wifi hide -e mobile hide', 'notifications -e visible false'):
         p.adb(demo + step)
 
 
@@ -105,7 +112,7 @@ def main():
     try:
         if platform == 'android':
             # Google Play 要 9:16。模擬器原本的畫面比較長。
-            phone.adb('wm size 1080x1920')
+            phone.adb('wm size 1080x1920; wm density 380')
             time.sleep(5)
 
         def shoot(name):
