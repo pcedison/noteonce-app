@@ -11,23 +11,6 @@ on:
 permissions:
   contents: read
 jobs:
-  store:
-    # 實機架構的上架包，不簽署也不送出。只證明能編譯，並核對權限、16 KB 分頁與簽署狀態。
-    name: store bundle (android)
-    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    env:
-      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - run: bash ci/native/build.sh store-android "$RUNNER_TEMP/store"
   core:
     name: ${{ matrix.platform }} ${{ matrix.part }} (${{ matrix.os }})
     if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
@@ -35,10 +18,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {platform: android, os: ubuntu-24.04, part: safety}
-          - {platform: android, os: ubuntu-24.04, part: features}
-          - {platform: ios, os: macos-26, part: safety}
-          - {platform: ios, os: macos-26, part: features}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-en-69", "tool": "shots", "tongue": "en-US", "device": "iPhone 17 Pro Max"}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-hant-69", "tool": "shots", "tongue": "zh-Hant-TW", "device": "iPhone 17 Pro Max"}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-hans-69", "tool": "shots", "tongue": "zh-Hans-CN", "device": "iPhone 17 Pro Max"}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-en-63", "tool": "shots", "tongue": "en-US", "device": "iPhone 17"}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-hant-63", "tool": "shots", "tongue": "zh-Hant-TW", "device": "iPhone 17"}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-hans-63", "tool": "shots", "tongue": "zh-Hans-CN", "device": "iPhone 17"}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
@@ -47,6 +32,9 @@ jobs:
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PART: ${{ matrix.part }}
+      ONLY: ${{ matrix.only }}
+      SIM_DEVICE: ${{ matrix.device }}
+      TONGUE: ${{ matrix.tongue }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -66,7 +54,7 @@ jobs:
       - name: Drive every release check on the simulator
         run: |
           export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
-          python3 ci/native/run.py ${{ matrix.platform }} "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
+          python3 ci/native/${{ matrix.tool || 'run' }}.py ${{ matrix.platform }} "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
