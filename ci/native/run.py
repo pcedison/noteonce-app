@@ -546,7 +546,7 @@ class IOS(Phone):
 
     def allow_if_asked(self):
         # 前面的項目沒有授權過時才會詢問，例如只跑這一項。
-        if self.ask(do='seen', app=self.springboard, text='t Allow', wait=6)['ok']:
+        if any(self.ask(do='seen', app=self.springboard, text=word, wait=wait)['ok'] for word, wait in zip(self.words['t Allow'], (6, 1))):
             self.accept()
 
     def pick_day(self, was, day):
