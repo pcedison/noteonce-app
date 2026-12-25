@@ -2270,8 +2270,11 @@ def ask(p, question):
         p.type(question)
     else:
         p.paste()
-    got = p.wait('搜尋原文').value.strip()
-    assert got == question, '問題欄應該是「%s」，實際是「%s」' % (question, got)
+    end = time.time() + 15
+    # 字可能還在陸續送進欄位，等到齊再判定。少一個字或多一個字都不算。
+    while (got := p.wait('搜尋原文').value.strip()) != question:
+        assert time.time() < end, '問題欄應該是「%s」，實際是「%s」' % (question, got)
+        time.sleep(.5)
     p.hush()
     p.press('問一句')
     p.wait('本機規則核對')
