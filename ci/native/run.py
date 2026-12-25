@@ -72,6 +72,13 @@ class Node:
 
 class Phone:
     chinese = False
+    # App 的語言。流程以繁體字樣描述，拍其他語言的商店截圖時由 say 換成那個語言畫面上的字。
+    tongue = os.environ.get('TONGUE') or 'zh-Hant-TW'
+    counted = r'([\d,]+) 則記事'
+
+    def say(self, text):
+        return text
+
     remind_after, remind_gap, settled_first = 240, 150, True
     asks_after_second_loss = True
     zone = datetime.timezone(datetime.timedelta(hours=8))
@@ -170,6 +177,7 @@ class Phone:
         return None
 
     def find(self, wanted, exact=False):
+        wanted = self.say(wanted)
         for n in self.nodes():
             if n.w > 0 and n.h > 0 and (n.label.strip() == wanted if exact else wanted in n.text):
                 return n
@@ -254,7 +262,7 @@ class Phone:
         end = time.time() + 30
         while True:
             seen = '\n'.join(n.text for n in self.nodes())
-            count, code = re.search(r'([\d,]+) 則記事', seen), re.search(r'資料碼 ([0-9a-f]{16})', seen)
+            count, code = re.search(self.counted, seen), re.search(self.say('資料碼') + ' ([0-9a-f]{16})', seen)
             if count and code:
                 break
             assert time.time() < end, '「資料與備份」沒有顯示資料碼：' + seen[:600]
@@ -363,18 +371,24 @@ class IOS(Phone):
             # 固定英文鍵盤，輸入測試文字時才不會進入注音組字。只寫這台新裝置自己的設定檔。
             prefs = Path.home() / 'Library/Developer/CoreSimulator/Devices' / self.sim / 'data/Library/Preferences/.GlobalPreferences.plist'
             prefs.parent.mkdir(parents=True, exist_ok=True)
-            # 拍商店截圖時系統用繁體中文，時間欄位才會照台灣的習慣顯示。
-            language = {'AppleLanguages': ['zh-Hant-TW'], 'AppleLocale': 'zh_TW'} if os.environ.get('SIM_DEVICE') else {'AppleLanguages': ['en-US'], 'AppleLocale': 'en_US'}
+            # 拍商店截圖時系統也用同一種語言，時間欄位才會照當地的習慣顯示。
+            tag = self.tongue if os.environ.get('SIM_DEVICE') else 'en-US'
+            language = {'AppleLanguages': [tag], 'AppleLocale': tag[:2] + '_' + tag[-2:]}
             prefs.write_bytes(plistlib.dumps({**language, 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
         sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
         self.package = out / 'NoteOnce.app'
         self.locate()
+        self.speak()
         self.info = {'os': 'iOS ' + runtime['version'], 'device': kind['name'], 'xcode': sh('xcodebuild', '-version').split('\n')[0]}
         self.build = Path(os.environ['RUNNER_TEMP']) / 'driver'
         sh('xcodebuild', *self.driver, '-destination', 'id=' + self.sim, '-derivedDataPath', self.build, 'build-for-testing', '-quiet', timeout=1200)
         self.connect()
+
+    def speak(self, tag=None):
+        """這個 App 的語言，和使用者在系統「設定」裡替單一 App 選語言相同。系統本身維持英文。App 重開後生效。"""
+        sh('xcrun', 'simctl', 'spawn', self.sim, 'defaults', 'write', self.data / 'Library/Preferences' / ID, 'AppleLanguages', '-array', tag or self.tongue)
 
     def locate(self):
         self.bundle = sh('xcrun', 'simctl', 'get_app_container', self.sim, ID).strip()
@@ -603,6 +617,7 @@ class IOS(Phone):
     def reinstall(self):
         sh('xcrun', 'simctl', 'install', self.sim, self.package, timeout=300)
         self.locate()
+        self.speak()
 
     def reclaim(self):
         # 只終止這台模擬器裡的網頁內容程序，App 本身不動。
@@ -621,7 +636,15 @@ class IOS(Phone):
         folder = Path.home() / 'Library/Logs/DiagnosticReports'
         name = Path(self.bundle).stem
         crashed = [f.name for f in folder.glob(name + '-*.ips') if f.stat().st_mtime > self.began] if folder.exists() else []
-        return {'當機紀錄': len(crashed), '對外連線': len([x for x in lines if '127.0.0.1' not in x and '[::1]' not in x]), '常駐記憶體 MB': round(sum(map(int, memory)) / 1024)}
+        # 遠端推播註冊會去讀鑰匙圈，沒有對應權限時在系統紀錄留下錯誤。App 只用本機提醒，一筆都不該有。
+        since = datetime.datetime.fromtimestamp(self.began).strftime('%Y-%m-%d %H:%M:%S')
+        words = ' OR '.join('eventMessage CONTAINS[c] "%s"' % w for w in ('getRegistrationInfo', 'keychain', '-34018', 'aps-environment', 'registerForRemoteNotifications'))
+        show = lambda span, more='': [x for x in sh('xcrun', 'simctl', 'spawn', self.sim, 'log', 'show', '--style', 'compact', *span, '--info', '--predicate', 'process == "%s"%s' % (name, more), timeout=900).splitlines()[1:] if x.strip()]
+        remote = show(('--start', since), ' AND (%s)' % words)
+        for line in remote[:10]:
+            print('系統紀錄 ' + line[:400], flush=True)
+        assert remote or show(('--last', '5m')), '讀不到這個 App 的系統紀錄'
+        return {'當機紀錄': len(crashed), '遠端推播或鑰匙圈紀錄': len(remote), '對外連線': len([x for x in lines if '127.0.0.1' not in x and '[::1]' not in x]), '常駐記憶體 MB': round(sum(map(int, memory)) / 1024)}
 
     def audit(self):
         return self.ask(do='a11y').get('issues', [])
@@ -743,6 +766,7 @@ class IOS(Phone):
                 if area == 'Library' and item.name in ('Caches', 'Preferences'):
                     continue
                 shutil.rmtree(item) if item.is_dir() and not item.is_symlink() else item.unlink()
+        self.speak()
 
     def evict(self):
         store = self.data / 'Library/WebKit'
@@ -785,6 +809,7 @@ class Android(Phone):
         self.boot()
         self.package = out / 'app.apk'
         sh('adb', 'install', '-r', self.package, timeout=300)
+        self.speak()
         reader = Path(os.environ['RUNNER_TEMP']) / 'reader.apk'
         sh('bash', HERE / 'reader/build.sh', reader, timeout=300)
         sh('adb', 'install', '-r', reader, timeout=300)
@@ -821,6 +846,13 @@ class Android(Phone):
 
     def adb(self, command, **options):
         return sh('adb', 'shell', command, **options)
+
+    def speak(self, tag=None):
+        """這個 App 的語言，和使用者在系統「設定」裡替單一 App 選語言相同。系統本身維持英文。App 開著時會立刻換。"""
+        tag = tag or self.tongue
+        self.adb('cmd locale set-app-locales %s --user 0 --locales %s' % (ID, tag))
+        now = self.adb('cmd locale get-app-locales %s --user 0' % ID)
+        assert tag in now, 'App 語言沒有換成 %s：%s' % (tag, now)
 
     heard = False
 
@@ -1030,10 +1062,15 @@ class Android(Phone):
         return sorted(round(int(x[1]) / 1000) for x in times)
 
     def pick_day(self, was, day):
-        """打開提醒時間的系統轉盤，只改日期，時刻不動。一次撥一格，看到要的日期才按「Set」。"""
-        # 上排是月、日、年，下排是時、分。上排只有「日」是一到兩位數字。
+        """打開提醒時間的系統轉盤，只改日期，時刻不動。一次撥一格，看到要的日期才按「設定」。"""
+        # 上排是年、月、日，下排是時、分。取上排最右邊的一到兩位數字。英文介面的上排是月、日、年，月份是文字，也適用。
         number = lambda n: re.fullmatch(r'\d{1,2}', n.value)
-        dials = lambda seen: sorted((n for n in seen if '輸入欄' in n.text and number(n)), key=lambda n: n.y)
+
+        def dials(seen):
+            boxes = [n for n in seen if '輸入欄' in n.text and number(n)]
+            top = min((n.y for n in boxes), default=0)
+            return sorted((n for n in boxes if n.y - top < n.h / 2), key=lambda n: -n.x)
+
         self.open_picker(lambda: dials(self.nodes()))
         end = time.time() + 90
         while True:
@@ -1051,7 +1088,7 @@ class Android(Phone):
                 self.tap(*(min(near, key=lambda n: abs(n.center[1] - y)).center if near else (x, y + (step if day > was else -step))))
             time.sleep(1)
         self.trail = (getattr(self, 'trail', []) + ['轉盤選 %s' % day])[-14:]
-        assert self.tap_any('Set', 'OK', 'Done'), '轉盤沒有「Set」：' + ' | '.join(n.label[:30] for n in self.nodes())[:900]
+        assert self.tap_any('設定', '確定', 'Set', 'OK'), '轉盤沒有「設定」：' + ' | '.join(n.label[:30] for n in self.nodes())[:900]
         self.wait('記事內容')
 
     def copy_all(self):
@@ -1241,6 +1278,8 @@ class Android(Phone):
 
     def reset(self):
         self.adb('pm clear ' + ID)
+        # 清掉資料時系統會連這個 App 的語言一起重設。
+        self.speak()
 
     def evict(self):
         assert self.adb('ls ' + self.home_dir + '/app_webview', check=False).strip(), '找不到網頁儲存'
@@ -2304,10 +2343,10 @@ def five_questions(p, report):
     day = lambda n: today + datetime.timedelta(n)
     local = lambda d, hour: datetime.datetime.combine(d, datetime.time(hour), p.zone).timestamp()
     buy = lambda n, amount: {'fact': {'kind': 'buy', 'at': str(day(n)), 'amount': amount}}
-    asks = (('購買', '我最後一次買燕麥奶是哪天', ('已購 3 筆，最近 %s' % day(-3), 'NT$870'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'), (-45, '燕麥奶 三瓶'))),
+    asks = (('購買', '我最後一次買燕麥奶是哪天', ('已購 3 筆，最近 %s' % day(-3), '合計 870'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'), (-45, '燕麥奶 三瓶'))),
             ('取件', '我最後一次被提醒取件是何時', ('排定 %s 12:00' % day(-3), '送達及實際完成時間未知'), ((-3, '到貨包裹 超商'),)),
             ('預約', '下次牙醫預約是幾號', ('下次預約 %s 14:00' % day(5), '僅依本人紀錄'), ((5, '牙醫 複診'),)),
-            ('金額', '近30天燕麥奶花了多少錢', ('已購 2 筆', 'NT$370'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'))),
+            ('金額', '近30天燕麥奶花了多少錢', ('已購 2 筆', '合計 370'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'))),
             # 只有「想買」，沒有確認過的購買，不能算成已購。
             ('缺證', '買豆漿花了多少錢', ('目前找不到已確認的購買紀錄', '另有 1 筆未採用'), ((-2, '想買豆漿'),)))
     p.plant(library({str(day(-45)): [('燕麥奶 三瓶', True, buy(-45, 500))], str(day(-10)): [('燕麥奶 兩瓶', True, buy(-10, 240))],
@@ -2326,7 +2365,7 @@ def five_questions(p, report):
         shown = {text for text in notes if any(text in x.text for x in seen)}
         assert shown == {text for _, text in evidence}, '%s：列出不相關的記事 %s' % (kind, shown)
         assert not any('999' in x.text for x in seen), kind + '：算進了私人記事'
-        assert kind != '缺證' or not any('NT$' in x.text for x in seen), '沒有證據卻給出金額'
+        assert kind != '缺證' or not any('合計' in x.text for x in seen), '沒有證據卻給出金額'
         report[kind] = '、'.join(answer)
         if kind == '購買':
             p.snap('24-ask')
@@ -2553,12 +2592,57 @@ def start_times(p, report):
         print(way, rows, flush=True)
 
 
+def languages(p, report):
+    """同一份記事換語言。畫面文字跟著換，沒有支援的語言用英文。資料碼與寫到一半的草稿都不能變。"""
+    today = p.today()
+    p.plant(library({str(today): [('買燕麥奶', False), ('AA', True)]}))
+    before = p.code()
+    p.write('HALF')
+    p.hush()
+    english = '%s %d' % (today.strftime('%b'), today.day), 'Settings', 'Data and backup', r'Data code ([0-9a-f]{16})', '2 notes', 'Back to notes', 'Done 1 / 2'
+    chinese = '%d月%d日' % (today.month, today.day)
+    try:
+        for tag, (date, settings, data, code, count, back, done) in (
+                ('en-US', english), ('zh-Hans-CN', (chinese, '设置', '数据与备份', r'数据码 ([0-9a-f]{16})', '2 条记事', '回记事', '已完成 1 / 2')),
+                ('ja-JP', english), ('zh-Hant-TW', (chinese, '設定', '資料與備份', r'資料碼 ([0-9a-f]{16})', '2 則記事', '回記事', '已完成 1 / 2'))):
+            if isinstance(p, IOS):
+                p.stop()
+            else:
+                # Android 換語言時 App 可能還開著，要能自己換過來。
+                p.home()
+            p.speak(tag)
+            p.launch()
+            p.wait(done, 120)
+            p.wait(date)
+            p.wait('HALF')
+            p.snap('30-' + tag)
+            if date == english[0]:
+                left = {n.text for n in p.nodes() if n.w > 0 and re.search('[\u4e00-\u9fff]', n.text.replace('買燕麥奶', '').replace('輸入欄', ''))}
+                assert not left, '英文介面還有中文：' + ' | '.join(sorted(left))[:600]
+            p.press(settings)
+            p.press(data)
+            p.wait(count)
+            seen, end = None, time.time() + 30
+            while not (seen := re.search(code, '\n'.join(n.text for n in p.nodes()))):
+                assert time.time() < end, tag + ' 沒有顯示資料碼'
+            assert seen[1] == before[1], '換成 %s 後資料碼變了' % tag
+            p.snap('30-data-' + tag)
+            p.press(back)
+            report[tag] = '文字、日期、草稿與資料碼正確'
+    finally:
+        p.speak()
+        p.stop()
+    p.launch()
+    p.wait('已完成 1 / 2', 120)
+    assert p.code() == before
+
+
 def stable(p, report):
-    """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
+    """全部操作完之後：沒有當機、沒有無回應、沒有對外連線，也沒有遠端推播註冊。"""
     p.launch()
     p.wait('已完成', 120)
     report.update(p.health())
-    assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線'), json.dumps(report, ensure_ascii=False)
+    assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線') and not report.get('遠端推播或鑰匙圈紀錄'), json.dumps(report, ensure_ascii=False)
 
 
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
@@ -2567,7 +2651,7 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
-         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('全程穩定', stable))
+         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('三種語言', languages), ('全程穩定', stable))
 # 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
 SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
           '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}

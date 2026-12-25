@@ -87,6 +87,7 @@ def apk(package):
     # 沒有這兩項時，桌面圖示會被縮小加白底，狀態列會變成一塊白色方形。
     assert re.search(r"application: label='[^']*' icon='[^']*\.xml'", badging), '沒有 Android 專用的桌面圖示'
     assert 'default_notification_icon' in tree, '沒有通知圖示'
+    assert flag('localeConfig'), '沒有宣告可選的語言'
     for gone in ('FirebaseInitProvider', 'ExpoFirebaseMessagingService', 'FirebaseInstanceIdReceiver'):
         assert gone not in tree, '仍有遠端推播元件 ' + gone
     clean(packed(package))
@@ -113,7 +114,7 @@ def app(package):
     assert info['NSAppTransportSecurity'].get('NSAllowsArbitraryLoads') is False
     # 商店頁的語言看安裝包。沒有宣告時會顯示成英文。
     languages = set(info.get('CFBundleLocalizations', [])) | {x.stem for x in package.glob('*.lproj')} - {'Base'}
-    assert languages == {'zh-Hant'} and info['CFBundleDevelopmentRegion'] == 'zh-Hant', '語言不是只有繁體中文：%s %s' % (sorted(languages), info['CFBundleDevelopmentRegion'])
+    assert languages == {'en', 'zh-Hans', 'zh-Hant'} and info['CFBundleDevelopmentRegion'] == 'en', '語言不是英文、簡體與繁體：%s %s' % (sorted(languages), info['CFBundleDevelopmentRegion'])
     major = int(re.match(r'[a-z]+(\d+)', info['DTSDKName'])[1])
     assert major >= 26, 'SDK %d，商店要求 26' % major
     assert float(re.match(r'\d+(\.\d+)?', info['MinimumOSVersion'])[0]) >= 13

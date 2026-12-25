@@ -41,7 +41,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
-  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':{makeIO:(...x)=>({...require('../src/io').makeIO(...x),tidy(){tidied++}})},'./src/copies':require('../src/copies')
+  './src/language':require('../src/language'),'./src/transport':require('../src/transport'),'./src/io':{makeIO:(...x)=>({...require('../src/io').makeIO(...x),tidy(){tidied++}})},'./src/copies':require('../src/copies')
  };
  fake['./src/top']=load('src/top.js',fake);
  let timeout;
@@ -184,8 +184,9 @@ test('release host stays out of the way until the page needs a reload',async()=>
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{},'expo-sharing':{},
-  './src/r105.json':bundle,'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
+  './src/language':require('../src/language'),'./src/transport':require('../src/transport'),'./src/io':require('../src/io'),'./src/copies':require('../src/copies')
  };
+ fake['./language']=require('../src/language');
  const lab=load('src/top.js',fake),release=load('../core/top.js',fake);
  a.deepEqual(Object.keys(release).sort(),Object.keys(lab).sort());
  fake['./src/top']=release;
