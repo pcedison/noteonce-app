@@ -253,7 +253,7 @@ test('the opening icon is the launch image, pixel for pixel',async()=>{
  // 用系統開場同一套工具重做一次。換了圖示卻沒有重做這幾張，會在這裡停下來。
  process.env.EXPO_IMAGE_UTILS_NO_SHARP='1';
  const {generateImageAsync}=require('@expo/image-utils'),fs=require('node:fs');
- const {image,imageWidth}=require('../app.json').expo.plugins.find(p=>p[0]==='expo-splash-screen')[1];
+ const {imageWidth}=require('../app.json').expo.plugins.find(p=>p[0]==='expo-splash-screen')[1],image='../core/assets/splash.png';
  for(const n of [1,2,3,4]){
   const {source}=await generateImageAsync({projectRoot:'.'},{src:image,width:imageWidth*n,height:imageWidth*n});
   a.ok(source.equals(fs.readFileSync('assets/opening'+(n>1?'@'+n+'x':'')+'.png')),n+'x');

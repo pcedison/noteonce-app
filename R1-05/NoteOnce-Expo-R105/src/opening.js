@@ -47,7 +47,7 @@ const s=StyleSheet.create({
  // 蓋滿整個螢幕，包含狀態列與底部，正中央才會和系統開場相同。文字不佔位置，圖示不會被往上推。
  cover:{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',backgroundColor:'#eef3e9'},
  night:{backgroundColor:'#152320'},
- // 寬度和 app.json 的 imageWidth 相同。原圖是滿版方形，兩端的系統開場都不裁圓角。
+ // 寬度和 app.json 的 imageWidth 相同。圖片本身帶圓角，和系統開場用同一個形狀。
  icon:{width:92,height:92},
  words:{position:'absolute',top:'50%',left:0,right:0,marginTop:64,paddingHorizontal:24,alignItems:'center'},
  brand:{fontFamily:Platform.OS==='ios'?'Georgia':'serif',fontSize:25,fontWeight:'700',letterSpacing:-1,color:'#164331'},

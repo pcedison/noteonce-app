@@ -16,8 +16,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     subprocess.run(['python3', root / 'core_profile.py', core], check=True)
     config = json.loads((core / 'app.json').read_text())['expo']
     assert config['plugins'] == ['./local-only.cjs', ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}], ['expo-splash-screen', {
-        'image': './assets/icon.png', 'imageWidth': 92,
-        'backgroundColor': '#eef3e9', 'resizeMode': 'contain', 'dark': {'image': './assets/icon.png', 'backgroundColor': '#152320'},
+        'image': './assets/splash.png', 'imageWidth': 92,
+        'backgroundColor': '#eef3e9', 'resizeMode': 'contain', 'dark': {'image': './assets/splash.png', 'backgroundColor': '#152320'},
     }]], 'widget target still enabled'
     assert 'scheme' not in config and not (core / 'modules').exists()
     assert not (core / 'native').exists()

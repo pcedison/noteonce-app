@@ -75,7 +75,7 @@ GitHub 主機較慢，前五項和其餘項目分成 `safety` 與 `features` 兩
 
 `work/release.py` 在產生離線核心時拿掉驗收工具：模擬失敗按鈕、驗收範例、測試字樣。`core/top.js` 取代測試外殼的頂列，平常不出現，只有記事頁沒有回應或連不上儲存空間時才提供「重新載入」。資料碼改放在「資料與備份」。狀態列與底部橫條的區域跟著頁面與面板配色。Android 的桌面圖示、單色圖示與通知圖示由 `core/icons.py` 從同一張 App 圖示拆出。`core_profile.py` 發現測試字樣就停止產生。回歸測試在首發版上改走真實的匯入流程與注入的寫入失敗，不依賴這些按鈕。
 
-開場畫面是 `src/opening.js`，蓋滿整個螢幕，圖示的大小、位置與系統開場相同，記事頁一好就淡出。`assets/opening*.png` 用 `@expo/image-utils` 由 `icon.png` 縮成 92、184、276、368 像素，和系統開場的圖逐位元相同。換圖示時要一起重做，`qa/host.test.cjs` 會核對。
+開場畫面是 `src/opening.js`，蓋滿整個螢幕，圖示的大小、位置與系統開場相同，記事頁一好就淡出。圖示加上圓角存成 `core/assets/splash.png`（`core/icons.py`），再由 `core/opening.cjs` 縮成 92、184、276、368 像素的 `assets/opening*.png`，和系統開場的圖逐位元相同。換圖示時兩支都要重跑，`qa/host.test.cjs` 會核對。
 
 系統收回網頁程序時，外殼會自動重新載入一次。一分鐘內再次發生就停下來，由使用者決定。
 

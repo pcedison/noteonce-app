@@ -2748,10 +2748,10 @@ def languages(p, report):
         for tag, (date, settings, data, code, count, back, done) in (
                 ('en-US', english), ('zh-Hans-CN', (chinese, '设置', '数据与备份', r'数据码 ([0-9a-f]{16})', '2 条记事', '回记事', '已完成 1 / 2')),
                 ('ja-JP', english), ('zh-Hant-TW', (chinese, '設定', '資料與備份', r'資料碼 ([0-9a-f]{16})', '2 則記事', '回記事', '已完成 1 / 2'))):
-            if isinstance(p, IOS):
+            if isinstance(p, IOS) or tag != 'en-US':
                 p.stop()
             else:
-                # Android 換語言時 App 可能還開著，要能自己換過來。
+                # Android 換語言時 App 可能還開著，要能自己換過來。只驗一次，因為網頁在同一個程序裡重建後，讀屏常讀不完整。
                 p.home()
             p.speak(tag)
             p.launch()

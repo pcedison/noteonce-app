@@ -98,8 +98,6 @@
   "已存好的記事和畫面上的不同。請重試以讀取最新內容。": "Your saved notes differ from this screen. Tap Retry to load the latest.",
   "原本的記事庫不見了，已停止寫入。按重試尋找可還原的副本。": "Your notes are missing, so saving has stopped. Tap Retry to look for a copy to restore.",
   "這裡沒有記事，也還不能確認 App 內有沒有副本。已暫停寫入，請重試。": "There are no notes here, and the app cannot tell yet whether it has a copy. Saving is paused. Tap Retry.",
-  "還無法確認 ": "It is not certain whether ",
-  " 的寫入結果。重試會先核對這一筆。": " was saved. Retry checks it first.",
   "變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。": "This change is not saved yet, but it is kept. Retry checks your notes first, then saves.",
   "正在儲存…": "Saving…",
   "這台裝置上有兩份不同的記事，已暫停寫入。兩份都還在，請選擇要用哪一份。": "This device has two different sets of notes, so saving is paused. Both are still here. Choose which one to use.",
@@ -128,15 +126,14 @@
   "完成": "Done",
   "最久順延 · ": "Carried longest · ",
   " 天": " days",
-  "重複": "Repeats",
+  "重複": "Repeat",
   "一週前": "A week ago",
   "一個月前": "A month ago",
   "的今天，你完成了「": " today, you finished “",
   "」。": "”.",
-  "今日回顧": "Today’s review",
+  "今日回顧": "Today’s recap",
   "今天完成了 ": "Done today: ",
   " 則。": ".",
-  "還有 ": "More: ",
   " 則未完成，會留在今天這一頁。": ", staying on today’s page.",
   "明天打開時，按「整理」可以移過去。": " Tomorrow, tap Review to move them over.",
   "展開記事": "Show notes",
@@ -158,7 +155,7 @@
   "移到指定日期": "Move to a date",
   "選擇日期": "Choose a date",
   "停止往後重複": "Stop repeating",
-  "不重複": "Does not repeat",
+  "不重複": "Never",
   "每天": "Daily",
   "每週": "Weekly: ",
   "編輯記事": "Edit note",
@@ -172,8 +169,8 @@
   "取消": "Cancel",
   "套用": "Apply",
   "保留這次與既有歷史，不再產生後續記事。": "This one and past notes stay. No new ones will be added.",
-  "套用後，回編輯頁按「儲存」才會生效。": "After Apply, tap Save on the edit screen.",
-  "請至少選一天，或選擇不重複。": "Choose at least one day, or choose Does not repeat.",
+  "套用後，回編輯頁按「儲存」才會生效。": "Tap Apply, then Save on the edit screen.",
+  "請至少選一天，或選擇不重複。": "Choose at least one day, or choose Never.",
   "重複記事請先取消重複，或只略過這次。": "For a repeating note, stop repeating first, or skip this one only.",
   "請選未來的時間，或清除時間。": "Choose a future time, or clear it.",
   "請核對日期、預約時間或整數金額。": "Check the date.",
@@ -191,7 +188,7 @@
   "已要求下載。請到下載資料夾確認檔案。": "Download requested. Check your downloads folder.",
   "無法確認輸出。請檢查儲存空間再試。": "The export could not be confirmed. Check storage space and try again.",
   "正在核對…": "Checking…",
-  "核對一致，未重寫": "Already identical, nothing rewritten",
+  "核對一致，未重寫": "Already identical. Nothing was changed.",
   "已回復上次取代前的資料": "Restored the data from before the last replacement",
   "已還原並核對": "Restored and checked",
   "已停止，預覽與來源不一致。": "Stopped. The preview does not match the source.",
@@ -204,8 +201,6 @@
   "確認還原": "Confirm restore",
   "　": " ",
   "原庫 ": "Current notes: ",
-  " 則　·　最長的一則約 ": " · Longest note: about ",
-  " 字": " characters",
   "比對": "Compare",
   "相同": "Same",
   "衝突": "Conflict",
@@ -213,7 +208,7 @@
   "規則": "Rules",
   "設定差異 ": "Settings changed: ",
   " 項。相同編號但日期、順序或內容不同即列為衝突。": ". The same ID with a different date, order or content counts as a conflict.",
-  "確認一致": "Confirm, identical",
+  "確認一致": "OK, nothing to change",
   "確認回復": "Confirm restore",
   "取代並匯入": "Replace and import",
   "檔案超過此版的 64 MiB 讀取範圍。請保留原檔。": "The file is over the 64 MiB limit of this version. Keep the original.",
@@ -233,14 +228,12 @@
   "暖紙": "Warm paper",
   "極簡": "Minimal",
   "報紙": "Newspaper",
-  "原始綠": "Original green",
+  "原始綠": "Classic green",
   "搜尋記事": "Search notes",
   "輸入關鍵字…": "Type a keyword…",
   "搜尋所有日期的記事": "Search notes on every date",
   "找不到含「": "No notes contain “",
   "」的記事": "”",
-  " 筆，請縮小關鍵字": ". Try a narrower keyword.",
-  " 則…": "…",
   "沒有記事": "No notes",
   "，": ", ",
   " 日，": ", ",
@@ -260,13 +253,13 @@
   "今天略過": "Skip today",
   "日期 <input type=\"date\" id=\"editDay\" value=\"": "Date <input type=\"date\" id=\"editDay\" value=\"",
   "明天": "Tomorrow",
-  "標為私人 · 不列入回顧": "Private · left out of reviews",
+  "標為私人 · 不列入回顧": "Private · left out of recaps",
   "提醒紀錄": "Reminder",
   "手機需在設定啟用": "Turn on in Settings first",
   "寫下 ": "Written ",
   "完成 ": "Done ",
   "提醒紀錄 ": "Reminder ",
-  "（以系統排程為準）": " (timed by your phone)",
+  "（以系統排程為準）": " (scheduled by your phone)",
   "刪除這則記事？": "Delete this note?",
   "確認刪除": "Delete",
   "上一週": "Previous week",
@@ -288,7 +281,7 @@
   "隱私權政策網址": "Privacy policy on the web",
   "資料與提醒": "Data and reminders",
   "記事只存在這支手機，不需要帳號，也不會上傳。刪除 App 會一併刪除記事，請先到「資料與備份」匯出。": "Notes are stored only on this phone. There is no account and nothing is uploaded. Deleting the app deletes your notes, so export them first in Data and backup.",
-  "標為私人的記事不列入回顧、「問一句」和提醒，但沒有加密，匯出的檔案也包含全文。": "Notes marked private are left out of reviews and reminders, but they are not encrypted, and exported files include their full text.",
+  "標為私人的記事不列入回顧、「問一句」和提醒，但沒有加密，匯出的檔案也包含全文。": "Notes marked private are left out of recaps and reminders, but they are not encrypted, and exported files include their full text.",
   "提醒需自行開啟，備份不包含系統的通知授權。": "You turn reminders on yourself. Backups do not include the system’s notification permission.",
   "關於 noteonce": "About noteonce",
   "一天一頁，保留每一筆。": "One page a day. Keep every note.",
@@ -345,8 +338,8 @@
   "操作": "Options",
   "本機提醒": "Reminders",
   "手機可能讓提醒晚到，最多約一小時。想要準時，請在系統設定允許「鬧鐘和提醒」。": "Your phone may delay reminders by up to about an hour. To get them on time, allow “Alarms & reminders” in system settings.",
-  "讓提醒準時": "Make reminders on time",
-  "單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則。手機的勿擾或省電設定可能影響提醒。": "Set a time when you edit a note. Private or finished notes don’t send reminders. Reminders show a general message, never your note. Up to 48 upcoming reminders are scheduled. Do Not Disturb or battery saver may affect them.",
+  "讓提醒準時": "Allow on-time reminders",
+  "單筆在編輯時填時間。私人或已完成不排程。只顯示一般提示，不傳記事原文。最多安排最近 48 則。手機的勿擾或省電設定可能影響提醒。": "To add a reminder, edit a note and set a time. Private or finished notes don’t send reminders. Reminders show a general message, never your note. Up to 48 upcoming reminders are scheduled. Do Not Disturb or battery saver may affect them.",
   "今日晚間整理 ": "Evening reminder today ",
   "時間 ": "Time ",
   "只為今天尚有非私人待辦時安排。隔日請開啟記事以更新。": "Scheduled only when today still has unfinished notes that are not private. Open the app each day to renew it.",
@@ -415,9 +408,14 @@
   "只存在這支手機": "Only on this phone",
   "沒有帳號，沒有廣告。換手機或刪除 App 前，記得先匯出。": "No account and no ads. Export your notes before you change phones or delete the app.",
   "開始寫": "Start writing",
-  "從備份匯入": "Import a backup"
+  "從備份匯入": "Import a backup",
+  "目前的記事都會保留，只加入備份檔裡多出來的。合併前的內容會留作復原點。": "All your current notes stay. Only the extra ones in the backup are added. What you had before is kept as a restore point."
  },
  "code": [
+  [
+   "' 則　·　最長的一則約 '+longest.toLocaleString('zh-TW')+' 字</p>'",
+   "' · Longest note: about '+plural(longest,'character')+'</p>'"
+  ],
   [
    "<html lang=\"zh-Hant\">",
    "<html lang=\"en\">"
@@ -467,16 +465,12 @@
    "'\">'+MONTHS[i]+'<small>'+n+'</small></button>'"
   ],
   [
-   "new Date(v).toLocaleString('zh-TW',{hour12:false,month:'numeric'",
-   "new Date(v).toLocaleString('en-US',{hourCycle:'h23',month:'short'"
+   "new Date(v).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})",
+   "new Date(v).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(' at ',', ')"
   ],
   [
    "counts.length.toLocaleString('zh-TW')+' 則記事</b>　'+data.routines.length+' 條規則 · '+Object.keys(data.store).length+' 天</div>'",
    "plural(counts.length,'note')+'</b> · '+plural(data.routines.length,'repeat rule')+' · '+plural(Object.keys(data.store).length,'day')+'</div>'"
-  ],
-  [
-   "longest.toLocaleString('zh-TW')",
-   "longest.toLocaleString('en-US')"
   ],
   [
    "// Android 的時間欄位遇到中文",
@@ -573,8 +567,8 @@
    "'<span class=\"pin-label\">最久順延 · ' + plural(age,'day') + '</span>'"
   ],
   [
-   "(alertConfig.enabled?'提醒 ':'提醒紀錄 ')",
-   "(alertConfig.enabled?'提醒 ':'Reminder off · ')"
+   "(alertConfig.enabled&&!m.priv?'提醒 ':'提醒紀錄 ')",
+   "(alertConfig.enabled&&!m.priv?'提醒 ':'Reminder off · ')"
   ],
   [
    "gap:10px;background:none;border:none;padding:4px 0 0;color:var(--text);text-align:left}",
@@ -595,6 +589,18 @@
   [
    ".xline{min-height:44px}",
    ".xline{min-height:44px}.xline:has(#tomorrow){flex-wrap:wrap}"
+  ],
+  [
+   "'還無法確認 ' + key + ' 的寫入結果。重試會先核對這一筆。'",
+   "'Can’t confirm whether the note for ' + key + ' was saved. Retry checks it first.'"
+  ],
+  [
+   "還有 ' + (total - 4) + ' 則…</div>'",
+   "' + (total - 4) + ' more…</div>'"
+  ],
+  [
+   "還有 ' + (hits.length - 60) + ' 筆，請縮小關鍵字</p>'",
+   "' + (hits.length - 60) + ' more. Try a longer keyword.</p>'"
   ]
  ]
 }
