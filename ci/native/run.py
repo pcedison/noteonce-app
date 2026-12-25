@@ -388,7 +388,7 @@ class IOS(Phone):
     pad, edge, covered = False, None, False
     # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
     words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的iPhone', '我的 iPhone'),
-             'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許'),
+             'Allow': ('Allow', '允許', '允许'), 't Allow': ('t Allow', '不允許', '不允许'),
              'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月'), 'No Recents': ('No Recents',)}
 
     def __init__(self, out, proof):
