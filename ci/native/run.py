@@ -363,7 +363,9 @@ class IOS(Phone):
             # 固定英文鍵盤，輸入測試文字時才不會進入注音組字。只寫這台新裝置自己的設定檔。
             prefs = Path.home() / 'Library/Developer/CoreSimulator/Devices' / self.sim / 'data/Library/Preferences/.GlobalPreferences.plist'
             prefs.parent.mkdir(parents=True, exist_ok=True)
-            prefs.write_bytes(plistlib.dumps({'AppleLanguages': ['en-US'], 'AppleLocale': 'en_US', 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
+            # 拍商店截圖時系統用繁體中文，時間欄位才會照台灣的習慣顯示。
+            language = {'AppleLanguages': ['zh-Hant-TW'], 'AppleLocale': 'zh_TW'} if os.environ.get('SIM_DEVICE') else {'AppleLanguages': ['en-US'], 'AppleLocale': 'en_US'}
+            prefs.write_bytes(plistlib.dumps({**language, 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
         sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
@@ -705,6 +707,9 @@ class IOS(Phone):
 
     def foreground(self):
         self.ask(do='activate')
+
+    def process(self):
+        return sim_children(sh('ps', '-axo', 'pid=,ppid=,command='), self.sim, '/'.join(Path(self.bundle).parts[-2:]) + '/')
 
     def aim(self, harsh):
         # 先查好程序編號，按下後才能立刻終止。harsh 連同網頁的儲存程序一起終止。
@@ -1201,6 +1206,9 @@ class Android(Phone):
 
     def home(self):
         self.adb('input keyevent HOME')
+
+    def process(self):
+        return self.adb('pidof ' + ID, check=False).split()
 
     def aim(self, harsh):
         # am 指令本身要數百毫秒，要精準打斷時先查好程序編號直接終止。
@@ -2515,6 +2523,36 @@ def punctual(p, report):
     allow(False)
 
 
+def start_times(p, report):
+    """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。"""
+    today = p.today()
+    p.plant(library({str(today): [('AA', False)]}))
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    for way in ('冷啟動', '暖啟動'):
+        rows = report[way] = {'看見記事秒數': [], '打進第一個字秒數': []}
+        for n in range(5):
+            before, process = p.typed(raw=True), p.process()
+            if way == '冷啟動':
+                p.stop()
+                assert not p.process(), '程序還在，不算冷啟動'
+            else:
+                p.home()
+            time.sleep(3)
+            began = time.time()
+            (p.launch if way == '冷啟動' else p.foreground)()
+            p.wait('已完成 0 / 1', 120)
+            rows['看見記事秒數'].append(round(time.time() - began, 1))
+            p.press(p.field)
+            p.type('x')
+            while p.typed(raw=True).strip() != before.strip() + 'x':
+                assert time.time() < began + 90, '打不進字，欄位是「%s」' % p.typed(raw=True)
+            rows['打進第一個字秒數'].append(round(time.time() - began, 1))
+            p.hush()
+            assert (p.process() == process) == (way == '暖啟動'), way + '後的程序編號不符'
+        print(way, rows, flush=True)
+
+
 def stable(p, report):
     """全部操作完之後：沒有當機、沒有無回應、沒有對外連線。"""
     p.launch()
@@ -2529,7 +2567,7 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
-         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('全程穩定', stable))
+         ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('全程穩定', stable))
 # 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
 SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
           '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}
