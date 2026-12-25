@@ -3,6 +3,7 @@
 畫面操作與判讀都走系統無障礙樹，App 內沒有任何測試掛鉤。資料全部虛構。
 結果只代表 GitHub 主機上的模擬器，不是使用者的 Mac，也不是實機。
 用法：python3 ci/native/run.py ios|android <build.sh 的輸出目錄> <證據目錄>
+iPhone App 在 iPad 上的相容模式：SIM_DEVICE='iPad Air 11-inch (M4)'，項目用 ONLY 挑。「啟動時間」的逐格取色只適用 iPhone。
 """
 import atexit
 import base64
@@ -54,6 +55,18 @@ def sim_children(listing, sim, name):
     rows = [m.groups() for m in re.finditer(r'^\s*(\d+)\s+(\d+)\s+(.*)$', listing, re.M)]
     roots = {pid for pid, _, command in rows if 'launchd_sim' in command and '/Devices/' + sim + '/' in command}
     return [int(pid) for pid, parent, command in rows if parent in roots and name in command]
+
+
+def window_left(wide, high, at, view):
+    """在 iPad 截圖上找 App 視窗的左緣。視窗和螢幕一樣高，左右兩側同時換色的位置就是邊界。回傳位置與符合的比例。"""
+    width, near = round(high * view[0] / view[1]), max(2, wide // 200)
+    rows = range(high // 20, high - high // 20, high // 60)
+    differ = lambda x, y: sum(abs(a - b) for a, b in zip(at(x - near, y), at(x + near, y))) > 12
+    # 視窗貼著螢幕邊時，那一側沒有東西可以比，只看另一側。
+    edge = lambda x, y: x < near or x + near >= wide or differ(x, y)
+    hits = [sum(edge(x, y) and edge(x + width, y) for y in rows) for x in range(wide - width + 1)]
+    best = [x for x, n in enumerate(hits) if n == max(hits)]
+    return best[len(best) // 2], max(hits) / len(rows)
 
 
 class ToolLost(RuntimeError):
@@ -350,6 +363,10 @@ class IOS(Phone):
     # 模擬器沿用主機的時區。
     zone = None
     springboard, preferences = 'com.apple.springboard', 'com.apple.Preferences'
+    # 系統的語言。拍商店截圖時由 shots.py 換成和 App 相同，時間欄位才會照當地的習慣顯示。
+    system = 'en-US'
+    # iPad 把 iPhone App 放在視窗裡放大。edge 是視窗左緣的位置，視窗可能移動時清掉重量。
+    pad, edge, covered = False, None, False
     # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
     words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的 iPhone'),
              'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許'),
@@ -359,9 +376,13 @@ class IOS(Phone):
         self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
         runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
-        # 拍商店截圖時由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
+        # 拍商店截圖與 iPad 相容模式由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
         wanted = [os.environ['SIM_DEVICE']] if os.environ.get('SIM_DEVICE') else ['iPhone 16', 'iPhone 17']
         kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in wanted)
+        self.pad = kind['name'].startswith('iPad')
+        if self.pad:
+            # 選檔畫面靠文字辨識讀，每找一個詞就要拍一次，只找英文系統上會出現的那一個。
+            self.words = {**self.words, 'Open': ('Open',), 'Browse': ('Browse',), 'On My iPhone': ('On My iPad',)}
         # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
         name = 'noteonce-core-lab'
         owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]
@@ -371,9 +392,7 @@ class IOS(Phone):
             # 固定英文鍵盤，輸入測試文字時才不會進入注音組字。只寫這台新裝置自己的設定檔。
             prefs = Path.home() / 'Library/Developer/CoreSimulator/Devices' / self.sim / 'data/Library/Preferences/.GlobalPreferences.plist'
             prefs.parent.mkdir(parents=True, exist_ok=True)
-            # 拍商店截圖時系統也用同一種語言，時間欄位才會照當地的習慣顯示。
-            tag = self.tongue if os.environ.get('SIM_DEVICE') else 'en-US'
-            language = {'AppleLanguages': [tag], 'AppleLocale': tag[:2] + '_' + tag[-2:]}
+            language = {'AppleLanguages': [self.system], 'AppleLocale': self.system[:2] + '_' + self.system[-2:]}
             prefs.write_bytes(plistlib.dumps({**language, 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
         sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
@@ -443,6 +462,8 @@ class IOS(Phone):
             self.connect()
 
     def ask(self, **message):
+        if message['do'] in ('launch', 'activate', 'home', 'press'):
+            self.edge = None
         try:
             self.wire.sendall((json.dumps(message) + '\n').encode())
             line = self.reader.readline()
@@ -453,11 +474,67 @@ class IOS(Phone):
         return json.loads(line)
 
     def nodes(self, app=''):
-        return [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
+        rows = [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
+        # iPad 的選檔畫面打開時，App 的畫面項目只剩外框與「取消」，裡面的按鈕一個都沒有。這時改讀畫面上看得到的字。
+        self.covered = self.pad and not app and len(rows) < 4 and any(n.label in ('取消', '關閉', 'Cancel', 'Close') for n in rows)
+        return self.read() if self.covered else rows
+
+    @functools.cached_property
+    def eye(self):
+        built = Path(os.environ['RUNNER_TEMP']) / 'read'
+        sh('swiftc', HERE / 'ios/Read.swift', '-o', built, timeout=600)
+        return built
+
+    def read(self):
+        """用 macOS 的文字辨識讀截圖，位置換成 App 視窗內的座標，後面就能和其他步驟一樣點。"""
+        shot, rows = Path(os.environ['RUNNER_TEMP']) / 'read.png', []
+        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', shot)
+        left, times = self.place(0, 0)[0], self.screen[1] / self.size[1]
+        for line in sh(self.eye, shot).splitlines():
+            *box, text = line.split('\t', 4)
+            x, y, w, h = (float(part) * side for part, side in zip(box, self.screen * 2))
+            rows.append(Node(text, '', (x - left) / times, y / times, w / times, h / times))
+        seen = ' | '.join(n.label for n in rows)
+        if seen != getattr(self, 'said', None):
+            self.said = seen
+            print('選檔畫面上的字：' + seen[:600], flush=True)
+        return rows
+
+    @functools.cached_property
+    def screen(self):
+        return tuple(self.ask(do='size')['size'])
 
     @functools.cached_property
     def size(self):
-        return tuple(self.ask(do='size')['size'])
+        # iPad 給 iPhone App 的視窗固定是 375×667，再放大到和螢幕一樣高。畫面項目回報的是放大前的座標。
+        return (375, 667) if self.pad else self.screen
+
+    def place(self, x, y):
+        """App 視窗內的座標換成螢幕座標。iPhone 上兩者相同。"""
+        if not self.pad:
+            return x, y
+        if self.edge is None:
+            self.edge = self.measure()
+        times = self.screen[1] / self.size[1]
+        return self.edge + x * times, y * times
+
+    def measure(self):
+        # 視窗不一定在中間：從系統設定回來後會停在右側。連續兩次量到同一個位置才算停穩。
+        end, before = time.time() + 40, None
+        while time.time() < end:
+            wide, high, at = self.picture()
+            left, share = window_left(wide, high, at, self.size)
+            if share < .5:
+                before = None
+            elif before is not None and abs(left - before) < 4:
+                left = left * self.screen[0] / wide
+                seen = self.info.setdefault('視窗左緣與螢幕寬', [])
+                if [round(left), self.screen[0]] not in seen:
+                    seen.append([round(left), self.screen[0]])
+                return left
+            else:
+                before = left
+        raise AssertionError('iPad 畫面上找不到 App 的視窗')
 
     def hush(self):
         self.ask(do='hush')
@@ -656,8 +733,9 @@ class IOS(Phone):
         sh('xcrun', 'simctl', 'ui', self.sim, 'content_size', 'accessibility-large' if big else 'large')
 
     def pixel(self):
-        # 避開圓角與時鐘。
-        return tuple(self.picture()[2](12, 200))
+        # 避開圓角與時鐘。iPad 取視窗裡的同一點，不能取到視窗外的桌面底圖。
+        (x, y), (wide, high, at) = self.place(4, 200 / 3), self.picture()
+        return tuple(at(round(x * wide / self.screen[0]), round(y * high / self.screen[1])))
 
     @property
     def device_data(self):
@@ -678,7 +756,7 @@ class IOS(Phone):
 
     def browse(self, wanted, exact):
         """在系統選檔器裡走到「On My iPhone」，直到看見要找的項目。"""
-        end = time.time() + 90
+        end = time.time() + (180 if self.pad else 90)  # iPad 每找一次都要拍照辨識
         while not self.find(wanted, exact):
             for place in ('On My iPhone', 'Browse'):
                 if self.find(place, exact=True):
@@ -690,9 +768,14 @@ class IOS(Phone):
 
     def choose_folder(self):
         # 選檔器有時停在「最近項目」，那裡沒有資料夾，「Open」看得到但按了沒有作用。
-        end, route = time.time() + 120, []
-        self.wait('Open', 60, exact=True)
-        while self.find('Open', exact=True):
+        end, route = time.time() + (240 if self.pad else 120), []
+        if self.pad:
+            # 先編譯好，才不會用掉等選檔畫面的時間。
+            self.eye
+        # iPad 上還不能按的「Open」是淺灰底白字，文字辨識不一定讀得到。改等「Browse」，並以 App 是否還被蓋住判斷有沒有收起。
+        self.wait('Browse' if self.pad else 'Open', 60, exact=True)
+        picking = lambda: self.find('Open', exact=True) or self.covered
+        while picking():
             assert time.time() < end, '選檔器沒有接受資料夾：' + ' → '.join(route)
             seen = [n.label.strip() for n in self.nodes()]
             step = 'Open'
@@ -704,14 +787,15 @@ class IOS(Phone):
                 self.press(step, exact=True)
             except AssertionError:
                 # 按了「Open」之後視窗正在收起，這一輪讀到的是還沒消失的舊畫面。已經收起就不用再按。
-                if route[-1:] == ['Open'] and not self.find('Open', exact=True):
+                if route[-1:] == ['Open'] and not picking():
                     return
                 raise
             route.append(step)
             time.sleep(3)
 
     def choose_file(self, name):
-        self.browse(name.rsplit('.', 1)[0], False)
+        # iPad 上長檔名會折行或省略中段，辨識得到的是開頭。先前已清掉其他匯出檔，不會選錯。
+        self.browse('noteonce-' if self.pad else name.rsplit('.', 1)[0], False)
 
     def today(self):
         return datetime.date.today()
@@ -720,9 +804,11 @@ class IOS(Phone):
         self.ask(do='launch')
 
     def tap(self, x, y):
+        x, y = self.place(x, y)
         self.ask(do='tap', x=x, y=y)
 
     def drag(self, x, y, to_x, to_y):
+        (x, y), (to_x, to_y) = self.place(x, y), self.place(to_x, to_y)
         self.ask(do='drag', x=x, y=y, to_x=to_x, to_y=to_y)
 
     def type(self, text):
