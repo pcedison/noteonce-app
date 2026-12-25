@@ -1,4 +1,4 @@
-"""不需要 Mac。核對只會選到自己的模擬器，以及空間與記憶體的停止條件。"""
+"""不需要 Mac。核對只會選到自己的模擬器、iPad 上的座標換算，以及空間與記憶體的停止條件。"""
 import contextlib
 import importlib.util
 import io
@@ -88,6 +88,99 @@ class Scope(unittest.TestCase):
         self.assertIn('空間', local.verdict(14.9, 1, local.START))
         self.assertIn('綠燈', local.verdict(30, 2, local.START))
         self.assertEqual((local.START, local.PAUSE, local.STOP), (15, 12, 10))
+
+
+def fake(kind, left=0):
+    """沒有模擬器的 IOS。iPad 的截圖是 1640×2360，App 視窗寬 1327，視窗外是深色底圖。"""
+    phone, pad = object.__new__(run.IOS), kind == 'iPad'
+    phone.pad, phone.info, phone.screen = pad, {}, (820, 1180) if pad else (402, 874)
+    paper, back = (238, 243, 233), (15, 36, 90)
+    phone.asked, phone.looked = [], []
+    phone.ask = lambda **m: phone.asked.append(m) or {}
+
+    def picture():
+        def at(x, y):
+            phone.looked.append((x, y))
+            return paper if not pad or left <= x < left + 1327 else back
+        return (1640, 2360, at) if pad else (1206, 2622, at)
+    phone.picture = picture
+    return phone
+
+
+class Pad(unittest.TestCase):
+    def test_the_window_is_found_wherever_it_sits(self):
+        for left in (0, 157, 313):
+            phone = fake('iPad', left)
+            phone.tap(328, 53)
+            x, y = phone.asked[-1]['x'], phone.asked[-1]['y']
+            self.assertAlmostEqual(x, left / 2 + 328 * 1180 / 667, delta=3)
+            self.assertAlmostEqual(y, 53 * 1180 / 667, delta=.1)
+
+    def test_a_slow_host_still_gets_enough_tries(self):
+        clock = iter(range(0, 100000, 60))
+        with mock.patch.object(run.time, 'time', lambda: next(clock)):
+            self.assertAlmostEqual(fake('iPad', 157).measure(), 78.5, delta=3)
+
+    def test_words_read_from_the_picture_are_tapped_where_they_were_seen(self):
+        phone = fake('iPad', 313)
+        phone.sim, phone.eye = 'x', 'read'
+        # 螢幕上 (700, 1080) 附近的「瀏覽」，以及有空格的「我的 iPad」。
+        shown = '0.829\t0.907\t0.05\t0.017\t瀏覽\n0.5\t0.1\t0.1\t0.02\t我的 iPad\n'
+        with mock.patch.object(run, 'sh', lambda *a, **k: shown), mock.patch.dict(run.os.environ, RUNNER_TEMP='/tmp'), contextlib.redirect_stdout(io.StringIO()):
+            tab, title = phone.read()
+        self.assertEqual((tab.label, title.label), ('瀏覽', '我的iPad'))
+        phone.tap(*tab.center)
+        self.assertAlmostEqual(phone.asked[-1]['x'], (.829 + .025) * 820, delta=.1)
+        self.assertAlmostEqual(phone.asked[-1]['y'], (.907 + .0085) * 1180, delta=.1)
+
+    def test_the_keyboard_is_switched_without_touching_the_field(self):
+        phone, layouts = fake('iPad', 157), [['ㄅ', 'ㄆ'], ['Q', 'W']]
+        at = [0]
+        phone.keyboard = lambda: 430
+        phone.nodes = lambda: [run.Node(k, '', 10, 500, 30, 40) for k in layouts[at[0]]] + [run.Node('下一個鍵盤', '', 55, 625, 40, 40)]
+
+        def ask(**m):
+            phone.asked.append(m)
+            at[0] += m['do'] == 'tap'
+        phone.ask = ask
+        with mock.patch.object(run.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()):
+            phone.type('HI')
+            phone.type('x')
+        self.assertEqual([m['do'] for m in phone.asked], ['tap', 'type', 'type'])
+        self.assertAlmostEqual(phone.asked[0]['y'], 645 * 1180 / 667, delta=.1)
+
+    def test_a_missing_focus_is_not_repaired(self):
+        phone, clock = fake('iPad', 157), iter(range(0, 1000, 4))
+        phone.keyboard = lambda: None
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'):
+            phone.type('HI')
+        self.assertEqual([m['do'] for m in phone.asked], ['type'])
+
+    def test_no_window_is_an_error_not_a_guess(self):
+        self.assertLess(run.window_left(1640, 2360, lambda x, y: (15, 36, 90), (375, 667))[1], .5)
+
+    def test_the_status_bar_colour_is_read_inside_the_window(self):
+        for left in (157, 313):
+            self.assertEqual(fake('iPad', left).pixel(), (238, 243, 233))
+
+    def test_iphone_is_untouched(self):
+        phone = fake('iPhone')
+        phone.tap(328, 53)
+        phone.drag(1, 2, 3, 4)
+        phone.type('HI')
+        self.assertEqual(phone.asked, [dict(do='tap', x=328, y=53), dict(do='drag', x=1, y=2, to_x=3, to_y=4), dict(do='type', text='HI')])
+        phone.pixel()
+        self.assertEqual(phone.looked, [(12, 200)])
+
+    def test_only_a_covered_ipad_app_is_read_from_the_picture(self):
+        bare = {'nodes': [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]}
+        for kind, wanted in (('iPad', ['Browse']), ('iPhone', ['noteonce', '取消'])):
+            phone = fake(kind)
+            phone.ask, phone.read = lambda **m: bare, lambda: [run.Node('Browse', '', 250, 600, 50, 20)]
+            self.assertEqual([n.label for n in phone.nodes()], wanted)
+        phone = fake('iPad')
+        phone.ask = lambda **m: {'nodes': bare['nodes'] + [['設定', '', 300, 40, 50, 20], ['搜尋', '', 250, 40, 50, 20]]}
+        self.assertEqual(len(phone.nodes()), 4)
 
 
 if __name__ == '__main__':

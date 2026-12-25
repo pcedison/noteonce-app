@@ -152,6 +152,7 @@ def main():
             (proof / (name + '.png')).write_bytes(base64.b64decode(''.join(pieces)))
             print(name)
         return
+    run.IOS.system = run.IOS.tongue
     phone = (run.Android if platform == 'android' else run.IOS)(out, proof)
     phone.say, phone.counted = speaker(phone.tongue), COUNTED.get(phone.tongue, phone.counted)
     try:
