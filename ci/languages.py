@@ -289,6 +289,36 @@ def main():
                 assert 'Vibebrick LLC' in text and not [w for w in other if w in text] and '<' not in text, (agent, name, text)
                 context.close()
         print('PASS policy per platform')
+        # 記事下方寫的提醒狀態要跟著開關與手機的授權立刻換。私人記事不會響，不能寫成會。
+        for name, on, off in (('hant', '提醒 12/26', '提醒紀錄 12/26'), ('hans', '提醒 12/26', '提醒记录 12/26'), ('en', 'Reminder Dec 26', 'Reminder off · Dec 26')):
+            context = browser.new_context(timezone_id='Asia/Taipei', viewport={'width': 402, 'height': 874})
+            page = context.new_page()
+            page.clock.set_fixed_time('2026-12-25T01:41:00Z')
+            page.add_init_script(HOST)
+            page.route('**/*', lambda route: route.fulfill(body=pages[name] if route.request.url == IDENTITY['origin'] else '', content_type='text/html'))
+            page.goto(IDENTITY['origin'] + 'empty')
+            due = {'remind': '2026-12-26T02:00:00.000Z'}
+            page.evaluate('([k,v])=>localStorage.setItem(k,v)', [KEY, run.library({'2026-12-25': [('A', False, due), ('B', False, {**due, 'priv': True})]})])
+            page.goto(IDENTITY['origin'])
+            assert page.evaluate('window.noteOnceReady')
+            cards = page.locator('.note-text')
+
+            def shown(first):
+                expect(cards.nth(0)).to_contain_text(first)
+                expect(cards.nth(1)).to_contain_text(off)
+            shown(off)
+            page.click('#prefs104')
+            page.click('#alerts105')
+            page.click('#enable105')
+            shown(on)
+            page.evaluate("r105AlertResult('denied')")
+            shown(off)
+            page.evaluate("r105AlertResult('ready')")
+            shown(on)
+            page.click('#disable105')
+            shown(off)
+            context.close()
+        print('PASS reminder state on the card')
         browser.close()
 
 

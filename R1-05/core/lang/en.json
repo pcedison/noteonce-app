@@ -567,8 +567,8 @@
    "'<span class=\"pin-label\">最久順延 · ' + plural(age,'day') + '</span>'"
   ],
   [
-   "(alertConfig.enabled&&!m.priv?'提醒 ':'提醒紀錄 ')",
-   "(alertConfig.enabled&&!m.priv?'提醒 ':'Reminder off · ')"
+   "(alertConfig.enabled&&alertStatus!=='denied'&&!m.priv?'提醒 ':'提醒紀錄 ')",
+   "(alertConfig.enabled&&alertStatus!=='denied'&&!m.priv?'提醒 ':'Reminder off · ')"
   ],
   [
    "gap:10px;background:none;border:none;padding:4px 0 0;color:var(--text);text-align:left}",
