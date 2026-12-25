@@ -387,7 +387,7 @@ class IOS(Phone):
     # iPad 把 iPhone App 放在視窗裡放大。edge 是視窗左緣的位置，視窗可能移動時清掉重量。
     pad, edge, covered = False, None, False
     # App 只宣告繁體中文，英文模擬器上的選檔與授權畫面也可能跟著顯示中文。兩種都認得，流程仍以英文名稱描述。
-    words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的 iPhone'),
+    words = {'Open': ('Open', '打開'), 'Browse': ('Browse', '瀏覽'), 'On My iPhone': ('On My iPhone', '我的iPhone', '我的 iPhone'),
              'Allow': ('Allow', '允許'), 't Allow': ('t Allow', '不允許'),
              'Next Month': ('Next Month', '下個月'), 'Previous Month': ('Previous Month', '上個月'), 'No Recents': ('No Recents',)}
 
@@ -2791,28 +2791,45 @@ def moved(places):
     return not all(same(places[settled], place) for place in places[settled:last + 1])
 
 
+def check_opening(name, rows):
+    """每一次啟動都不能有全白、全黑，圖示停穩後不能移動，深色手機不能閃亮色。"""
+    blank = [n for n, (_, _, grid) in enumerate(rows) if min(grid) > 250 or max(grid) < 6]
+    assert not blank, '%s啟動時第 %s 格整片全白或全黑' % (name, blank)
+    assert not moved([place for _, place, _ in rows]), '%s啟動時圖示移動或消失：%s' % (name, [place for _, place, _ in rows])
+    light = [side for side, _, _ in rows if name == '深色' and sum(side) > 500]
+    assert not light, '深色啟動時閃了 %d 格亮色' % len(light)
+
+
 def opening(p, report, dark):
     """冷啟動時連續拍畫面，留下每一格左側的顏色與圖示位置，並印出最多六格看起來不同的縮圖。"""
     name = '深色' if dark else '淺色'
+    # 主機忙的時候幾秒才拍得到一張，會剛好錯過圖示。沒拍到就重開再拍，最多五次，每一次的畫面都要合格。
     p.appearance(dark=dark)
-    p.home()
-    time.sleep(3)
-    start, rows, kept = threading.Thread(target=p.launch), [], []
-    began = time.time()
-    start.start()
-    while time.time() - began < 12:
-        w, h, at = shot = p.picture()
-        side = tuple(at(int(w * .06), int(h * .5)))
-        # 桌面底圖的顏色不算，從啟動畫面的底色第一次出現開始看。
-        if not rows and not any(near(side, ground) for ground in GROUNDS):
-            continue
-        # 避開狀態列與底部橫條，整片撒點。橫向較密，才看得出圖示下方的字淡入。只留下和前一張不同的，其餘不佔記憶體。
-        grid = [c for y in range(2, 19) for x in range(1, 60) for c in at(w * x // 60, h * y // 20)]
-        rows.append((side, icon_at(shot), grid))
-        if len(kept) < 24 and (not kept or max(abs(a - b) for a, b in zip(grid, kept[-1][0])) > 12):
-            kept.append((grid, shot))
-    start.join()
-    p.wait('已完成 0 / 1', 120)
+    rows = kept = ()
+    for last in (False, False, False, False, True):
+        p.stop()
+        p.home()
+        time.sleep(3)
+        start, rows, kept = threading.Thread(target=p.launch), [], []
+        began = time.time()
+        start.start()
+        while time.time() - began < 12:
+            w, h, at = shot = p.picture()
+            side = tuple(at(int(w * .06), int(h * .5)))
+            # 桌面底圖的顏色不算，從啟動畫面的底色第一次出現開始看。
+            if not rows and not any(near(side, ground) for ground in GROUNDS):
+                continue
+            # 避開狀態列與底部橫條，整片撒點。橫向較密，才看得出圖示下方的字淡入。只留下和前一張不同的，其餘不佔記憶體。
+            grid = [c for y in range(2, 19) for x in range(1, 60) for c in at(w * x // 60, h * y // 20)]
+            rows.append((side, icon_at(shot), grid))
+            if len(kept) < 24 and (not kept or max(abs(a - b) for a, b in zip(grid, kept[-1][0])) > 12):
+                kept.append((grid, shot))
+        start.join()
+        p.wait('已完成 0 / 1', 120)
+        check_opening(name, rows)
+        if last or any(place for _, place, _ in rows):
+            break
+        print(name + '啟動沒有拍到圖示，重開再拍', flush=True)
     assert rows, '沒有拍到啟動畫面'
     report[name + '啟動逐格顏色'] = ' '.join('%02x%02x%02x' % side for side, _, _ in rows)
     report[name + '啟動圖示位置'] = ' '.join('%d,%d' % place if place else '-' for _, place, _ in rows)
@@ -2820,11 +2837,7 @@ def opening(p, report, dark):
     picks = sorted({round(n * (len(kept) - 1) / 5) for n in range(6)})
     for n, pick in enumerate(picks, 1):
         thumbnail(p, 'opening-%s-%d' % ('dark' if dark else 'light', n), kept[pick][1])
-    blank = [n for n, (_, _, grid) in enumerate(rows) if min(grid) > 250 or max(grid) < 6]
-    assert not blank, '%s啟動時第 %s 格整片全白或全黑' % (name, blank)
-    places = [place for _, place, _ in rows]
-    assert any(places), name + '啟動時沒有拍到圖示'
-    assert not moved(places), '%s啟動時圖示移動或消失：%s' % (name, report[name + '啟動圖示位置'])
+    assert any(place for _, place, _ in rows), name + '啟動時沒有拍到圖示'
     return [side for side, _, _ in rows]
 
 
@@ -2862,9 +2875,7 @@ def start_times(p, report):
         opening(p, report, False)
     finally:
         p.motion(False)
-    # 深色手機從點圖示到看見記事，中間不能閃一片亮的。
-    light = [c for c in opening(p, report, True) if sum(c) > 500]
-    assert not light, '深色啟動時閃了 %d 格亮色' % len(light)
+    opening(p, report, True)
     p.appearance()
 
 

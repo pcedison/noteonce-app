@@ -58,13 +58,13 @@ class Scope(unittest.TestCase):
             self.assertEqual(run.moved(places), wanted, places)
 
         class Fake:
-            appearance = home = launch = wait = lambda self, *a, **k: None
+            appearance = home = launch = stop = wait = lambda self, *a, **k: None
             picture = lambda self: clock.append(1) or next(self.frames)
 
         def play(*frames, dark=False):
             phone, report = Fake(), {}
             clock.clear()
-            phone.frames = iter(frames + frames[-1:] * 12)
+            phone.frames = iter(frames + frames[-1:] * 90)
             sides = run.opening(phone, report, dark)
             return sides, report, [name for name, _ in shown]
 
@@ -77,6 +77,10 @@ class Scope(unittest.TestCase):
             self.assertTrue(report['淺色啟動圖示位置'].startswith('154,354 154,354 154,354 - '))
             shown.clear()
             self.assertEqual(play(frame(night), frame(night), dark=True)[0][0], night)
+            # 第一次啟動只拍到記事頁，重開後拍到圖示就算數。
+            self.assertIn('154,354', play(*[page] * 11, frame(pale), frame(pale), page)[1]['淺色啟動圖示位置'])
+            with self.assertRaisesRegex(AssertionError, '閃了'):
+                play(frame(night), frame(night), frame(pale), frame(night), dark=True)
             for frames, wrong in (((frame(pale), frame((255, 255, 255), None), page), '全白或全黑'), ((frame(pale), frame((0, 0, 0), None), page), '全白或全黑'),
                                   ((page,), '沒有拍到圖示'), ((frame(desk, None),), '沒有拍到啟動畫面'),
                                   ((frame(pale), frame(pale), frame(pale, top=366), page), '移動或消失')):
