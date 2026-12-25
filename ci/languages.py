@@ -26,7 +26,12 @@ SEEN = """()=>{const out=[];for(const e of document.body.querySelectorAll('*')){
  for(const a of ['aria-label','placeholder','title'])if(e.getAttribute(a))out.push(e.getAttribute(a))}return out}"""
 WIDE = """()=>[...document.querySelectorAll('body *')].filter(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&!e.closest('[inert]')
  &&!e.closest('#track')&&!['WD','‹','›'].includes(e.innerText?.trim())&&(e.getBoundingClientRect().right>innerWidth+1&&e.getBoundingClientRect().left<innerWidth
- ||e.matches('button,h3,h4,label,.brief')&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)).map(e=>(e.id||e.className||e.tagName)+'｜'+(e.innerText||'').slice(0,40))"""
+ ||e.matches('button,h3,h4,label,.brief,.sub')&&e.clientWidth&&e.scrollWidth>e.clientWidth+1)).map(e=>(e.id||e.className||e.tagName)+'｜'+(e.innerText||'').slice(0,40))"""
+# 報紙風格的報頭文字和右上角的月曆按鈕重疊。
+CROWDED = """()=>{const b=document.querySelector('.masthead b'),r=document.createRange();if(!b.checkVisibility())return false;r.selectNodeContents(b);
+ const p=r.getBoundingClientRect(),q=document.getElementById('calendar104').getBoundingClientRect();return p.right>q.left&&p.bottom>q.top}"""
+# 英文由幾段文字接起來時，漏空格或單複數不對。
+GLUED = re.compile(r'[a-hj-z0-9][A-Z][a-z]|\b1 (repeat )?\w+s\b')
 CHINESE = re.compile(r'[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]')
 WORDS = {
     'en': dict(add='Buy oat milk', edited='Buy two oat milks', find='two oat', done='Everything here is done', undo='Undo', daily='Daily', month='Dec · ', today='Today · Done 0 / 1', date='Dec 25', kept='Settings', version='Version 1.1.0', evening='Reminders',
@@ -95,8 +100,10 @@ def main():
                             text = text.replace(note, '')
                         bad = CHINESE.search(text) if name == 'en' else [c for c in text if c in wrong]
                         assert not bad, (name, what, text, bad)
+                        assert name != 'en' or not GLUED.search(text), (name, what, text)
                     wide = [x for x in page.evaluate(WIDE) if not x.startswith(('nextWeek', 'prevWeek'))]
                     assert not wide, (name, width, what, wide)
+                    assert not page.evaluate(CROWDED), (name, width, what, '報頭壓到月曆按鈕')
 
                 def close():
                     for _ in range(4):
@@ -171,6 +178,9 @@ def main():
                 # 有昨天沒做完的事、很多筆與各種欄位的一天。
                 full = run.library({'2026-12-25': [(words['add'], False, {'remind': '2026-12-26T02:00:00.000Z', 'priv': True}), (words['edited'], True)], '2026-12-24': [(words['add'], False)],
                                     '2026-12-20': [(words['add'], False)], '2026-12-18': [(words['edited'], True)], '2025-12-25': [(words['add'], True)]})
+                # 前半段是預設風格，後半段換一種。大字跟著資料走，放回資料後也要留著。
+                full = json.loads(full) | {'prefs': {'large': large}, 'noteTheme': {402: 'minimal', 360: 'paper', 320: 'newspaper'}[width]}
+                full = json.dumps(full, ensure_ascii=False, separators=(',', ':'))
                 start(full)
                 look('roll', note)
                 for button in ('#batch', '#roll104', '#history'):
@@ -215,9 +225,33 @@ def main():
                 look('two-copies', note)
                 page.evaluate('divergence=null')
                 close()
+                page.evaluate('openDateSheet()')
+                look('date', note)
+                close()
+                page.evaluate('organize(true)')
+                page.click('#all104')
+                page.click('#rollGo')
+                look('rolled', note)
+                # 匯入的預覽，以及由兩段文字組成的錯誤訊息。
+                for what, change in (('preview', "x.store['2026-12-19']=[{id:x.uid++,text:x.store['2026-12-18'][0].text,done:false}]"), ('refused', 'x.extra=1')):
+                    page.evaluate('''change=>{const x=structuredClone(buildExport(snapshot(),new Date().toISOString()));new Function('x',change)(x);
+                      noteOnceFiles.pick=async()=>JSON.stringify(x);openDataSheet()}''', change)
+                    page.click('#importBtn')
+                    page.wait_for_selector('#importGo' if what == 'preview' else '#restoreError')
+                    look('import-' + what, note)
+                    close()
                 page.fill('#noteInput', words['add'])
                 page.evaluate('rememberDraft();r105Back()')
+                look('back', note)
                 close()
+                # 草稿留在別天，重開時提示。
+                page.fill('#noteInput', '')
+                page.evaluate('gotoDate(addDays(today,1),false)')
+                page.fill('#noteInput', words['add'])
+                page.evaluate('rememberDraft()')
+                start()
+                expect(page.locator('#toast.show')).to_be_visible()
+                look('draft', note)
                 # 換語言不換資料：同一個儲存鍵，換成繁體頁面後內容原樣讀得到。
                 before = page.evaluate('k=>localStorage.getItem(k)', KEY)
                 using[0] = 'hant'
