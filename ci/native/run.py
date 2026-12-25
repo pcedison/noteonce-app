@@ -569,18 +569,23 @@ class IOS(Phone):
             time.sleep(1.5)
         self.wait('記事內容')
 
-    def arrive(self, text, timeout):
-        """等通知出現並立刻點開，回傳通知上的文字。橫幅只停留幾秒，看見就要點，不能先截圖。"""
-        end = time.time() + timeout
+    def arrive(self, text, timeout, due=None):
+        """等通知出現並立刻點開，回傳通知上的文字。橫幅只停留幾秒，看見就要點，不能先截圖。due 是應該送達的時刻，過了還沒看到橫幅就去通知中心找。"""
+        end, steps = time.time() + timeout, []
+        search = min(end - 60, due + 30) if due else end - 60
         while time.time() < end:
             answer = self.ask(do='press', app=self.springboard, text=text, wait=min(20, max(1, end - time.time())))
             if answer['ok'] and self.ask(do='front', wait=8)['ok']:
                 self.trail = (getattr(self, 'trail', []) + ['點通知「%s」' % answer.get('label', '')])[-14:]
+                if steps:
+                    print('點通知前的經過：' + '、'.join(steps[-8:]), flush=True)
                 return answer.get('label', '')
-            if answer['ok'] or time.time() > end - 60:
+            steps.append('%s %s' % (datetime.datetime.now().strftime('%H:%M:%S'), '點了「%s」但 App 沒有到前景' % answer.get('label', '') if answer['ok'] else '沒看到'))
+            if answer['ok'] or time.time() > search:
                 # 橫幅可能剛好收起，改到通知中心點。
                 self.ask(do='center')
                 time.sleep(2)
+        print('點通知的經過：' + '、'.join(steps[-30:]), flush=True)
         raise AssertionError('通知沒有出現，或點了沒有打開 App')
 
     def put(self, name, data):
@@ -982,7 +987,7 @@ class Android(Phone):
             time.sleep(2)
         raise AssertionError('沒有出現通知「%s」，排程剩 %s' % (text, self.scheduled()))
 
-    def arrive(self, text, timeout):
+    def arrive(self, text, timeout, due=None):
         record = self.notice(text, timeout)
         self.adb('cmd statusbar expand-notifications')
         self.snap('09-notice')
@@ -1691,7 +1696,7 @@ def reminders(p, report):
     p.press('完成', exact=True)
     p.press('完成', exact=True)
     p.home()
-    waited = p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420)
+    waited = p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420, soon)
     report['第一則晚到秒數含工具往返'] = round(time.time() - soon)
     assert secret not in waited, '通知露出記事原文'
     p.wait(heading(first), 60)
@@ -1699,7 +1704,7 @@ def reminders(p, report):
     report['App 在背景時點通知'] = '回到 ' + str(first)
     p.home()
     p.vanish()
-    p.arrive('有一則記事提醒。', max(1, soon + p.remind_gap - time.time()) + 600)
+    p.arrive('有一則記事提醒。', max(1, soon + p.remind_gap - time.time()) + 600, soon + p.remind_gap)
     p.wait(heading(second), 120)
     p.wait(secret + '乙')
     report['App 已結束時點通知'] = '回到 ' + str(second)
@@ -1727,7 +1732,7 @@ def while_open(p, report):
     p.press('完成', exact=True)
     p.wait(heading(today))
     assert time.time() < soon, '準備太久，提醒在畫面就緒前就到期'
-    assert secret not in p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420), '通知露出記事原文'
+    assert secret not in p.arrive('有一則記事提醒。', max(1, soon - time.time()) + 420, soon), '通知露出記事原文'
     p.wait(heading(day), 60)
     p.wait(secret)
     report['記事開著時點通知'] = '回到 ' + str(day)
