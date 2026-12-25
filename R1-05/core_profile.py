@@ -155,7 +155,7 @@ def stage(target):
         raise ValueError('Review plugins')
     # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
     expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
-    expo['plugins'][1][1]['dark'] = {'image': './assets/icon.png', 'backgroundColor': '#152320'}
+    expo['plugins'][1][1].update(image='./assets/splash.png', dark={'image': './assets/splash.png', 'backgroundColor': '#152320'})
     # 由使用者自己到系統設定打開，提醒才會準時。沒有打開也能用，只是系統可能延後。
     expo['android']['permissions'] = ['android.permission.SCHEDULE_EXACT_ALARM']
     expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'monochromeImage': './assets/monochrome.png', 'backgroundColor': '#133f32'}
@@ -193,13 +193,14 @@ def stage(target):
         pages = {name: translate.translate(html, name) for name in translate.LANGUAGES}
         for name, text in pages.items():
             (build / 'src' / ('page.%s.json' % name)).write_text(json.dumps({'html': text}, ensure_ascii=False) + '\n')
-        for f in ('index.js','assets/icon.png','src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js'):
+        for f in ('index.js','assets/icon.png','assets/opening.png','assets/opening@2x.png','assets/opening@3x.png','assets/opening@4x.png',
+                  'src/local-notifications.js','src/io.js','src/copies.js','src/alerts.js','src/transport.js','src/opening.js'):
             (build / f).parent.mkdir(exist_ok=True)
             shutil.copyfile(APP / f, build / f)
         swap(build / 'src/transport.js', LAB['origin'], values['origin'])
         swap(build / 'src/alerts.js', LAB['notificationPrefix'], values['notificationPrefix'])
         shutil.copyfile(ROOT / 'core/local-only.cjs', build / 'local-only.cjs')
-        for f in ('adaptive.png', 'monochrome.png', 'notification.png'):
+        for f in ('adaptive.png', 'monochrome.png', 'notification.png', 'splash.png'):
             shutil.copyfile(ROOT / 'core/assets' / f, build / 'assets' / f)
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
             (build / (name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')

@@ -16,8 +16,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     subprocess.run(['python3', root / 'core_profile.py', core], check=True)
     config = json.loads((core / 'app.json').read_text())['expo']
     assert config['plugins'] == ['./local-only.cjs', ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}], ['expo-splash-screen', {
-        'image': './assets/icon.png', 'imageWidth': 92,
-        'backgroundColor': '#eef3e9', 'resizeMode': 'contain', 'dark': {'image': './assets/icon.png', 'backgroundColor': '#152320'},
+        'image': './assets/splash.png', 'imageWidth': 92,
+        'backgroundColor': '#eef3e9', 'resizeMode': 'contain', 'dark': {'image': './assets/splash.png', 'backgroundColor': '#152320'},
     }]], 'widget target still enabled'
     assert 'scheme' not in config and not (core / 'modules').exists()
     assert not (core / 'native').exists()
@@ -50,6 +50,10 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             html = json.loads((source / 'src/r105.json').read_text())['html'].replace('noteonce.r110.expo.device.20261220', identity['storageKey'])
             page.goto(origin)
             assert page.evaluate('window.noteOnceReady')
+            # 歡迎頁只在首發版、第一次打開時出現。從舊版升級時已經有記事，不能擋在前面。
+            assert page.locator('#welcome').count() == (source == core and not upgrade)
+            if page.locator('#welcome').count():
+                page.click('#welcomeStart')
             expect(page.locator('#dBig')).to_have_text('12月17日')
             expect(page.locator('#dWeek')).to_have_text('星期四')
             expect(page.locator('#yearChipText')).to_have_text('2026年')
@@ -94,7 +98,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         shown = page.inner_text('#sheet')
         assert policy[0] == '# ' + page.inner_text('#sheet h3')
         for line in policy[1:]:
-            line = line.removeprefix('## ').replace('**', '')
+            # 這裡不是 Android，只會看到 iPhone 的段落。
+            line = re.sub('<android>.*?</android>|</?ios>', '', line.removeprefix('## ').replace('**', ''))
             assert line in shown or '{' in line, line
         assert '{' not in shown and page.locator('#sheet a').count() == 0
         page.click('#xclose')
@@ -262,6 +267,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html'))
         page.add_init_script("window.ReactNativeWebView={postMessage:x=>{x=JSON.parse(x);x.copy&&queueMicrotask(()=>window.noteOnceCopyReply({id:x.id,state:x.last?'saved':'ok',items:[],damaged:0}))}}")
         page.goto(identity['origin'])
+        page.click('#welcomeStart')
         page.fill('#noteInput', '看牙')
         page.click('#addBtn')
         page.locator('.note-text').first.click()

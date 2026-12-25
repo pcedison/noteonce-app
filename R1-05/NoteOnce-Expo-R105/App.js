@@ -20,6 +20,7 @@ import {makeIO} from './src/io';
 import {pageHtml,t} from './src/language';
 import {copyStore} from './src/copies';
 import {Top,words,follow} from './src/top';
+import {Opening} from './src/opening';
 // Android 的讀屏程式在網頁重新建立時持續讀取，WebView 常會漏送一部分內容，畫面正常但讀屏讀不到。
 // 就緒後把畫面暫時移出再放回，網頁就會重新送出全部項目。要逐塊處理，整頁一起移出反而會全部漏掉。
 // 已經打了字就先不動，清空或送出後再做。原本停在輸入欄的，放回後仍停在那裡。
@@ -251,7 +252,7 @@ function Host({previous,again,restart,recover}){
  const covered=!loaded||error;
  const paint=follow&&!covered?look:null,insets=useSafeAreaInsets();
  // 頁面還沒回報底色之前，先照手機的深淺色，深色模式才不會閃一片亮的。
- const night=useColorScheme()==='dark'&&follow&&!paint;
+ const dark=useColorScheme()==='dark'&&follow,night=dark&&!paint;
  return <SafeAreaView edges={['top','left','right']} style={[s.safe,night&&s.night,paint&&{backgroundColor:paint.bg}]}>
    <StatusBar style={night||paint?.dark?'light':'dark'}/>
    <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} review={()=>requestCheck('review')} reload={askReload}/>
@@ -272,14 +273,14 @@ function Host({previous,again,restart,recover}){
       allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
       automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
       bounces={false} onError={fail} onRenderProcessGone={gone} onContentProcessDidTerminate={gone} style={s.web}/>
-     {covered&&<View testID="startup-state" style={[s.cover,night&&s.night]} accessible
-        accessibilityRole={error?'alert':'progressbar'} accessibilityLiveRegion="polite"
-        accessibilityLabel={error?t('記事頁未回應。請按上方重新載入。'):t('正在開啟本機記事')}>
+     {error&&<View testID="startup-state" style={[s.cover,night&&s.night]} accessible accessibilityRole="alert"
+        accessibilityLiveRegion="polite" accessibilityLabel={t('記事頁未回應。請按上方重新載入。')}>
        <Text style={[s.brand,night&&s.pale]}>noteonce.</Text>
-       <Text style={[s.message,night&&s.pale]}>{error?t('記事頁未回應，請按上方「重新載入」。'):t('正在開啟本機記事…')}</Text>
+       <Text style={[s.message,night&&s.pale]}>{t('記事頁未回應，請按上方「重新載入」。')}</Text>
      </View>}
    </View>
    <View style={{height:insets.bottom,backgroundColor:paint?.foot}}/>
+   {!error&&<Opening ready={loaded} dark={dark}/>}
  </SafeAreaView>
 }
 export default function App(){

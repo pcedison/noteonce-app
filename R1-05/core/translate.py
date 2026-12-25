@@ -85,8 +85,17 @@ def pieces(html):
     return out + [('text', at, len(html), '<')]
 
 
+def odd(text):
+    """簡體句子裡不在 GB 2312 的漢字。繁體字幾乎都不在裡面，漏改一個字就會被找出來。"""
+    return sorted({c for c in text if '\u4e00' <= c <= '\u9fff' and not c.encode('gb2312', 'ignore')})
+
+
 def translate(html, name, table=None):
     table = table or json.loads((HERE / 'lang' / (name + '.json')).read_text())
+    if name == 'hans':
+        left = odd(''.join(v for k, v in table['text'].items() if not k.startswith('=')) + re.sub('〔[^〕]*〕', '', ''.join(policy.policy(name, table['about']))))
+        if left:
+            raise ValueError('hans: Traditional characters ' + ''.join(left))
     for old, *stop, new in table['code']:
         # 三個值時，從第一個記號起、到第二個記號之前整段換掉。
         if html.count(old) != 1 or stop and stop[0] not in html[html.index(old):]:

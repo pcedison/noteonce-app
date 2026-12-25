@@ -4,13 +4,13 @@ Effective date: {effective}
 Provider: {developer}
 Contact: {support}
 
-This policy covers the noteonce app for iPhone and Android.
+This policy covers the noteonce app for <ios>iPhone</ios><android>Android</android>.
 
 **noteonce does not send your notes to us or to any third party.** The app has no account, no server, no advertising and no analytics.
 
 ## Data the app handles
 
-Notes you write and drafts you have not sent, their dates, when they were written and completed, completion state, repeat rules, reminder times, any purchase or appointment details you choose to enter, and appearance and reminder settings. This data is processed only on your phone to display, search, review, remind and back up.
+Notes you write and drafts you have not sent, their dates, when they were written and completed, completion state, repeat rules, reminder times, any purchase or appointment details you choose to enter (Chinese versions only), and appearance and reminder settings. This data is processed only on your phone to display, search, review, remind and back up.
 
 ## Where it is stored
 
@@ -18,8 +18,8 @@ Data stays in noteonce’s own storage on your phone. The app also keeps the two
 
 ## Device backups and transfers
 
-iPhone: if you use iCloud Backup or computer backups, the app’s data may be part of your own backup, which Apple handles under its terms.
-Android: the app turns off system cloud backup. Transfer tools from some manufacturers may still copy its data to your new phone, and the app cannot prevent this.
+<ios>If you use iCloud Backup or computer backups, the app’s data may be part of your own backup, which Apple handles under its terms.</ios>
+<android>The app turns off system cloud backup. Transfer tools from some manufacturers may still copy its data to your new phone, and the app cannot prevent this.</android>
 
 ## Export and sharing
 
@@ -27,7 +27,7 @@ The app creates a backup file only when you ask it to. The file is not encrypted
 
 ## Private marker
 
-Notes marked private are left out of reviews, reminders and the question feature in the Chinese versions. They still appear on their day and in keyword search. The marker is not encryption.
+Notes marked private are left out of recaps and reminders and, in the Chinese versions, the question feature. They still appear on their day and in keyword search. The marker is not encryption.
 
 ## Notifications
 
@@ -35,11 +35,11 @@ Reminders are scheduled by your phone. They show a general message and never inc
 
 ## Permissions
 
-The app asks only for notification permission, and only when you turn reminders on. On Android, you can also allow “Alarms & reminders” in system settings so that reminders arrive on time. This permission does not give the app access to any data. The app does not request location, camera, microphone, contacts or photos. The Android version has no network permission.
+The app asks only for notification permission, and only when you turn reminders on.<android> You can also allow “Alarms & reminders” in system settings so that reminders arrive on time. This permission does not give the app access to any data.</android> The app does not request location, camera, microphone, contacts or photos.<android> The app has no network permission.</android>
 
 ## Store statistics
 
-Depending on your system settings, the App Store and Google Play may give us information such as install counts and crash reports. Apple and Google collect it under their own policies. The app does not put note content in it.
+Depending on your system settings, <ios>the App Store</ios><android>Google Play</android> may give us information such as install counts and crash reports. <ios>Apple</ios><android>Google</android> collects it under its own policies. The app does not put note content in it.
 
 ## When you email us
 

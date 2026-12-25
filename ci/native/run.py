@@ -101,6 +101,9 @@ class Phone:
     def ready(self):
         pass
 
+    def motion(self, on):
+        """系統的動畫。iPhone 模擬器一直開著，Android 平常關閉。"""
+
     def hush(self):
         pass
 
@@ -320,6 +323,22 @@ class Phone:
                 rows = [n for day in json.loads(data)['store'].values() for n in day]
                 found.append((m[1] + m[2], m[3], sorted((n['text'], n['done']) for n in rows)))
         return sorted(found, reverse=True)
+
+    def begin(self):
+        """從空白開始：第一次打開先看到歡迎頁，按「開始寫」就能打字。"""
+        self.launch()
+        self.wait('開始寫', 120, exact=True)
+        for last in (False, True):
+            self.press('開始寫', exact=True)
+            try:
+                self.gone('從備份匯入', 12)
+                break
+            except AssertionError:
+                if last:
+                    raise
+                print('「開始寫」沒有反應，再按一次', flush=True)
+        self.hush()
+        self.wait('已完成 0 / 0')
 
     def plant(self, raw):
         """把一份副本檔放進 App 的文件資料夾並清空網頁儲存，再走使用者看得到的「用保護副本重建」。
@@ -545,7 +564,8 @@ class IOS(Phone):
     def picture(self):
         shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
         sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
-        raw = shot.read_bytes()
+        # 整張圖有十幾 MB。取點時不能每次都複製，否則一張縮圖要一分鐘以上。
+        raw = memoryview(shot.read_bytes())
         start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
         depth = struct.unpack('<H', raw[28:30])[0] // 8
         row = (w * depth + 3) // 4 * 4
@@ -930,12 +950,15 @@ class Android(Phone):
         end = time.time() + 180
         while 'found' not in self.adb('service check settings', check=False).replace('not found', '') and time.time() < end:
             time.sleep(3)
-        for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
-            self.adb('settings put global ' + setting + ' 0')
+        self.motion(False)
         end = time.time() + 120
         while 'auncher' not in self.adb('dumpsys window | grep mCurrentFocus', check=False) and time.time() < end:
             time.sleep(3)
         self.adb('cmd connectivity airplane-mode enable; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard')
+
+    def motion(self, on):
+        for setting in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
+            self.adb('settings put global %s %d' % (setting, on))
 
     def adb(self, command, **options):
         return sh('adb', 'shell', command, **options)
@@ -1018,7 +1041,7 @@ class Android(Phone):
         return int(found[1]) if found and int(found[2]) - int(found[1]) > 200 else None
 
     def picture(self):
-        raw = sh('adb', 'exec-out', 'screencap', text=False)
+        raw = memoryview(sh('adb', 'exec-out', 'screencap', text=False))
         w, h = struct.unpack('<II', raw[:8])
         start = len(raw) - w * h * 4
         return w, h, lambda x, y: raw[start + (y * w + x) * 4:][:3]
@@ -1403,18 +1426,20 @@ class Android(Phone):
             self.emulator.kill()
 
 
-def thumbnail(p, name):
-    """把縮小的畫面印進紀錄。只在 GitHub 執行時需要，那裡的附件不一定取得到。"""
-    if LOCAL or not hasattr(p, 'picture'):
+def thumbnail(p, name, shot=None):
+    """把縮小的畫面印進紀錄。只在 GitHub 執行時需要，那裡的附件不一定取得到。shot 是先前拍好的畫面，只有縮圖，所以也存成檔案。"""
+    if LOCAL and not shot or not hasattr(p, 'picture'):
         return
     try:
-        w, h, at = p.picture()
+        w, h, at = shot or p.picture()
         step = max(1, w // 300)
         rows = b''.join(b'\0' + b''.join(bytes(at(x, y)) for x in range(0, w - step + 1, step)) for y in range(0, h - step + 1, step))
         size = struct.pack('>II', len(range(0, w - step + 1, step)), len(range(0, h - step + 1, step)))
         chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
         png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', size + b'\x08\x02\0\0\0') + chunk(b'IDAT', zlib.compress(rows, 9)) + chunk(b'IEND', b'')
-        text = base64.b64encode(png).decode()
+        if shot:
+            (p.proof / (name + '.png')).write_bytes(png)
+        text = '' if LOCAL else base64.b64encode(png).decode()
         for n in range(0, len(text), 4000):
             print('THUMB %s %s' % (name, text[n:n + 4000]), flush=True)
     except Exception as problem:
@@ -1424,8 +1449,30 @@ def thumbnail(p, name):
 def cold_start(p, report):
     started = time.time()
     p.launch()
-    p.wait('已完成 0 / 0', 240)
+    p.wait('開始寫', 240, exact=True)
     report['首次可見秒數'] = round(time.time() - started, 1)
+    p.snap('01-welcome')
+    width, height = p.size
+    for word in ('一天一頁，', '只存在這支手機', '開始寫', '從備份匯入'):
+        n = p.wait(word)
+        assert n.x >= -1 and n.x + n.w <= width + 1 and n.y + n.h <= height + 1, '歡迎頁的「%s」超出畫面' % word
+    assert not p.find('送出記事') and not p.find('設定', exact=True), '歡迎頁後面的頁面仍可被讀屏走到'
+    p.press('開始寫', exact=True)
+    p.gone('從備份匯入')
+    # 按下後直接可以打字，不用再點一次輸入欄。
+    p.type('HI')
+    end = time.time() + 20
+    while p.typed(raw=True).strip() != 'HI':
+        assert time.time() < end, '按「開始寫」後不能直接打字：「%s」' % p.typed(raw=True)
+    p.hush()
+    p.press('送出記事')
+    p.wait('已完成 0 / 1')
+    p.stop()
+    p.launch()
+    p.wait('已完成 0 / 1', 120)
+    assert not p.find('開始寫'), '第二次打開又出現歡迎頁'
+    p.reset()
+    p.begin()
     p.snap('01-first')
     if os.environ.get('SHOW_TREE'):
         for n in p.nodes():
@@ -1443,6 +1490,8 @@ def cold_start(p, report):
     p.snap('01-about')
     p.press('隱私權政策　›', exact=True)
     p.wait('不會把你的記事傳給我們')
+    for word in ('iPhone', 'iCloud') if isinstance(p, Android) else ('Android', 'Google'):
+        assert not p.find(word), '政策提到另一個平台：' + word
     p.snap('01-policy')
     p.press('完成', exact=True)
     p.wait('support@')
@@ -1480,8 +1529,7 @@ def confirmed_round(p, attempt):
     text, harsh = 'R%02d' % attempt, attempt % 2 == 0
     p.acknowledged = None
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add(text, 1)
     box = p.steady('完成', 30, exact=True)
     p.aim(harsh)
@@ -1512,8 +1560,7 @@ def unconfirmed_kills(p, report):
     rows, chance = [], random.Random(20261223)
     report['逐輪'], report['工具中斷重做'] = rows, 0
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add('START', 1)
     total, low, high, tries = 1, 0.0, 1.2, 0
     while len(rows) < UNCONFIRMED or not {True, False} <= {r['有存成'] for r in rows}:
@@ -1567,8 +1614,7 @@ def unconfirmed_kills(p, report):
 def evicted_store(p, report):
     """清掉整個網頁儲存。不得開成空庫，必須詢問，同意後逐位元還原。"""
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     for n, text in enumerate(('E1', 'E2', 'E3'), 1):
         p.add(text, n)
     p.press('完成', exact=True)
@@ -1940,8 +1986,7 @@ def backup(p, report):
 def reclaimed(p, report):
     """系統收回網頁程序時自動恢復一次。短時間內再發生就停下來，由使用者按「重新載入」。"""
     p.reset()
-    p.launch()
-    p.wait('已完成 0 / 0', 120)
+    p.begin()
     p.add('AA', 1)
     before = p.code()
     if isinstance(p, Android):
@@ -2671,6 +2716,72 @@ def punctual(p, report):
     allow(False)
 
 
+# 啟動畫面的底色，依序是淺色與深色，以及圖示邊緣的顏色。
+# 圖示邊緣的顏色依序是 Android 與 iPhone 的截圖，後者是廣色域。
+GROUNDS, ICON = ((238, 243, 233), (21, 35, 32)), ((27, 69, 55), (0, 70, 54))
+
+
+def near(colour, wanted, slack=9):
+    return all(abs(a - b) < slack for a, b in zip(colour, wanted))
+
+
+def icon_at(shot):
+    """啟動圖示的左緣與上緣，單位是截圖的像素。從左邊與上方往正中央找，找不到就是 None。"""
+    w, h, at = shot
+    # 往內再看一點，才不會把一小筆深綠色的字當成圖示。
+    deep, green = w // 40, lambda x, y: any(near(at(x, y), c, 15) for c in ICON)
+    left = next((x for x in range(w // 4, w // 2) if green(x, h // 2) and green(x + deep, h // 2)), None)
+    top = next((y for y in range(h // 3, h // 2) if green(w // 2, y) and green(w // 2, y + deep)), None)
+    return None if left is None or top is None else (left, top)
+
+
+def moved(places):
+    """圖示從第一次停穩（連續兩格相同）到最後一次出現，有沒有移動或消失。打開 App 的放大動畫在停穩之前，不算。"""
+    same = lambda a, b: a and b and max(abs(a[0] - b[0]), abs(a[1] - b[1])) <= 3
+    settled = next((n for n in range(1, len(places)) if same(places[n - 1], places[n])), None)
+    if settled is None:
+        return False
+    last = max(n for n, place in enumerate(places) if place)
+    return not all(same(places[settled], place) for place in places[settled:last + 1])
+
+
+def opening(p, report, dark):
+    """冷啟動時連續拍畫面，留下每一格左側的顏色與圖示位置，並印出最多六格看起來不同的縮圖。"""
+    name = '深色' if dark else '淺色'
+    p.appearance(dark=dark)
+    p.home()
+    time.sleep(3)
+    start, rows, kept = threading.Thread(target=p.launch), [], []
+    began = time.time()
+    start.start()
+    while time.time() - began < 12:
+        w, h, at = shot = p.picture()
+        side = tuple(at(int(w * .06), int(h * .5)))
+        # 桌面底圖的顏色不算，從啟動畫面的底色第一次出現開始看。
+        if not rows and not any(near(side, ground) for ground in GROUNDS):
+            continue
+        # 避開狀態列與底部橫條，整片撒點。橫向較密，才看得出圖示下方的字淡入。只留下和前一張不同的，其餘不佔記憶體。
+        grid = [c for y in range(2, 19) for x in range(1, 60) for c in at(w * x // 60, h * y // 20)]
+        rows.append((side, icon_at(shot), grid))
+        if len(kept) < 24 and (not kept or max(abs(a - b) for a, b in zip(grid, kept[-1][0])) > 12):
+            kept.append((grid, shot))
+    start.join()
+    p.wait('已完成 0 / 1', 120)
+    assert rows, '沒有拍到啟動畫面'
+    report[name + '啟動逐格顏色'] = ' '.join('%02x%02x%02x' % side for side, _, _ in rows)
+    report[name + '啟動圖示位置'] = ' '.join('%d,%d' % place if place else '-' for _, place, _ in rows)
+    print(name + '啟動逐格', report[name + '啟動逐格顏色'], report[name + '啟動圖示位置'], flush=True)
+    picks = sorted({round(n * (len(kept) - 1) / 5) for n in range(6)})
+    for n, pick in enumerate(picks, 1):
+        thumbnail(p, 'opening-%s-%d' % ('dark' if dark else 'light', n), kept[pick][1])
+    blank = [n for n, (_, _, grid) in enumerate(rows) if min(grid) > 250 or max(grid) < 6]
+    assert not blank, '%s啟動時第 %s 格整片全白或全黑' % (name, blank)
+    places = [place for _, place, _ in rows]
+    assert any(places), name + '啟動時沒有拍到圖示'
+    assert not moved(places), '%s啟動時圖示移動或消失：%s' % (name, report[name + '啟動圖示位置'])
+    return [side for side, _, _ in rows]
+
+
 def start_times(p, report):
     """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。"""
     today = p.today()
@@ -2699,25 +2810,14 @@ def start_times(p, report):
             p.hush()
             assert (p.process() == process) == (way == '暖啟動'), way + '後的程序編號不符'
         print(way, rows, flush=True)
-    # 深色手機從點圖示到看見記事，中間不能閃一片亮的。每格取左側一點的顏色，照時間記下來。
-    p.appearance(dark=True)
-    p.home()
-    time.sleep(3)
-    opening, colours = threading.Thread(target=p.launch), []
-    began = time.time()
-    opening.start()
-    while time.time() - began < 12:
-        width, height, at = p.picture()
-        colours.append(tuple(at(int(width * .06), int(height * .5))))
-    opening.join()
-    p.wait('已完成 0 / 1', 120)
-    report['深色啟動逐格顏色'] = ' '.join('%02x%02x%02x' % c for c in colours)
-    print('深色啟動逐格顏色', report['深色啟動逐格顏色'], flush=True)
-    near = lambda c, wanted: all(abs(a - b) < 9 for a, b in zip(c, wanted))
-    # 桌面底圖的顏色不算，從啟動畫面的底色第一次出現開始看。
-    shown = next((n for n, c in enumerate(colours) if near(c, (21, 35, 32)) or near(c, (238, 243, 233))), None)
-    assert shown is not None, '沒有拍到啟動畫面'
-    light = [c for c in colours[shown:] if sum(c) > 500]
+    # 開場逐格畫面。淺色那次打開系統動畫，看得到淡入淡出；深色那次照舊關閉，等於減少動態效果。
+    p.motion(True)
+    try:
+        opening(p, report, False)
+    finally:
+        p.motion(False)
+    # 深色手機從點圖示到看見記事，中間不能閃一片亮的。
+    light = [c for c in opening(p, report, True) if sum(c) > 500]
     assert not light, '深色啟動時閃了 %d 格亮色' % len(light)
     p.appearance()
 
@@ -2735,10 +2835,10 @@ def languages(p, report):
         for tag, (date, settings, data, code, count, back, done) in (
                 ('en-US', english), ('zh-Hans-CN', (chinese, '设置', '数据与备份', r'数据码 ([0-9a-f]{16})', '2 条记事', '回记事', '已完成 1 / 2')),
                 ('ja-JP', english), ('zh-Hant-TW', (chinese, '設定', '資料與備份', r'資料碼 ([0-9a-f]{16})', '2 則記事', '回記事', '已完成 1 / 2'))):
-            if isinstance(p, IOS):
+            if isinstance(p, IOS) or tag != 'en-US':
                 p.stop()
             else:
-                # Android 換語言時 App 可能還開著，要能自己換過來。
+                # Android 換語言時 App 可能還開著，要能自己換過來。只驗一次，因為網頁在同一個程序裡重建後，讀屏常讀不完整。
                 p.home()
             p.speak(tag)
             p.launch()

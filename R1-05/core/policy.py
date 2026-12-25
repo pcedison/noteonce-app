@@ -1,4 +1,5 @@
-"""把隱私權政策變成 App 內的純文字段落。三種語言共用，待定的值只在 about.json 與 lang/*.json 填。"""
+"""把隱私權政策變成 App 內的純文字段落。三種語言共用，待定的值只在 about.json 與 lang/*.json 填。
+<ios>、<android> 包住的部分只在那個平台顯示，因為 App Store 不希望 App 裡提到其他手機平台。網頁版兩段都要寫。"""
 import datetime
 import html
 import json
@@ -34,6 +35,7 @@ def policy(name=None, words=None):
     out = []
     for line in html.escape(body.format(**values), quote=False).splitlines():
         line = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', line.strip())
+        line = re.sub(r'&lt;(ios|android)&gt;(.+?)&lt;/\1&gt;', r'<span data-on="\1">\2</span>', line)
         if line.startswith('## '):
             out.append('<h4>' + line[3:] + '</h4>')
         elif line:

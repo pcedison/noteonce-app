@@ -92,5 +92,7 @@
   };
   window.r105Reopen=token=>report('reopen',token);
   window.r105Review=token=>report('review',token);
-  window.noteOnceReady.then(()=>report('ready')).catch(()=>send({event:'unconfirmed'}));
+  // 記事畫到螢幕上才通知，外殼淡出時才不會露出「載入中」。頁面不在前景時等不到下一格，所以另設期限。
+  const painted=()=>new Promise(done=>{requestAnimationFrame(()=>requestAnimationFrame(done));setTimeout(done,300)});
+  window.noteOnceReady.then(painted).then(()=>report('ready')).catch(()=>send({event:'unconfirmed'}));
 })();

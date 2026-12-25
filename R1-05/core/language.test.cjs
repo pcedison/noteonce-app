@@ -9,11 +9,22 @@ function load(os,list,locale){
 }
 test('every shell sentence has all three languages, and none is left over',()=>{
  const {WORDS}=load('android',null,'en-US'),app='../NoteOnce-Expo-R105/';
- const said=new Set(['App.js','src/io.js','src/alerts.js'].map(x=>file(app+x)).concat(file('top.js')).flatMap(x=>[...x.matchAll(/\bt\('([^'\n]*)'\)/g)].map(m=>JSON.parse('"'+m[1]+'"'))));
+ const said=new Set(['App.js','src/io.js','src/alerts.js','src/opening.js'].map(x=>file(app+x)).concat(file('top.js')).flatMap(x=>[...x.matchAll(/\bt\('([^'\n]*)'\)/g)].map(m=>JSON.parse('"'+m[1]+'"'))));
  a.deepEqual([...said].sort(),Object.keys(WORDS).sort());
  for(const [key,both] of Object.entries(WORDS)){
   a.equal(both.length,2,key);a.ok(both.every(x=>x.trim()),key);a.doesNotMatch(both[1],/[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]/,key)
  }
+});
+test('no Chinese sentence in the shell skips the table',()=>{
+ for(const f of ['App.js','src/io.js','src/alerts.js','src/transport.js','src/copies.js'].map(x=>'../NoteOnce-Expo-R105/'+x).concat('top.js')){
+  const code=file(f).replace(/\/\/ BEGIN OPTIONAL LAB[^]*?\/\/ END OPTIONAL LAB/g,'').replace(/(^|[\s;{}])\/\/.*$/gm,'$1').replace(/\bt\('[^'\n]*'\)/g,'');
+  a.doesNotMatch(code,/.*[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef].*/,f)
+ }
+});
+test('the Simplified shell has no Traditional characters',()=>{
+ // GB 2312 收錄的漢字。繁體字幾乎都不在裡面。
+ const gb=new TextDecoder('gbk').decode(Uint8Array.from({length:72*94*2},(_,i)=>i%2?0xa1+(i>>1)%94:0xb0+Math.floor((i>>1)/94)));
+ for(const [key,[text]] of Object.entries(load('android',null,'en-US').WORDS))a.deepEqual([...text].filter(c=>/[\u4e00-\u9fff]/.test(c)&&!gb.includes(c)),[],key);
 });
 test('language follows the phone, in the order the user set',()=>{
  const {pick}=load('android',null,'en-US');
