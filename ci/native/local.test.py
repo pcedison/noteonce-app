@@ -133,21 +133,30 @@ class Pad(unittest.TestCase):
         self.assertAlmostEqual(phone.asked[-1]['x'], (.829 + .025) * 820, delta=.1)
         self.assertAlmostEqual(phone.asked[-1]['y'], (.907 + .0085) * 1180, delta=.1)
 
-    def test_the_keyboard_is_switched_without_touching_the_field(self):
-        phone, layouts = fake('iPad', 157), [['ㄅ', 'ㄆ'], ['Q', 'W']]
-        at = [0]
-        phone.keyboard = lambda: 430
-        phone.nodes = lambda: [run.Node(k, '', 10, 500, 30, 40) for k in layouts[at[0]]] + [run.Node('下一個鍵盤', '', 55, 625, 40, 40)]
-
-        def ask(**m):
-            phone.asked.append(m)
-            at[0] += m['do'] == 'tap'
-        phone.ask = ask
-        with mock.patch.object(run.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()):
+    def test_typing_waits_for_the_keyboard_to_settle(self):
+        phone, tops = fake('iPad', 157), [None, 600, 480, 430, 430]
+        phone.keyboard = lambda: phone.asked.append(dict(do='keys')) or tops.pop(0)
+        with mock.patch.object(run.time, 'sleep'):
             phone.type('HI')
-            phone.type('x')
-        self.assertEqual([m['do'] for m in phone.asked], ['tap', 'type', 'type'])
-        self.assertAlmostEqual(phone.asked[0]['y'], 645 * 1180 / 667, delta=.1)
+        self.assertEqual(([m['do'] for m in phone.asked], tops), (['keys'] * 5 + ['type'], []))
+
+    def test_a_chosen_file_is_not_looked_for_again(self):
+        # 選檔畫面收起要一段時間，之後是 App 的預覽。只能點一次檔案，等待時也不能做文字辨識。
+        phone, clock = fake('iPad', 157), iter(range(0, 1000, 4))
+        cover = [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]
+        frames = [cover, cover, [['noteonce', '', 0, 0, 375, 667]], cover[:1] + [['確認還原', '', 10, 100 + n, 100, 20] for n in range(5)]]
+        phone.ask, phone.browse, phone.read = lambda **m: {'nodes': frames.pop(0)}, mock.Mock(), mock.Mock()
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'):
+            phone.choose_file('noteonce-x.json')
+        self.assertEqual((phone.browse.call_count, phone.read.call_count, frames), (1, 0, []))
+
+    def test_a_file_that_never_opens_is_a_failure(self):
+        phone, clock = fake('iPad', 157), iter(range(0, 10000, 4))
+        phone.ask = lambda **m: {'nodes': [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]}
+        phone.browse = mock.Mock()
+        with mock.patch.object(run.time, 'time', lambda: next(clock)), mock.patch.object(run.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()):
+            self.assertRaises(AssertionError, phone.choose_file, 'noteonce-x.json')
+        self.assertEqual(phone.browse.call_count, 3)
 
     def test_a_missing_focus_is_not_repaired(self):
         phone, clock = fake('iPad', 157), iter(range(0, 1000, 4))
