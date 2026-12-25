@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {"platform": "ios", "os": "macos-26", "part": "shots-hans-69", "tool": "shots", "tongue": "zh-Hans-CN", "device": "iPhone 17 Pro Max"}
+          - {"platform": "ios", "os": "macos-26", "part": "shots-hans-63", "tool": "shots", "tongue": "zh-Hans-CN", "device": "iPhone 17"}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false
