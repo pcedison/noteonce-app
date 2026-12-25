@@ -241,6 +241,20 @@ def main():
                 assert not errors and not outside, (errors, outside)
                 context.close()
             print('PASS', name, 'interface')
+        # App Store 不希望 App 裡提到其他手機平台，所以政策只寫目前這個平台。
+        for agent, other in (('Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X)', ('Android', 'Google')), ('Mozilla/5.0 (Linux; Android 16)', ('iPhone', 'iCloud', 'App Store'))):
+            for name, html in pages.items():
+                context = browser.new_context(user_agent=agent, viewport={'width': 402, 'height': 874})
+                page = context.new_page()
+                page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html') if route.request.url == IDENTITY['origin'] else route.abort())
+                page.goto(IDENTITY['origin'])
+                assert page.evaluate('window.noteOnceReady')
+                for button in ('#prefs104', '#about104', '#policy105'):
+                    page.click(button)
+                text = page.inner_text('#sheet')
+                assert 'Vibebrick LLC' in text and not [w for w in other if w in text] and '<' not in text, (agent, name, text)
+                context.close()
+        print('PASS policy per platform')
         browser.close()
 
 

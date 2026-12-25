@@ -34,10 +34,12 @@ _contact='<h4>支援信箱</h4><p><b>'+_html.escape(_about['support'])+'</b></p>
 edit("function config104(){","const CONTACT105="+_js(_contact+_notes)+",POLICY105="+_js(_text)+",VERSION105="+_js(_number)+""";
 function about105(){
  panel('關於 noteonce','<div class="read105"><p>一天一頁，保留每一筆。</p><p>版本　'+VERSION105+'</p></div>'+btn('policy105','隱私權政策　›')+'<div class="read105">'+CONTACT105+'</div>',config104);
- listen('policy105',()=>panel('"""+_title+"""','<div class="read105">'+POLICY105+'</div>',about105));
+ listen('policy105',()=>{panel('"""+_title+"""','<div class="read105">'+POLICY105+'</div>',about105);
+  for(const x of sheet.querySelectorAll(/Android/.test(navigator.userAgent)?'[data-on=ios]':'[data-on=android]'))x.remove()
+ });
 }
 function config104(){""")
-edit("</style>",".read105{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}.read105 p{font-size:15px;line-height:1.7;margin:8px 0;color:var(--text)}.read105 h4{margin:18px 0 4px}.big104 .read105 p{font-size:19px}.big104 .read105 h4{font-size:20px}</style>")
+edit("</style>",".read105 p:empty{display:none}.read105{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}.read105 p{font-size:15px;line-height:1.7;margin:8px 0;color:var(--text)}.read105 h4{margin:18px 0 4px}.big104 .read105 p{font-size:19px}.big104 .read105 h4{font-size:20px}</style>")
 # 長按選取會先觸發 contextmenu，擋掉就選不到字。
 edit("screenEl.addEventListener('contextmenu', e => e.preventDefault());","screenEl.addEventListener('contextmenu', e => { if (!e.target.closest?.('.read105')) e.preventDefault(); });")
 # 歡迎頁只在首發版的 App 裡出現。圖示縮小後放進頁面，App 不連網也不讀外部檔。

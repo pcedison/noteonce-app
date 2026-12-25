@@ -71,6 +71,12 @@ def libraries(package, zipped):
     return found
 
 
+def dex(package):
+    # Google Play 從 2027-02-15 起，DEX 超過 10 MB 的 App 要做程式碼精簡。先記下大小，不當成條件。
+    with zipfile.ZipFile(package) as z:
+        return sum(x.file_size for x in z.infolist() if x.filename.endswith('.dex'))
+
+
 def apk(package):
     tools = sorted(Path(os.environ['ANDROID_HOME'], 'build-tools').iterdir(), key=lambda p: [int(x) for x in re.findall(r'\d+', p.name)])[-1]
     run = lambda *a: subprocess.run([tools / 'aapt2', 'dump', *a], capture_output=True, text=True, check=True).stdout
@@ -92,7 +98,7 @@ def apk(package):
         assert gone not in tree, '仍有遠端推播元件 ' + gone
     clean(packed(package))
     return {'權限': sorted(asked & NEEDED), '桌面角標宣告': len(asked) - len(asked & NEEDED), '目標 API': target, '最低 API': int(re.search(r"(?:minSdkVersion|sdkVersion):'(\d+)'", badging)[1]),
-            '名稱': re.search(r"application-label:'([^']*)'", badging)[1], '版本': re.search(r"versionName='([^']*)'", badging)[1], '組建編號': re.search(r"versionCode='(\d+)'", badging)[1], '程式庫 16 KB 對齊': libraries(package, True), '位元組': package.stat().st_size}
+            '名稱': re.search(r"application-label:'([^']*)'", badging)[1], '版本': re.search(r"versionName='([^']*)'", badging)[1], '組建編號': re.search(r"versionCode='(\d+)'", badging)[1], '程式庫 16 KB 對齊': libraries(package, True), 'DEX 位元組': dex(package), '位元組': package.stat().st_size}
 
 
 def aab(package):
@@ -102,7 +108,7 @@ def aab(package):
         assert not [n for n in z.namelist() if re.fullmatch(r'META-INF/.*\.(RSA|DSA|EC)', n)], '上架包不應在這裡簽署'
         assert 'base/assets/index.android.bundle' in z.namelist()
     clean(packed(package))
-    return {'架構': found, '簽署': '無', '位元組': package.stat().st_size}
+    return {'架構': found, '簽署': '無', 'DEX 位元組': dex(package), '位元組': package.stat().st_size}
 
 
 def app(package):

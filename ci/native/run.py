@@ -1404,6 +1404,8 @@ def cold_start(p, report):
     p.snap('01-about')
     p.press('隱私權政策　›', exact=True)
     p.wait('不會把你的記事傳給我們')
+    for word in ('iPhone', 'iCloud') if isinstance(p, Android) else ('Android', 'Google'):
+        assert not p.find(word), '政策提到另一個平台：' + word
     p.snap('01-policy')
     p.press('完成', exact=True)
     p.wait('support@')
