@@ -351,7 +351,9 @@ class IOS(Phone):
         self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
         runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
-        kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in ('iPhone 16', 'iPhone 17'))
+        # 拍商店截圖時由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
+        wanted = [os.environ['SIM_DEVICE']] if os.environ.get('SIM_DEVICE') else ['iPhone 16', 'iPhone 17']
+        kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in wanted)
         # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
         name = 'noteonce-core-lab'
         owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]

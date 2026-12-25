@@ -207,7 +207,7 @@ class Desk(run.Phone):
         self.press('Allow Notifications')
         return '替身'
 
-    def arrive(self, text, timeout):
+    def arrive(self, text, timeout, due=None):
         end = time.time() + timeout
         while not self.at_home and self.context:
             # 記事開著時跳出的橫幅由系統畫在最上層，替身直接點它。
