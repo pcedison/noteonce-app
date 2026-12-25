@@ -98,7 +98,8 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         shown = page.inner_text('#sheet')
         assert policy[0] == '# ' + page.inner_text('#sheet h3')
         for line in policy[1:]:
-            line = line.removeprefix('## ').replace('**', '')
+            # 這裡不是 Android，只會看到 iPhone 的段落。
+            line = re.sub('<android>.*?</android>|</?ios>', '', line.removeprefix('## ').replace('**', ''))
             assert line in shown or '{' in line, line
         assert '{' not in shown and page.locator('#sheet a').count() == 0
         page.click('#xclose')
