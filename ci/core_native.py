@@ -34,8 +34,12 @@ with tempfile.TemporaryDirectory() as folder:
     assert re.findall(r"(?:applicationId|namespace) '([^']+)'",gradle)==[identity['package']]*2
     targets=[p for p in (app/'ios').iterdir() if p.suffix=='.xcodeproj'];assert len(targets)==1
     name=targets[0].stem
+    # 兩端的版本與組建編號都來自同一個檔，商店才不會收到對不上的安裝包。
+    number=json.loads((root/'core/version.json').read_text())
+    assert re.findall(r'versionCode (\d+)',gradle)==[str(number['build'])] and re.findall(r'versionName "([^"]+)"',gradle)==[number['version']]
     entitlements=plistlib.loads((app/'ios'/name/(name+'.entitlements')).read_bytes());assert entitlements=={'com.apple.developer.usernotifications.time-sensitive':True},entitlements
     info=plistlib.loads((app/'ios'/name/'Info.plist').read_bytes())
+    assert (info['CFBundleShortVersionString'],info['CFBundleVersion'])==(number['version'],str(number['build'])),info
     assert not info.get('UIBackgroundModes') and not [k for k in info if k.endswith('UsageDescription')],info
     assert info['NSAppTransportSecurity']['NSAllowsArbitraryLoads'] is False
     # 語言看安裝包，不看後台。範本若帶進其他語言的資料夾，商店也會一併列出。

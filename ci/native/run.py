@@ -1297,7 +1297,7 @@ def cold_start(p, report):
     for word in ('虛構', '驗收', '核對', '重開記事', '重新載入', 'dev'):
         assert not p.find(word), '首頁出現「%s」' % word
     p.menu('關於 noteonce')
-    p.wait('1.1.0')
+    p.wait(json.loads((HERE.parents[1] / 'R1-05/core/version.json').read_text())['version'])
     p.wait('support@')
     p.snap('01-about')
     p.press('隱私權政策　›', exact=True)

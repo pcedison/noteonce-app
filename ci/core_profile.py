@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.click('#prefs104')
         page.click('#about104')
         shown = page.inner_text('#sheet')
-        assert all(x in shown for x in ('1.1.0', '不需要帳號', about['support'], about['policyUrl'])), shown
+        assert all(x in shown for x in ('版本　' + json.loads((root / 'core/version.json').read_text())['version'], '不需要帳號', about['support'], about['policyUrl'])), shown
         selectable = "()=>getComputedStyle(document.querySelector('.read105 b')).userSelect"
         held = "q=>document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"
         assert page.evaluate(selectable) == 'text' and page.evaluate(held, '.read105 b')

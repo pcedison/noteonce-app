@@ -69,6 +69,14 @@ def identity():
     return values
 
 
+def version():
+    """版本給使用者看，組建編號給商店看。每次上傳都要比上一次大，兩端共用同一個數字。"""
+    values = json.loads((ROOT / 'core/version.json').read_text())
+    if set(values) != {'version', 'build'} or not re.fullmatch(r'\d+\.\d+\.\d+', str(values['version'])) or type(values['build']) is not int or not 1 <= values['build'] <= 2100000000:
+        raise ValueError('Review core/version.json: %r' % values)
+    return values
+
+
 def swap(path, old, new):
     text = path.read_text()
     if text.count(old) != 1:
@@ -121,6 +129,10 @@ def stage(target):
     expo.pop('scheme')
     expo['name'] = 'noteonce'
     expo['slug'] = values['slug']
+    number = version()
+    expo['version'] = number['version']
+    expo['ios']['buildNumber'] = str(number['build'])
+    expo['android']['versionCode'] = number['build']
     expo['ios']['bundleIdentifier'] = values['bundleIdentifier']
     expo['android']['package'] = values['package']
     # 只用 SHA-256 核對內容，沒有加密功能。
