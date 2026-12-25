@@ -37,7 +37,7 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   'expo-modules-core':{requireOptionalNativeModule:name=>{a.equal(name,"NoteQuery");return model}},'./src/query':require('../src/query'),
   './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:cb=>{visit=cb;return {remove(){}}},getLastNotificationResponse:()=>last,clearLastNotificationResponse:()=>{cleared++;last=null}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{}},Platform:{OS:os},AppState:{addEventListener:(name,cb)=>{a.equal(name,'change');changeState=cb;return {remove(){changeState=null}}}},Alert:{alert:(...args)=>alerts.push(args)},
-   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text',useColorScheme:()=>scheme},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{getDocumentAsync:async()=>({canceled:true})},'expo-sharing':{},
@@ -173,14 +173,16 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().pointerEvents,'auto');
  }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
 });
+let scheme='light';
 test('release host stays out of the way until the page needs a reload',async()=>{
+ scheme='light';
  const alerts=[];let opened=0,mounts=0,root;
  const fake={
   'expo-modules-core':{requireOptionalNativeModule:()=>null},'./src/query':require('../src/query'),
   './src/local-notifications':{setNotificationHandler(){},addNotificationResponseReceivedListener:()=>({remove(){}}),getLastNotificationResponse:()=>null,clearLastNotificationResponse(){}},'./src/alerts':require('../src/alerts'),
   react:React,'react-native':{BackHandler:{addEventListener:()=>({remove(){}})},Linking:{addEventListener:()=>({remove(){}}),getInitialURL:async()=>null,openSettings:async()=>{opened++}},
    Platform:{OS:'ios'},AppState:{addEventListener:()=>({remove(){}})},Alert:{alert:(...x)=>alerts.push(x)},
-   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text'},
+   Keyboard:keyboard,Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x,hairlineWidth:1},Text:'Text',useColorScheme:()=>scheme},
   'react-native-webview':{WebView:'WebView'},'expo-status-bar':{StatusBar:'StatusBar'},
   'react-native-safe-area-context':{SafeAreaProvider:'Provider',SafeAreaView:'Safe',useSafeAreaInsets:()=>({top:59,bottom:34,left:0,right:0})},
   'expo-file-system':{},'expo-document-picker':{},'expo-sharing':{},
@@ -199,6 +201,11 @@ test('release host stays out of the way until the page needs a reload',async()=>
   a.deepEqual(buttons(),[]);
   await post({event:'look',bg:'#152320',foot:'#20332e',dark:true});
   a.equal(paint(),'#eef3e9','the opening cover keeps its own colour');
+  // 深色手機的開啟畫面也是深色，頁面回報底色之後才跟著頁面。
+  scheme='dark';await post({event:'look',bg:'#eef5e9',foot:'#ffffff',dark:false});
+  a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
+  a.equal(Object.assign({},...root.root.findByProps({testID:'startup-state'}).props.style.filter(Boolean)).backgroundColor,'#152320');
+  scheme='light';await post({event:'look',bg:'#152320',foot:'#20332e',dark:true});
   await post({event:'ready',count:0,rules:0,hash:'0'.repeat(64)});
   a.deepEqual(buttons(),[],'no bar in normal use');a.equal(alerts.length,0);
   a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');

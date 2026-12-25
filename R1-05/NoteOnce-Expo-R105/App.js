@@ -8,7 +8,7 @@ import {scheduler,route,whileOpen} from './src/alerts';
 const schedule=scheduler(Notifications,Platform.OS==='android');
 Notifications.setNotificationHandler(whileOpen);
 import React, {useRef,useState,useEffect} from 'react';
-import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard} from 'react-native';
+import {Alert,AppState,Linking,Pressable,StyleSheet,View,Text,Keyboard,useColorScheme} from 'react-native';
 import {SafeAreaProvider,SafeAreaView,initialWindowMetrics,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {WebView} from 'react-native-webview';
 import {StatusBar} from 'expo-status-bar';
@@ -250,8 +250,10 @@ function Host({previous,again,restart,recover}){
  // Keep the WebView mounted so it can finish opening or show storage recovery.
  const covered=!loaded||error;
  const paint=follow&&!covered?look:null,insets=useSafeAreaInsets();
- return <SafeAreaView edges={['top','left','right']} style={[s.safe,paint&&{backgroundColor:paint.bg}]}>
-   <StatusBar style={paint?.dark?'light':'dark'}/>
+ // 頁面還沒回報底色之前，先照手機的深淺色，深色模式才不會閃一片亮的。
+ const night=useColorScheme()==='dark'&&follow&&!paint;
+ return <SafeAreaView edges={['top','left','right']} style={[s.safe,night&&s.night,paint&&{backgroundColor:paint.bg}]}>
+   <StatusBar style={night||paint?.dark?'light':'dark'}/>
    <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} review={()=>requestCheck('review')} reload={askReload}/>
    {waitingDay&&<View style={s.top}>
     <Text style={s.heading}>{t('提醒待開啟，請先完成目前操作。')}</Text>
@@ -270,11 +272,11 @@ function Host({previous,again,restart,recover}){
       allowFileAccess={false} allowUniversalAccessFromFileURLs={false} allowFileAccessFromFileURLs={false}
       automaticallyAdjustContentInsets={false} contentInsetAdjustmentBehavior="never" automaticallyAdjustKeyboardInsets={false}
       bounces={false} onError={fail} onRenderProcessGone={gone} onContentProcessDidTerminate={gone} style={s.web}/>
-     {covered&&<View testID="startup-state" style={s.cover} accessible
+     {covered&&<View testID="startup-state" style={[s.cover,night&&s.night]} accessible
         accessibilityRole={error?'alert':'progressbar'} accessibilityLiveRegion="polite"
         accessibilityLabel={error?t('記事頁未回應。請按上方重新載入。'):t('正在開啟本機記事')}>
-       <Text style={s.brand}>noteonce.</Text>
-       <Text style={s.message}>{error?t('記事頁未回應，請按上方「重新載入」。'):t('正在開啟本機記事…')}</Text>
+       <Text style={[s.brand,night&&s.pale]}>noteonce.</Text>
+       <Text style={[s.message,night&&s.pale]}>{error?t('記事頁未回應，請按上方「重新載入」。'):t('正在開啟本機記事…')}</Text>
      </View>}
    </View>
    <View style={{height:insets.bottom,backgroundColor:paint?.foot}}/>
@@ -297,6 +299,7 @@ const s=StyleSheet.create({
    justifyContent:'center',backgroundColor:'#eef3e9',padding:24},
  brand:{fontSize:32,fontWeight:'700',color:'#164331'},
  message:{fontSize:16,marginTop:12,textAlign:'center',color:'#365a48'},
+ night:{backgroundColor:'#152320'},pale:{color:'#d9eadd'},
  safe:{flex:1,backgroundColor:'#eef3e9'},web:{flex:1,backgroundColor:'transparent'},
  top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,backgroundColor:'#eef3e9',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
  heading:{flex:1,paddingLeft:3,color:'#164331'},

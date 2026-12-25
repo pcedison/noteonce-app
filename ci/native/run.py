@@ -2590,6 +2590,27 @@ def start_times(p, report):
             p.hush()
             assert (p.process() == process) == (way == '暖啟動'), way + '後的程序編號不符'
         print(way, rows, flush=True)
+    # 深色手機從點圖示到看見記事，中間不能閃一片亮的。每格取左側一點的顏色，照時間記下來。
+    p.appearance(dark=True)
+    p.home()
+    time.sleep(3)
+    opening, colours = threading.Thread(target=p.launch), []
+    began = time.time()
+    opening.start()
+    while time.time() - began < 12:
+        width, height, at = p.picture()
+        colours.append(tuple(at(int(width * .06), int(height * .5))))
+    opening.join()
+    p.wait('已完成 0 / 1', 120)
+    report['深色啟動逐格顏色'] = ' '.join('%02x%02x%02x' % c for c in colours)
+    print('深色啟動逐格顏色', report['深色啟動逐格顏色'], flush=True)
+    near = lambda c, wanted: all(abs(a - b) < 9 for a, b in zip(c, wanted))
+    # 桌面底圖的顏色不算，從啟動畫面的底色第一次出現開始看。
+    shown = next((n for n, c in enumerate(colours) if near(c, (21, 35, 32)) or near(c, (238, 243, 233))), None)
+    assert shown is not None, '沒有拍到啟動畫面'
+    light = [c for c in colours[shown:] if sum(c) > 500]
+    assert not light, '深色啟動時閃了 %d 格亮色' % len(light)
+    p.appearance()
 
 
 def languages(p, report):
