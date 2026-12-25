@@ -68,9 +68,17 @@ def scenes(p, shoot):
                             for d, rows in days.items() if rows})
 
     raw = pack()
-    p.appearance()
-    p.plant(raw)
-    time.sleep(4)
+
+    def fresh(dark=False):
+        # 放入乾淨的內容並打開提醒，記事下方才會寫「提醒」和時間，而不是「未啟用」。
+        p.appearance(dark=dark)
+        p.plant(raw)
+        if android:
+            p.adb('appops set ' + run.ID + ' SCHEDULE_EXACT_ALARM allow')
+        run.alerts_on(p)
+        time.sleep(4)
+
+    fresh()
     shoot('1-today')
     if words['ask']:
         if not p.chinese:
@@ -86,16 +94,13 @@ def scenes(p, shoot):
     p.hush()
     time.sleep(2)
     shoot('3-ask' if words['ask'] else '3-search')
-    p.plant(raw)
+    fresh()
     p.press('月曆')
     p.wait({'en-US': today.strftime('%b') + ' · '}.get(tag, '%d月 · ' % today.month))
     time.sleep(2)
     shoot('4-month')
     p.press('今天', exact=True)
     p.wait('已完成 1 / 4')
-    if android:
-        p.adb('appops set ' + run.ID + ' SCHEDULE_EXACT_ALARM allow')
-    run.alerts_on(p)
     p.menu('本機提醒')
     p.wait('已啟用', 60, exact=True)
     # 中文 Android 的時間欄位只寫「9:00」。旁邊的文字要分得出早晚，每次拍都順便核對。英文的欄位本來就有 AM、PM。
@@ -112,12 +117,9 @@ def scenes(p, shoot):
             p.wait('上午 10:00')
         time.sleep(2)
         shoot('check-edit')
-    p.appearance(dark=True)
-    p.plant(raw)
-    time.sleep(4)
+    fresh(dark=True)
     shoot('6-dark')
-    p.appearance()
-    p.plant(raw)
+    fresh()
     for done in (2, 3, 4):
         # 還沒完成的勾選圈，名稱也是「完成」。
         p.press('完成', exact=True)
