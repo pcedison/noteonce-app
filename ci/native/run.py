@@ -1444,7 +1444,7 @@ class Android(Phone):
         for y in range(max(0, top), min(h, int(top + node.h * 6))):
             for dx in range(-24, 25, 4):
                 at = (y * w + x + dx) * 4
-                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], (33, 99, 58))) < 24
+                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], (45, 74, 168))) < 24
         return filled > 120
 
     def reset(self):
@@ -2764,7 +2764,7 @@ def punctual(p, report):
 
 # 啟動畫面的底色，依序是淺色與深色，以及圖示上緣與左緣的顏色。圖示的底是漸層，兩邊不同色。
 # 圖示的顏色由 core/brand.py 鎖定主稿時量好。每一邊有兩個，後一個是 iPhone 廣色域截圖裡的樣子。
-GROUNDS = (238, 243, 233), (21, 35, 32)
+GROUNDS = (237, 242, 252), (12, 17, 39)
 ICON = {side: [tuple(bytes.fromhex(c[1:])) for c in colours] for side, colours in json.loads((HERE.parents[1] / 'R1-05/core/brand/lock.json').read_text())['edge'].items()}
 
 

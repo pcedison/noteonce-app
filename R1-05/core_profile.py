@@ -150,12 +150,12 @@ def stage(target):
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
     if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,
-        'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
+        'backgroundColor': '#edf2fc', 'resizeMode': 'contain',
     }]]:
         raise ValueError('Review plugins')
     # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
-    expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
-    expo['plugins'][1][1].update(image='./assets/splash.png', dark={'image': './assets/splash.png', 'backgroundColor': '#152320'})
+    expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#2d4aa8'}]
+    expo['plugins'][1][1].update(image='./assets/splash.png', dark={'image': './assets/splash.png', 'backgroundColor': '#0c1127'})
     # 由使用者自己到系統設定打開，提醒才會準時。沒有打開也能用，只是系統可能延後。
     expo['android']['permissions'] = ['android.permission.SCHEDULE_EXACT_ALARM']
     expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'backgroundImage': './assets/adaptive-back.png', 'monochromeImage': './assets/monochrome.png'}

@@ -14,9 +14,9 @@ export function Top({busy,checking,error,stuck,reload}){
    </View>
 }
 const s=StyleSheet.create({
- top:{flexDirection:'row',alignItems:'center',paddingHorizontal:12,paddingVertical:5,backgroundColor:'#eef3e9',
-   borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
- title:{flex:1,color:'#164331',fontSize:15,fontWeight:'600'},
- button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:12,backgroundColor:'#dae8d5',borderRadius:13},
- action:{color:'#1b583c',fontSize:15,fontWeight:'600'},dim:{opacity:.5}
+ top:{flexDirection:'row',alignItems:'center',paddingHorizontal:12,paddingVertical:5,backgroundColor:'#edf2fc',
+   borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#b7c5e6'},
+ title:{flex:1,color:'#1a2a63',fontSize:15,fontWeight:'600'},
+ button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:12,backgroundColor:'#dbe4f6',borderRadius:13},
+ action:{color:'#2d4aa8',fontSize:15,fontWeight:'600'},dim:{opacity:.5}
 });
