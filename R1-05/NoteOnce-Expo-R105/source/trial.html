@@ -408,6 +408,7 @@ body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper])
 body[data-theme=light][data-note-theme=newspaper]{--ring:#7d776b}
 body[data-theme=light][data-note-theme=minimal]{--danger:#a84d08;--danger-soft:rgba(168,77,8,.09);--roll-ink:#8f4e00}
 body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd;--ring:#949aa5;--del:#c8323c}
+body[data-theme=dark]{color-scheme:dark}
 #mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
 .m-count{font-size:12px;height:1.15em;line-height:1.15;color:var(--accent);font-weight:700}
 .m-count.complete{color:var(--text-2);font-weight:400}
@@ -429,7 +430,19 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .del-btn{background:var(--del)}
 #noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
 .sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
+.sheet-actions .act{margin-top:0}
 #brand svg{width:16px;height:16px;margin-right:5px;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* 輸入欄、日期、時間與選單同一種外框。勾選框也不用系統原本的樣子，深色時才不會是一塊白。 */
+#sheet :is(#editTa,#editDay,#rem104,#nightTime,#query104,#facts input,#facts select){background:var(--bg);color:var(--text);border:1px solid var(--ring);border-radius:12px;min-height:44px;padding:8px 10px}
+#sheet textarea#editTa{padding:11px 13px;min-height:88px}
+#sheet .xline{min-height:50px}
+#sheet ::placeholder{color:var(--text-2);opacity:1}
+#sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;display:grid;place-items:center;width:24px;height:24px;flex:none;margin:0;border:2px solid var(--ring);border-radius:8px;background:transparent}
+#sheet input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+#sheet input[type=checkbox]:checked:after{content:'';width:5px;height:10px;margin-top:-3px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#sheet #facts label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:50px;margin:0}
+#sheet #facts :is(input,select){flex:0 1 62%;min-width:0}
+#editWarn:not(:empty){display:block;margin-top:8px}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="paper">
