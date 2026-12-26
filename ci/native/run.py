@@ -2991,6 +2991,13 @@ def main():
                     pass
             entry['耗時秒數'] = round(time.time() - began)
             print(('PASS ' if entry['結果'] == '通過' else 'FAIL ') + name, entry.get('原因', ''), flush=True)
+            if platform == 'android' and phone.emulator.poll() is not None:
+                # 模擬器自己結束了，後面的項目沒有手機可測。留下它的版本與最後的紀錄，才分得出是主機還是畫面造成的。
+                report['模擬器'] = '中途結束，結束碼 %s' % phone.emulator.returncode
+                phone.log.flush()
+                print(report['模擬器'] + '\n' + clean(Path(phone.log.name).read_text(errors='replace'))[-5000:], flush=True)
+                failed += 1
+                break
     finally:
         (proof / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1))
         print(json.dumps(report, ensure_ascii=False, indent=1))
