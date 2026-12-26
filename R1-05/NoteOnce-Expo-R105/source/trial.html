@@ -432,6 +432,7 @@ body:is([data-note-theme=green],[data-note-theme=forest]) :is(.tag.roll,mark){ba
 /* 選配色時，名稱前面有那個配色的底色與主要顏色。 */
 :is(#green,#forest,#paper,#minimal,#newspaper):before{content:'';display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border-radius:50%;box-shadow:0 0 0 1px var(--ring);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
 :is(#green,#forest,#paper,#minimal,#newspaper){flex-basis:30%}
+.theme-row{grid-template-columns:repeat(3,1fr)}
 #green{--a:#dbe4f6;--b:#2d4aa8}#forest{--a:#ddebd2;--b:#21633a}#paper{--a:#f3e2ba;--b:#5a4a36}#minimal{--a:#fff;--b:#111}#newspaper{--a:#efeae0;--b:#4a463d}
 body[data-theme] .sub104{color:var(--text-2);opacity:1}
 body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
@@ -458,7 +459,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 #editWarn:not(:empty){display:block;margin-top:8px}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
-<body data-theme="light" data-note-theme="paper">
+<body data-theme="light" data-note-theme="green">
 <div id="screen">
   <div class="app" id="app">
     <!-- 日視圖 -->
@@ -966,7 +967,7 @@ let store = {};
 let uid = 1;
 let routines = [];
 let themePref = null;
-let noteTheme = 'paper';
+let noteTheme = 'green';
 let lastRollAsk = null;
 let inZoom = false;
 let inMonth = false;
@@ -2512,8 +2513,8 @@ function openDataSheet() {
     (modern(snapshot())||usesRepeatProfile(snapshot())?'<p class="bkWarn">備份含提醒時間、設定或重複記事，請用這一版或更新的版本還原。略過的內容也會留在備份供復原。</p>':'')+
     '<div class="bkLab"><button id="exampleBtn">載入驗收範例　→</button><p>三則記事、一條規則。先試取消，再確認取代。完成後可回復取代前的資料。只用虛構資料。</p></div>'+
     '<p class="data-note">風格</p><div class="theme-row" id="noteThemeRow">'+
-    '<button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>'+
-    '<button data-note-theme="newspaper">報紙</button><button data-note-theme="green">夜藍</button></div></div>'+
+    '<button data-note-theme="green">夜藍</button><button data-note-theme="forest">森綠</button><button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>'+
+    '<button data-note-theme="newspaper">報紙</button></div></div>'+
     '<button id="dataBack" class="act soft bkFull">回記事</button>');
   $('#sheet').querySelectorAll('#noteThemeRow button').forEach(b=>{
     b.classList.toggle('sel',b.dataset.noteTheme===noteTheme);

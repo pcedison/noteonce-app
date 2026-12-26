@@ -145,6 +145,10 @@ def q35():
  init()
  for t in ['paper','minimal','newspaper','green','forest']:
   nextpanel('#prefs104');tap('#'+t);tap('#dark');tap('#large');nextpanel('#xclose');cap('theme-'+t);assert e('document.body.dataset.noteTheme')==t
+ # 兩個地方都能換配色，選項與順序要相同，也要標出目前選的那一個。
+ nextpanel('#prefs104');main=e("[...document.querySelectorAll('#sheet .choices:first-of-type button')].map(x=>x.id)");nextpanel('#data104')
+ assert main==e("[...document.querySelectorAll('#noteThemeRow button')].map(x=>x.dataset.noteTheme)") and e("document.querySelector('#noteThemeRow .sel').dataset.noteTheme")=='forest'
+ nextpanel('#dataBack')
  reload();assert e("document.body.dataset.theme==='dark'")
  assert e("parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString()))).noteTheme===document.body.dataset.noteTheme&&noteTheme==='forest'")
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
