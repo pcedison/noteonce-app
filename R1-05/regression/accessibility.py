@@ -27,4 +27,4 @@ with sync_playwright() as pl:
  p.keyboard.press('Escape');assert e("document.activeElement.id==='prefs104'")
  Path('proof/themes.json').write_text(json.dumps(dict(sha=hashlib.sha256(src.read_bytes()).hexdigest(),tabFocus=True,cases=a),indent=1))
  S.b.close()
-assert len(a)==18 and not any(a.values()),a
+assert len(a)==22 and not any(a.values()),a
