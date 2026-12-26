@@ -1,0 +1,54 @@
+{
+ "commit": "287ab51e6220041b0486ac82b34193bff74cb097",
+ "platform": "ios",
+ "page_sha256": "a1bbbd4686158f874339c6a4787083d12c7e843d615b3c70bb2e66b6e8f7986e",
+ "product_tree": "e42d00328685c6d4d916b87d2cf66a0aeb498888",
+ "jsbundle_sha256": "cd3eec66bd3bb4eb74ace4757bcc581496f4aeee324f1854f50611e5d240ada0",
+ "上架條件": {
+  "SDK": "iphonesimulator26.5",
+  "最低系統": "16.4",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "權限說明": "無",
+  "語言": [
+   "en",
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "隱私清單理由": {
+   "UserDefaults": [
+    "CA92.1"
+   ],
+   "FileTimestamp": [
+    "C617.1",
+    "0A2A.1",
+    "3B52.1"
+   ],
+   "SystemBootTime": [
+    "35F9.1"
+   ],
+   "DiskSpace": [
+    "85F4.1",
+    "E174.1"
+   ]
+  },
+  "位元組": 34669581
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "提醒改期與過期": {
+   "選過去的時間": "沒有存，並說明請選未來的時間",
+   "系統排程時刻": "不提供",
+   "晚到秒數含工具往返": 6,
+   "過期後仍可存檔": true,
+   "結果": "通過",
+   "耗時秒數": 512
+  }
+ },
+ "environment": {
+  "os": "iOS 26.5",
+  "device": "iPhone 17",
+  "xcode": "Xcode 26.6"
+ },
+ "part": "safety"
+}
