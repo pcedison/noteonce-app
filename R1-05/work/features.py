@@ -263,6 +263,19 @@ edit('<button data-note-theme="newspaper">報紙</button><button data-note-theme
 edit("let noteTheme = 'paper';","let noteTheme = 'green';")
 edit('<body data-theme="light" data-note-theme="paper">','<body data-theme="light" data-note-theme="green">')
 
+# 切換到月曆或翻閱畫面後，擋掉切換之前就按下的那一下。畫面還在放大的 0.35 秒內，日期格會移動，點日期也先不算，
+# 免得跳到別天。其他按鈕（月份、返回、今天）立刻有反應；以前是全部擋掉。
+edit("let swallowClickUntil = 0;","let swallowClickUntil = 0, pressedAt = 0;\ndocument.addEventListener('pointerdown', () => { pressedAt = performance.now(); }, true);\nconst strayClick = e => e.detail && performance.now() < swallowClickUntil && (pressedAt < swallowClickUntil - 350 || !!e.target.closest('.m-cell,.dcard'));")
+edit("  if (performance.now() < swallowClickUntil) { e.stopPropagation(); e.preventDefault(); }","  if (strayClick(e)) { e.stopPropagation(); e.preventDefault(); }")
+# 存檔時不再把整頁停用，按下的按鈕交給 taps.js 記住。儲存出問題時照舊停用。
+edit("  const blocked = storageState !== 'ready' || submitting || !!pendingMutation;","  const halted = storageState !== 'ready' || !!pendingMutation, blocked = halted || submitting;")
+edit("$('#'+id).inert = blocked;","$('#'+id).inert = halted;")
+edit("  $('#zoomView').inert = blocked ||","  $('#zoomView').inert = halted ||")
+edit("  $('#monthView').inert = blocked ||","  $('#monthView').inert = halted ||")
+edit("  $('#searchBtn').disabled = blocked;","  $('#searchBtn').disabled = halted;")
+edit("  $('#addBtn').disabled = blocked ||","  $('#addBtn').disabled = halted ||")
+edit("  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n  tellStuck();\n}","  $('#sheet').inert = !sheetOpen || restoreBusy;\n  tellStuck();\n  replayTaps();\n}\n"+Path('taps.js').read_text().rstrip())
+
 # 搜尋與設定前面的符號，iPhone 會把齒輪畫成彩色表情。改用跟著文字顏色的線條圖示，讀屏念到的名稱不變。
 edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button>',
      '<button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button>'
