@@ -142,9 +142,10 @@ def q33():
  assert e("JSON.stringify(asLibrary(parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString())))))===JSON.stringify(snapshot())")
 def q35():
  init()
- for t in ['paper','minimal','newspaper','green']:
+ for t in ['paper','minimal','newspaper','green','forest']:
   nextpanel('#prefs104');tap('#'+t);tap('#dark');tap('#large');nextpanel('#xclose');cap('theme-'+t);assert e('document.body.dataset.noteTheme')==t
  reload();assert e("document.body.dataset.theme==='dark'")
+ assert e("parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString()))).noteTheme===document.body.dataset.noteTheme&&noteTheme==='forest'")
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl

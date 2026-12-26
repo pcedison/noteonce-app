@@ -5,7 +5,7 @@ AXE="""async()=>{let r=await axe.run(document,{runOnly:{type:'tag',values:['wcag
 with sync_playwright() as pl:
  S.pl=pl;p=start(320,640);e=p.evaluate;seed(p);p.set_default_timeout(6500)
  p.evaluate(Path('../tools/node_modules/axe-core/axe.min.js').read_text()+';true;')
- for theme in ['green','newspaper','minimal','paper']:
+ for theme in ['green','forest','newspaper','minimal','paper']:
   for color in ['light','dark']:
    e("()=>{if(sheetOpen)closeSheet();setNoteTheme('"+theme+"');setTheme('"+color+"');renderDay(0)}");p.wait_for_timeout(420)
    for view in ['home','prefs']:
