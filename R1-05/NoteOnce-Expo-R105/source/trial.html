@@ -429,6 +429,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .del-btn{background:var(--del)}
 #noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
 .sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
+#brand svg{width:16px;height:16px;margin-right:5px;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="paper">
@@ -439,7 +440,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
       <div id="dayPage" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="day-head">
           <div id="trialLine" hidden><small>1.1 dev<br>虛構資料</small><button type="button" id="armSave" aria-pressed="false">模擬寫入失敗</button><button type="button" id="tryBackup">資料與備份</button><button type="button" id="armTest" aria-pressed="false">模擬還原失敗</button></div>
-          <div id="brand"><button id="home104">noteonce<span>.</span></button><button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button></div>
+          <div id="brand"><button id="home104">noteonce<span>.</span></button><button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button><button id="prefs104" aria-label="⚙ 設定"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 5.1L10.6 2.5L13.4 2.5L13.7 5.1L15.7 5.9L17.7 4.3L19.7 6.3L18.1 8.3L18.9 10.3L21.5 10.6L21.5 13.4L18.9 13.7L18.1 15.7L19.7 17.7L17.7 19.7L15.7 18.1L13.7 18.9L13.4 21.5L10.6 21.5L10.3 18.9L8.3 18.1L6.3 19.7L4.3 17.7L5.9 15.7L5.1 13.7L2.5 13.4L2.5 10.6L5.1 10.3L5.9 8.3L4.3 6.3L6.3 4.3L8.3 5.9z"/></svg>設定</button></div>
           <div class="row1">
             <button class="year-chip" id="yearChip" aria-label="編輯年份">
               <span id="yearChipText">選擇年份</span>

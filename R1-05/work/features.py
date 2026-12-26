@@ -249,6 +249,10 @@ for a, b in (
     ('原始綠</button>', '夜藍</button>'), ("['green','原始綠']", "['green','夜藍']")):
     edit(a, b)
 
+# 搜尋與設定前面的符號，iPhone 會把齒輪畫成彩色表情。改用跟著文字顏色的線條圖示，讀屏念到的名稱不變。
+edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button>',
+     '<button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button>'
+     '<button id="prefs104" aria-label="⚙ 設定"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 5.1L10.6 2.5L13.4 2.5L13.7 5.1L15.7 5.9L17.7 4.3L19.7 6.3L18.1 8.3L18.9 10.3L21.5 10.6L21.5 13.4L18.9 13.7L18.1 15.7L19.7 17.7L17.7 19.7L15.7 18.1L13.7 18.9L13.4 21.5L10.6 21.5L10.3 18.9L8.3 18.1L6.3 19.7L4.3 17.7L5.9 15.7L5.1 13.7L2.5 13.4L2.5 10.6L5.1 10.3L5.9 8.3L4.3 6.3L6.3 4.3L8.3 5.9z"/></svg>設定</button>')
 # 翻閱日期時，兩旁的卡片和預定的重複記事原本太淡，字看不清楚。
 edit("String(1 - Math.min(.55, a * .26))","String(1 - Math.min(.4, a * .16))")
 edit('<div class="dc-item" style="opacity:.55">','<div class="dc-item" style="opacity:.8">')

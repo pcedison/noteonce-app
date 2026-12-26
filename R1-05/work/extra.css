@@ -32,3 +32,4 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .del-btn{background:var(--del)}
 #noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
 .sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
+#brand svg{width:16px;height:16px;margin-right:5px;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
