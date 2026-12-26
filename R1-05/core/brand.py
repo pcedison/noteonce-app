@@ -218,10 +218,29 @@ def specs(b):
     return rows + [('store/google-play-feature-%s-1024x500.png' % k, (1024, 500), 'RGB', 15360, lambda n, k=k: b.cover(k), None, 'Google Play 主題圖') for k in WORDS]
 
 
+def linear(rgb):
+    return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in (c / 255 for c in rgb[:3])]
+
+
 def light(rgb):
-    part = [c / 255 for c in rgb[:3]]
-    part = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in part]
+    part = linear(rgb)
     return .2126 * part[0] + .7152 * part[1] + .0722 * part[2]
+
+
+def wide(rgb):
+    """iPhone 模擬器的截圖有時把顏色當成 Display P3 讀，再換回一般色域。算出同一個顏色在那種截圖裡的樣子。"""
+    part = [sum(a * b for a, b in zip(row, linear(rgb))) for row in ((1.22494, -.22494, 0), (-.04206, 1.04206, 0), (-.01964, -.07864, 1.09827))]
+    return [round(255 * min(1, max(0, 12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055))) for c in part]
+
+
+def edge(image):
+    """開場圖示上緣正中與左緣正中的底色，取最外面 11% 的平均。ci/native/run.py 靠這兩個顏色在截圖裡找圖示，每個方向各記兩種截圖的樣子。"""
+    middle, deep = image.width // 2, round(image.width * .11)
+    lines = {'top': [image.getpixel((middle, n)) for n in range(deep)], 'left': [image.getpixel((n, middle)) for n in range(deep)]}
+    found = {side: [round(sum(c) / deep) for c in zip(*dots)] for side, dots in lines.items()}
+    far = max(abs(a - b) for side, dots in lines.items() for dot in dots for a, b in zip(dot, found[side]))
+    assert far <= 12, '圖示邊緣的底色變化太大（差 %d），截圖測試會找不到圖示' % far
+    return {side: ['#%02x%02x%02x' % tuple(c) for c in (colour, wide(colour))] for side, colour in found.items()}
 
 
 def inspect(name, image, size, mode, data, limit):
@@ -245,7 +264,8 @@ def make(folder, out):
     for name, size, mode, limit, draw, _, use in specs(b):
         image = draw(size if isinstance(size, int) else size[0])
         if name.endswith('welcome.png'):
-            image = image.quantize(64)
+            # 立體主圖有柔和的漸層，64 色會看到一圈一圈的色塊。
+            image = image.quantize(256)
         data = io.BytesIO()
         image.save(data, 'PNG', optimize=image.width <= 1024)
         data = data.getvalue()
@@ -288,7 +308,7 @@ def lock(folder):
             if where:
                 shutil.copyfile(Path(tmp) / name, HERE.parent / where)
                 installed[where] = table[name]
-    record = {'masters': {n: sha((MASTER / n).read_bytes()) for n in SOURCES if (MASTER / n).exists()}, 'contrast': ratio, 'installed': installed, 'all': table}
+    record = {'masters': {n: sha((MASTER / n).read_bytes()) for n in SOURCES if (MASTER / n).exists()}, 'contrast': ratio, 'edge': edge(b.full(1024)), 'installed': installed, 'all': table}
     (MASTER / 'lock.json').write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n')
     print('已鎖定。接著執行 node ../core/opening.cjs 與 ci/refresh.sh')
 
