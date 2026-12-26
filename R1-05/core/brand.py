@@ -9,13 +9,15 @@ make 與 lock 需要 rsvg-convert 與 Pillow。check 只需要 Python。
   mark.svg    彩色主圖，透明底，只有圖案本身
   mono.svg    單色主圖，形狀不透明、細節鏤空，顏色一律白
   brand.json  顏色與大小
-  mark-dark.svg（可省略）主圖在深色底上要換色時才需要"""
+  mark-dark.svg（可省略）主圖在深色底上要換色時才需要
+  render.png、render-cut.png（可省略）立體主圖：滿版與去背各一張，同一個鏡頭。
+    有這兩張時，看得到顏色的檔案都由它們縮小，單色與網頁向量圖示仍用 svg"""
 import hashlib, io, json, math, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MASTER, APP = HERE / 'brand', HERE.parent / 'NoteOnce-Expo-R105'
-SOURCES = 'mark.svg', 'mono.svg', 'brand.json', 'mark-dark.svg'
+SOURCES = 'mark.svg', 'mono.svg', 'brand.json', 'mark-dark.svg', 'render.png', 'render-cut.png'
 WORDS = {'en': 'One page a day. Done is done.', 'zh-Hant': '一天一頁，做完就收', 'zh-Hans': '一天一页，做完就收'}
 CORNER = 0.2237  # iPhone 桌面圖示的圓角比例
 
@@ -122,6 +124,69 @@ class Brand:
         return self.paint(w, h, body, (1024, 500)).convert('RGB')
 
 
+class Rendered(Brand):
+    """主圖是立體算圖。滿版直接縮小；去背那張照外接圓放進各種底。單色一律用向量。"""
+
+    def __init__(self, folder):
+        from PIL import Image
+        super().__init__(folder)
+        self.whole = Image.open(self.folder / 'render.png').convert('RGB')
+        self.cut = Image.open(self.folder / 'render-cut.png').convert('RGBA')
+        assert self.whole.width == self.whole.height >= 1024 and self.cut.width == self.cut.height >= 1024, '立體主圖要是 1024 以上的正方形'
+        solid = self.cut.getchannel('A').point(lambda a: 255 if a > 8 else 0)
+        box = solid.getbbox()
+        assert box[0] and box[1] and box[2] < self.cut.width and box[3] < self.cut.height, '去背主圖碰到邊界'
+        centre, dots = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), solid.load()
+        self.reach = max(math.hypot(x + .5 - centre[0], y + .5 - centre[1]) for y in range(box[1], box[3]) for x in range(box[0], box[2]) if dots[x, y])
+        self.box_cut, self.side = box, max(box[2] - box[0], box[3] - box[1])
+
+    def shrink(self, image, w, h=None):
+        """帶透明的圖先乘上透明度再縮，邊緣才不會出現黑邊。"""
+        from PIL import Image
+        size = (w, h or w)
+        return image.convert('RGBa').resize(size, Image.LANCZOS).convert('RGBA') if image.mode == 'RGBA' else image.resize(size, Image.LANCZOS)
+
+    def stamp(self, ground, side=None, circle=None, at=None):
+        """把去背主圖置中貼到底圖上。side 是長邊像素，circle 是外接圓直徑像素。"""
+        scale = min(*([side / self.side] if side else []), *([circle / (2 * self.reach)] if circle else []), 1e9)
+        art = self.cut.crop(self.box_cut)
+        art = self.shrink(art, round(art.width * scale), round(art.height * scale))
+        x, y = at or (ground.width / 2, ground.height / 2)
+        ground.alpha_composite(art, (round(x - art.width / 2), round(y - art.height / 2)))
+        return ground
+
+    def empty(self, px):
+        from PIL import Image
+        return Image.new('RGBA', (px, px))
+
+    def full(self, px):
+        return self.shrink(self.whole, px)
+
+    def rounded(self, px):
+        out = self.full(px).convert('RGBA')
+        out.putalpha(self.paint(px, px, '<rect width="1024" height="1024" rx="%.1f" fill="#fff"/>' % (1024 * CORNER), (1024, 1024)).getchannel('A'))
+        return out
+
+    def ios_dark(self, px):
+        return self.shrink(self.cut, px)
+
+    def front(self, px):
+        return self.stamp(self.empty(px), circle=px * self.info.get('front', 54) / 108)
+
+    def single(self, px):
+        return self.paint(px, px, self.place(self.mono, 1024, None, self.info.get('front', 54) / 108), (1024, 1024))
+
+    def maskable(self, px):
+        return self.stamp(self.back(px).convert('RGBA'), circle=px * .76).convert('RGB')
+
+    def cover(self, language, w=1024, h=500):
+        art, self.mark, self.dark = self.mark, '', ''
+        self.box[id('')] = (0, 0, 1, 1)
+        plain = super().cover(language, w, h).convert('RGBA')
+        self.mark = self.dark = art
+        return self.stamp(plain, side=300, at=(w * .775, h / 2)).convert('RGB')
+
+
 def wordmark(dot, size=88):
     """「noteonce.」的外框線。字型是 Gelasio（OFL），和 App 頁首的 Georgia 同寬。輸出成形狀，不依賴手機或電腦有沒有字型。"""
     path = HERE / 'brand-word.json'
@@ -176,7 +241,7 @@ def inspect(name, image, size, mode, data, limit):
 
 
 def make(folder, out):
-    b, out, table = Brand(folder), Path(out), {}
+    b, out, table = (Rendered if (Path(folder) / 'render.png').exists() else Brand)(folder), Path(out), {}
     for name, size, mode, limit, draw, _, use in specs(b):
         image = draw(size if isinstance(size, int) else size[0])
         if name.endswith('welcome.png'):
@@ -197,8 +262,14 @@ def make(folder, out):
         table['site/' + n] = sha((out / 'site' / n).read_bytes())
     # 主圖和底色要分得開，縮小後才認得。
     mark, back = b.ios_dark(128), light(b.back(8).getpixel((4, 4)))
-    main = max(b.full(128).getcolors(1 << 16), key=lambda c: c[0] * (abs(light(c[1]) - back) > .05))[1]
-    hi, lo = sorted((light(main), back), reverse=True)
+    if isinstance(b, Rendered):
+        # 立體主圖有漸層：取圖案本身由暗到亮第十分位，連暗的部分都要和底色分得開。
+        dots = mark.load()
+        shades = sorted(light(dots[x, y]) for x in range(128) for y in range(128) if dots[x, y][3] > 250)
+        shade = shades[len(shades) // 10] if light(b.back(8).getpixel((4, 4))) < .4 else shades[len(shades) * 9 // 10]
+    else:
+        shade = light(max(b.full(128).getcolors(1 << 16), key=lambda c: c[0] * (abs(light(c[1]) - back) > .05))[1])
+    hi, lo = sorted((shade, back), reverse=True)
     ratio = (hi + .05) / (lo + .05)
     assert ratio >= 3, '主圖和底色的對比只有 %.1f，至少要 3' % ratio
     return b, table, round(ratio, 1)
