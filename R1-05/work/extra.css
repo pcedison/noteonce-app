@@ -15,6 +15,7 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
 .sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-theme=dark][data-note-theme=green] .sub104{opacity:1}
 .check{width:44px;height:44px;margin:-7px -5px -7px -7px}
 #rbGo,#rbKeep{min-height:44px}
 #rbGo,#rbKeep,#brand button,#calendar104,#tools104 button{min-width:44px}
