@@ -712,7 +712,10 @@ class IOS(Phone):
                 return answer.get('label', '')
             steps.append('%s %s' % (datetime.datetime.now().strftime('%H:%M:%S'), '點了「%s」但 App 沒有到前景' % answer.get('label', '') if answer['ok'] else '沒看到'))
             if answer['ok'] or time.time() > search:
-                # 橫幅可能剛好收起，改到通知中心點。
+                # 橫幅可能剛好收起，改到通知中心點。點了沒打開時，通知中心可能卡住，先回桌面再重開。
+                if answer['ok']:
+                    self.ask(do='home')
+                    time.sleep(2)
                 self.ask(do='center')
                 time.sleep(2)
         print('點通知的經過：' + '、'.join(steps[-30:]), flush=True)
