@@ -401,11 +401,13 @@ body[data-theme=light] .sub104{color:#475275;opacity:1}
 #hits104,.xbody,.bkBody{overflow-wrap:anywhere}
 #sheet .brief{padding:12px 14px;background:var(--accent-soft);border-radius:16px;line-height:1.65;margin:10px 0;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-body{--sheet-shadow:0 -8px 40px rgba(0,0,0,.18);--bar-shadow:var(--shadow)}
+body{--ring:#6577a6;--sheet-shadow:0 -8px 40px rgba(0,0,0,.18);--bar-shadow:var(--shadow);--del:var(--danger)}
 body[data-theme=light][data-note-theme=green]{--text-2:#475275;--accent:#2d4aa8;--accent-soft:rgba(74,118,210,.13);--surface-2:#dbe4f7;--backdrop:rgba(10,16,44,.42);--shadow:0 1px 2px rgba(20,28,70,.05),0 6px 20px rgba(20,28,70,.07);--bar-shadow:0 1px 2px rgba(20,28,70,.05),0 3px 12px rgba(20,28,70,.07);--sheet-shadow:0 -8px 40px rgba(10,16,44,.2);--toast-bg:rgba(24,31,62,.95)}
-body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#2b4590;--accent-soft:rgba(176,138,62,.17)}
-body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#26397f}
-body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
+body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#2b4590;--accent-soft:rgba(176,138,62,.17);--ring:#857350}
+body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#26397f;--ring:#7c8087}
+body[data-theme=light][data-note-theme=newspaper]{--ring:#7d776b}
+body[data-theme=light][data-note-theme=minimal]{--danger:#a84d08;--danger-soft:rgba(168,77,8,.09);--roll-ink:#8f4e00}
+body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd;--ring:#949aa5;--del:#c8323c}
 #mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
 .m-count{font-size:12px;height:1.15em;line-height:1.15;color:var(--accent);font-weight:700}
 .m-count.complete{color:var(--text-2);font-weight:400}
@@ -418,10 +420,14 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 #rbGo,#rbKeep,#brand button,#calendar104,#tools104 button{min-width:44px}
 #prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
 #nextWeek:before{inset:0 -9px 0 0}
-body[data-theme=dark][data-note-theme=green]{--bg:#0c1127;--surface:#181f3b;--surface-2:#263157;--surface-3:#414d78;--text:#eef2ff;--text-2:#b6c0df;--sep:#2c365c;--accent:#93cbff;--accent-ink:#0a1230;--accent-soft:rgba(125,165,255,.16);--backdrop:rgba(3,5,18,.6);--shadow:0 1px 2px rgba(3,5,18,.4),0 8px 24px rgba(3,5,18,.36);--sheet-shadow:0 -8px 40px rgba(3,5,18,.5);--toast-bg:rgba(48,59,102,.97);--roll1:#15223f;--roll2:#1c2f57;--roll3:#27427b;--roll-ink:#a9d5ff;--roll-edge:#5aa6e8}
+body[data-theme=dark][data-note-theme=green]{--bg:#0c1127;--surface:#181f3b;--surface-2:#263157;--surface-3:#414d78;--ring:#8798c8;--text:#eef2ff;--text-2:#b6c0df;--sep:#2c365c;--accent:#93cbff;--accent-ink:#0a1230;--accent-soft:rgba(125,165,255,.16);--backdrop:rgba(3,5,18,.6);--shadow:0 1px 2px rgba(3,5,18,.4),0 8px 24px rgba(3,5,18,.36);--sheet-shadow:0 -8px 40px rgba(3,5,18,.5);--toast-bg:rgba(48,59,102,.97);--roll1:#15223f;--roll2:#1c2f57;--roll3:#27427b;--roll-ink:#a9d5ff;--roll-edge:#5aa6e8}
 body[data-note-theme=green] .tag.roll{background:var(--roll3)}
 body[data-note-theme=green] mark{background:var(--roll3)}
-#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
+body[data-theme] .sub104{color:var(--text-2);opacity:1}
+body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
+.check .ring{border-color:var(--ring)}
+.del-btn{background:var(--del)}
+#noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
 .sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
@@ -2647,7 +2653,7 @@ function dcardHTML(d, off) {
       inner += '<div class="dc-item' + (n.done ? ' done' : '') + '"><span class="dot"></span><i>' + esc(n.text) + '</i></div>';
     });
     ghosts.slice(0, Math.max(0, 4 - arr.length)).forEach(r => {
-      inner += '<div class="dc-item" style="opacity:.55"><span class="dot" style="border-style:dashed"></span><i>' + esc(r.text) + '</i></div>';
+      inner += '<div class="dc-item" style="opacity:.8"><span class="dot" style="border-style:dashed"></span><i>' + esc(r.text) + '</i></div>';
     });
     inner += '</div>';
     if (total > 4) inner += '<div class="dc-more">還有 ' + (total - 4) + ' 則…</div>';
@@ -2672,7 +2678,7 @@ function updateTrack() {
   for (let i = 0; i < cards.length; i++) {
     const a = Math.abs((i - RANGE) + carDX / STEP);
     cards[i].style.transform = 'scale(' + (1 - Math.min(.16, a * .08)) + ')';
-    cards[i].style.opacity = String(1 - Math.min(.55, a * .26));
+    cards[i].style.opacity = String(1 - Math.min(.4, a * .16));
   }
 }
 function setCarTransition(on) {

@@ -248,3 +248,7 @@ for a, b in (
     ('color:#7FE3CF', 'color:#9CD0FF'), ('#home104 span{color:#87ac56}', '#home104 span{color:#3fa9f5}'), ('.sub104{color:#516451', '.sub104{color:#475275'),
     ('原始綠</button>', '夜藍</button>'), ("['green','原始綠']", "['green','夜藍']")):
     edit(a, b)
+
+# 翻閱日期時，兩旁的卡片和預定的重複記事原本太淡，字看不清楚。
+edit("String(1 - Math.min(.55, a * .26))","String(1 - Math.min(.4, a * .16))")
+edit('<div class="dc-item" style="opacity:.55">','<div class="dc-item" style="opacity:.8">')
