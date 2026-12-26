@@ -36,6 +36,8 @@ ID = json.loads((HERE.parents[1] / 'R1-05/core/identity.json').read_text())['pac
 LOCAL = os.environ.get('NOTEONCE_LOCAL') == '1'
 ROUNDS = int(os.environ.get('KILL_ROUNDS', '20'))
 UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
+# 淺色模式的重點色，也是勾選圈填滿後的顏色。
+TICK = (45, 74, 168)
 
 
 def sh(*args, timeout=120, check=True, text=True):
@@ -1444,7 +1446,7 @@ class Android(Phone):
         for y in range(max(0, top), min(h, int(top + node.h * 6))):
             for dx in range(-24, 25, 4):
                 at = (y * w + x + dx) * 4
-                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], (45, 74, 168))) < 24
+                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], TICK)) < 24
         return filled > 120
 
     def reset(self):
