@@ -79,6 +79,20 @@ GitHub 主機較慢，前五項和其餘項目分成 `safety` 與 `features` 兩
 
 系統收回網頁程序時，外殼會自動重新載入一次。一分鐘內再次發生就停下來，由使用者決定。
 
+## 標誌
+
+App 裡的每一張圖示都由 `core/brand.py` 從 `core/brand` 裡鎖定的主稿產生，不要單獨修改其中一張。`core/brand/lock.json` 記下主稿與每一張的摘要，`ci/verify.sh` 會核對。它也記下開場圖示上緣與左緣的顏色，`ci/native/run.py` 靠這兩個顏色在模擬器截圖裡找圖示。
+
+換標誌時在倉庫根目錄依序執行，需要 rsvg-convert、Pillow，以及 `R1-05/NoteOnce-Expo-R105` 裝好的套件：
+
+```
+python3 R1-05/core/brand.py lock <主稿資料夾>
+(cd R1-05/NoteOnce-Expo-R105 && node ../core/opening.cjs)
+bash ci/refresh.sh
+```
+
+開場與歡迎頁的底色屬於介面，不跟著標誌換。
+
 ## 關於、隱私權政策與聯絡方式
 
 政策全文在 `core/privacy.md`，待定的值只填 `core/about.json`：`developer`（與商店顯示的名稱相同）、`effective`（`YYYY-MM-DD`）、`mailKept`（例如「結案後 12 個月」）。`work/release.py` 把兩者組成「設定 → 關於 noteonce → 隱私權政策」，都是可以長按選取的純文字，不是連結，App 不連網。沒填的欄位顯示〔待填：…〕。測試識別照常產出並印出警告，`invalid.` 以外的識別會停止產生。公開網頁要用同一份文字，改了其中一份就要一起改。`python3 ci/about.test.py` 核對這些規則。

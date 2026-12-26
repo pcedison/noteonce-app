@@ -1,0 +1,54 @@
+{
+ "masters": {
+  "mark.svg": "d2a854952b336b0e6fcfb1b4caadb3dbcb9ecd37e75ca74c449493523b58596f",
+  "mono.svg": "bbaf06b1d47de7be5d4fdd7be251f27deeb04fa6ea833d045fe7b91e730ac7f8",
+  "brand.json": "f880a99805f3a4a7ab625d4aa81181652e50e3dcf5b7637c1c7c9c158eb21794",
+  "render.png": "9686ad08be346b082882a22e4a5c0f1914557e6229e15b7c6d5b12ab12d810a4",
+  "render-cut.png": "477e292c2b642e28112429892966a3fb543bda72246e681e290146fdccf46a88"
+ },
+ "contrast": 9.0,
+ "edge": {
+  "top": [
+   "#27315e",
+   "#243161"
+  ],
+  "left": [
+   "#171e3e",
+   "#151e40"
+  ]
+ },
+ "installed": {
+  "NoteOnce-Expo-R105/assets/icon.png": "9686ad08be346b082882a22e4a5c0f1914557e6229e15b7c6d5b12ab12d810a4",
+  "core/assets/ios-dark.png": "11be607ff9dd2e055d9d60509aa45b3cd647efd9fc53ab7a457e2ffdbbfb6e0d",
+  "core/assets/ios-tinted.png": "777cbefdd076638fa3e279e75d7a2062ab0c2323e10eaafa6cf8bdab26b74251",
+  "core/assets/adaptive.png": "c4aebe7ef5346ec2ba2f0e9f22778c6a23b473fb663e66e9d35d3af492b23379",
+  "core/assets/adaptive-back.png": "6743e9fe7556e1155bbe1259739ad3238eb3e57b89d0a1a6c5c4a6563dd85869",
+  "core/assets/monochrome.png": "7a7664e4b7f55df7a73d0915015ad9bdfb09e8bacc3c1cc84b2c4cf290770ff4",
+  "core/assets/notification.png": "229e69b636b3452a4a06e56a9f70c5832243290ecb478f44ecb8fe799002d091",
+  "core/assets/splash.png": "3a3525e6e84cdb553cc120b82ad7e5319745c18c76de0076b878a072367613cb",
+  "core/assets/welcome.png": "121b6e1f5ac7650c79583ffc9c2e99331a38d69bf4137d6c48afd69211754847"
+ },
+ "all": {
+  "app/ios-light.png": "9686ad08be346b082882a22e4a5c0f1914557e6229e15b7c6d5b12ab12d810a4",
+  "app/ios-dark.png": "11be607ff9dd2e055d9d60509aa45b3cd647efd9fc53ab7a457e2ffdbbfb6e0d",
+  "app/ios-tinted.png": "777cbefdd076638fa3e279e75d7a2062ab0c2323e10eaafa6cf8bdab26b74251",
+  "app/adaptive-foreground.png": "c4aebe7ef5346ec2ba2f0e9f22778c6a23b473fb663e66e9d35d3af492b23379",
+  "app/adaptive-background.png": "6743e9fe7556e1155bbe1259739ad3238eb3e57b89d0a1a6c5c4a6563dd85869",
+  "app/adaptive-monochrome.png": "7a7664e4b7f55df7a73d0915015ad9bdfb09e8bacc3c1cc84b2c4cf290770ff4",
+  "app/notification.png": "229e69b636b3452a4a06e56a9f70c5832243290ecb478f44ecb8fe799002d091",
+  "app/splash.png": "3a3525e6e84cdb553cc120b82ad7e5319745c18c76de0076b878a072367613cb",
+  "app/welcome.png": "121b6e1f5ac7650c79583ffc9c2e99331a38d69bf4137d6c48afd69211754847",
+  "store/google-play-icon-512.png": "c31e31790002665d12774fd0f0e24c2a7378363aff23c365eb765f0919519d84",
+  "site/apple-touch-icon.png": "609fca230ce37878b42c3809fa31ca3783393cc20ce695b1b89e1f714a8a7e0a",
+  "site/icon-192.png": "48588994a1ac5c922982a2ba9e57b12eac0934e1fafb36bea1640e1ad580ab27",
+  "site/icon-512.png": "d4a96554a846bbbfd995b6aaa5bae9d3bd71a46874c6b5d86baef966c92f6452",
+  "site/icon-maskable-512.png": "b7ddf7249da2bd659ba3eb45ecd9a292b69f65d08e8ffedd3b17c38fa2f61923",
+  "master/logo-4096.png": "5ede994696355ee8aa3fbe3ee2159738e7a6302c2e61165ab59a7a73888deb9a",
+  "master/mark-4096.png": "9c8c30383ab3d56488941fcec227be009226d9c3887fc91fa0ac0a93dd3dd812",
+  "store/google-play-feature-en-1024x500.png": "f10ef24c2fb42d7c23b2d21847de587f36d57a03912c1d0f3a3f4fab61b42685",
+  "store/google-play-feature-zh-Hant-1024x500.png": "6f326be6b82451700e0efe99a608675fa9418775f4f8db165569c5212f497d8d",
+  "store/google-play-feature-zh-Hans-1024x500.png": "7e8837e0e99beca69e6587ce7bbdc46cf9598c7108c8d5692164c3972008a21d",
+  "site/favicon.ico": "e77b4e5c2546596418814469cde1ae2f4070516442f21df0e9f6c1a5d033403f",
+  "site/favicon.svg": "f5d868f63dd38e316e1f5d16a39d77f539248b6d90ff47448b01239af607b044"
+ }
+}

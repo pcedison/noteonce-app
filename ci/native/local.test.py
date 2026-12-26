@@ -41,16 +41,24 @@ class Scope(unittest.TestCase):
         self.assertEqual(run.clean(str(Path.home()) + '/x ' + MINE), '~/x <id>')
 
     def test_opening_frames(self):
-        def frame(ground, left=154, top=354, words=False, w=400, h=800):
+        def frame(ground, left=154, top=354, words=False, w=400, h=800, shot=0, icon=None):
+            # 圖示的底是由上到下的漸層。shot 是截圖的樣子，0 是一般，1 是 iPhone 的廣色域。
+            upper, middle = icon or (run.ICON['top'][shot], run.ICON['left'][shot])
+
             def at(x, y):
                 if left is not None and left <= x < left + 92 and top <= y < top + 92:
-                    return bytes((246, 249, 233) if left + 18 <= x < left + 74 and top + 13 <= y < top + 77 else (27, 69, 55))
+                    down = (y - top - 5) / 41
+                    return bytes((246, 249, 233) if left + 18 <= x < left + 74 and top + 13 <= y < top + 77 else [max(0, round(a + (b - a) * down)) for a, b in zip(upper, middle)])
                 return bytes((22, 67, 49) if words and 464 <= y < 484 and 150 <= x < 250 and x % 4 < 2 else ground)
             return w, h, at
 
         pale, night, desk = (238, 243, 233), (21, 35, 32), (90, 120, 200)
         self.assertEqual(run.icon_at(frame(pale)), (154, 354))
         self.assertEqual(run.icon_at(frame(night)), (154, 354))
+        for ground in ((237, 243, 232), (17, 35, 32)):
+            self.assertEqual(run.icon_at(frame(ground, shot=1)), (154, 354))
+        # 換了標誌卻沒有換到安裝包時，舊的深綠圖示不能算數。
+        self.assertIsNone(run.icon_at(frame(pale, icon=((28, 70, 56), (27, 69, 55)))))
         self.assertIsNone(run.icon_at(frame(pale, None, words=True)))
         a, b = (154, 354), (154, 366)
         for places, wanted in (((a, a, a), False), ((None, a, (155, 354), None, None), False), ((a, a, b, b), True), ((a, a, None, a), True),
