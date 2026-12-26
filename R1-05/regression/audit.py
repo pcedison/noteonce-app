@@ -36,9 +36,10 @@ def q04():
  p.clock.set_system_time('2026-12-21T16:01:00Z');e('refreshDay()');cap('midnight');assert '2026-12-21' in p.inner_text('#saveMessage')
  tap('#addBtn');wait('!submitting');reload();assert e("store['2026-12-21'].length===1&&peek(today).length===0")
 def q05():
- init();cap('home');tap('[data-day="2026-12-18"]');assert e('peek(current).length>0')
+ init();cap('home');tap('[data-day="2026-12-18"]');wait("dkey(current)==='2026-12-18'");assert e('peek(current).length>0')
  for sel,d in [('#nextWeek',25),('#prevWeek',18),('#backToday',17)]:
-  tap(sel);assert e('current.getDate()')==d
+  # 點擊送達前就讀會讀到上一個日期。等到換日再往下，沒換就是失敗。
+  tap(sel);wait('current.getDate()===%d'%d)
  e("""()=>{let t=new Touch({identifier:1,target:document.querySelector('#dayPage'),clientX:56,clientY:102});t.target.dispatchEvent(new TouchEvent('touchstart',{touches:[t]}));t.target.dispatchEvent(new TouchEvent('touchend',{changedTouches:[new Touch({identifier:1,target:t.target,clientX:170,clientY:106})]}))}""")
  assert e('current.getDate()')==16
 def q06():
@@ -142,9 +143,14 @@ def q33():
  assert e("JSON.stringify(asLibrary(parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString())))))===JSON.stringify(snapshot())")
 def q35():
  init()
- for t in ['paper','minimal','newspaper','green']:
+ for t in ['paper','minimal','newspaper','green','forest']:
   nextpanel('#prefs104');tap('#'+t);tap('#dark');tap('#large');nextpanel('#xclose');cap('theme-'+t);assert e('document.body.dataset.noteTheme')==t
+ # 兩個地方都能換配色，選項與順序要相同，也要標出目前選的那一個。
+ nextpanel('#prefs104');main=e("[...document.querySelectorAll('#sheet .choices:first-of-type button')].map(x=>x.id)");nextpanel('#data104')
+ assert main==e("[...document.querySelectorAll('#noteThemeRow button')].map(x=>x.dataset.noteTheme)") and e("document.querySelector('#noteThemeRow .sel').dataset.noteTheme")=='forest'
+ nextpanel('#dataBack')
  reload();assert e("document.body.dataset.theme==='dark'")
+ assert e("parseBackup(JSON.stringify(buildExport(snapshot(),new Date().toISOString()))).noteTheme===document.body.dataset.noteTheme&&noteTheme==='forest'")
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl

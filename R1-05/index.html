@@ -423,8 +423,17 @@ body[data-theme=dark][data-note-theme=green] .sub104{opacity:1}
 #prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
 #nextWeek:before{inset:0 -9px 0 0}
 body[data-theme=dark][data-note-theme=green]{--bg:#0c1127;--surface:#181f3b;--surface-2:#263157;--surface-3:#414d78;--ring:#8798c8;--text:#eef2ff;--text-2:#b6c0df;--sep:#2c365c;--accent:#93cbff;--accent-ink:#0a1230;--accent-soft:rgba(125,165,255,.16);--backdrop:rgba(3,5,18,.6);--shadow:0 1px 2px rgba(3,5,18,.4),0 8px 24px rgba(3,5,18,.36);--sheet-shadow:0 -8px 40px rgba(3,5,18,.5);--toast-bg:rgba(48,59,102,.97);--roll1:#15223f;--roll2:#1c2f57;--roll3:#27427b;--roll-ink:#a9d5ff;--roll-edge:#5aa6e8}
-body[data-note-theme=green] .tag.roll{background:var(--roll3)}
-body[data-note-theme=green] mark{background:var(--roll3)}
+/* 森綠：夜藍之前的配色，留在設定裡給喜歡的人選。 */
+body[data-theme=light][data-note-theme=forest]{--bg:#eef5e9;--surface:#fbfef7;--surface-2:#ddebd2;--surface-3:#bcd3a8;--ring:#69815f;--text:#22301f;--text-2:#495e46;--accent:#21633a;--accent-soft:rgba(47,125,79,.13);--danger:#b91c1c;--danger-soft:rgba(185,28,28,.1);--backdrop:rgba(14,28,16,.42);--shadow:0 1px 2px rgba(24,48,28,.05),0 6px 20px rgba(24,48,28,.07);--bar-shadow:0 1px 2px rgba(24,48,28,.05),0 3px 12px rgba(24,48,28,.07);--sheet-shadow:0 -8px 40px rgba(14,28,16,.2);--toast-bg:rgba(30,50,36,.95);--roll1:#f4f6d8;--roll2:#ecefb4;--roll3:#e4e7a8;--roll-ink:#565e12;--roll-edge:#9aa83c}
+body[data-theme=dark][data-note-theme=forest]{--bg:#152320;--surface:#20332e;--surface-2:#2b473d;--surface-3:#4a6159;--ring:#8ba89d;--text:#eff5ec;--text-2:#b9c9c3;--sep:#344942;--accent:#97ddc7;--accent-ink:#10231d;--accent-soft:rgba(151,221,199,.14);--backdrop:rgba(5,12,10,.6);--shadow:0 1px 2px rgba(5,12,10,.4),0 8px 24px rgba(5,12,10,.36);--sheet-shadow:0 -8px 40px rgba(5,12,10,.5);--toast-bg:rgba(56,82,73,.97);--roll1:#1f382f;--roll2:#294a3d;--roll3:#356150;--roll-ink:#bdf0dc;--roll-edge:#7fc4ab}
+body[data-note-theme=forest] #home104 span{color:#7fa84d}
+body[data-note-theme=forest] .toast button{color:#8fe6d0}
+body:is([data-note-theme=green],[data-note-theme=forest]) :is(.tag.roll,mark){background:var(--roll3)}
+/* 選配色時，名稱前面有那個配色的底色與主要顏色。 */
+:is(#green,#forest,#paper,#minimal,#newspaper):before{content:'';display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border-radius:50%;box-shadow:0 0 0 1px var(--ring);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+:is(#green,#forest,#paper,#minimal,#newspaper){flex-basis:30%}
+.theme-row{grid-template-columns:repeat(3,1fr)}
+#green{--a:#dbe4f6;--b:#2d4aa8}#forest{--a:#ddebd2;--b:#21633a}#paper{--a:#f3e2ba;--b:#5a4a36}#minimal{--a:#fff;--b:#111}#newspaper{--a:#efeae0;--b:#4a463d}
 body[data-theme] .sub104{color:var(--text-2);opacity:1}
 body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .check .ring{border-color:var(--ring)}
@@ -450,7 +459,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 #editWarn:not(:empty){display:block;margin-top:8px}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
-<body data-theme="light" data-note-theme="paper">
+<body data-theme="light" data-note-theme="green">
 <div id="screen">
   <div class="app" id="app">
     <!-- 日視圖 -->
@@ -613,7 +622,7 @@ function rollAgeDays(note, viewKey) {
 }
 function rollTier(age) { return age >= 7 ? 3 : age >= 3 ? 2 : age >= 1 ? 1 : 0; }
 /* A/C/H/green theme: unknown/missing falls back to A paper (default) */
-function normalizeNoteTheme(v) { return (v === 'minimal' || v === 'newspaper' || v === 'green') ? v : 'paper'; }
+function normalizeNoteTheme(v) { return (v === 'minimal' || v === 'newspaper' || v === 'green' || v === 'forest') ? v : 'paper'; }
 function longestRolledId(arr, viewKey) {
   let best = null, bestAge = 0;
   (arr || []).forEach(n => { const a = rollAgeDays(n, viewKey); if (a > bestAge) { bestAge = a; best = n.id; } });
@@ -884,7 +893,7 @@ function validateImportData(obj) {
     !isValidKey(stamp.slice(0,10))) issue('備份時間錯誤。請重新匯出。');
   if(!record(obj.store)||!Array.isArray(obj.routines)) issue('缺少記事或重複規則清單。請選完整備份。');
   if(!Number.isSafeInteger(obj.uid)||obj.uid<1||!Number.isSafeInteger(obj.uid+1)) issue('下一筆編號無效。請檢查原始備份。');
-  if(!['light','dark',null].includes(obj.themePref)||!['green','paper','minimal','newspaper'].includes(obj.noteTheme)||
+  if(!['light','dark',null].includes(obj.themePref)||!['green','forest','paper','minimal','newspaper'].includes(obj.noteTheme)||
      typeof obj.hintShown!=='boolean'||(obj.lastRollAsk!==null&&!isValidKey(obj.lastRollAsk)))
     issue('偏好設定或順延日期無效。請檢查原始備份。');
   const rules=new Set(), ids=new Set();
@@ -958,7 +967,7 @@ let store = {};
 let uid = 1;
 let routines = [];
 let themePref = null;
-let noteTheme = 'paper';
+let noteTheme = 'green';
 let lastRollAsk = null;
 let inZoom = false;
 let inMonth = false;
@@ -996,7 +1005,7 @@ function readLibrary(raw) {
       ('routines' in d && !Array.isArray(d.routines)) ||
       ('themePref' in d && ![null,'light','dark'].includes(d.themePref)) ||
       ('hintShown' in d && typeof d.hintShown !== 'boolean') ||
-      ('noteTheme' in d && !['paper','minimal','newspaper','green'].includes(d.noteTheme)) ||
+      ('noteTheme' in d && !['paper','minimal','newspaper','green','forest'].includes(d.noteTheme)) ||
       (d.lastRollAsk != null && !isValidKey(d.lastRollAsk))) bad();
   const ids = new Set(), rules = new Set();
   let next = d.uid || 1;
@@ -2504,8 +2513,8 @@ function openDataSheet() {
     (modern(snapshot())||usesRepeatProfile(snapshot())?'<p class="bkWarn">備份含提醒時間、設定或重複記事，請用這一版或更新的版本還原。略過的內容也會留在備份供復原。</p>':'')+
     '<div class="bkLab"><button id="exampleBtn">載入驗收範例　→</button><p>三則記事、一條規則。先試取消，再確認取代。完成後可回復取代前的資料。只用虛構資料。</p></div>'+
     '<p class="data-note">風格</p><div class="theme-row" id="noteThemeRow">'+
-    '<button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>'+
-    '<button data-note-theme="newspaper">報紙</button><button data-note-theme="green">夜藍</button></div></div>'+
+    '<button data-note-theme="green">夜藍</button><button data-note-theme="forest">森綠</button><button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>'+
+    '<button data-note-theme="newspaper">報紙</button></div></div>'+
     '<button id="dataBack" class="act soft bkFull">回記事</button>');
   $('#sheet').querySelectorAll('#noteThemeRow button').forEach(b=>{
     b.classList.toggle('sel',b.dataset.noteTheme===noteTheme);
@@ -3261,9 +3270,9 @@ function paint104(){
 }
 function config104(){
  const p=extras.prefs||{};
- panel('設定','<h4>閱讀與外觀</h4><div class="choices">'+[['green','夜藍'],['paper','暖紙'],['minimal','極簡'],['newspaper','報紙']].map(([id,l])=>btn(id,(noteTheme===id?'✓ ':'')+l)).join('')+'</div><div class="choices">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([id,l])=>btn(id,((themePref||'system')===id?'✓ ':'')+l)).join('')+'</div>'+btn('large','大字　'+(p.large?'開':'關'))+btn('memory','那年今天　'+(p.memory===false?'關':'開'))+'<h4>資料與支援</h4>'+btn('data104','資料與備份　›')+btn('lab104','驗收工具　›')+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')+btn('demo105','隔離驗收　›')+btn('about104','關於 noteonce　›'));
+ panel('設定','<h4>閱讀與外觀</h4><div class="choices">'+[['green','夜藍'],['forest','森綠'],['paper','暖紙'],['minimal','極簡'],['newspaper','報紙']].map(([id,l])=>btn(id,(noteTheme===id?'✓ ':'')+l)).join('')+'</div><div class="choices">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([id,l])=>btn(id,((themePref||'system')===id?'✓ ':'')+l)).join('')+'</div>'+btn('large','大字　'+(p.large?'開':'關'))+btn('memory','那年今天　'+(p.memory===false?'關':'開'))+'<h4>資料與支援</h4>'+btn('data104','資料與備份　›')+btn('lab104','驗收工具　›')+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')+btn('demo105','隔離驗收　›')+btn('about104','關於 noteonce　›'));
  async function change(fn){if(!canChange())return;fn();if(!(await commitChange())){closeSheet();return}setNoteTheme(noteTheme);setTheme(themePref||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));renderDay(0);config104()}
- for(const name of ['green','paper','minimal','newspaper'])listen(name,()=>change(()=>noteTheme=name));
+ for(const name of ['green','forest','paper','minimal','newspaper'])listen(name,()=>change(()=>noteTheme=name));
  for(const mode of ['light','dark','system'])listen(mode,()=>change(()=>themePref=mode==='system'?null:mode));
  listen('large',()=>change(()=>extras.prefs={...p,large:!p.large}));
  listen('memory',()=>change(()=>extras.prefs={...p,memory:p.memory===false}));

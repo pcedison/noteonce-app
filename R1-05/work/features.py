@@ -249,6 +249,20 @@ for a, b in (
     ('原始綠</button>', '夜藍</button>'), ("['green','原始綠']", "['green','夜藍']")):
     edit(a, b)
 
+# 原本的綠色留給喜歡的人選。夜藍沿用 green 這個代號，綠色另外叫 forest，舊的記事與備份不用轉換。
+edit("[['green','夜藍'],['paper'","[['green','夜藍'],['forest','森綠'],['paper'")
+edit("for(const name of ['green','paper'","for(const name of ['green','forest','paper'")
+edit("v === 'newspaper' || v === 'green')","v === 'newspaper' || v === 'green' || v === 'forest')")
+edit("!['green','paper','minimal','newspaper'].includes(obj.noteTheme)","!['green','forest','paper','minimal','newspaper'].includes(obj.noteTheme)")
+edit("!['paper','minimal','newspaper','green'].includes(d.noteTheme)","!['paper','minimal','newspaper','green','forest'].includes(d.noteTheme)")
+
+# 「資料與備份」裡也能換配色，選項與順序要和設定相同。
+edit('<button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>','<button data-note-theme="green">夜藍</button><button data-note-theme="forest">森綠</button><button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>')
+edit('<button data-note-theme="newspaper">報紙</button><button data-note-theme="green">夜藍</button>','<button data-note-theme="newspaper">報紙</button>')
+# 還沒有記事庫、或記事庫不見時，畫面也用預設的夜藍。
+edit("let noteTheme = 'paper';","let noteTheme = 'green';")
+edit('<body data-theme="light" data-note-theme="paper">','<body data-theme="light" data-note-theme="green">')
+
 # 搜尋與設定前面的符號，iPhone 會把齒輪畫成彩色表情。改用跟著文字顏色的線條圖示，讀屏念到的名稱不變。
 edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button>',
      '<button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button>'
