@@ -299,7 +299,13 @@ def lock(folder):
     MASTER.mkdir(exist_ok=True)
     for name in SOURCES:
         source = Path(folder) / name
-        if source.exists() and source.resolve() != (MASTER / name).resolve():
+        if not source.exists() or source.resolve() == (MASTER / name).resolve():
+            continue
+        if source.suffix == '.png':
+            # 算圖軟體會把檔案路徑與時間寫進圖檔。只留像素，順便重新壓縮，畫面一點都不變。
+            from PIL import Image
+            Image.open(source).convert('RGB' if name == 'render.png' else 'RGBA').save(MASTER / name, optimize=True)
+        else:
             shutil.copyfile(source, MASTER / name)
     with tempfile.TemporaryDirectory() as tmp:
         b, table, ratio = make(MASTER, tmp)
