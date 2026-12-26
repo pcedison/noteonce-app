@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MASTER, APP = HERE / 'brand', HERE.parent / 'NoteOnce-Expo-R105'
 SOURCES = 'mark.svg', 'mono.svg', 'brand.json', 'mark-dark.svg', 'render.png', 'render-cut.png'
-WORDS = {'en': 'One page a day. Done is done.', 'zh-Hant': '一天一頁，做完就收', 'zh-Hans': '一天一页，做完就收'}
+WORDS = {'en': 'One page for each day', 'zh-Hant': '一天一頁，做完就收', 'zh-Hans': '一天一页，做完就收'}
 CORNER = 0.2237  # iPhone 桌面圖示的圓角比例
 
 

@@ -307,6 +307,8 @@ class Phone:
                     if last:
                         raise
                     print('「%s」沒有反應，再按一次' % step, flush=True)
+                    # 系統偶爾從上緣跳出自己的提示，例如 Siri 的介紹，蓋住這裡的按鈕，一按就離開 App。先回到 App 再按。
+                    self.foreground()
 
     def gone(self, text, timeout=15):
         end = time.time() + timeout
