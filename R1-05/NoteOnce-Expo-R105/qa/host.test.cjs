@@ -28,7 +28,7 @@ test('launch storyboard has an icon, matching background and locked splash modul
  const plugins=require('../app.json').expo.plugins;
  const splash=plugins.find(p=>Array.isArray(p)&&p[0]==='expo-splash-screen');
  a.ok(splash,'missing native launch screen');
- a.equal(splash[1].backgroundColor,'#eef3e9');
+ a.equal(splash[1].backgroundColor,'#edf2fc');
  a.equal(splash[1].image,'./assets/icon.png');
  a.ok(require('node:fs').existsSync(splash[1].image));
  a.equal(require('../package-lock.json').packages['node_modules/expo-splash-screen'].version,
@@ -214,30 +214,30 @@ test('release host stays out of the way until the page needs a reload',async()=>
  const paint=()=>Object.assign({},...root.root.findByType('Safe').props.style.filter(Boolean)).backgroundColor;
  try{
   a.deepEqual(buttons(),[]);
-  await post({event:'look',bg:'#152320',foot:'#20332e',dark:true});
-  a.equal(paint(),'#eef3e9','the opening cover keeps its own colour');
+  await post({event:'look',bg:'#0c1127',foot:'#181f3b',dark:true});
+  a.equal(paint(),'#edf2fc','the opening cover keeps its own colour');
   // 深色手機的開啟畫面也是深色，頁面回報底色之後才跟著頁面。
-  scheme='dark';await post({event:'look',bg:'#eef5e9',foot:'#ffffff',dark:false});
-  a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
+  scheme='dark';await post({event:'look',bg:'#edf2fc',foot:'#ffffff',dark:false});
+  a.equal(paint(),'#0c1127');a.equal(root.root.findByType('StatusBar').props.style,'light');
   const cover=()=>root.root.findAllByProps({testID:'startup-state'}),web=()=>root.root.findByType('WebView').props;
-  a.equal(flat(cover()[0]).backgroundColor,'#152320');
+  a.equal(flat(cover()[0]).backgroundColor,'#0c1127');
   // 直接放在最外層，不在記事頁的容器裡，鍵盤留白與安全距離才不會把圖示推離正中央。
   a.equal(cover()[0].parent.parent.type,'Safe');a.equal(web().pointerEvents,'none');
   // 頁面一好就交出畫面。淡出途中底色不變，不擋點擊，讀屏也讀不到。
   motion.held=true;
   await post({event:'ready',count:0,rules:0,hash:'0'.repeat(64)});
-  a.equal(paint(),'#eef5e9');a.equal(web().pointerEvents,'auto');a.equal(web().importantForAccessibility,'auto');
+  a.equal(paint(),'#edf2fc');a.equal(web().pointerEvents,'auto');a.equal(web().importantForAccessibility,'auto');
   const {pointerEvents,accessible,accessibilityElementsHidden,importantForAccessibility}=cover()[0].props;
   a.deepEqual([pointerEvents,accessible,accessibilityElementsHidden,importantForAccessibility],['none',false,true,'no-hide-descendants']);
-  a.equal(flat(cover()[0]).backgroundColor,'#152320','the fading cover keeps its colour');
+  a.equal(flat(cover()[0]).backgroundColor,'#0c1127','the fading cover keeps its colour');
   await act(async()=>motion.finish());motion.held=false;
   a.equal(cover().length,0);
-  scheme='light';await post({event:'look',bg:'#152320',foot:'#20332e',dark:true});
+  scheme='light';await post({event:'look',bg:'#0c1127',foot:'#181f3b',dark:true});
   a.deepEqual(buttons(),[],'no bar in normal use');a.equal(alerts.length,0);
-  a.equal(paint(),'#152320');a.equal(root.root.findByType('StatusBar').props.style,'light');
-  await post({event:'look',bg:'url(x)',foot:'#ffffff',dark:true});a.equal(paint(),'#152320','ignore anything but a colour');
+  a.equal(paint(),'#0c1127');a.equal(root.root.findByType('StatusBar').props.style,'light');
+  await post({event:'look',bg:'url(x)',foot:'#ffffff',dark:true});a.equal(paint(),'#0c1127','ignore anything but a colour');
   const strip=root.root.findAllByType('View').filter(v=>v.props.style?.height===34);
-  a.deepEqual(strip.map(v=>v.props.style.backgroundColor),['#20332e'],'the home indicator area continues the panel');
+  a.deepEqual(strip.map(v=>v.props.style.backgroundColor),['#181f3b'],'the home indicator area continues the panel');
   await post({event:'settings'});a.equal(opened,1);
   await post({event:'stuck',stuck:true});a.deepEqual(buttons(),['重新載入']);
   await post({event:'stuck',stuck:false});a.deepEqual(buttons(),[]);
@@ -289,8 +289,8 @@ for(const os of ['ios','android'])test(os+' opening: same icon, late words, redu
   await act(async()=>root.unmount());
   // 減少動態效果：字直接出現，頁面好了直接換，沒有任何動畫。
   motion.reduced=true;root=await draw({ready:false,dark:true});
-  a.equal(words(root),1);a.equal(flat(root.root.findByProps({testID:'startup-state'})).backgroundColor,'#152320');
-  a.equal(flat(root.root.findAllByType('Text')[2]).color,'#d9eadd');
+  a.equal(words(root),1);a.equal(flat(root.root.findByProps({testID:'startup-state'})).backgroundColor,'#0c1127');
+  a.equal(flat(root.root.findAllByType('Text')[2]).color,'#dde5ff');
   await show(root,{ready:true,dark:true});a.equal(root.toJSON(),null);a.equal(motion.moves.length,0);
   await act(async()=>root.unmount());
   // 圖示一直沒畫出來時，出錯或頁面先好了，系統開場都要收起來。
