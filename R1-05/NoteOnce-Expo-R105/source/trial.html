@@ -1090,7 +1090,7 @@ function restoreDraft() {
   if (draft) input.setSelectionRange(draft.start, draft.end, draft.direction);
 }
 function showStorage() {
-  const blocked = storageState !== 'ready' || submitting || !!pendingMutation;
+  const halted = storageState !== 'ready' || !!pendingMutation, blocked = halted || submitting;
   const key = dkey(current), draft = drafts.get(key);
   const messages = {
     loading:'正在讀取記事，可以先寫草稿。',
@@ -1116,15 +1116,42 @@ function showStorage() {
   $('#dropSave').hidden = submitting || !pendingMutation || !['ready','write'].includes(storageState);
   $('#dayView').classList.toggle('has-status', !!message);
   $('#dayView').classList.toggle('locked', blocked);
-  for (const id of ['dayPage','rollBanner','toast']) $('#'+id).inert = blocked;
+  for (const id of ['dayPage','rollBanner','toast']) $('#'+id).inert = halted;
   // 沒有顯示的頁面一律不能被讀屏或鍵盤走到，存檔後也一樣。
-  $('#zoomView').inert = blocked || !inZoom || sheetOpen;
-  $('#monthView').inert = blocked || !inMonth || sheetOpen;
-  $('#searchBtn').disabled = blocked;
-  $('#addBtn').disabled = blocked || !!divergence;
+  $('#zoomView').inert = halted || !inZoom || sheetOpen;
+  $('#monthView').inert = halted || !inMonth || sheetOpen;
+  $('#searchBtn').disabled = halted;
+  $('#addBtn').disabled = halted || !!divergence;
   input.readOnly = submitting || !!pendingAdd || !!pendingMutation;
-  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;
+  $('#sheet').inert = !sheetOpen || restoreBusy;
   tellStuck();
+  replayTaps();
+}
+// 存檔要幾毫秒到兩秒。這段時間按下的按鈕先記住，存完照順序補按，不能讓使用者以為沒反應。
+// 只補真的還在畫面上、可以按的同一個按鈕。存檔失敗、面板已經換掉或按鈕已經不在，就當作沒按。
+const heldTaps=[];
+function sameButton(b){
+ const card=b.closest('.note-card'),data=[...b.attributes].filter(a=>a.name.startsWith('data-')).map(a=>'['+a.name+'="'+CSS.escape(a.value)+'"]').join('');
+ // 存檔後清單會重畫，用記事編號找回同一則，不用位置。
+ if(card)return()=>listEl.querySelector('.note-card[data-id="'+card.dataset.id+'"] .'+b.classList[0]);
+ return()=>b.isConnected?b:b.id?document.getElementById(b.id):data?document.querySelector(b.localName+data):null;
+}
+document.addEventListener('click',e=>{
+ if(!submitting||restoreBusy||storageState!=='ready'||!e.isTrusted)return;
+ e.stopImmediatePropagation();e.preventDefault();
+ const b=e.target.closest('button,summary,.note-text');
+ if(b&&heldTaps.length<6)heldTaps.push({find:sameButton(b),sheet:sheetOpen});
+},true);
+function replayTaps(){
+ if(!heldTaps.length||submitting)return;
+ // 等存檔的那段程式把畫面更新完再補按。
+ setTimeout(()=>{
+  while(heldTaps.length&&!submitting){
+   if(!canChange()){heldTaps.length=0;return}
+   const tap=heldTaps.shift(),b=tap.find();
+   if(b&&sheetOpen===tap.sheet&&!b.disabled&&b.getClientRects().length&&!b.closest('[inert]'))b.click();
+  }
+ },0);
 }
 function pauseStorage(reason) {
   storageState = reason;
@@ -2634,9 +2661,11 @@ $('#zoomView').addEventListener('dblclick', e => {
 });
 
 /* ============ 縮放視圖（日期輪播） ============ */
-let swallowClickUntil = 0;
+let swallowClickUntil = 0, pressedAt = 0;
+document.addEventListener('pointerdown', () => { pressedAt = performance.now(); }, true);
+const strayClick = e => e.detail && performance.now() < swallowClickUntil && (pressedAt < swallowClickUntil - 350 || !!e.target.closest('.m-cell,.dcard'));
 document.getElementById('app').addEventListener('click', e => {
-  if (performance.now() < swallowClickUntil) { e.stopPropagation(); e.preventDefault(); }
+  if (strayClick(e)) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 async function enterZoom() {
   if (storageState !== 'ready' || submitting) return;
