@@ -150,15 +150,17 @@ def stage(target):
     expo['plugins'] = [p for p in expo['plugins'] if not (isinstance(p, list) and p[0] == 'expo-widgets')]
     if expo['plugins'] != ['expo-notifications', ['expo-splash-screen', {
         'image': './assets/icon.png', 'imageWidth': 92,
-        'backgroundColor': '#eef3e9', 'resizeMode': 'contain',
+        'backgroundColor': '#edf2fc', 'resizeMode': 'contain',
     }]]:
         raise ValueError('Review plugins')
     # 沒有專用圖示時，Android 桌面會縮小原圖再加白底，狀態列則變成一塊白色方形。
-    expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#21633a'}]
-    expo['plugins'][1][1].update(image='./assets/splash.png', dark={'image': './assets/splash.png', 'backgroundColor': '#152320'})
+    expo['plugins'][0] = ['expo-notifications', {'icon': './assets/notification.png', 'color': '#2d4aa8'}]
+    expo['plugins'][1][1].update(image='./assets/splash.png', dark={'image': './assets/splash.png', 'backgroundColor': '#0c1127'})
     # 由使用者自己到系統設定打開，提醒才會準時。沒有打開也能用，只是系統可能延後。
     expo['android']['permissions'] = ['android.permission.SCHEDULE_EXACT_ALARM']
-    expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'monochromeImage': './assets/monochrome.png', 'backgroundColor': '#133f32'}
+    expo['android']['adaptiveIcon'] = {'foregroundImage': './assets/adaptive.png', 'backgroundImage': './assets/adaptive-back.png', 'monochromeImage': './assets/monochrome.png'}
+    # 深色的底由系統提供，著色版要自帶黑底。
+    expo['ios']['icon'] = {'light': './assets/icon.png', 'dark': './assets/ios-dark.png', 'tinted': './assets/ios-tinted.png'}
     # First in the list means last to run, so remote-push defaults cannot come back.
     expo['plugins'].insert(0, './local-only.cjs')
     package = json.loads((APP / 'package.json').read_text())
@@ -200,7 +202,7 @@ def stage(target):
         swap(build / 'src/transport.js', LAB['origin'], values['origin'])
         swap(build / 'src/alerts.js', LAB['notificationPrefix'], values['notificationPrefix'])
         shutil.copyfile(ROOT / 'core/local-only.cjs', build / 'local-only.cjs')
-        for f in ('adaptive.png', 'monochrome.png', 'notification.png', 'splash.png'):
+        for f in ('adaptive.png', 'adaptive-back.png', 'monochrome.png', 'notification.png', 'splash.png', 'ios-dark.png', 'ios-tinted.png'):
             shutil.copyfile(ROOT / 'core/assets' / f, build / 'assets' / f)
         for name, data in [('app',config),('package',package),('package-lock',lock)]:
             (build / (name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')

@@ -36,6 +36,8 @@ ID = json.loads((HERE.parents[1] / 'R1-05/core/identity.json').read_text())['pac
 LOCAL = os.environ.get('NOTEONCE_LOCAL') == '1'
 ROUNDS = int(os.environ.get('KILL_ROUNDS', '20'))
 UNCONFIRMED = int(os.environ.get('UNCONFIRMED_ROUNDS', '10'))
+# 淺色模式的重點色，也是勾選圈填滿後的顏色。
+TICK = (45, 74, 168)
 
 
 def sh(*args, timeout=120, check=True, text=True):
@@ -305,6 +307,8 @@ class Phone:
                     if last:
                         raise
                     print('「%s」沒有反應，再按一次' % step, flush=True)
+                    # 系統偶爾從上緣跳出自己的提示，例如 Siri 的介紹，蓋住這裡的按鈕，一按就離開 App。先回到 App 再按。
+                    self.foreground()
 
     def gone(self, text, timeout=15):
         end = time.time() + timeout
@@ -1444,7 +1448,7 @@ class Android(Phone):
         for y in range(max(0, top), min(h, int(top + node.h * 6))):
             for dx in range(-24, 25, 4):
                 at = (y * w + x + dx) * 4
-                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], (33, 99, 58))) < 24
+                filled += sum(abs(a - b) for a, b in zip(pixels[at:at + 3], TICK)) < 24
         return filled > 120
 
     def reset(self):
@@ -2762,9 +2766,10 @@ def punctual(p, report):
     allow(False)
 
 
-# 啟動畫面的底色，依序是淺色與深色，以及圖示邊緣的顏色。
-# 圖示邊緣的顏色依序是 Android 與 iPhone 的截圖，後者是廣色域。
-GROUNDS, ICON = ((238, 243, 233), (21, 35, 32)), ((27, 69, 55), (0, 70, 54))
+# 啟動畫面的底色，依序是淺色與深色，以及圖示上緣與左緣的顏色。圖示的底是漸層，兩邊不同色。
+# 圖示的顏色由 core/brand.py 鎖定主稿時量好。每一邊有兩個，後一個是 iPhone 廣色域截圖裡的樣子。
+GROUNDS = (237, 242, 252), (12, 17, 39)
+ICON = {side: [tuple(bytes.fromhex(c[1:])) for c in colours] for side, colours in json.loads((HERE.parents[1] / 'R1-05/core/brand/lock.json').read_text())['edge'].items()}
 
 
 def near(colour, wanted, slack=9):
@@ -2774,10 +2779,10 @@ def near(colour, wanted, slack=9):
 def icon_at(shot):
     """啟動圖示的左緣與上緣，單位是截圖的像素。從左邊與上方往正中央找，找不到就是 None。"""
     w, h, at = shot
-    # 往內再看一點，才不會把一小筆深綠色的字當成圖示。
-    deep, green = w // 40, lambda x, y: any(near(at(x, y), c, 15) for c in ICON)
-    left = next((x for x in range(w // 4, w // 2) if green(x, h // 2) and green(x + deep, h // 2)), None)
-    top = next((y for y in range(h // 3, h // 2) if green(w // 2, y) and green(w // 2, y + deep)), None)
+    # 往內再看一點，才不會把一小筆深色的字當成圖示。
+    deep, seen = w // 40, lambda side, x, y: any(near(at(x, y), c, 15) for c in ICON[side])
+    left = next((x for x in range(w // 4, w // 2) if seen('left', x, h // 2) and seen('left', x + deep, h // 2)), None)
+    top = next((y for y in range(h // 3, h // 2) if seen('top', w // 2, y) and seen('top', w // 2, y + deep)), None)
     return None if left is None or top is None else (left, top)
 
 
@@ -2986,6 +2991,13 @@ def main():
                     pass
             entry['耗時秒數'] = round(time.time() - began)
             print(('PASS ' if entry['結果'] == '通過' else 'FAIL ') + name, entry.get('原因', ''), flush=True)
+            if platform == 'android' and phone.emulator.poll() is not None:
+                # 模擬器自己結束了，後面的項目沒有手機可測。留下它的版本與最後的紀錄，才分得出是主機還是畫面造成的。
+                report['模擬器'] = '中途結束，結束碼 %s' % phone.emulator.returncode
+                phone.log.flush()
+                print(report['模擬器'] + '\n' + clean(Path(phone.log.name).read_text(errors='replace'))[-5000:], flush=True)
+                failed += 1
+                break
     finally:
         (proof / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1))
         print(json.dumps(report, ensure_ascii=False, indent=1))

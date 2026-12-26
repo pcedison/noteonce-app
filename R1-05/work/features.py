@@ -19,7 +19,7 @@ edit('  for(const el of sheet.querySelectorAll(\'[data-hit]\'))',"""  if(asking&
     $('#hits104').innerHTML='<div role="status" class="brief">'+esc(ans.label)+'</div>'+group(ans.valid)+(ans.other.length?'<h4>未採用的原文</h4>'+group(ans.other):'')+(Math.max(ans.valid.length,ans.other.length)>100?'<p>各組只顯示前 100 筆，核算包含全部符合項目。</p>':'');
   }
   for(const el of sheet.querySelectorAll('[data-hit]'))""")
-edit('</style>', '#facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #89998d;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>')
+edit('</style>', '#facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>')
 edit('function checkJSONKeys(text) {','function checkJSONKeys(text,legacy=false) {')
 edit("if(!root?.has('app')||!root.has('format'))","if(!legacy&&(!root?.has('app')||!root.has('format')))")
 edit("if(stack.length>8)", "if(stack.length>9)")
@@ -235,3 +235,24 @@ edit(".toast button{background:none;border:none;",".toast button{min-width:44px;
 edit("(undone ? '還有 ' + undone + ' 則未完成——沒關係，它們會自己跟著你到明天。' : '今天這一頁，全部完成了。')",
      "(undone ? '還有 ' + undone + ' 則未完成，會留在今天這一頁。' + (arr.some(n => !n.done && !n.rid && !n.detail?.park) ? '明天打開時，按「整理」可以移過去。' : '') : '今天這一頁，全部完成了。')")
 edit('一天一頁，未完成自己跟著你走。資料只存在你的裝置上。','一天一頁，沒做完的可以移到今天。資料只存在你的裝置上。')
+
+# 外觀改成夜藍，和標誌同一組顏色。這個風格在記事資料與備份裡的代號仍是 green，格式不變。
+# 暖紙、極簡、報紙保留各自的底色，只把原本的綠色重點色換成藍。extra.css 裡還有加深過的文字色與深色模式。
+for a, b in (
+    ('content="#F5F3EE"', 'content="#EDF2FC"'), ('content="#0F1114"', 'content="#0C1127"'),
+    ('--accent:#177E71; --accent-ink:#FFFFFF; --accent-soft:rgba(23,126,113,.11);', '--accent:#2D4AA8; --accent-ink:#FFFFFF; --accent-soft:rgba(45,74,168,.11);'),
+    ('--accent:#3ECFB2; --accent-ink:#07251F; --accent-soft:rgba(62,207,178,.14);', '--accent:#93CBFF; --accent-ink:#0A1230; --accent-soft:rgba(147,203,255,.14);'),
+    ('--bg:#EEF5E9; --surface:#FBFEF7; --surface-2:#DDEBD2; --surface-3:#BCD3A8;', '--bg:#EDF2FC; --surface:#FBFCFF; --surface-2:#DBE4F6; --surface-3:#B7C5E6;'),
+    ('--text:#22301F; --text-2:#71806A; --accent:#2F7D4F; --accent-soft:rgba(47,125,79,.12);', '--text:#1A2138; --text-2:#475275; --accent:#2D4AA8; --accent-soft:rgba(45,74,168,.11);'),
+    ('--roll1:#F4F6D8; --roll2:#ECEFB4; --roll3:#E4E7A8; --roll-ink:#5C6414; --roll-edge:#9AA83C;', '--roll1:#E9F4FF; --roll2:#D2E8FF; --roll3:#B9DAFF; --roll-ink:#1D4C86; --roll-edge:#5AA6E8;'),
+    ('color:#7FE3CF', 'color:#9CD0FF'), ('#home104 span{color:#87ac56}', '#home104 span{color:#3fa9f5}'), ('.sub104{color:#516451', '.sub104{color:#475275'),
+    ('原始綠</button>', '夜藍</button>'), ("['green','原始綠']", "['green','夜藍']")):
+    edit(a, b)
+
+# 搜尋與設定前面的符號，iPhone 會把齒輪畫成彩色表情。改用跟著文字顏色的線條圖示，讀屏念到的名稱不變。
+edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button>',
+     '<button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button>'
+     '<button id="prefs104" aria-label="⚙ 設定"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 5.1L10.6 2.5L13.4 2.5L13.7 5.1L15.7 5.9L17.7 4.3L19.7 6.3L18.1 8.3L18.9 10.3L21.5 10.6L21.5 13.4L18.9 13.7L18.1 15.7L19.7 17.7L17.7 19.7L15.7 18.1L13.7 18.9L13.4 21.5L10.6 21.5L10.3 18.9L8.3 18.1L6.3 19.7L4.3 17.7L5.9 15.7L5.1 13.7L2.5 13.4L2.5 10.6L5.1 10.3L5.9 8.3L4.3 6.3L6.3 4.3L8.3 5.9z"/></svg>設定</button>')
+# 翻閱日期時，兩旁的卡片和預定的重複記事原本太淡，字看不清楚。
+edit("String(1 - Math.min(.55, a * .26))","String(1 - Math.min(.4, a * .16))")
+edit('<div class="dc-item" style="opacity:.55">','<div class="dc-item" style="opacity:.8">')

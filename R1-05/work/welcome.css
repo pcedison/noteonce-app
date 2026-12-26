@@ -2,7 +2,7 @@
 #welcome>div{width:100%;max-width:480px;margin:0 auto;padding:0 28px}
 .welcome-text{flex:1 0 auto;padding-top:clamp(18px,8vh,72px)!important}
 #welcome header{display:flex;align-items:center;gap:12px;font:700 27px Georgia,serif;letter-spacing:-1px}
-#welcome header img{width:52px;height:52px;border-radius:12px}#welcome header i{font-style:normal;color:#87ac56}
+#welcome header img{width:52px;height:52px;border-radius:12px}#welcome header i{font-style:normal;color:#3fa9f5}
 #welcome h1{font-size:32px;line-height:1.35;margin:clamp(18px,4vh,36px) 0 clamp(16px,3.4vh,30px);outline:0}#welcome h1 span{display:block}
 #welcome ul{list-style:none;margin:0;padding:0}#welcome li{display:flex;gap:14px;margin-bottom:22px}
 #welcome li svg{flex:none;width:42px;height:42px;padding:10px;border-radius:50%;background:var(--accent-soft);stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

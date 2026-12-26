@@ -4,10 +4,14 @@
 #hits104,.xbody,.bkBody{overflow-wrap:anywhere}
 #sheet .brief{padding:12px 14px;background:var(--accent-soft);border-radius:16px;line-height:1.65;margin:10px 0;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-body[data-theme=light][data-note-theme=green]{--text-2:#495e46;--accent:#21633a}
-body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#125849}
-body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#13594c}
-body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
+body{--ring:#6577a6;--sheet-shadow:0 -8px 40px rgba(0,0,0,.18);--bar-shadow:var(--shadow);--del:var(--danger)}
+body[data-theme=light][data-note-theme=green]{--text-2:#475275;--accent:#2d4aa8;--accent-soft:rgba(74,118,210,.13);--surface-2:#dbe4f7;--backdrop:rgba(10,16,44,.42);--shadow:0 1px 2px rgba(20,28,70,.05),0 6px 20px rgba(20,28,70,.07);--bar-shadow:0 1px 2px rgba(20,28,70,.05),0 3px 12px rgba(20,28,70,.07);--sheet-shadow:0 -8px 40px rgba(10,16,44,.2);--toast-bg:rgba(24,31,62,.95)}
+body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#2b4590;--accent-soft:rgba(176,138,62,.17);--ring:#857350}
+body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#26397f;--ring:#7c8087}
+body[data-theme=light][data-note-theme=newspaper]{--ring:#7d776b}
+body[data-theme=light][data-note-theme=minimal]{--danger:#a84d08;--danger-soft:rgba(168,77,8,.09);--roll-ink:#8f4e00}
+body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd;--ring:#949aa5;--del:#c8323c}
+body[data-theme=dark]{color-scheme:dark}
 #mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
 .m-count{font-size:12px;height:1.15em;line-height:1.15;color:var(--accent);font-weight:700}
 .m-count.complete{color:var(--text-2);font-weight:400}
@@ -15,9 +19,35 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
 .sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-theme=dark][data-note-theme=green] .sub104{opacity:1}
 .check{width:44px;height:44px;margin:-7px -5px -7px -7px}
 #rbGo,#rbKeep{min-height:44px}
 #rbGo,#rbKeep,#brand button,#calendar104,#tools104 button{min-width:44px}
 #prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
 #nextWeek:before{inset:0 -9px 0 0}
-body[data-theme=dark][data-note-theme=green]{--bg:#152320;--surface:#20332e;--surface-2:#2b473d;--surface-3:#4a6159;--text:#eff5ec;--text-2:#b9c9c3;--sep:#344942;--accent:#97ddc7;--accent-ink:#10231d;--accent-soft:rgba(151,221,199,.14)}
+body[data-theme=dark][data-note-theme=green]{--bg:#0c1127;--surface:#181f3b;--surface-2:#263157;--surface-3:#414d78;--ring:#8798c8;--text:#eef2ff;--text-2:#b6c0df;--sep:#2c365c;--accent:#93cbff;--accent-ink:#0a1230;--accent-soft:rgba(125,165,255,.16);--backdrop:rgba(3,5,18,.6);--shadow:0 1px 2px rgba(3,5,18,.4),0 8px 24px rgba(3,5,18,.36);--sheet-shadow:0 -8px 40px rgba(3,5,18,.5);--toast-bg:rgba(48,59,102,.97);--roll1:#15223f;--roll2:#1c2f57;--roll3:#27427b;--roll-ink:#a9d5ff;--roll-edge:#5aa6e8}
+body[data-note-theme=green] .tag.roll{background:var(--roll3)}
+body[data-note-theme=green] mark{background:var(--roll3)}
+body[data-theme] .sub104{color:var(--text-2);opacity:1}
+body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
+.check .ring{border-color:var(--ring)}
+.del-btn,#confirmDelete,#yes104{background:var(--del);color:#fff}
+#noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
+.sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
+.sheet-actions .act{margin-top:0}
+/* 清單下緣淡出，字才不會像被切掉一半。疊一層底色的漸層，不用遮罩：遮罩每次捲動都要整片重畫，舊手機吃力。
+   高度比清單尾端的留白小，捲到底時最後一則完整。--foot 是清單下緣到底部的距離，和清單自己的留白相同。 */
+#dayView{--foot:73px}#dayView:has(#rollBanner:not(.hidden)){--foot:143px}
+#dayView:after{content:'';position:absolute;z-index:3;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--foot));height:22px;pointer-events:none;background:linear-gradient(transparent,var(--bg))}
+#brand svg{width:16px;height:16px;margin-right:5px;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* 輸入欄、日期、時間與選單同一種外框。勾選框也不用系統原本的樣子，深色時才不會是一塊白。 */
+#sheet :is(#editTa,#editDay,#rem104,#nightTime,#query104,#facts input,#facts select){background:var(--bg);color:var(--text);border:1px solid var(--ring);border-radius:12px;min-height:44px;padding:8px 10px}
+#sheet textarea#editTa{padding:11px 13px;min-height:88px}
+#sheet .xline{min-height:50px}
+#sheet ::placeholder{color:var(--text-2);opacity:1}
+#sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;display:grid;place-items:center;width:24px;height:24px;flex:none;margin:0;border:2px solid var(--ring);border-radius:8px;background:transparent}
+#sheet input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+#sheet input[type=checkbox]:checked:after{content:'';width:5px;height:10px;margin-top:-3px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#sheet #facts label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:50px;margin:0}
+#sheet #facts :is(input,select){flex:0 1 62%;min-width:0}
+#editWarn:not(:empty){display:block;margin-top:8px}

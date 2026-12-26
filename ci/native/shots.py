@@ -64,7 +64,7 @@ def scenes(p, shoot):
 
     def pack(more=()):
         # 寫下的時間照模擬器的時區排成早上，一則比一則晚。
-        return run.library({str(d): [(text, done, {'created': at(d, 8 + n // 3, 5 + 17 * (n % 3)), **(extra[0] if extra else {})}) for n, (text, done, *extra) in enumerate(rows + (list(more) if d == today else []))]
+        return run.library({str(d): [(text, done, {'created': at(d, 8 + n // 3, 5 + 17 * (n % 3)), **(extra[0] if extra else {})}) for n, (text, done, *extra) in enumerate(rows[:len(rows) - len(more)] + list(more) if d == today else rows)]
                             for d, rows in days.items() if rows})
 
     raw = pack()
@@ -82,7 +82,7 @@ def scenes(p, shoot):
     shoot('1-today')
     if words['ask']:
         if not p.chinese:
-            # 不能直接輸入中文的平台，問句從一則私人記事複製。拍完就放回乾淨的內容，不會出現在其他圖。
+            # 不能直接輸入中文的平台，問句從一則私人記事複製。它頂替今天最後一則，後面露出的則數才和其他圖一樣。拍完就放回乾淨的內容。
             p.plant(pack([(words['ask'], False, {'priv': True})]))
         run.ask(p, words['ask'])
         p.wait('已購 2 筆')
@@ -130,14 +130,14 @@ def scenes(p, shoot):
 
 
 def bars(p):
-    """狀態列固定成乾淨的樣子，時間 9:41、電量滿格。只影響拋棄式模擬器。"""
+    """狀態列固定成乾淨的樣子，時間 9:41、電量與訊號滿格。只影響拋棄式模擬器。"""
     if isinstance(p, run.IOS):
         run.sh('xcrun', 'simctl', 'status_bar', p.sim, 'override', '--time', '9:41', '--dataNetwork', 'wifi', '--wifiMode', 'active', '--wifiBars', '3',
                '--cellularMode', 'active', '--cellularBars', '4', '--batteryState', 'discharging', '--batteryLevel', '100')
         return
     p.adb('settings put global sysui_demo_allowed 1')
     demo = 'am broadcast -a com.android.systemui.demo -e command '
-    for step in ('enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'network -e airplane hide -e wifi hide -e mobile hide', 'notifications -e visible false'):
+    for step in ('enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'network -e airplane hide -e wifi show -e level 4 -e fully true', 'network -e mobile show -e datatype none -e level 4 -e fully true', 'notifications -e visible false'):
         p.adb(demo + step)
 
 

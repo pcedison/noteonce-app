@@ -2,22 +2,34 @@
 import contextlib
 import importlib.util
 import io
+import re
 import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
 here = Path(__file__).resolve().parent
+product = here.parents[1] / 'R1-05'
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, here / (name + '.py'))
+def load(name, folder=here):
+    spec = importlib.util.spec_from_file_location(name, folder / (name + '.py'))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-run, local = load('run'), load('local')
+run, local, brand = load('run'), load('local'), load('brand', product / 'core')
+# 開場與記事頁的淺色與深色底。test_the_grounds_are_the_ones_in_the_app 會對著 App 核對。
+PALE, NIGHT = (237, 242, 252), (12, 17, 39)
+
+
+def look(mode, name):
+    """記事頁實際的顏色。同一個顏色寫了幾次時，後面的才算數。"""
+    rules = re.findall(r'\[data-theme=%s\]\[data-note-theme=green\]\{(.*?)\}' % mode, (product / 'index.html').read_text())
+    return tuple(bytes.fromhex(re.findall(r'(?:^|;)--%s:#(\w{6})' % name, ';'.join(rules))[-1]))
+
+
 MINE, OTHER = 'AAAAAAAA-0000-0000-0000-000000000001', 'BBBBBBBB-0000-0000-0000-000000000002'
 PS = f"""
   100     1 launchd_sim /Users/x/Library/Developer/CoreSimulator/Devices/{MINE}/data/var/run/launchd_bootstrap.plist
@@ -40,18 +52,48 @@ class Scope(unittest.TestCase):
     def test_evidence_hides_ids_and_home(self):
         self.assertEqual(run.clean(str(Path.home()) + '/x ' + MINE), '~/x <id>')
 
+    def test_the_grounds_are_the_ones_in_the_app(self):
+        self.assertEqual(run.GROUNDS, (PALE, NIGHT))
+        cover, dark = (re.search(r"\n %s:\{.*?backgroundColor:'#(\w{6})'" % name, (product / 'NoteOnce-Expo-R105/src/opening.js').read_text())[1] for name in ('cover', 'night'))
+        self.assertEqual((bytes.fromhex(cover), bytes.fromhex(dark)), (bytes(PALE), bytes(NIGHT)))
+        self.assertEqual(look('dark', 'bg'), NIGHT)
+        self.assertIn('--bg:#%s;' % bytes(PALE).hex().upper(), (product / 'index.html').read_text())
+        self.assertEqual(run.TICK, look('light', 'accent'))
+
+    def test_the_icon_edge_stands_out_from_both_grounds(self):
+        # 找圖示時每個顏色容許差到 14。圖示邊緣和底色至少要有一個顏色差 15 以上，兩種截圖都一樣。
+        apart = lambda a, b: max(abs(x - y) for x, y in zip(a, b))
+        for shot, grounds in enumerate((run.GROUNDS, [brand.wide(g) for g in run.GROUNDS])):
+            for side, edges in run.ICON.items():
+                for ground in grounds:
+                    for edge in edges:
+                        self.assertGreaterEqual(apart(ground, edge), 15, (shot, side, ground, edge))
+                # 圖示自己的顏色要認得出來。
+                self.assertLess(apart(brand.wide(edges[0]) if shot else edges[0], edges[shot]), 2)
+
     def test_opening_frames(self):
-        def frame(ground, left=154, top=354, words=False, w=400, h=800):
+        def frame(ground, left=154, top=354, words=False, w=400, h=800, shot=0, icon=None):
+            # 圖示的底是由上到下的漸層。shot 是截圖的樣子，0 是一般，1 是 iPhone 的廣色域。
+            upper, middle = icon or (run.ICON['top'][shot], run.ICON['left'][shot])
+
             def at(x, y):
                 if left is not None and left <= x < left + 92 and top <= y < top + 92:
-                    return bytes((246, 249, 233) if left + 18 <= x < left + 74 and top + 13 <= y < top + 77 else (27, 69, 55))
-                return bytes((22, 67, 49) if words and 464 <= y < 484 and 150 <= x < 250 and x % 4 < 2 else ground)
+                    down = (y - top - 5) / 41
+                    return bytes((246, 249, 233) if left + 18 <= x < left + 74 and top + 13 <= y < top + 77 else [max(0, round(a + (b - a) * down)) for a, b in zip(upper, middle)])
+                return bytes((26, 42, 99) if words and 464 <= y < 484 and 150 <= x < 250 and x % 4 < 2 else ground)
             return w, h, at
 
-        pale, night, desk = (238, 243, 233), (21, 35, 32), (90, 120, 200)
+        pale, night, desk = PALE, NIGHT, (90, 120, 200)
         self.assertEqual(run.icon_at(frame(pale)), (154, 354))
         self.assertEqual(run.icon_at(frame(night)), (154, 354))
+        for ground in map(brand.wide, run.GROUNDS):
+            self.assertEqual(run.icon_at(frame(ground, shot=1)), (154, 354))
+        # 換了標誌卻沒有換到安裝包時，舊的深綠圖示不能算數。
+        self.assertIsNone(run.icon_at(frame(pale, icon=((28, 70, 56), (27, 69, 55)))))
         self.assertIsNone(run.icon_at(frame(pale, None, words=True)))
+        # 深色記事卡片和圖示左緣幾乎同色。整片都是卡片時不能當成圖示。
+        for card in (look('dark', 'surface'), brand.wide(look('dark', 'surface'))):
+            self.assertIsNone(run.icon_at(frame(card, None)))
         a, b = (154, 354), (154, 366)
         for places, wanted in (((a, a, a), False), ((None, a, (155, 354), None, None), False), ((a, a, b, b), True), ((a, a, None, a), True),
                                (((120, 300), (140, 330), a, a, None), False), ((None, None), False), ((a, b), False)):
@@ -69,7 +111,7 @@ class Scope(unittest.TestCase):
             return sides, report, [name for name, _ in shown]
 
         clock, shown = [], []
-        page = frame((238, 245, 233), None)
+        page = frame(pale, None)
         with mock.patch.object(run, 'time', types.SimpleNamespace(time=lambda: len(clock), sleep=lambda _: None)), \
                 mock.patch.object(run, 'thumbnail', lambda p, name, shot: shown.append((name, shot))), contextlib.redirect_stdout(io.StringIO()):
             sides, report, names = play(frame(desk, None), frame(desk, None), frame(pale), frame(pale), frame(pale, words=True), page)
@@ -94,11 +136,11 @@ class Scope(unittest.TestCase):
         self.assertEqual((local.START, local.PAUSE, local.STOP), (15, 12, 10))
 
 
-def fake(kind, left=0):
+def fake(kind, left=0, paper=PALE):
     """沒有模擬器的 IOS。iPad 的截圖是 1640×2360，App 視窗寬 1327，視窗外是深色底圖。"""
     phone, pad = object.__new__(run.IOS), kind == 'iPad'
     phone.pad, phone.info, phone.screen = pad, {}, (820, 1180) if pad else (402, 874)
-    paper, back = (238, 243, 233), (15, 36, 90)
+    back = (15, 36, 90)
     phone.asked, phone.looked = [], []
     phone.ask = lambda **m: phone.asked.append(m) or {}
 
@@ -113,8 +155,8 @@ def fake(kind, left=0):
 
 class Pad(unittest.TestCase):
     def test_the_window_is_found_wherever_it_sits(self):
-        for left in (0, 157, 313):
-            phone = fake('iPad', left)
+        for left, paper in ((0, PALE), (157, PALE), (313, PALE), (0, NIGHT), (157, NIGHT), (313, NIGHT)):
+            phone = fake('iPad', left, paper)
             phone.tap(328, 53)
             x, y = phone.asked[-1]['x'], phone.asked[-1]['y']
             self.assertAlmostEqual(x, left / 2 + 328 * 1180 / 667, delta=3)
@@ -174,7 +216,8 @@ class Pad(unittest.TestCase):
 
     def test_the_status_bar_colour_is_read_inside_the_window(self):
         for left in (157, 313):
-            self.assertEqual(fake('iPad', left).pixel(), (238, 243, 233))
+            for paper in run.GROUNDS:
+                self.assertEqual(fake('iPad', left, paper).pixel(), paper)
 
     def test_iphone_is_untouched(self):
         phone = fake('iPhone')

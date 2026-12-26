@@ -48,6 +48,11 @@ with tempfile.TemporaryDirectory() as folder:
     assert info['CFBundleLocalizations']==['en','zh-Hans','zh-Hant'] and info['CFBundleDevelopmentRegion']=='en',info
     assert not {x.stem for x in (app/'ios'/name).rglob('*.lproj')}-{'en','zh-Hans','zh-Hant','Base'}
     assert not (app/'ios/ExpoWidgetsTarget').exists()
+    # 桌面圖示的三層都是圖，沒有退回單一底色。iPhone 的一般、深色、著色三張都在。
+    layers=[(x.tag,x.get(A+'drawable')) for x in ET.parse(app/'android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml').getroot()]
+    assert layers==[(x,'@mipmap/ic_launcher_'+x) for x in ('background','foreground','monochrome')],layers
+    icons=json.loads((app/'ios'/name/'Images.xcassets/AppIcon.appiconset/Contents.json').read_text())['images']
+    assert [x.get('appearances',[{}])[0].get('value') for x in icons]==[None,'dark','tinted'],icons
     ids=set(re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)',(targets[0]/'project.pbxproj').read_text()))
     assert ids=={identity['bundleIdentifier']},ids
     if not identity['package'].startswith('invalid.'):

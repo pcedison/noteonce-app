@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EDF2FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1127" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>noteonce 極簡記事｜v1.1.0-dev.1</title>
 <meta name="description" content="一天一頁，沒做完的可以移到今天。資料只存在你的裝置上。">
@@ -24,7 +24,7 @@ input,textarea{font-family:inherit}
 body[data-theme="light"]{
   --bg:#F5F3EE; --surface:#FFFFFF; --surface-2:#ECE9E1; --surface-3:#DDD9CD;
   --text:#282C34; --text-2:#8D8B82; --sep:rgba(58,55,45,.13);
-  --accent:#177E71; --accent-ink:#FFFFFF; --accent-soft:rgba(23,126,113,.11);
+  --accent:#2D4AA8; --accent-ink:#FFFFFF; --accent-soft:rgba(45,74,168,.11);
   --danger:#E5484D; --danger-soft:rgba(229,72,77,.12);
   --shadow:0 1px 2px rgba(35,32,26,.05), 0 8px 24px rgba(35,32,26,.07);
   --backdrop:rgba(30,28,24,.4);
@@ -34,7 +34,7 @@ body[data-theme="light"]{
 body[data-theme="dark"]{
   --bg:#0F1114; --surface:#1B1E24; --surface-2:#262A31; --surface-3:#343943;
   --text:#EDEEE9; --text-2:#9B9EA6; --sep:rgba(255,255,255,.09);
-  --accent:#3ECFB2; --accent-ink:#07251F; --accent-soft:rgba(62,207,178,.14);
+  --accent:#93CBFF; --accent-ink:#0A1230; --accent-soft:rgba(147,203,255,.14);
   --danger:#FF6369; --danger-soft:rgba(255,99,105,.15);
   --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
   --backdrop:rgba(0,0,0,.56);
@@ -49,10 +49,10 @@ body[data-note-theme="paper"][data-theme="light"]{
   --roll1:#FFF3D6; --roll2:#FBE7B8; --roll3:#F3D696; --roll-ink:#7A5510; --roll-edge:#D9A441;
 }
 body[data-note-theme="green"][data-theme="light"]{
-  --bg:#EEF5E9; --surface:#FBFEF7; --surface-2:#DDEBD2; --surface-3:#BCD3A8;
-  --text:#22301F; --text-2:#71806A; --accent:#2F7D4F; --accent-soft:rgba(47,125,79,.12);
+  --bg:#EDF2FC; --surface:#FBFCFF; --surface-2:#DBE4F6; --surface-3:#B7C5E6;
+  --text:#1A2138; --text-2:#475275; --accent:#2D4AA8; --accent-soft:rgba(45,74,168,.11);
   --danger:#B91C1C; --danger-soft:rgba(185,28,28,.10);
-  --roll1:#F4F6D8; --roll2:#ECEFB4; --roll3:#E4E7A8; --roll-ink:#5C6414; --roll-edge:#9AA83C;
+  --roll1:#E9F4FF; --roll2:#D2E8FF; --roll3:#B9DAFF; --roll-ink:#1D4C86; --roll-edge:#5AA6E8;
 }
 body[data-note-theme="minimal"]{--card-radius:12px;--headline-font:inherit}
 body[data-note-theme="minimal"][data-theme="light"]{
@@ -285,7 +285,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 .toast.show.has-action{pointer-events:auto}
 .toast:not(.show){visibility:hidden}
 .sheet.open ~ .toast{display:none}
-.toast button{min-width:44px;min-height:44px;margin:-10px -8px;background:none;border:none;color:#7FE3CF;font-weight:800;font-size:13.5px;padding:2px 0;flex:none}
+.toast button{min-width:44px;min-height:44px;margin:-10px -8px;background:none;border:none;color:#9CD0FF;font-weight:800;font-size:13.5px;padding:2px 0;flex:none}
 /* R1-01 的狀態列跟隨輸入欄和螢幕鍵盤，正常使用不佔位。 */
 #noteInput{min-width:0}
 #inputBar{z-index:42}
@@ -387,9 +387,9 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 #rem104{max-width:63%;min-height:40px;font:inherit;font-size:13px;color:var(--text);background:var(--surface-2);border-radius:12px;border:0;padding:6px}
 .xline>span{font-size:14px}
 #exit104{position:absolute;top:calc(env(safe-area-inset-top,0px) + 57px);right:16px;z-index:2;background:var(--surface);min-height:38px}
-#home104 span{color:#87ac56}
+#home104 span{color:#3fa9f5}
 #brand button{color:var(--accent)}
-body[data-theme=light] .sub104{color:#516451;opacity:1}
+body[data-theme=light] .sub104{color:#475275;opacity:1}
 #screen .day-head #week104 button.has:after{bottom:2px}
 #screen:has(.sheet.open) .toast{visibility:hidden}
 #sheet small{overflow-wrap:anywhere}
@@ -401,10 +401,14 @@ body[data-theme=light] .sub104{color:#516451;opacity:1}
 #hits104,.xbody,.bkBody{overflow-wrap:anywhere}
 #sheet .brief{padding:12px 14px;background:var(--accent-soft);border-radius:16px;line-height:1.65;margin:10px 0;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-body[data-theme=light][data-note-theme=green]{--text-2:#495e46;--accent:#21633a}
-body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#125849}
-body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#13594c}
-body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
+body{--ring:#6577a6;--sheet-shadow:0 -8px 40px rgba(0,0,0,.18);--bar-shadow:var(--shadow);--del:var(--danger)}
+body[data-theme=light][data-note-theme=green]{--text-2:#475275;--accent:#2d4aa8;--accent-soft:rgba(74,118,210,.13);--surface-2:#dbe4f7;--backdrop:rgba(10,16,44,.42);--shadow:0 1px 2px rgba(20,28,70,.05),0 6px 20px rgba(20,28,70,.07);--bar-shadow:0 1px 2px rgba(20,28,70,.05),0 3px 12px rgba(20,28,70,.07);--sheet-shadow:0 -8px 40px rgba(10,16,44,.2);--toast-bg:rgba(24,31,62,.95)}
+body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#2b4590;--accent-soft:rgba(176,138,62,.17);--ring:#857350}
+body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#26397f;--ring:#7c8087}
+body[data-theme=light][data-note-theme=newspaper]{--ring:#7d776b}
+body[data-theme=light][data-note-theme=minimal]{--danger:#a84d08;--danger-soft:rgba(168,77,8,.09);--roll-ink:#8f4e00}
+body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd;--ring:#949aa5;--del:#c8323c}
+body[data-theme=dark]{color-scheme:dark}
 #mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
 .m-count{font-size:12px;height:1.15em;line-height:1.15;color:var(--accent);font-weight:700}
 .m-count.complete{color:var(--text-2);font-weight:400}
@@ -412,13 +416,39 @@ body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd}
 .year-nav .xbtn{min-height:44px;text-align:center;width:auto}
 #yearMonths small{display:block;font-size:13px;margin-top:3px}
 .sr-month{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-theme=dark][data-note-theme=green] .sub104{opacity:1}
 .check{width:44px;height:44px;margin:-7px -5px -7px -7px}
 #rbGo,#rbKeep{min-height:44px}
 #rbGo,#rbKeep,#brand button,#calendar104,#tools104 button{min-width:44px}
 #prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
 #nextWeek:before{inset:0 -9px 0 0}
-body[data-theme=dark][data-note-theme=green]{--bg:#152320;--surface:#20332e;--surface-2:#2b473d;--surface-3:#4a6159;--text:#eff5ec;--text-2:#b9c9c3;--sep:#344942;--accent:#97ddc7;--accent-ink:#10231d;--accent-soft:rgba(151,221,199,.14)}
-#facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #89998d;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
+body[data-theme=dark][data-note-theme=green]{--bg:#0c1127;--surface:#181f3b;--surface-2:#263157;--surface-3:#414d78;--ring:#8798c8;--text:#eef2ff;--text-2:#b6c0df;--sep:#2c365c;--accent:#93cbff;--accent-ink:#0a1230;--accent-soft:rgba(125,165,255,.16);--backdrop:rgba(3,5,18,.6);--shadow:0 1px 2px rgba(3,5,18,.4),0 8px 24px rgba(3,5,18,.36);--sheet-shadow:0 -8px 40px rgba(3,5,18,.5);--toast-bg:rgba(48,59,102,.97);--roll1:#15223f;--roll2:#1c2f57;--roll3:#27427b;--roll-ink:#a9d5ff;--roll-edge:#5aa6e8}
+body[data-note-theme=green] .tag.roll{background:var(--roll3)}
+body[data-note-theme=green] mark{background:var(--roll3)}
+body[data-theme] .sub104{color:var(--text-2);opacity:1}
+body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
+.check .ring{border-color:var(--ring)}
+.del-btn,#confirmDelete,#yes104{background:var(--del);color:#fff}
+#noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
+.sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
+.sheet-actions .act{margin-top:0}
+/* 清單下緣淡出，字才不會像被切掉一半。疊一層底色的漸層，不用遮罩：遮罩每次捲動都要整片重畫，舊手機吃力。
+   高度比清單尾端的留白小，捲到底時最後一則完整。--foot 是清單下緣到底部的距離，和清單自己的留白相同。 */
+#dayView{--foot:73px}#dayView:has(#rollBanner:not(.hidden)){--foot:143px}
+#dayView:after{content:'';position:absolute;z-index:3;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--foot));height:22px;pointer-events:none;background:linear-gradient(transparent,var(--bg))}
+#brand svg{width:16px;height:16px;margin-right:5px;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* 輸入欄、日期、時間與選單同一種外框。勾選框也不用系統原本的樣子，深色時才不會是一塊白。 */
+#sheet :is(#editTa,#editDay,#rem104,#nightTime,#query104,#facts input,#facts select){background:var(--bg);color:var(--text);border:1px solid var(--ring);border-radius:12px;min-height:44px;padding:8px 10px}
+#sheet textarea#editTa{padding:11px 13px;min-height:88px}
+#sheet .xline{min-height:50px}
+#sheet ::placeholder{color:var(--text-2);opacity:1}
+#sheet input[type=checkbox]{-webkit-appearance:none;appearance:none;display:grid;place-items:center;width:24px;height:24px;flex:none;margin:0;border:2px solid var(--ring);border-radius:8px;background:transparent}
+#sheet input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+#sheet input[type=checkbox]:checked:after{content:'';width:5px;height:10px;margin-top:-3px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#sheet #facts label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:50px;margin:0}
+#sheet #facts :is(input,select){flex:0 1 62%;min-width:0}
+#editWarn:not(:empty){display:block;margin-top:8px}
+#facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="paper">
 <div id="screen">
@@ -428,7 +458,7 @@ body[data-theme=dark][data-note-theme=green]{--bg:#152320;--surface:#20332e;--su
       <div id="dayPage" style="display:flex;flex-direction:column;flex:1;min-height:0">
         <div class="day-head">
           <div id="trialLine" hidden><small>1.1 dev<br>虛構資料</small><button type="button" id="armSave" aria-pressed="false">模擬寫入失敗</button><button type="button" id="tryBackup">資料與備份</button><button type="button" id="armTest" aria-pressed="false">模擬還原失敗</button></div>
-          <div id="brand"><button id="home104">noteonce<span>.</span></button><button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button></div>
+          <div id="brand"><button id="home104">noteonce<span>.</span></button><button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button><button id="prefs104" aria-label="⚙ 設定"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 5.1L10.6 2.5L13.4 2.5L13.7 5.1L15.7 5.9L17.7 4.3L19.7 6.3L18.1 8.3L18.9 10.3L21.5 10.6L21.5 13.4L18.9 13.7L18.1 15.7L19.7 17.7L17.7 19.7L15.7 18.1L13.7 18.9L13.4 21.5L10.6 21.5L10.3 18.9L8.3 18.1L6.3 19.7L4.3 17.7L5.9 15.7L5.1 13.7L2.5 13.4L2.5 10.6L5.1 10.3L5.9 8.3L4.3 6.3L6.3 4.3L8.3 5.9z"/></svg>設定</button></div>
           <div class="row1">
             <button class="year-chip" id="yearChip" aria-label="編輯年份">
               <span id="yearChipText">選擇年份</span>
@@ -2475,7 +2505,7 @@ function openDataSheet() {
     '<div class="bkLab"><button id="exampleBtn">載入驗收範例　→</button><p>三則記事、一條規則。先試取消，再確認取代。完成後可回復取代前的資料。只用虛構資料。</p></div>'+
     '<p class="data-note">風格</p><div class="theme-row" id="noteThemeRow">'+
     '<button data-note-theme="paper">暖紙</button><button data-note-theme="minimal">極簡</button>'+
-    '<button data-note-theme="newspaper">報紙</button><button data-note-theme="green">原始綠</button></div></div>'+
+    '<button data-note-theme="newspaper">報紙</button><button data-note-theme="green">夜藍</button></div></div>'+
     '<button id="dataBack" class="act soft bkFull">回記事</button>');
   $('#sheet').querySelectorAll('#noteThemeRow button').forEach(b=>{
     b.classList.toggle('sel',b.dataset.noteTheme===noteTheme);
@@ -2642,7 +2672,7 @@ function dcardHTML(d, off) {
       inner += '<div class="dc-item' + (n.done ? ' done' : '') + '"><span class="dot"></span><i>' + esc(n.text) + '</i></div>';
     });
     ghosts.slice(0, Math.max(0, 4 - arr.length)).forEach(r => {
-      inner += '<div class="dc-item" style="opacity:.55"><span class="dot" style="border-style:dashed"></span><i>' + esc(r.text) + '</i></div>';
+      inner += '<div class="dc-item" style="opacity:.8"><span class="dot" style="border-style:dashed"></span><i>' + esc(r.text) + '</i></div>';
     });
     inner += '</div>';
     if (total > 4) inner += '<div class="dc-more">還有 ' + (total - 4) + ' 則…</div>';
@@ -2667,7 +2697,7 @@ function updateTrack() {
   for (let i = 0; i < cards.length; i++) {
     const a = Math.abs((i - RANGE) + carDX / STEP);
     cards[i].style.transform = 'scale(' + (1 - Math.min(.16, a * .08)) + ')';
-    cards[i].style.opacity = String(1 - Math.min(.55, a * .26));
+    cards[i].style.opacity = String(1 - Math.min(.4, a * .16));
   }
 }
 function setCarTransition(on) {
@@ -3231,7 +3261,7 @@ function paint104(){
 }
 function config104(){
  const p=extras.prefs||{};
- panel('設定','<h4>閱讀與外觀</h4><div class="choices">'+[['green','原始綠'],['paper','暖紙'],['minimal','極簡'],['newspaper','報紙']].map(([id,l])=>btn(id,(noteTheme===id?'✓ ':'')+l)).join('')+'</div><div class="choices">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([id,l])=>btn(id,((themePref||'system')===id?'✓ ':'')+l)).join('')+'</div>'+btn('large','大字　'+(p.large?'開':'關'))+btn('memory','那年今天　'+(p.memory===false?'關':'開'))+'<h4>資料與支援</h4>'+btn('data104','資料與備份　›')+btn('lab104','驗收工具　›')+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')+btn('demo105','隔離驗收　›')+btn('about104','關於 noteonce　›'));
+ panel('設定','<h4>閱讀與外觀</h4><div class="choices">'+[['green','夜藍'],['paper','暖紙'],['minimal','極簡'],['newspaper','報紙']].map(([id,l])=>btn(id,(noteTheme===id?'✓ ':'')+l)).join('')+'</div><div class="choices">'+[['light','淺色'],['dark','深色'],['system','跟隨系統']].map(([id,l])=>btn(id,((themePref||'system')===id?'✓ ':'')+l)).join('')+'</div>'+btn('large','大字　'+(p.large?'開':'關'))+btn('memory','那年今天　'+(p.memory===false?'關':'開'))+'<h4>資料與支援</h4>'+btn('data104','資料與備份　›')+btn('lab104','驗收工具　›')+btn('privacy110','AI 與隱私　›')+btn('alerts105','本機提醒　›')+btn('demo105','隔離驗收　›')+btn('about104','關於 noteonce　›'));
  async function change(fn){if(!canChange())return;fn();if(!(await commitChange())){closeSheet();return}setNoteTheme(noteTheme);setTheme(themePref||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));renderDay(0);config104()}
  for(const name of ['green','paper','minimal','newspaper'])listen(name,()=>change(()=>noteTheme=name));
  for(const mode of ['light','dark','system'])listen(mode,()=>change(()=>themePref=mode==='system'?null:mode));

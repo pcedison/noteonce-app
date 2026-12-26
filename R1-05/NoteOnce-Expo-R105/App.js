@@ -252,17 +252,17 @@ function Host({previous,again,restart,recover}){
  const covered=!loaded||error;
  const paint=follow&&!covered?look:null,insets=useSafeAreaInsets();
  // 頁面還沒回報底色之前，先照手機的深淺色，深色模式才不會閃一片亮的。
- const dark=useColorScheme()==='dark'&&follow,night=dark&&!paint;
+ const dark=useColorScheme()==='dark'&&follow,night=dark&&!paint,shade=night||!!paint?.dark;
  return <SafeAreaView edges={['top','left','right']} style={[s.safe,night&&s.night,paint&&{backgroundColor:paint.bg}]}>
    <StatusBar style={night||paint?.dark?'light':'dark'}/>
-   <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} review={()=>requestCheck('review')} reload={askReload}/>
-   {waitingDay&&<View style={s.top}>
-    <Text style={s.heading}>{t('提醒待開啟，請先完成目前操作。')}</Text>
+   <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} dark={shade} review={()=>requestCheck('review')} reload={askReload}/>
+   {waitingDay&&<View style={[s.top,shade&&s.topNight]}>
+    <Text style={[s.heading,shade&&s.pale]}>{t('提醒待開啟，請先完成目前操作。')}</Text>
     <Pressable accessibilityRole="button" disabled={busy||checking} onPress={attemptDay} style={s.button}>
-     <Text style={s.action}>{t('前往提醒')}</Text>
+     <Text style={[s.action,shade&&s.actionNight]}>{t('前往提醒')}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" onPress={finishDay} style={s.button}>
-     <Text style={s.action}>{t('取消前往')}</Text>
+     <Text style={[s.action,shade&&s.actionNight]}>{t('取消前往')}</Text>
     </Pressable>
    </View>}
    <View ref={page} collapsable={false} style={[s.page,lift>0&&{paddingBottom:lift}]}>
@@ -297,13 +297,14 @@ export default function App(){
 const s=StyleSheet.create({
  page:{flex:1},
  cover:{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',
-   justifyContent:'center',backgroundColor:'#eef3e9',padding:24},
- brand:{fontSize:32,fontWeight:'700',color:'#164331'},
- message:{fontSize:16,marginTop:12,textAlign:'center',color:'#365a48'},
- night:{backgroundColor:'#152320'},pale:{color:'#d9eadd'},
- safe:{flex:1,backgroundColor:'#eef3e9'},web:{flex:1,backgroundColor:'transparent'},
- top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,backgroundColor:'#eef3e9',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
- heading:{flex:1,paddingLeft:3,color:'#164331'},
+   justifyContent:'center',backgroundColor:'#edf2fc',padding:24},
+ brand:{fontSize:32,fontWeight:'700',color:'#1a2a63'},
+ message:{fontSize:16,marginTop:12,textAlign:'center',color:'#475275'},
+ night:{backgroundColor:'#0c1127'},pale:{color:'#dde5ff'},
+ topNight:{backgroundColor:'#181f3b',borderColor:'#2c365c'},actionNight:{color:'#93cbff'},
+ safe:{flex:1,backgroundColor:'#edf2fc'},web:{flex:1,backgroundColor:'transparent'},
+ top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,backgroundColor:'#edf2fc',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#b7c5e6'},
+ heading:{flex:1,paddingLeft:3,color:'#1a2a63'},
  button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:8},
- action:{color:'#1b583c',fontSize:15,fontWeight:'600'}
+ action:{color:'#2d4aa8',fontSize:15,fontWeight:'600'}
 });

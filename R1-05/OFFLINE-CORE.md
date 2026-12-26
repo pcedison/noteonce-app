@@ -73,11 +73,25 @@ GitHub 主機較慢，前五項和其餘項目分成 `safety` 與 `features` 兩
 
 ## 首發版的介面
 
-`work/release.py` 在產生離線核心時拿掉驗收工具：模擬失敗按鈕、驗收範例、測試字樣。`core/top.js` 取代測試外殼的頂列，平常不出現，只有記事頁沒有回應或連不上儲存空間時才提供「重新載入」。資料碼改放在「資料與備份」。狀態列與底部橫條的區域跟著頁面與面板配色。Android 的桌面圖示、單色圖示與通知圖示由 `core/icons.py` 從同一張 App 圖示拆出。`core_profile.py` 發現測試字樣就停止產生。回歸測試在首發版上改走真實的匯入流程與注入的寫入失敗，不依賴這些按鈕。
+`work/release.py` 在產生離線核心時拿掉驗收工具：模擬失敗按鈕、驗收範例、測試字樣。`core/top.js` 取代測試外殼的頂列，平常不出現，只有記事頁沒有回應或連不上儲存空間時才提供「重新載入」。資料碼改放在「資料與備份」。狀態列與底部橫條的區域跟著頁面與面板配色。`core_profile.py` 發現測試字樣就停止產生。回歸測試在首發版上改走真實的匯入流程與注入的寫入失敗，不依賴這些按鈕。
 
-開場畫面是 `src/opening.js`，蓋滿整個螢幕，圖示的大小、位置與系統開場相同，記事頁一好就淡出。圖示加上圓角存成 `core/assets/splash.png`（`core/icons.py`），再由 `core/opening.cjs` 縮成 92、184、276、368 像素的 `assets/opening*.png`，和系統開場的圖逐位元相同。換圖示時兩支都要重跑，`qa/host.test.cjs` 會核對。
+開場畫面是 `src/opening.js`，蓋滿整個螢幕，圖示的大小、位置與系統開場相同，記事頁一好就淡出。圖示加上圓角存成 `core/assets/splash.png`（`core/brand.py`），再由 `core/opening.cjs` 縮成 92、184、276、368 像素的 `assets/opening*.png`，和系統開場的圖逐位元相同，`qa/host.test.cjs` 會核對。
 
 系統收回網頁程序時，外殼會自動重新載入一次。一分鐘內再次發生就停下來，由使用者決定。
+
+## 標誌
+
+App 裡的每一張圖示都由 `core/brand.py` 從 `core/brand` 裡鎖定的主稿產生，不要單獨修改其中一張。`core/brand/lock.json` 記下主稿與每一張的摘要，`ci/verify.sh` 會核對。它也記下開場圖示上緣與左緣的顏色，`ci/native/run.py` 靠這兩個顏色在模擬器截圖裡找圖示。
+
+換標誌時在倉庫根目錄依序執行，需要 rsvg-convert、Pillow，以及 `R1-05/NoteOnce-Expo-R105` 裝好的套件：
+
+```
+python3 R1-05/core/brand.py lock <主稿資料夾>
+(cd R1-05/NoteOnce-Expo-R105 && node ../core/opening.cjs)
+bash ci/refresh.sh
+```
+
+開場與歡迎頁的底色屬於介面，不跟著標誌換。
 
 ## 關於、隱私權政策與聯絡方式
 

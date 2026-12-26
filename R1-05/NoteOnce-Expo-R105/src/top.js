@@ -28,9 +28,9 @@ export function Top({busy,checking,error,loaded,status,launch,help,review,reopen
    </View>
 }
 const s=StyleSheet.create({
- top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#bbcdbd'},
- heading:{flex:1,paddingLeft:3},small:{color:'#54725d',fontSize:10,fontWeight:'700',letterSpacing:1},
- title:{color:'#164331',fontSize:14,fontWeight:'600',marginTop:3},
+ top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#b7c5e6'},
+ heading:{flex:1,paddingLeft:3},small:{color:'#5a678f',fontSize:10,fontWeight:'700',letterSpacing:1},
+ title:{color:'#1a2a63',fontSize:14,fontWeight:'600',marginTop:3},
  button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:8},
- action:{color:'#1b583c',fontSize:15,fontWeight:'600'},reopen:{backgroundColor:'#dae8d5',borderRadius:13},dim:{opacity:.5}
+ action:{color:'#2d4aa8',fontSize:15,fontWeight:'600'},reopen:{backgroundColor:'#dbe4f6',borderRadius:13},dim:{opacity:.5}
 });
