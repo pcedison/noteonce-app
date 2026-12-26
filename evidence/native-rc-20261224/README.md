@@ -6,7 +6,9 @@
 
 之後 #96 合併，`integration/next` 為 `316cb4dd60f1212d8d48fe212e658d3c5965ce6c`，`R1-05` 樹是 `3353bcea4a5a62f9d1ced9d55f93ecb4ada25844`。以下稱**正式識別版**。
 
-#99 與 #101 合併後，`integration/next` 為 `3650cb5fbdcda5326acaebe49f91bb1acdba9305`，`R1-05` 樹是 `cb4aa91d43c87ade4e88d95f36608bbfaa0bd720`。以下稱**三語言版**，這是目前最新的內容。
+#99 與 #101 合併後，`integration/next` 為 `3650cb5fbdcda5326acaebe49f91bb1acdba9305`，`R1-05` 樹是 `cb4aa91d43c87ade4e88d95f36608bbfaa0bd720`。以下稱**三語言版**。
+
+#103 與 #104 合併後是**夜藍版**，這是目前最新的內容。
 
 ## 判定
 
@@ -14,6 +16,23 @@
 - 這些紀錄來自合併前的測試分支，`R1-05` 樹與合併提交完全相同，差別只在測試工具。`66dba5b` 本身的整輪測試 [run 51689995013](https://github.com/pcedison/noteonce-app/actions/runs/51689995013) 已取消，改測 #96 的內容，沒有結果可用。同一提交的 CI 與回歸已成功。
 - Android「網頁程序被收回」後讀不到內容的原因已查明，由 #93 修正。候選版三輪都讀得到整頁，只驗過 WebView 133。
 - 實機全部未測，RC1 未凍結。[分層表](../../RC1.csv) 最高記為部分通過。
+
+## 夜藍版（#103、#104）
+
+`integration/next` 為 `c8a7dc849188e125507b3b3d8b5b85cd90384ec8`，`R1-05` 樹是 `e10ae40fdd338522f7f5e9e6b310e760f713b5e6`。內容：新標誌，預設外觀由綠改成夜藍，清單邊緣淡出。紀錄來自合併前的測試分支，`R1-05` 樹與合併提交相同，差別只在測試工具。
+
+- **Android 31 項全部通過**，兩組各一輪完成
+- **iPhone 適用的 28 項都通過過**：27 項同一輪，「冷啟動」單獨重跑。第一次按「開始寫」15 秒沒有反應，畫面與座標都正常。同樣的頁面加上森綠配色後，連續 66 次首次開啟、每次只按一下，全部有反應。那一次沒有留下觸控紀錄，**不能斷定是主機還是 App**，測試工具已補上系統觸控紀錄
+- 清單淡出原本用 CSS 遮罩，Android 模擬器第一次畫出首頁時就中途結束（結束碼 -11）。同一時間各跑一台對照，有遮罩的結束、改成漸層的通過，所以改掉
+- 實機與使用者的 Mac 都沒有測
+
+| 檔案 | 提交 | 系統 | 項目 | 通過 | 未通過 | 不適用 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [e10ae40-android-safety.json](e10ae40-android-safety.json) | `f6ee30f` | Android 16 | 12 | 12 | 0 | 0 |
+| [e10ae40-android-features.json](e10ae40-android-features.json) | `f6ee30f` | Android 16 | 19 | 19 | 0 | 0 |
+| [e10ae40-ios-safety.json](e10ae40-ios-safety.json) | `f6ee30f` | iOS 26.5 | 12 | 10 | **1** | 1 |
+| [e10ae40-ios-cold-rerun.json](e10ae40-ios-cold-rerun.json) | `2d1b075` | iOS 26.5 | 1 | 1 | 0 | 0 |
+| [e10ae40-ios-features.json](e10ae40-ios-features.json) | `22d1120` | iOS 26.5 | 19 | 17 | 0 | 2 |
 
 ## 三語言版（#99、#101）
 
