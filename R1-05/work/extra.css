@@ -34,6 +34,8 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 #noteInput{border-color:var(--ring)}#noteInput,#addBtn{box-shadow:var(--bar-shadow)}
 .sheet{box-shadow:none}.sheet.open{box-shadow:var(--sheet-shadow)}
 .sheet-actions .act{margin-top:0}
+#dayView #list{--fade:8px;-webkit-mask-image:linear-gradient(transparent,#000 var(--fade),#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 var(--fade),#000 calc(100% - 22px),transparent)}
+@media(max-height:610px){#dayView #list{--fade:4px}}
 #brand svg{width:16px;height:16px;margin-right:5px;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* 輸入欄、日期、時間與選單同一種外框。勾選框也不用系統原本的樣子，深色時才不會是一塊白。 */
 #sheet :is(#editTa,#editDay,#rem104,#nightTime,#query104,#facts input,#facts select){background:var(--bg);color:var(--text);border:1px solid var(--ring);border-radius:12px;min-height:44px;padding:8px 10px}
