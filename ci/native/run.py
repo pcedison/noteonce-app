@@ -109,6 +109,10 @@ class Phone:
     def hush(self):
         pass
 
+    def touches(self, seconds=60):
+        """系統記下的點擊過程。按了沒反應時，看得出點擊有沒有送進 App。只有 iPhone 有這份紀錄。"""
+        return ''
+
     def undo(self, shown):
         """「復原」只出現 5 秒。同一次讀取就確認已刪除並找到按鈕，立刻按下。"""
         end = time.time() + 20
@@ -306,7 +310,7 @@ class Phone:
                 except AssertionError:
                     if last:
                         raise
-                    print('「%s」沒有反應，再按一次' % step, flush=True)
+                    print('「%s」沒有反應，再按一次' % step + self.touches(), flush=True)
                     # 系統偶爾從上緣跳出自己的提示，例如 Siri 的介紹，蓋住這裡的按鈕，一按就離開 App。先回到 App 再按。
                     self.foreground()
 
@@ -340,7 +344,7 @@ class Phone:
             except AssertionError:
                 if last:
                     raise
-                print('「開始寫」沒有反應，再按一次', flush=True)
+                print('「開始寫」沒有反應，再按一次' + self.touches(), flush=True)
         self.hush()
         self.wait('已完成 0 / 0')
 
@@ -884,6 +888,15 @@ class IOS(Phone):
 
     def foreground(self):
         self.ask(do='activate')
+
+    def touches(self, seconds=60):
+        try:
+            text = sh('xcrun', 'simctl', 'spawn', self.sim, 'log', 'show', '--style', 'compact', '--last', '%ds' % seconds,
+                      '--predicate', 'subsystem == "com.apple.WebKit" AND category == "ViewGestures"', check=False, timeout=120)
+        except subprocess.TimeoutExpired:
+            return ''
+        rows = [line[11:23] + ' ' + line.split('ViewGestures]')[-1].split('(0x')[0].strip() for line in text.splitlines() if 'ViewGestures]' in line]
+        return '\n觸控紀錄 ' + ('；'.join(rows[-12:]) or '沒有任何點擊送進 App') + '，現在 ' + time.strftime('%H:%M:%S')
 
     def process(self):
         return sim_children(sh('ps', '-axo', 'pid=,ppid=,command='), self.sim, '/'.join(Path(self.bundle).parts[-2:]) + '/')
@@ -2982,7 +2995,7 @@ def main():
                 line = traceback.extract_tb(error.__traceback__)[-1]
                 entry['結果'], entry['原因'] = '未通過', clean(str(error))[:4500] or '第 %d 行 %s' % (line.lineno, line.line)
                 entry['最後操作'] = getattr(phone, 'trail', [])
-                print('最後操作 ' + ' → '.join(entry['最後操作']), flush=True)
+                print('最後操作 ' + ' → '.join(entry['最後操作']) + phone.touches(), flush=True)
                 phone.shot('failed-' + case.__name__)
                 thumbnail(phone, 'failed-' + case.__name__)
                 try:

@@ -76,6 +76,11 @@ def scenes(p, shoot):
         if android:
             p.adb('appops set ' + run.ID + ' SCHEDULE_EXACT_ALARM allow')
         run.alerts_on(p)
+        if not android:
+            # 若剛才被系統提示帶去設定再回來，左上角會留著「◂ 設定」。回一次桌面就會清掉。
+            p.home()
+            time.sleep(2)
+            p.foreground()
         time.sleep(4)
 
     fresh()
