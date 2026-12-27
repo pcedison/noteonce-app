@@ -1,5 +1,7 @@
 # NoteOnce 工程進度
 
+> 2026-12-27 #114、#115 已整合至 d980818fedade6d384ad947a3874a43f3fd168f3，`R1-05` 樹 bad752ec：Android 離開再打開後讀屏讀得到全部記事；測試工具支援 iOS 27、iPad 新視窗與摺疊機。[雙平台模擬器證據](evidence/native-rc-20261224/README.md)：iPhone 適用的 28 項同一輪通過，Android 31 項通過（一項單獨重跑）。實機未測，RC1 未凍結。
+
 > 2026-12-27 #112 已整合至 a8a90e5346d1236c2c34c28a28adc4f114610bb8，`R1-05` 樹 b3cf38ef：修正外部健檢查出並重現的問題（存檔中的點擊、讀屏位置、兩支手機合併備份、摺疊機與 iPad 版面）。[雙平台模擬器證據](evidence/native-rc-20261224/README.md)：Android 31 項、iPhone 適用的 28 項都通過過，各一項單獨重跑。實機未測，RC1 未凍結。
 
 > 2026-12-27 #109 已整合至 f911ffaaee61658826bcbecd1722183de1d32dab，`R1-05` 樹 80951dd1：存檔中按「復原」不再救錯則，存檔中打的字不再不見。[雙平台模擬器證據](evidence/native-rc-20261224/README.md)：Android 31 項、iPhone 適用的 28 項都通過過，其中 Android 1 項、iPhone 2 項單獨重跑。實機未測，RC1 未凍結。

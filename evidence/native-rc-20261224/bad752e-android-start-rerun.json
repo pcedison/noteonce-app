@@ -1,0 +1,78 @@
+{
+ "commit": "00834602317ee03a0acd97c72013b9b65b3e2e68",
+ "platform": "android",
+ "page_sha256": "e3f4b4fb57b6edaf4d9ecbdf4c2a781a82808221abf5975bd75ebf937cb9162d",
+ "product_tree": "bad752ec7a72c3e66986698c1c39ebefc19061b1",
+ "apk_sha256": "dc6fe5814fe16374adf9b5f020bfc778d5913d3ea32b39d038b3e9bdb3a77601",
+ "上架條件": {
+  "權限": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.VIBRATE",
+   "android.permission.WAKE_LOCK",
+   "com.vibebrick.noteonce.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "桌面角標宣告": 16,
+  "目標 API": 36,
+  "最低 API": 24,
+  "名稱": "noteonce",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "程式庫 16 KB 對齊": {
+   "x86_64": 18
+  },
+  "DEX 位元組": 5004268,
+  "位元組": 24110536
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "啟動時間": {
+   "冷啟動": {
+    "看見記事秒數": [
+     7.8,
+     7.7,
+     7.8,
+     7.7,
+     7.8
+    ],
+    "打進第一個字秒數": [
+     13.1,
+     12.6,
+     12.7,
+     12.5,
+     12.3
+    ]
+   },
+   "暖啟動": {
+    "看見記事秒數": [
+     3.0,
+     3.0,
+     2.9,
+     2.9,
+     2.9
+    ],
+    "打進第一個字秒數": [
+     7.1,
+     7.1,
+     7.0,
+     7.1,
+     7.0
+    ]
+   },
+   "淺色啟動逐格顏色": "edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc",
+   "淺色啟動圖示位置": "415,1045 415,1045 415,1045 415,1045 415,1045 415,1045 415,1045 415,1045 - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
+   "深色啟動逐格顏色": "0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127",
+   "深色啟動圖示位置": "413,1043 413,1043 413,1043 413,1043 413,1043 413,1043 413,1043 413,1043 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
+   "結果": "通過",
+   "耗時秒數": 252
+  }
+ },
+ "environment": {
+  "os": "Android 16",
+  "device": "pixel_5 x86_64",
+  "webview": "com.google.android.webview, 133.0.6943.137",
+  "network": "飛航模式 1"
+ },
+ "part": "features"
+}
