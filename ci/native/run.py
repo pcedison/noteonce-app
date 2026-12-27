@@ -41,6 +41,7 @@ TICK = (45, 74, 168)
 
 
 def sh(*args, timeout=120, check=True, text=True):
+    timeout = max(timeout or 0, 900)
     done = subprocess.run([str(a) for a in args], capture_output=True, timeout=timeout, text=text)
     if check and done.returncode:
         raise RuntimeError(' '.join(map(str, args))[:200] + ' → ' + str(done.stderr)[-600:])
@@ -424,7 +425,7 @@ class IOS(Phone):
             prefs.parent.mkdir(parents=True, exist_ok=True)
             language = {'AppleLanguages': [self.system], 'AppleLocale': self.system[:2] + '_' + self.system[-2:]}
             prefs.write_bytes(plistlib.dumps({**language, 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
-        sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
+        sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=2400)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
         self.package = out / 'NoteOnce.app'
@@ -593,10 +594,14 @@ class IOS(Phone):
         shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
         try:
             sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
-        except RuntimeError:
-            # 摺疊機的模擬器不能直接存成 BMP，先存 PNG 再轉。
-            sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=png', shot.with_suffix('.png'))
-            sh('sips', '-s', 'format', 'bmp', shot.with_suffix('.png'), '--out', shot)
+        except RuntimeError as first:
+            print('截圖失敗', first, flush=True)
+            print(sh('xcrun', 'simctl', 'io', self.sim, 'enumerate', check=False)[:6000], flush=True)
+            print(subprocess.run(['xcrun', 'simctl', 'io', self.sim, 'screenshot', '--help'], capture_output=True, text=True).stderr[:2500], flush=True)
+            for more in (['--mask=ignored'], ['--display=internal'], ['--display=external'], ['--display=internal', '--mask=ignored'], ['--display=external', '--mask=ignored'], ['--display=1'], ['--display=2']):
+                done = subprocess.run(['xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=png', *more, str(shot.with_suffix('.png'))], capture_output=True, text=True)
+                print(more, done.returncode, done.stderr[-200:], sh('sips', '-g', 'pixelWidth', '-g', 'pixelHeight', shot.with_suffix('.png'), check=False)[-80:], flush=True)
+            raise
         # 整張圖有十幾 MB。取點時不能每次都複製，否則一張縮圖要一分鐘以上。
         raw = memoryview(shot.read_bytes())
         start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
