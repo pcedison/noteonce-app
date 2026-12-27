@@ -50,6 +50,11 @@ def typing():
  assert e("[...sheet.querySelectorAll('input,textarea,select')].every(x=>x.inert)");p.locator('#editTa').evaluate('x=>x.focus()');p.keyboard.type('ZZ');assert e("document.querySelector('#editTa')?.value")=='第一段'
  wait('!sheetOpen&&!submitting');assert e("store[dkey(current)].some(n=>n.text==='第一段')")
  p.wait_for_timeout(400);p.locator('.note-text').first.tap();wait('sheetOpen');assert not e("[...sheet.querySelectorAll('input,textarea,select')].some(x=>x.inert)")
+def toggle():
+ # 開關的文字會跟著狀態變，存檔中再按一次也要算數；連按三下等於按一下。
+ init(1);slow();touch(at('#prefs104'));wait('sheetOpen');p.wait_for_timeout(500);large=lambda:e("!!extras.prefs?.large");before=large();button=at('#large')
+ touch(button);wait('submitting');touch(button);p.wait_for_timeout(100);wait('!submitting&&!heldTaps.length');p.wait_for_timeout(700);wait('!submitting');assert large()==before
+ touch(at('#large'));wait('submitting');touch(button);touch(button);p.wait_for_timeout(100);wait('!submitting&&!heldTaps.length');p.wait_for_timeout(1200);wait('!submitting');assert large()!=before
 def undo():
  # 甲的「復原」還在畫面上時刪乙，存檔中按復原，要救回甲，不能救回乙。
  init(4);a,b=e("store[dkey(current)].slice(0,2).map(n=>[n.id,n.text])");e('x=>deleteNote(x)',a[0]);wait("!submitting&&toastAction");p.wait_for_timeout(500);button=at('#toastBtn')
@@ -62,7 +67,7 @@ def failing():
  assert e('localStorage[LS_KEY]')==before and not e('heldTaps.length') and not e('sheetOpen') and not e("document.querySelector('#retrySave').hidden")
 with sync_playwright() as playwright:
  S.pl=playwright
- for key,fn in (('month',month),('saving',saving),('twice',twice),('once',once),('typing',typing),('undo',undo),('failing',failing)):
+ for key,fn in (('month',month),('saving',saving),('twice',twice),('once',once),('typing',typing),('undo',undo),('toggle',toggle),('failing',failing)):
   p=S.start();e=p.evaluate;errors=[];p.on('pageerror',lambda err:errors.append(str(err)))
   try:
    fn();assert not errors,errors;tests[key]='PASS'
