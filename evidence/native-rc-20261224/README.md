@@ -8,7 +8,7 @@
 
 #99 與 #101 合併後，`integration/next` 為 `3650cb5fbdcda5326acaebe49f91bb1acdba9305`，`R1-05` 樹是 `cb4aa91d43c87ade4e88d95f36608bbfaa0bd720`。以下稱**三語言版**。
 
-#103 與 #104 合併後是**夜藍版**。#105 合併後是**五色版**。#107 合併後是**按鈕有反應版**。#109 合併後是**補按修正版**，這是目前最新的內容。
+#103 與 #104 合併後是**夜藍版**。#105 合併後是**五色版**。#107 合併後是**按鈕有反應版**。#109 合併後是**補按修正版**。#112 合併後是**外部健檢修正版**，這是目前最新的內容。
 
 ## 判定
 
@@ -16,6 +16,25 @@
 - 這些紀錄來自合併前的測試分支，`R1-05` 樹與合併提交完全相同，差別只在測試工具。`66dba5b` 本身的整輪測試 [run 51689995013](https://github.com/pcedison/noteonce-app/actions/runs/51689995013) 已取消，改測 #96 的內容，沒有結果可用。同一提交的 CI 與回歸已成功。
 - Android「網頁程序被收回」後讀不到內容的原因已查明，由 #93 修正。候選版三輪都讀得到整頁，只驗過 WebView 133。
 - 實機全部未測，RC1 未凍結。[分層表](../../RC1.csv) 最高記為部分通過。
+
+## 外部健檢修正版（#112）
+
+`integration/next` 為 `a8a90e5346d1236c2c34c28a28adc4f114610bb8`，`R1-05` 樹是 `b3cf38efc91a3d62713c8f9b7a38f12bc7280637`。內容見 [#112](https://github.com/pcedison/noteonce-app/pull/112)。紀錄來自合併前的測試分支，`R1-05` 樹與合併提交相同。
+
+- **Android 31 項、iPhone 適用的 28 項都通過過，但不是一輪全過**，各一項單獨重跑：
+  - iPhone「編輯刪除與復原」：系統的鍵盤教學跳出來，工具讀得太早，截圖上的字已經在。工具問題
+  - Android「返回鍵」：離開再打開後，截圖正常，讀屏資料只剩標題，約 2 分鐘。之前 29 次通過，這是第一次。**使用 TalkBack 的人可能會遇到**，另外處理
+- **iOS 27.2 模擬器**（合併前的 #109 版，GitHub 與使用者的 Mac 都有跑）：提醒排不進去，錯誤是 UNErrorDomain 2003「Source is not authorized」。拿掉時效性通知也一樣。其他不相關的專案在 iOS 27 模擬器有同樣回報，推測是模擬器的問題，**要用真的 iPhone 確認**。使用者的 Mac 上適用的 28 項過 23 項，另外一項沒過是工具讀不到新的選檔畫面
+- 當機 0。這一版沒有在使用者的 Mac 與實機測過
+
+| 檔案 | 提交 | 系統 | 項目 | 通過 | 未通過 | 不適用 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [b3cf38e-android-safety.json](b3cf38e-android-safety.json) | `62f78f7` | Android 16 | 12 | 12 | 0 | 0 |
+| [b3cf38e-android-features.json](b3cf38e-android-features.json) | `62f78f7` | Android 16 | 19 | 18 | **1** | 0 |
+| [b3cf38e-android-back-rerun.json](b3cf38e-android-back-rerun.json) | `c6bafdc` | Android 16 | 1 | 1 | 0 | 0 |
+| [b3cf38e-ios-safety.json](b3cf38e-ios-safety.json) | `62f78f7` | iOS 26.5 | 12 | 11 | 0 | 1 |
+| [b3cf38e-ios-features.json](b3cf38e-ios-features.json) | `62f78f7` | iOS 26.5 | 19 | 16 | **1** | 2 |
+| [b3cf38e-ios-edit-rerun.json](b3cf38e-ios-edit-rerun.json) | `066ee7c` | iOS 26.5 | 1 | 1 | 0 | 0 |
 
 ## 補按修正版（#109）
 

@@ -1,0 +1,51 @@
+{
+ "commit": "066ee7ca20bb163a91784a1874db590c57d5d814",
+ "platform": "ios",
+ "page_sha256": "e3f4b4fb57b6edaf4d9ecbdf4c2a781a82808221abf5975bd75ebf937cb9162d",
+ "product_tree": "b3cf38efc91a3d62713c8f9b7a38f12bc7280637",
+ "jsbundle_sha256": "f26f83b9366ffae6c90c42a4659c5a990c6f491aaf1afbfb6543a2715d2cf50f",
+ "上架條件": {
+  "SDK": "iphonesimulator26.5",
+  "最低系統": "16.4",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "權限說明": "無",
+  "語言": [
+   "en",
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "隱私清單理由": {
+   "UserDefaults": [
+    "CA92.1"
+   ],
+   "FileTimestamp": [
+    "C617.1",
+    "0A2A.1",
+    "3B52.1"
+   ],
+   "SystemBootTime": [
+    "35F9.1"
+   ],
+   "DiskSpace": [
+    "85F4.1",
+    "E174.1"
+   ]
+  },
+  "位元組": 34693695
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "編輯刪除與復原": {
+   "直接輸入中文": "已測",
+   "結果": "通過",
+   "耗時秒數": 159
+  }
+ },
+ "environment": {
+  "os": "iOS 26.5",
+  "device": "iPhone 17",
+  "xcode": "Xcode 26.6"
+ },
+ "part": "features"
+}
