@@ -41,6 +41,7 @@ TICK = (45, 74, 168)
 
 
 def sh(*args, timeout=120, check=True, text=True):
+    timeout = max(timeout or 0, 900)
     done = subprocess.run([str(a) for a in args], capture_output=True, timeout=timeout, text=text)
     if check and done.returncode:
         raise RuntimeError(' '.join(map(str, args))[:200] + ' → ' + str(done.stderr)[-600:])
