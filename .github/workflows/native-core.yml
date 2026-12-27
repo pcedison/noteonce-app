@@ -1,76 +1,35 @@
-# 對要出貨的離線核心建 Release 測試包，在 GitHub 主機的模擬器上操作真實畫面。
-# 沒有憑證、正式簽署、部署或發布。結果不是使用者 Mac 或實機的結果。
-# 單支 PR 要跑時加上 native 標籤。
-name: NoteOnce native core
+# 暫時分支：把主線 a8a90e53 編成未簽署的 Android 上架包並保留檔案。沒有憑證，不簽署也不送出。
+# App 程式碼與主線完全相同，只改這個檔案。取回檔案後就可以刪除這個分支，不要合併。
+name: NoteOnce unsigned Android bundle
 on:
   push:
-    branches: ['integration/next', 'ci/native-**']
-    paths: ['R1-05/**', 'ci/**', '.github/workflows/native-core.yml']
-  pull_request:
-    types: [labeled]
+    branches: ['build/android-aab-20261227']
 permissions:
   contents: read
 jobs:
   store:
-    # 實機架構的上架包，不簽署也不送出。只證明能編譯，並核對權限、16 KB 分頁與簽署狀態。
-    name: store bundle (android)
-    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
       - run: bash ci/native/build.sh store-android "$RUNNER_TEMP/store"
-  core:
-    name: ${{ matrix.platform }} ${{ matrix.part }} (${{ matrix.os }})
-    if: github.repository == 'pcedison/noteonce-app' && (github.event_name == 'push' || github.event.label.name == 'native')
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {platform: android, os: ubuntu-24.04, part: safety}
-          - {platform: android, os: ubuntu-24.04, part: features}
-          - {platform: ios, os: macos-26, part: safety}
-          - {platform: ios, os: macos-26, part: features}
-    concurrency:
-      group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
-      cancel-in-progress: false
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
-    env:
-      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      PART: ${{ matrix.part }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: ${{ env.SOURCE_SHA }}
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - name: Build the offline core as a standalone Release package
+      - name: Collect the bundle, merged manifest and checksums
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then
-            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
-            sudo udevadm control --reload-rules
-            sudo udevadm trigger --name-match=kvm
-          fi
-          bash ci/native/build.sh ${{ matrix.platform }} "$RUNNER_TEMP/package"
-      - name: Drive every release check on the simulator
-        run: |
-          export PATH="$PATH:${ANDROID_HOME:-}/emulator:${ANDROID_HOME:-}/platform-tools:${ANDROID_HOME:-}/cmdline-tools/latest/bin"
-          python3 ci/native/run.py ${{ matrix.platform }} "$RUNNER_TEMP/package" "$RUNNER_TEMP/evidence"
+          app="$RUNNER_TEMP/core/android/app/build"
+          mkdir -p "$RUNNER_TEMP/result"
+          cp "$(find "$app/outputs/bundle/release" -name '*.aab' | head -1)" "$RUNNER_TEMP/result/noteonce-1.1.0-1-unsigned.aab"
+          find "$app/intermediates" -path '*release*' -name AndroidManifest.xml -print
+          cp "$(find "$app/intermediates" -path '*bundle_manifest*elease*' -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/result/AndroidManifest.xml" \
+            || cp "$(find "$app/intermediates" -path '*merged_manifest*elease*' -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/result/AndroidManifest.xml"
+          cp "$RUNNER_TEMP/store/"*.json "$RUNNER_TEMP/result/"
+          cd "$RUNNER_TEMP/result" && sha256sum * | tee SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: always()
         with:
-          name: native-${{ matrix.os }}-${{ matrix.part }}-${{ env.SOURCE_SHA }}
-          path: ${{ runner.temp }}/evidence
-          retention-days: 30
-          overwrite: true
+          name: noteonce-android-unsigned
+          path: ${{ runner.temp }}/result
+          retention-days: 7
