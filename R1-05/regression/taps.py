@@ -60,6 +60,31 @@ def undo():
  init(4);a,b=e("store[dkey(current)].slice(0,2).map(n=>[n.id,n.text])");e('x=>deleteNote(x)',a[0]);wait("!submitting&&toastAction");p.wait_for_timeout(500);button=at('#toastBtn')
  slow(500);e('x=>{deleteNote(x)}',b[0]);wait('submitting');touch(button);p.wait_for_timeout(300);wait('!submitting&&!heldTaps.length');p.wait_for_timeout(1600);wait('!submitting')
  left=e("store[dkey(current)].map(n=>n.text)");assert a[1] in left and b[1] not in left,(a,b,left)
+def layers():
+ # 存檔中先按月曆再按設定：月曆打開後設定已經被蓋住，不能疊在月曆上面。反過來也一樣。
+ for first,second,want in (('#calendar104','#prefs104',[True,False]),('#prefs104','#calendar104',[False,True])):
+  init(2);slow();one,two=at(first),at(second);touch(at('#list .note-card:not(.done) .check'));wait('submitting');touch(one);touch(two)
+  wait('!submitting&&!heldTaps.length');p.wait_for_timeout(700);assert e('[inMonth,sheetOpen]')==want,(first,e('[inMonth,sheetOpen]'))
+  e("()=>{if(sheetOpen)closeSheet();if(inMonth)exitMonth(null)}");p.wait_for_timeout(500);e("location.reload()");p.wait_for_timeout(900);wait("window.noteOnceReady&&storageState==='ready'")
+def kept():
+ # 存檔中按了復原，結果存檔失敗。重試成功後要再給一次復原，不能就這樣沒了。
+ init(3);a=e("store[dkey(current)][0].text");e("deleteNote(store[dkey(current)][0].id)");wait("!submitting&&toastAction");p.wait_for_timeout(500)
+ e("()=>{window.realSlot=saveRestoreSlot;saveRestoreSlot=async()=>{await new Promise(r=>setTimeout(r,350));throw Error('disk')}}")
+ touch(at('#list .note-card:not(.done) .check'));wait('submitting');touch(at('#toastBtn'));wait("storageState==='write'&&!submitting");p.wait_for_timeout(300);assert not e('heldTaps.length')
+ e("()=>{saveRestoreSlot=realSlot}");p.locator('#retrySave').tap();wait("storageState==='ready'&&!submitting&&toastAction");p.wait_for_timeout(500);touch(at('#toastBtn'))
+ wait("store[dkey(current)].some(n=>n.text===%s)&&!submitting"%json.dumps(a))
+def steady():
+ # 復原還在時，存檔提示不能把它擠到別的位置。
+ init(3);p.locator('#rbKeep').tap();wait("!submitting&&$('#rollBanner').classList.contains('hidden')");p.wait_for_timeout(400);e("deleteNote(store[dkey(current)][0].id)");wait("!submitting&&toastAction");p.wait_for_timeout(500);before=at('#toastBtn');slow(600);touch(at('#list .note-card:not(.done) .check'));wait('submitting')
+ for i in range(4):p.wait_for_timeout(100);assert e('submitting') and abs(at('#toastBtn')[1]-before[1])<1,(before,at('#toastBtn'))
+ wait('!submitting');p.wait_for_timeout(300)
+def nameless():
+ # 清單裡沒有代號的按鈕也要算數。
+ init(3);p.locator('#list .note-card:not(.done) .check').first.tap();wait("!submitting&&document.querySelector('.fold104')");p.wait_for_timeout(500);fold=at('.fold104');slow();touch(at('#list .note-card:not(.done) .check'));wait('submitting');touch(fold)
+ wait('!submitting&&!heldTaps.length');p.wait_for_timeout(500);assert e("listEl.classList.contains('folded-done')||listEl.classList.contains('compact104')"),e('listEl.className')
+def backdropped():
+ # 存檔中點面板外面，存完要關上。
+ init(1);slow();touch(at('#prefs104'));wait('sheetOpen');p.wait_for_timeout(600);touch(at('#large'));wait('submitting');touch((200,40));wait('!submitting&&!heldTaps.length');p.wait_for_timeout(500);assert not e('sheetOpen')
 def failing():
  init();before=e('localStorage[LS_KEY]');boxes=[at('#list .note-card:not(.done) .check',n) for n in range(2)];gear=at('#prefs104')
  e("()=>{saveRestoreSlot=async()=>{await new Promise(r=>setTimeout(r,250));throw Error('disk')}}")
@@ -67,7 +92,7 @@ def failing():
  assert e('localStorage[LS_KEY]')==before and not e('heldTaps.length') and not e('sheetOpen') and not e("document.querySelector('#retrySave').hidden")
 with sync_playwright() as playwright:
  S.pl=playwright
- for key,fn in (('month',month),('saving',saving),('twice',twice),('once',once),('typing',typing),('undo',undo),('toggle',toggle),('failing',failing)):
+ for key,fn in (('month',month),('saving',saving),('twice',twice),('once',once),('typing',typing),('undo',undo),('toggle',toggle),('layers',layers),('kept',kept),('steady',steady),('nameless',nameless),('backdropped',backdropped),('failing',failing)):
   p=S.start();e=p.evaluate;errors=[];p.on('pageerror',lambda err:errors.append(str(err)))
   try:
    fn();assert not errors,errors;tests[key]='PASS'

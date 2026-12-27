@@ -9,6 +9,7 @@ const hash=v=>require('node:crypto').createHash('sha256').update(v).digest('hex'
 global.IS_REACT_ACT_ENVIRONMENT=true;
 const compile=file=>babel.transformFileSync(file,{babelrc:false,configFile:false,
   plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;
+const fs=require('node:fs'),path=require('node:path');
 const js=compile('App.js');
 // The release swaps only this file. Both profiles must offer the same exports.
 const keyboard={on:{},dismiss(){},addListener(name,cb){this.on[name]=cb;return {remove:()=>{delete this.on[name]}}}};
@@ -313,4 +314,16 @@ test('the Android channel uses Expo numbering, so a reminder is neither hidden n
  a.equal(made[0][1].importance,number('AndroidImportance','DEFAULT'));
  a.equal(made[0][1].lockscreenVisibility,number('AndroidNotificationVisibility','PRIVATE'));
  a.equal(sent[0].trigger.channelId,made[0][0]);
+});
+test('the Android reread waits until nobody is using the page',()=>{
+ // 放回畫面的那 0.12 秒按下去沒有反應，所以打字、開著面板、存檔或剛按過時都要等。
+ const code=eval(/const REREAD=(`[\s\S]*?`);/.exec(fs.readFileSync(path.resolve(__dirname,'../App.js'),'utf8'))[1]);
+ let now=10000,jobs=[],state={},listen={};
+ const part={tagName:'DIV',inert:false},body={children:[part,{tagName:'SCRIPT'}]};
+ const doc={body,get activeElement(){return state.held??body},querySelector:q=>state[q]??null,addEventListener:(k,f)=>{listen[k]=f},removeEventListener:k=>{delete listen[k]}};
+ const step=()=>{const [f,ms]=jobs.shift();now+=ms;f()};
+ new Function('document','setTimeout','Date',code)(doc,(f,ms)=>jobs.push([f,ms]),{now:()=>now});
+ for(const busy of [{held:{type:'textarea',value:'還在打'}},{'.sheet.open':{}},{'#dayView.locked':{}}]){state=busy;step();a.equal(part.inert,false);a.equal(jobs.length,1)}
+ state={};listen.pointerdown();step();a.equal(part.inert,false,'a fresh tap waits');
+ state={held:{type:'checkbox',value:'on',focus(){}}};now+=2000;step();a.equal(part.inert,true,'a checkbox is not typing');step();a.equal(part.inert,false);a.equal(jobs.length,0);a.equal(listen.pointerdown,undefined);
 });

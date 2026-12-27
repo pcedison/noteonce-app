@@ -27,6 +27,13 @@ test('a verified copy replaces the previous one and the last two remain',async t
  s.restart();const items=await s.list();
  a.deepEqual(items.map(x=>x.hash),[sha('第三版'),sha('第二版')]);a.equal(await s.read(items[0]),'第三版');a.equal(s.files().length,2);
 });
+test('only the unreadable generation is kept aside, older ones go',async t=>{
+ // 讀不出來的副本另起一代留著。更早的代要清掉，刪掉的記事才不會一直留在手機裡。
+ const s=setup(t);await s.save('一',null);await s.save('二',sha('一'));
+ a.equal(await s.save('三',sha('二'),true),'saved');a.equal(s.files().length,3,'the previous generation stays');
+ a.equal(await s.save('四',sha('三'),true),'saved');a.deepEqual((await s.list()).map(x=>x.hash),[sha('四'),sha('三')]);
+ a.equal(await s.save('五',sha('四')),'saved');a.deepEqual((await s.list()).map(x=>x.hash),[sha('五'),sha('四'),sha('三')]);
+});
 test('large content crosses many blocks byte for byte',async t=>{
  const s=setup(t),text='葉🌿'.repeat(60000);
  a.equal(await s.save(text,null),'saved');a.equal(await s.read((await s.list())[0]),text);

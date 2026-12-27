@@ -374,7 +374,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding
 #screen:has(#rollBanner:not(.hidden)) .toast{bottom:163px}
 @media(max-width:360px){.d-big{font-size:27px}.day-head{padding-inline:12px}#calendar104{right:12px}#week104{gap:1px}#trialLine button{font-size:11px}.d-week{font-size:13px}}
 @media(max-height:610px){#week104 button{height:44px}#week104{padding:3px 0;margin-block:2px}.streak-line{display:none}#brand button,#calendar104{min-height:35px}#calendar104{top:42px}.d-big{font-size:25px}.day-head .date-line{margin:1px 0}#list{padding-top:4px}}
-@media(min-width:650px){#screen{max-width:580px;margin:auto}body{background:var(--bg)}}
+@media(min-width:700px){#screen{max-width:580px;margin:auto}body{background:var(--bg)}}
 #week104 button:not(.xbtn){padding-bottom:5px}#week104 small{margin-bottom:0}
 #dayView #list{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 73px);padding-bottom:24px}
 #dayView:has(#rollBanner:not(.hidden)) #list{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 143px)}
@@ -406,7 +406,7 @@ body[data-theme=light][data-note-theme=green]{--text-2:#475275;--accent:#2d4aa8;
 body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#2b4590;--accent-soft:rgba(176,138,62,.17);--ring:#857350}
 body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#26397f;--ring:#7c8087}
 body[data-theme=light][data-note-theme=newspaper]{--ring:#7d776b}
-body[data-theme=light][data-note-theme=minimal]{--danger:#a84d08;--danger-soft:rgba(168,77,8,.09);--roll-ink:#8f4e00}
+body[data-theme=light][data-note-theme=minimal]{--danger:#b91c1c;--danger-soft:rgba(185,28,28,.09);--roll-ink:#8f4e00}
 body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd;--ring:#949aa5;--del:#c8323c}
 body[data-theme=dark]{color-scheme:dark}
 #mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
@@ -457,6 +457,17 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 #sheet #facts label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:50px;margin:0}
 #sheet #facts :is(input,select){flex:0 1 62%;min-width:0}
 #editWarn:not(:empty){display:block;margin-top:8px}
+/* 手指按得到的大小，一律至少 44。 */
+#sheet button:not(.dcell),.zchip,#exit104{min-width:44px;min-height:44px}
+#facts summary{min-height:44px}
+#facts summary{display:flex;align-items:center}
+.cal-nav{width:44px;height:44px}
+/* 做完的記事只劃掉內容，時間不劃。 */
+.note-card.done .sub104{display:inline-block;width:100%}
+/* 大字時，時間、標籤與說明也跟著放大。 */
+.big104 .sub104,.big104 .tag{font-size:14px}
+.big104 :is(.review-card p,.bkFacts,.bkWarn,.xbody p,#rbText){font-size:16.5px}
+.big104 :is(#dayMeta,.fold104,.undoSkip){font-size:17px}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="green">
@@ -1104,7 +1115,7 @@ function showStorage() {
     unknown:'還無法確認 ' + key + ' 的寫入結果。重試會先核對這一筆。',
     write:'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'
   };
-  let message = messages[storageState] || (submitting ? '正在儲存…' : '');
+  let message = messages[storageState] || (submitting && !toastAction ? '正在儲存…' : '');
   if (storageState==='ready' && !submitting && divergence) message = '這台裝置上有兩份不同的記事，已暫停寫入。兩份都還在，請選擇要用哪一份。';
   if(storageState==='ready'&&!submitting&&pendingMutation)message='已保留未儲存的變更。按重試先核對原庫。';
   if (!blocked && draft?.failed) message = '還沒存好，文字已保留。確認空間和權限後按一次重試。';
@@ -1131,33 +1142,48 @@ function showStorage() {
 }
 // 存檔要幾毫秒到兩秒。這段時間按下的按鈕先記住，存完照順序補按，不能讓使用者以為沒反應。
 // 只補真的還在畫面上、可以按的同一個按鈕。存檔失敗、面板已經換掉或按鈕已經不在，就當作沒按。
-// 「復原」的按鈕只有一個，內容會換成別則，所以記住當時那一則的復原，不記按鈕。
-const heldTaps=[];
+// 「復原」的按鈕只有一個，內容會換成別則，所以記住當時那一則的復原，不記按鈕。它最先補，存檔失敗時留到能存的時候再給一次。
+const heldTaps=[];let keptUndo=null;
 function panelName(b){const s=b.closest('#sheet');return s?s.querySelector('h2,h3')?.textContent||'':null}
 function sameButton(b){
  const card=b.closest('.note-card'),data=[...b.attributes].filter(a=>a.name.startsWith('data-')).map(a=>'['+a.name+'="'+CSS.escape(a.value)+'"]').join('');
  // 存檔後清單會重畫，用記事編號找回同一則，不用位置。
  if(card)return()=>listEl.querySelector('.note-card[data-id="'+card.dataset.id+'"] .'+b.classList[0]);
  // 面板重畫後，標題相同的面板裡同代號的按鈕才算數。不比對按鈕文字，因為「大字：開」按完會變成「大字：關」。
- const panel=panelName(b);
- return()=>{if(b.isConnected)return b;const x=b.id?document.getElementById(b.id):data?document.querySelector(b.localName+data):null;return x&&panelName(x)===panel?x:null};
+ const panel=panelName(b),text=b.textContent,kind=b.classList[0];
+ return()=>{
+  if(b.isConnected)return b;
+  let x=null;
+  if(b.id)x=document.getElementById(b.id);
+  else if(data)x=document.querySelector(b.localName+data);
+  else if(kind){
+   // 清單裡沒有代號的按鈕，例如「復原這次」。同類、同文字剛好一個才算數。「已完成 2」的數字會變，而且只有一個，不比對文字。
+   const twins=[...document.querySelectorAll(b.localName+'.'+CSS.escape(kind))].filter(y=>kind==='fold104'||y.textContent===text);
+   if(twins.length===1)x=twins[0]
+  }
+  return x&&panelName(x)===panel?x:null
+ };
 }
 document.addEventListener('click',e=>{
  if(!submitting||restoreBusy||storageState!=='ready'||!e.isTrusted)return;
  e.stopImmediatePropagation();e.preventDefault();
- const b=e.target.closest('button,summary,.note-text');
- if(!b||heldTaps.length>=6)return;
- if(b.id==='toastBtn'){if(toastAction){heldTaps.push({run:toastAction.fn});toastAction=null;$('#toast').classList.remove('show')}return}
+ const b=e.target.closest('button,summary,.note-text,.backdrop');
+ if(!b||heldTaps.length>=12)return;
+ if(b.id==='toastBtn'){if(toastAction){heldTaps.unshift({undo:toastAction,msg:$('#toastMsg').textContent});toastAction=null;$('#toast').classList.remove('show')}return}
  heldTaps.push({find:sameButton(b),sheet:sheetOpen});
 },true);
 function replayTaps(){
- if(!heldTaps.length||submitting)return;
+ if(submitting||!heldTaps.length&&!keptUndo)return;
  // 等存檔的那段程式把畫面更新完再補按。
  setTimeout(()=>{
+  if(submitting)return;
+  if(!canChange()){keptUndo=heldTaps.find(t=>t.undo)||keptUndo;heldTaps.length=0;return}
+  if(keptUndo){const {undo,msg}=keptUndo;keptUndo=null;toast(msg,undo)}
   while(heldTaps.length&&!submitting){
-   if(!canChange()){heldTaps.length=0;return}
    const tap=heldTaps.shift();
-   if(tap.run){tap.run();continue}
+   if(tap.undo){tap.undo.fn();continue}
+   // 上一下可能已經換到月曆或打開面板。先更新哪一層能按，被蓋住的就不補。
+   updateLayers();
    const b=tap.find();
    if(b&&sheetOpen===tap.sheet&&!b.disabled&&b.getClientRects().length&&!b.closest('[inert]'))b.click();
   }
@@ -2167,7 +2193,16 @@ let backFocus;function openSheet(html) {
   if(!sheetOpen)backFocus=document.activeElement;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.tabIndex=-1;sheet.innerHTML = '<div class="grabber"></div>' + html;
   backdrop.classList.add('show');
   tellLook(true);sheet.inert=false;requestAnimationFrame(()=>{if(sheetOpen)sheet.classList.add('open')});
-  sheetOpen = true;sheet.setAttribute('aria-label',sheet.querySelector('h3')?.textContent||'記事操作');sheet.focus({preventScroll:true});
+  const rising=!sheet.classList.contains('open');sheetOpen = true;sheet.setAttribute('aria-label',sheet.querySelector('h3')?.textContent||'記事操作');landSheet(rising);
+}
+function landSheet(rising){
+  const land=()=>{if(sheetOpen&&!sheet.contains(document.activeElement))sheet.focus({preventScroll:true})};
+  if(!rising)return land();
+  // 先離開原本的輸入欄，螢幕鍵盤才會收起來。
+  if(!sheet.contains(document.activeElement))document.activeElement?.blur();
+  const done=e=>{if(e&&(e.target!==sheet||e.propertyName!=='transform'))return;sheet.removeEventListener('transitionend',done);clearTimeout(late);land()};
+  const late=setTimeout(done,900);
+  sheet.addEventListener('transitionend',done);
 }
 function closeSheet() {
   if(restoreBusy||submitting&&storageState==='ready')return;
@@ -2696,11 +2731,16 @@ function exitZoom(d) {
   gotoDate(d, !sameDay(d, current));
 }
 
-const CARD_W = Math.max(200, Math.min(250, Math.round(window.innerWidth * 0.6)));
-const CARD_H = Math.max(360, Math.min(450, Math.round(window.innerHeight * 0.55)));
-document.documentElement.style.setProperty('--cardw', CARD_W + 'px');
-document.documentElement.style.setProperty('--cardh', CARD_H + 'px');
-const GAP = 18, STEP = CARD_W + GAP, RANGE = 3;
+const GAP = 18, RANGE = 3;
+let CARD_W, CARD_H, STEP;
+function sizeCards() {
+  CARD_W = Math.max(200, Math.min(250, Math.round(window.innerWidth * 0.6)));
+  CARD_H = Math.max(360, Math.min(450, Math.round(window.innerHeight * 0.55)));
+  STEP = CARD_W + GAP;
+  document.documentElement.style.setProperty('--cardw', CARD_W + 'px');
+  document.documentElement.style.setProperty('--cardh', CARD_H + 'px');
+}
+sizeCards();
 const track = $('#track');
 let carDX = 0, carMoved = false, carAnim = false;
 const baseX = () => (screenEl.clientWidth - CARD_W) / 2 - RANGE * STEP;
@@ -3175,7 +3215,7 @@ if (window.visualViewport) {
   vv.addEventListener('resize', adjust);
   vv.addEventListener('scroll', adjust);
 }
-window.addEventListener('resize', () => { if (inZoom) updateTrack(); });
+window.addEventListener('resize', () => { sizeCards(); if (inZoom) updateTrack(); });
 
 /* ============ 測試掛勾與初始化 ============ */
 function refreshDay() {
@@ -3241,6 +3281,7 @@ const btn=(id,label)=>'<button class="xbtn" id="'+id+'">'+label+'</button>';
 function panel(title,body,exit=closeSheet){
  openSheet('<div class="xhead"><h3>'+title+'</h3>'+btn('xclose','完成')+'</div><div class="xbody">'+body+'</div>');
  $('#xclose').onclick=exit;
+ const long=$('.xbody');if(long.scrollHeight>long.clientHeight+1){long.tabIndex=0;long.setAttribute('role','region');long.setAttribute('aria-label',$('.xhead h3').textContent)}
 }
 const listen=(id,fn)=>$('#'+id).onclick=fn;
 const when=v=>v?new Date(v).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
@@ -3539,24 +3580,24 @@ function mergePlan(old,data){
   for(const [d,rows] of Object.entries(x.store))for(const n of rows)if(n.rid)(m.get(n.rid).days[d]??=[]).push(n);
   return m
  };
- const a=bundles(old),b=bundles(data);
+ const a=bundles(old),b=bundles(data),added=new Map();
+ const notesIn=x=>[...Object.values(x.days).flat(),...(x.rule.skips||[]).map(s=>s.note)];
+ // 比較同一條規則時不看編號，合併過一次的備份再合併才不會變成衝突。
+ const unnumbered=x=>{const y=structuredClone(x);for(const n of notesIn(y))n.id=0;return y};
  for(const [d,rows] of Object.entries(data.store))if(!rows.length)merged.store[d]??=[];
  for(const r of data.routines){
   if(existing.has(r.id)){
-   if(canon(a.get(r.id))!==canon(b.get(r.id)))conflict++;else same++;
+   if(canon(unnumbered(a.get(r.id)))!==canon(unnumbered(b.get(r.id))))conflict++;else same++;
    continue
   }
-  let bad=false;
-  const fresh=structuredClone(b.get(r.id));
-  for(const n of [...Object.values(fresh.days).flat(),...(fresh.rule.skips||[]).map(x=>x.note)]){
-   if(byId.has(n.id)||byKey.has(n.detail?.key))bad=true;
-   else{byId.set(n.id,n);merged.uid=Math.max(merged.uid,n.id+1)}
-  }
-  if(bad){conflict++;continue}
-  merged.routines.push(fresh.rule);rules++
+  const fresh=structuredClone(b.get(r.id)),notes=notesIn(fresh);
+  if(notes.some(n=>byKey.has(n.detail?.key))){conflict++;continue}
+  // 兩支手機各自編號，號碼相同不代表是同一則。撞號就換一個新的，不當成衝突。沒撞的照舊。
+  for(const n of notes){if(byId.has(n.id))alloc(n);else{byId.set(n.id,n);merged.uid=Math.max(merged.uid,n.id+1)}}
+  merged.routines.push(fresh.rule);added.set(r.id,fresh.days);rules++
  }
  for(const [day,rows] of Object.entries(data.store))for(const n of rows){
-  if(n.rid){if(!existing.has(n.rid)){(merged.store[day]??=[]).push(structuredClone(n));add++}continue}
+  if(n.rid){const item=added.get(n.rid)?.[day]?.shift();if(item){(merged.store[day]??=[]).push(item);add++}continue}
   const k=n.detail?.key,prev=k?byKey.get(k):byId.get(n.id);
   if(prev){
    if(merged.store[day]?.includes(prev)&&canon({...prev,id:0})===canon({...n,id:0}))same++;else conflict++;
@@ -4031,7 +4072,7 @@ sheet.addEventListener('keydown',e=>{
  const els=[...sheet.querySelectorAll('input,button,textarea,select,[tabindex="0"]')].filter(n=>!n.disabled&&n.getClientRects().length);
  if(els.length&&(e.shiftKey&&(e.target===els[0]||e.target===sheet)||!e.shiftKey&&e.target===els.at(-1))){e.preventDefault();(e.shiftKey?els.at(-1):els[0]).focus()}
 });
-for(const [id,label] of Object.entries({prevWeek:'上一週',nextWeek:'下一週',more104:'更多操作',prefs104:'設定',find104:'搜尋',addBtn:'送出記事',noteInput:'輸入記事'}))document.getElementById(id)?.setAttribute('aria-label',label);
+for(const [id,label] of Object.entries({prevWeek:'上一週',nextWeek:'下一週',more104:'更多操作',prefs104:'設定',find104:'搜尋',addBtn:'送出記事',noteInput:'輸入記事',home104:'noteonce'}))document.getElementById(id)?.setAttribute('aria-label',label);
 
 // Months count stored rows only. Previewing a year must never materialize routines.
 listen('mLabel',()=>{
