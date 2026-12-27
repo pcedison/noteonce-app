@@ -1,5 +1,7 @@
 # NoteOnce 工程進度
 
+> 2026-12-27 #112 已整合至 a8a90e5346d1236c2c34c28a28adc4f114610bb8，`R1-05` 樹 b3cf38ef：修正外部健檢查出並重現的問題（存檔中的點擊、讀屏位置、兩支手機合併備份、摺疊機與 iPad 版面）。[雙平台模擬器證據](evidence/native-rc-20261224/README.md)：Android 31 項、iPhone 適用的 28 項都通過過，各一項單獨重跑。實機未測，RC1 未凍結。
+
 > 2026-12-27 #109 已整合至 f911ffaaee61658826bcbecd1722183de1d32dab，`R1-05` 樹 80951dd1：存檔中按「復原」不再救錯則，存檔中打的字不再不見。[雙平台模擬器證據](evidence/native-rc-20261224/README.md)：Android 31 項、iPhone 適用的 28 項都通過過，其中 Android 1 項、iPhone 2 項單獨重跑。實機未測，RC1 未凍結。
 
 > 2026-12-27 #107 已整合至 5f57f134508322aec166a68ffa377f1aa36456d7，`R1-05` 樹 9ffc0b02：存檔時與剛打開月曆時，按鈕不再沒反應。[雙平台模擬器證據](evidence/native-rc-20261224/README.md)：Android 31 項、iPhone 適用的 28 項，一輪全過。後續小修正在 #109。實機未測，RC1 未凍結。

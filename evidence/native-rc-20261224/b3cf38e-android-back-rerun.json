@@ -1,0 +1,42 @@
+{
+ "commit": "c6bafdcdf856744077a906744c8da5a0b655fc73",
+ "platform": "android",
+ "page_sha256": "e3f4b4fb57b6edaf4d9ecbdf4c2a781a82808221abf5975bd75ebf937cb9162d",
+ "product_tree": "b3cf38efc91a3d62713c8f9b7a38f12bc7280637",
+ "apk_sha256": "c2c22aa528659952849e625f84ee48c5db84423386e7b39fc9bd888c87355fea",
+ "上架條件": {
+  "權限": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.VIBRATE",
+   "android.permission.WAKE_LOCK",
+   "com.vibebrick.noteonce.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "桌面角標宣告": 16,
+  "目標 API": 36,
+  "最低 API": 24,
+  "名稱": "noteonce",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "程式庫 16 KB 對齊": {
+   "x86_64": 18
+  },
+  "DEX 位元組": 5004268,
+  "位元組": 24110536
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "返回鍵": {
+   "結果": "通過",
+   "耗時秒數": 72
+  }
+ },
+ "environment": {
+  "os": "Android 16",
+  "device": "pixel_5 x86_64",
+  "webview": "com.google.android.webview, 133.0.6943.137",
+  "network": "飛航模式 1"
+ },
+ "part": "features"
+}
