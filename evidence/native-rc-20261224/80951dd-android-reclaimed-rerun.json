@@ -1,0 +1,122 @@
+{
+ "commit": "bcaf6426d330764a14d96f26894ef28f204f227e",
+ "platform": "android",
+ "page_sha256": "e7a7711bf884e4cc5f9debb1996b54d4029b3f9c7987c5ddc1fc75e54bfac067",
+ "product_tree": "80951dd1219239ccf3d799d58cc7f473f97b8dbf",
+ "apk_sha256": "a99bdd6c293993c9f8cbbdfe6f0fd2c71b81301f57621d4aec19337388faac8f",
+ "上架條件": {
+  "權限": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.VIBRATE",
+   "android.permission.WAKE_LOCK",
+   "com.vibebrick.noteonce.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "桌面角標宣告": 16,
+  "目標 API": 36,
+  "最低 API": 24,
+  "名稱": "noteonce",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "程式庫 16 KB 對齊": {
+   "x86_64": 18
+  },
+  "DEX 位元組": 5004268,
+  "位元組": 24094152
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "網頁程序被收回": {
+   "讀屏第幾秒缺幾項": {
+    "第一輪冷開": [
+     [
+      0.4,
+      7
+     ],
+     [
+      2.6,
+      0
+     ]
+    ],
+    "第一輪網頁被收回後": [
+     [
+      0.0,
+      2
+     ],
+     [
+      1.5,
+      0
+     ]
+    ],
+    "第一輪回主畫面再回來": [
+     [
+      0.4,
+      0
+     ]
+    ],
+    "第二輪冷開": [
+     [
+      2.4,
+      7
+     ],
+     [
+      2.7,
+      0
+     ]
+    ],
+    "第二輪網頁被收回後": [
+     [
+      0.0,
+      0
+     ]
+    ],
+    "第二輪回主畫面再回來": [
+     [
+      0.4,
+      0
+     ]
+    ],
+    "第三輪冷開": [
+     [
+      1.8,
+      7
+     ],
+     [
+      2.2,
+      0
+     ]
+    ],
+    "第三輪網頁被收回後": [
+     [
+      0.1,
+      0
+     ],
+     [
+      1.7,
+      7
+     ],
+     [
+      2.0,
+      0
+     ]
+    ],
+    "第三輪回主畫面再回來": [
+     [
+      0.3,
+      0
+     ]
+    ]
+   },
+   "結果": "通過",
+   "耗時秒數": 145
+  }
+ },
+ "environment": {
+  "os": "Android 16",
+  "device": "pixel_5 x86_64",
+  "webview": "com.google.android.webview, 133.0.6943.137",
+  "network": "飛航模式 1"
+ },
+ "part": "features"
+}
