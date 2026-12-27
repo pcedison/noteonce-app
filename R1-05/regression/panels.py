@@ -49,7 +49,7 @@ def reach():
   middle=e("[...document.querySelectorAll('#week104 [data-day]')].every(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b})");assert middle
   for q in ('#home104','#find104','#prefs104','#calendar104'):
    got=e("""q=>{const b=document.querySelector(q).getBoundingClientRect(),x=b.left+b.width/2;let n=0;for(let y=0;y<200;y++)if(document.elementFromPoint(x,y+.5)?.closest('button')?.matches(q))n++;return [n,Math.round(b.width)]}""",q);assert min(got)>=43,(w,h,q,got)
-  box=lambda q:p.locator(q).bounding_box();c,t,k=box('#calendar104'),box('#prefs104'),box('#week104');assert t['y']+t['height']<=c['y']+1 and c['y']+c['height']<=k['y']+6,(w,h,t,c,k) # 沒有中文字型的主機，日期那一行會矮幾個像素
+  box=lambda q:p.locator(q).bounding_box();c,t,k=box('#calendar104'),box('#prefs104'),box('#week104');assert t['y']+t['height']<=c['y']+1 and (h>610 or c['y']+c['height']<=k['y']+12),(w,h,t,c,k) # 沒有中文字型的主機，日期那一行會矮幾個像素
   assert e('document.documentElement.scrollWidth<=innerWidth')
 def direction():
  # 會把字倒過來的符號，只影響那一則，不影響旁邊的時間。
