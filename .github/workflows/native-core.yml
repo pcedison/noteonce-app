@@ -27,7 +27,16 @@ jobs:
           cp "$(find "$app/intermediates" -path '*bundle_manifest*elease*' -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/result/AndroidManifest.xml" \
             || cp "$(find "$app/intermediates" -path '*merged_manifest*elease*' -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/result/AndroidManifest.xml"
           cp "$RUNNER_TEMP/store/"*.json "$RUNNER_TEMP/result/"
+          cp ci/sign/簽署.sh "$RUNNER_TEMP/result/"
           cd "$RUNNER_TEMP/result" && sha256sum * | tee SHA256SUMS
+          stat -c '%n %s' *
+          cat AndroidManifest.xml
+      - name: Try the signing script with a throwaway key, keep nothing
+        run: |
+          cp -r "$RUNNER_TEMP/result" "$RUNNER_TEMP/try"
+          mkdir "$RUNNER_TEMP/home"
+          printf 'throwaway\nthrowaway\nthrowaway\n' | HOME="$RUNNER_TEMP/home" bash "$RUNNER_TEMP/try/簽署.sh"
+          jarsigner -verify -certs -verbose "$RUNNER_TEMP/try/noteonce-1.1.0-1-signed.aab" | grep 'CN=' | sort -u | head -3
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: noteonce-android-unsigned
