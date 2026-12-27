@@ -458,7 +458,8 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 #sheet #facts :is(input,select){flex:0 1 62%;min-width:0}
 #editWarn:not(:empty){display:block;margin-top:8px}
 /* 手指按得到的大小，一律至少 44。 */
-.theme-row button,.zchip,#exit104,#facts summary,.act{min-height:44px}
+#sheet button:not(.dcell),.zchip,#exit104{min-width:44px;min-height:44px}
+#facts summary{min-height:44px}
 #facts summary{display:flex;align-items:center}
 .cal-nav{width:44px;height:44px}
 /* 做完的記事只劃掉內容，時間不劃。 */
