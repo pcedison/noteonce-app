@@ -13,7 +13,7 @@ cp "$work/core/source/trial.html" "$work/site/index.html"
 sha256sum "$work/site/index.html"
 cd "$work/site/regression"
 status=0
-for suite in "${@:-durability recovery audit extended more safety resilience}"; do
+for suite in "${@:-durability recovery audit extended more safety resilience taps}"; do
   for name in $suite; do
     if python3 "$name.py" "$name" >"$work/$name.log" 2>&1; then echo "PASS $name"; else echo "FAIL $name"; tail -n 40 "$work/$name.log"; status=1; fi
   done

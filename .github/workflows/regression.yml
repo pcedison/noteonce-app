@@ -43,7 +43,7 @@ jobs:
           cd R1-05/regression
           npm install --prefix ../tools --ignore-scripts --no-audit --no-fund axe-core@4.14.1
           status=0
-          for suite in ax accessibility resilience; do
+          for suite in ax accessibility resilience taps; do
             python "$suite.py" || status=1
           done
           exit "$status"

@@ -8,6 +8,8 @@
 
 所有 `commitChange()`／`persist()` 呼叫改為等待 Promise；包括完成、編輯、排序、刪除與復原、週期／略過、批次、外觀與偏好、日期提示及自動產生週期實例。寫入期間鎖住操作，store／renderer 保留已確認版本；成功訊息與 baseline 在 strict transaction completion 後才前進。
 
+存檔期間按下的按鈕由 `work/taps.js` 記住，存完照順序補按，最多 6 下。補按前重新檢查可以修改、面板沒有換、按鈕還在而且可以按；存檔失敗就全部作廢。寫入的規則沒有改變，`canChange()` 的檢查都保留。
+
 | 階段 | 可依賴的內容 |
 | --- | --- |
 | 準備 | 同一 readwrite strict 交易核對 journal head、完整版本 CAS、主庫前值；保存 `!restore.pending` 的 before／proposed／摘要／祖先 |
