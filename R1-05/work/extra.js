@@ -33,3 +33,9 @@ listen('mLabel',()=>{
  });
  draw();
 });
+// experiment only: how many UTF-16 units one origin can keep, for one byte and two byte text.
+setTimeout(()=>{const box=document.createElement('div');box.style.cssText='position:fixed;left:0;bottom:0;width:6px;height:6px;overflow:hidden;font-size:1px;pointer-events:none;z-index:9999';document.body.append(box);
+ const out=[];for(const [name,c] of [['ascii','a'],['cjk','\u5c3f'],['mixed','a\u5c3f']]){let lo=0,hi=16<<20;const t=performance.now();
+  while(hi-lo>4096){const mid=(lo+hi)>>1;try{localStorage.setItem('room.probe',c.repeat(Math.ceil(mid/c.length)).slice(0,mid));lo=mid}catch{hi=mid}}
+  localStorage.removeItem('room.probe');out.push(name+'='+lo+' ms='+Math.round(performance.now()-t))}
+ const used=Object.keys(localStorage).reduce((n,k)=>n+k.length+localStorage.getItem(k).length,0);box.textContent='roomlog '+out.join(' ; ')+' ; used='+used},4000);
