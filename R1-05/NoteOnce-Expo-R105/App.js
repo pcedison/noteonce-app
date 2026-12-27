@@ -34,6 +34,7 @@ const parts=[...document.body.children].filter(e=>!e.inert&&!/^(SCRIPT|STYLE)$/.
 parts.forEach(e=>{e.inert=true});
 setTimeout(()=>{parts.forEach(e=>{e.inert=false});if(held&&held!==document.body)held.focus({preventScroll:true})},120)};
 setTimeout(go,1500)})();true;`;
+let loads=0;
 const check=r=>typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash)&&
   [r.count,r.rules].every(x=>Number.isSafeInteger(x)&&x>=0);
 function reminder(response){
@@ -84,7 +85,8 @@ function Host({previous,again,restart,recover}){
  useEffect(()=>{
    // 等記事頁打開後才清暫存檔，不拖慢啟動。
    if(loaded)files.current?.tidy();
-   if(loaded&&again&&Platform.OS==='android')web.current?.injectJavaScript(REREAD);
+   // 按返回離開再打開，網頁也是重新建立的，和被系統收回時一樣要再送一次。
+   if(loaded&&(loads++||again)&&Platform.OS==='android')web.current?.injectJavaScript(REREAD);
  },[loaded]);
  function help(){
    Keyboard.dismiss();

@@ -67,9 +67,10 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
  const mod={};
  new Function('exports','require','setTimeout','clearTimeout',js)(
    mod,key=>{a.ok(fake[key],key);return fake[key]},clock,cancel);
- await act(async()=>{root=create(React.createElement(mod.default),{createNodeMock:e=>{
+ const open=()=>act(async()=>{root=create(React.createElement(mod.default),{createNodeMock:e=>{
   if(e.type==='WebView'){mounts++;return {injectJavaScript(x){sent.push(x)}}}return {measureInWindow:cb=>cb(0,40,400,800)}
  }})});
+ await open();
  const web=()=>root.root.findByType('WebView').props;
  const post=(r)=>act(async()=>{web().onMessage({nativeEvent:{data:JSON.stringify({v:2,...r})}})});
  const press=async label=>act(async()=>{const b=root.root.findAllByType('Pressable').find(v=>v.findByType('Text').children[0]===label);a.ok(b&&!b.props.disabled);b.props.onPress()});
@@ -187,6 +188,10 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   await post({event:'unconfirmed'});
   a.equal(panel().length,0,'allow access to storage recovery controls');
   a.equal(web().pointerEvents,'auto');
+  // Android 按返回離開再打開：程式還在，畫面和網頁都重新建立，讀屏同樣會漏。
+  await act(async()=>root.unmount());const left=rereads();await open();
+  await post({...receipt,event:'ready'});
+  a.equal(rereads()-left,os==='android'?1:0,'Android sends the page again after it is left and reopened');
  }finally{await act(async()=>root.unmount());a.equal(changeState,null)}
 });
 let scheme='light';
