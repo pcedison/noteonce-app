@@ -48,7 +48,7 @@ function scheduler(api,android){
    for(const [identifier,x] of plan){
     if(seq!==revision)return 'stale';
     if(x.time<=Date.now())continue;
-    await api.scheduleNotificationAsync({identifier,content:{...contentFor(x),...(android?{}:{interruptionLevel:'timeSensitive'})},trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
+    await api.scheduleNotificationAsync({identifier,content:{...contentFor(x)},trigger:{type:'date',date:new Date(x.time),...(android?{channelId:channel}:{})}})
    }
    settled=exact;
    return exact?'ready':'late'
