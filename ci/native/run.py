@@ -351,7 +351,7 @@ class Phone:
                 if last:
                     raise
                 print('「開始寫」沒有反應，再按一次' + self.touches(), flush=True)
-                print([n.label for n in self.nodes() if '觸控簿' in n.label][:1], flush=True)
+                print([n.label for n in self.nodes() if 'taplog' in n.label][:1], flush=True)
         self.hush()
         self.wait('已完成 0 / 0')
 
@@ -1655,7 +1655,7 @@ def confirmed_round(p, attempt):
         except AssertionError:
             print('沒有反應 第 %d 輪' % attempt, box.center, before, flush=True)
             print('按完後的位置', [(n.label[:12], round(n.x), round(n.y), round(n.w), round(n.h)) for n in p.nodes() if n.label.strip() == '完成'], flush=True)
-            print([n.label for n in p.nodes() if '觸控簿' in n.label][:1], flush=True)
+            print([n.label for n in p.nodes() if 'taplog' in n.label][:1], flush=True)
             print(p.touches(90)[:3000], flush=True)
             p.snap('lost-%02d' % attempt)
             box = p.steady('完成', 30, exact=True)
