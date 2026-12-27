@@ -30,8 +30,8 @@ else
   chmod 600 "$key"
 fi
 echo '請輸入金鑰密碼來簽署。'
-if ! "$java/jarsigner" -keystore "$key" -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$here/signing.part" "$input" "$name" >/dev/null; then
-  echo '簽署沒有完成，多半是密碼不對。可以再執行一次。'; exit 1
+if ! "$java/jarsigner" -keystore "$key" -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$here/signing.part" "$input" "$name" > "$here/signing.log"; then
+  tail -2 "$here/signing.log"; echo '簽署沒有完成，多半是密碼不對。可以再執行一次。'; exit 1
 fi
 if ! "$java/jarsigner" -verify "$here/signing.part" | grep -q 'jar verified'; then echo '簽署後核對沒過，已停止。'; exit 1; fi
 mv "$here/signing.part" "$output"

@@ -1,44 +1,37 @@
-# 暫時分支：把主線 a8a90e53 編成未簽署的 Android 上架包並保留檔案。沒有憑證，不簽署也不送出。
-# App 程式碼與主線完全相同，只改這個檔案。取回檔案後就可以刪除這個分支，不要合併。
+# 暫時分支：取回已編好的未簽署上架包（來源是主線 a8a90e53），試跑簽署腳本後和腳本放在一起。
+# 沒有正式憑證，不送出。取回檔案後就可以刪除這個分支，不要合併。
 name: NoteOnce unsigned Android bundle
 on:
   push:
     branches: ['build/android-aab-20261227']
 permissions:
   contents: read
+  actions: read
 jobs:
   store:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '24'
-      - run: bash ci/native/build.sh store-android "$RUNNER_TEMP/store"
-      - name: Collect the bundle, merged manifest and checksums
+      - name: Fetch the bundle built from a8a90e53
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          app="$RUNNER_TEMP/core/android/app/build"
-          mkdir -p "$RUNNER_TEMP/result"
-          cp "$(find "$app/outputs/bundle/release" -name '*.aab' | head -1)" "$RUNNER_TEMP/result/noteonce-1.1.0-1-unsigned.aab"
-          find "$app/intermediates" -path '*release*' -name AndroidManifest.xml -print
-          cp "$(find "$app/intermediates" -path '*bundle_manifest*elease*' -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/result/AndroidManifest.xml" \
-            || cp "$(find "$app/intermediates" -path '*merged_manifest*elease*' -name AndroidManifest.xml | head -1)" "$RUNNER_TEMP/result/AndroidManifest.xml"
-          cp "$RUNNER_TEMP/store/"*.json "$RUNNER_TEMP/result/"
-          cp ci/sign/簽署.sh "$RUNNER_TEMP/result/"
-          cd "$RUNNER_TEMP/result" && sha256sum * | tee SHA256SUMS
-          stat -c '%n %s' *
-          cat AndroidManifest.xml
+          gh run download 52099747056 -R "$GITHUB_REPOSITORY" -n noteonce-android-unsigned -D "$RUNNER_TEMP/result"
+          cd "$RUNNER_TEMP/result" && sha256sum -c SHA256SUMS && stat -c '%n %s' *
+          grep -E 'versionCode|versionName|SdkVersion|package=|uses-permission' AndroidManifest.xml
       - name: Try the signing script with a throwaway key, keep nothing
         run: |
+          cp ci/sign/簽署.sh "$RUNNER_TEMP/result/"
           cp -r "$RUNNER_TEMP/result" "$RUNNER_TEMP/try"
           mkdir "$RUNNER_TEMP/home"
-          printf 'throwaway\nthrowaway\nthrowaway\n' | HOME="$RUNNER_TEMP/home" bash "$RUNNER_TEMP/try/簽署.sh"
+          python3 ci/sign/try.py "$RUNNER_TEMP/try/簽署.sh" "$RUNNER_TEMP/home"
           jarsigner -verify -certs -verbose "$RUNNER_TEMP/try/noteonce-1.1.0-1-signed.aab" | grep 'CN=' | sort -u | head -3
+          jarsigner -verify "$RUNNER_TEMP/try/noteonce-1.1.0-1-signed.aab" | grep verified
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: noteonce-android-unsigned
+          name: noteonce-android-1.1.0
           path: ${{ runner.temp }}/result
-          retention-days: 7
+          retention-days: 14
