@@ -8,6 +8,8 @@ output="$here/noteonce-1.1.0-1-signed.aab"
 keys="$HOME/NoteOnce-Keys"
 key="$keys/noteonce-upload.jks"
 name=noteonce-upload
+# Java 會依電腦語言改變訊息。固定用英文，核對結果才讀得到。
+english='-J-Duser.language=en -J-Duser.country=US'
 
 # 找 Java。只找，不安裝。
 java=''
@@ -25,15 +27,15 @@ if [ -e "$key" ]; then
   echo '使用你之前建立的上傳金鑰。'
 else
   echo '第一次使用，要建立上傳金鑰。請自己想一組至少 6 個字的密碼，輸入兩次。輸入時畫面不會顯示，這是正常的。'
-  "$java/keytool" -genkeypair -keystore "$key" -storetype PKCS12 -alias "$name" -keyalg RSA -keysize 4096 -validity 10000 \
+  "$java/keytool" $english -genkeypair -keystore "$key" -storetype PKCS12 -alias "$name" -keyalg RSA -keysize 4096 -validity 10000 \
     -dname 'CN=NoteOnce Upload, O=Vibebrick LLC, C=US'
   chmod 600 "$key"
 fi
-echo '請輸入金鑰密碼來簽署。'
-if ! "$java/jarsigner" -keystore "$key" -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$here/signing.part" "$input" "$name" > "$here/signing.log"; then
+echo '請再輸入一次金鑰密碼來簽署。'
+if ! "$java/jarsigner" $english -keystore "$key" -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$here/signing.part" "$input" "$name" > "$here/signing.log"; then
   tail -2 "$here/signing.log"; echo '簽署沒有完成，多半是密碼不對。可以再執行一次。'; exit 1
 fi
-if ! "$java/jarsigner" -verify "$here/signing.part" | grep -q 'jar verified'; then echo '簽署後核對沒過，已停止。'; exit 1; fi
+if ! "$java/jarsigner" $english -verify "$here/signing.part" | grep -q 'jar verified'; then echo '簽署後核對沒過，已停止。'; exit 1; fi
 mv "$here/signing.part" "$output"
 echo
 echo "簽好了：$output"

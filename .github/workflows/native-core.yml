@@ -27,11 +27,33 @@ jobs:
           cp ci/sign/簽署.sh "$RUNNER_TEMP/result/"
           cp -r "$RUNNER_TEMP/result" "$RUNNER_TEMP/try"
           mkdir "$RUNNER_TEMP/home"
+          export JAVA_TOOL_OPTIONS='-Duser.language=zh -Duser.country=TW'
           python3 ci/sign/try.py "$RUNNER_TEMP/try/簽署.sh" "$RUNNER_TEMP/home"
           jarsigner -verify -certs -verbose "$RUNNER_TEMP/try/noteonce-1.1.0-1-signed.aab" | grep 'CN=' | sort -u | head -3
-          jarsigner -verify "$RUNNER_TEMP/try/noteonce-1.1.0-1-signed.aab" | grep verified
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: noteonce-android-1.1.0
           path: ${{ runner.temp }}/result
           retention-days: 14
+  mac:
+    # 和使用者的 Mac 相同的 bash 與 Java 尋找方式，用下載回來的檔案試跑。
+    needs: store
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          unset JAVA_HOME
+          /bin/bash --version | head -1
+          mkdir -p "$RUNNER_TEMP/home/Downloads"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[]|select(.name=="noteonce-android-1.1.0").id' > id
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(cat id)/zip" > "$RUNNER_TEMP/home/Downloads/noteonce-android-1.1.0.zip"
+          cd "$RUNNER_TEMP/home/Downloads"
+          ditto -xk noteonce-android-1.1.0.zip noteonce-android-1.1.0
+          ls noteonce-android-1.1.0
+          export JAVA_TOOL_OPTIONS='-Duser.language=zh -Duser.country=TW'
+          python3 "$GITHUB_WORKSPACE/ci/sign/try.py" "$(ls noteonce-android-1.1.0/*.sh)" "$RUNNER_TEMP/home"
