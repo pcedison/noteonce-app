@@ -113,7 +113,7 @@ function askHistory(question,entries,ans,range=0){
  const verb='買換補去做繳吃喝看拿領打洗剪',front=topic.replace(new RegExp('^(.+)(['+verb+'])$'),'$2$1'),thing=front.replace(new RegExp('^['+verb+'](?=.)'),'');
  for(const words of [[front,thing+front.slice(0,front.length-thing.length)],[thing]]){
   const fits=text=>words.some(w=>norm(text).includes(w));
-  const rows=entries.filter(([d,n])=>!n.detail?.priv&&fits(n.text)&&(!limit||diffDaysKey(day,d)<limit)),rules=routines.filter(r=>fits(r.text));
+  const rows=entries.filter(([d,n])=>!n.detail?.priv&&fits(n.text)&&(!limit||diffDaysKey(day,eventDay(d,n))<limit)),rules=routines.filter(r=>fits(r.text));
   if(rows.length||rules.length)return {topic:words[0],rows:rows.sort((a,b)=>b[0].localeCompare(a[0])),history:history(rows,rules,new Date())}
  }
  return null

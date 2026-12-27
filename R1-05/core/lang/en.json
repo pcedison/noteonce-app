@@ -439,7 +439,8 @@
   "儲存空間約用了 ": "Storage used: about ",
   "%。": "%.",
   "快滿了，請先匯出備份，再刪掉不需要的舊記事。": " Almost full. Export a backup first, then delete old notes you don’t need.",
-  "儲存空間快滿了，請先匯出備份。": "Storage is almost full. Export a backup first."
+  "儲存空間快滿了，請先匯出備份。": "Storage is almost full. Export a backup first.",
+  "內容剛才有變動，已重新讀取": "Your notes just changed, so they were loaded again"
  },
  "code": [
   [

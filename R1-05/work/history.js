@@ -1,6 +1,11 @@
 // 同一件事的上次、多久一次、下次。只讀資料，不改記事，也不連網。
 // rows 是已經找好的 [日期, 記事]，rules 是同一件事的重複規則。畫面只負責把結果寫成字。
 // 之後接上 AI 時用同一個結果：日期與次數一律由這裡算，AI 只負責聽懂問題。
+// 這件事算在哪一天：確認過的購買與預約用自己的日期，其他用記事那一頁的日期。
+function eventDay(page,n){
+ const f=n.detail?.fact;
+ return f?.kind==='buy'?f.at:f?.kind==='visit'?dkey(new Date(f.at)):page
+}
 function history(rows,rules,now){
  const day=dkey(now),done=[],open=[],plan=[];let hidden=0,changed=0;
  for(const [page,n] of rows){
@@ -8,8 +13,8 @@ function history(rows,rules,now){
   if(n.detail?.priv)hidden++;
   // 「取消預約牙醫」不是去看牙醫，也不是排好的事。不猜哪一則被取消，只請使用者看原文。
   else if(/取消|改期|作廢|cancel|reschedul/i.test(n.text))changed++;
-  else if(f?.kind==='visit'&&Date.parse(f.at)>+now)plan.push(dkey(new Date(f.at)));
-  else if(f?.kind==='buy')done.push(f.at);
+  else if(f?.kind==='visit'&&Date.parse(f.at)>+now)plan.push(eventDay(page,n));
+  else if(f?.kind==='buy')done.push(eventDay(page,n));
   else if(n.done){if(page<=day)done.push(page)}
   else (page<day?open:plan).push(page);
  }

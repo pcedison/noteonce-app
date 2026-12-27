@@ -82,6 +82,9 @@ test('the chosen period limits what is counted',()=>{
  const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const rows=[5,60,120].map(n=>[day(n),{id:n,text:'買尿布',done:true}]),count=(q,range)=>api.askHistory(q,rows,api.localAnswer(q,rows,new Date(),range),range).history.count;
  assert.deepEqual([count('多久買一次尿布',0),count('多久買一次尿布',90),count('多久買一次尿布',30),count('近90天多久買一次尿布',0),count('近90天多久買一次尿布',30)],[3,2,1,2,1]);
+ // 確認過的購買看交易日，不看寫在哪一頁。
+ const bought=(page,at)=>({page,at}),facts=[bought(0,400),bought(100,3)].map(({page,at},i)=>[day(page),{id:200+i,text:'買尿布',done:false,detail:{fact:{kind:'buy',at:day(at)}}}]);
+ const x=api.askHistory('多久買一次尿布',facts,api.localAnswer('多久買一次尿布',facts,new Date(),30),30);assert.deepEqual([x.rows.length,x.history.last],[1,day(3)]);
 });
 test('a cancelled appointment is never shown as planned or done',()=>{
  const at=new Date(Date.now()+5*864e5).toISOString(),rows=[['2026-12-20',{id:1,text:'預約牙醫',done:false,detail:{key:'k',fact:{kind:'visit',at}}}],['2026-12-27',{id:2,text:'取消預約牙醫',done:false}]];

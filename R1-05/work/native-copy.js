@@ -112,8 +112,10 @@ function showCopyNote(){
  const p=document.createElement('p');p.id='copyNote';p.className='bkFacts';$('#exportStatus').before(p);noteCopy(copyState)
 }
 // 日誌也已不見或無法核對，因此連同檢查點一起重建。原本留下的內容先另存。
-// relinking 是記事完好、只有日誌對不上的情況：以目前的記事為底，live 不需要另存。舊的摘要留著，App 內的副本才認得出是同一份。
-async function rebuildFromNative(copy,relinking=false){
+// seen 是記事完好、只有日誌對不上的情況：說明時看到的那份記事與紀錄。說明開著的時候任何一個變了，就不寫，回去重新核對。
+// 這時以目前的記事為底，不需要另存。舊的摘要留著，App 內的副本才認得出是同一份。
+async function rebuildFromNative(copy,seen=null){
+ const relinking=!!seen;
  const state=storageState,live=localStorage.getItem(LS_KEY);
  if(!(relinking?['journal']:['missing','invalid']).includes(state))return false;
  if(relinking||state==='invalid'?live===null:live!==null)return boot();
@@ -122,6 +124,7 @@ async function rebuildFromNative(copy,relinking=false){
   await openJournal();
   await exclusiveRestore(async()=>{
   const hash=await digest(copy),rows=JSON.stringify((await slotOperation(false,table=>table.getAll())).result);
+  if(relinking&&(live!==seen.raw||rows!==seen.rows))throw Error('changed');
   const roots=relinking?[...new Set([hash,await digest(live),...await knownHashes()])]:[hash];
   if(live!==null&&!relinking)await damagedCopy(live);
   if(rows!=='[]')await damagedCopy(rows);
@@ -137,8 +140,10 @@ async function rebuildFromNative(copy,relinking=false){
    }
   })
   })
- }catch{
-  try{if(live===null)localStorage.removeItem(LS_KEY);else localStorage.setItem(LS_KEY,live)}catch{}
+ }catch(err){
+  // 內容已經變成別的，不能蓋回去。只收回自己剛寫的。
+  try{if(localStorage.getItem(LS_KEY)===copy&&live!==copy){if(live===null)localStorage.removeItem(LS_KEY);else localStorage.setItem(LS_KEY,live)}}catch{}
+  if(relinking&&err?.message==='changed'){dropJournal();return boot()}
   dropJournal();return false
  }
  return boot()

@@ -172,6 +172,12 @@ def q22added_note_does_not_match():
  add('甲');early=e('baseline');add('乙');add('丙');journal_edit('after');old_library(early);relink(['乙','丙']);full()
  tap('#relink');wait("document.querySelector('#copyStatus')?.textContent");assert e('localStorage.getItem(LS_KEY)')==early;full(False)
  tap('#relink');wait("storageState==='ready'&&!submitting");p.wait_for_timeout(500);assert e("peek(today).map(n=>n.text)")==['甲','乙','丙'];writable()
+def q22library_changes_while_explaining():
+ # 說明開著時，另一頁把記事改了。不能用說明當時的內容蓋掉。
+ add('甲');early=e('baseline');add('乙');journal_edit('after');old_library(early);relink(['乙'])
+ other=e("()=>{const x=JSON.parse(localStorage.getItem(LS_KEY));x.store[dkey(today)].push({id:x.uid++,text:'另一頁剛寫的',done:false});const raw=JSON.stringify(x);localStorage.setItem(LS_KEY,raw);return raw}")
+ tap('#relink');p.wait_for_timeout(900);assert e('localStorage.getItem(LS_KEY)')==other,'never overwrite what was not shown'
+ wait("storageState==='journal'&&!!document.querySelector('#relink')||storageState==='ready'")
 def q22checkpoint_does_not_match():
  add('甲');tap('.check');idle();add('乙');before=e('baseline');journal_edit('slot');relink(['2 則記事']);tap('#relink');wait("storageState==='ready'&&!submitting");p.wait_for_timeout(500)
  assert e("peek(today).map(n=>[n.text,n.done])")==[['甲',True],['乙',False]] and e('baseline')==before;writable()

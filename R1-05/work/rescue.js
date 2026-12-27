@@ -51,7 +51,7 @@ async function offerRelink(){
  $('#xclose').textContent='先不處理';
  listen('relink',async()=>{
   $('#relink').disabled=true;
-  if(await rebuildFromNative(next,true)){closeSheet();toast('保護已重新建立');return}
+  if(await rebuildFromNative(next,{raw,rows:JSON.stringify(rows)})){closeSheet();toast(baseline===next?'保護已重新建立':'內容剛才有變動，已重新讀取');return}
   if($('#copyStatus')){$('#relink').disabled=false;$('#copyStatus').textContent='沒有完成，記事沒有變動。請確認空間後再試。'}
  })
 }
