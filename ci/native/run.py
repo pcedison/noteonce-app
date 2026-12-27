@@ -1914,6 +1914,41 @@ def search(p, report):
     today = p.today()
     old = today - datetime.timedelta(45)
     p.plant(library({str(old): [('milk 燕麥奶 二瓶', True)], str(today): [('milk 補貨', False), ('其他', False)]}))
+    def full(*words):
+        began = time.time()
+        while time.time() < began + 22:
+            if all(p.find(w) for w in words):
+                return round(time.time() - began, 1)
+        return None
+
+    def round_of(kind, n, opened, *words):
+        opened()
+        before = full(*words)
+        p.hush()
+        after = full(*words)
+        print('收鍵盤 %s 第 %d 次，鍵盤開著 %s 秒、收起後 %s 秒讀到全部' % (kind, n, before, after), flush=True)
+        if after is None:
+            print('只讀到', [x.label[:14] for x in p.nodes()][:16], flush=True)
+        return after is None
+
+    def look():
+        p.press('搜尋', exact=True)
+        p.press('搜尋原文')
+        p.type('milk')
+
+    lost = {}
+    for kind, count in (('兩筆', 2), ('六筆', 6)):
+        if count == 6:
+            p.plant(library({str(today): [('milk 第 %d 次' % n, False) for n in range(1, 7)]}))
+        words = ('近 30 天', '補貨', '燕麥奶 二瓶') if count == 2 else ('近 30 天', '第 2 次', '第 5 次')
+        for n in range(10):
+            lost[kind] = lost.get(kind, 0) + round_of('搜尋' + kind, n + 1, look, *words)
+            p.press('完成', exact=True)
+            time.sleep(1.5)
+    for n in range(10):
+        lost['主畫面'] = lost.get('主畫面', 0) + round_of('主畫面', n + 1, lambda: p.write('草稿%d' % n), '第 1 次', '第 6 次')
+    print('收鍵盤後讀不到，各 10 次：', lost, flush=True)
+    return
     p.press('搜尋', exact=True)
     p.press('搜尋原文')
     p.type('milk')
