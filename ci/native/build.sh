@@ -75,6 +75,15 @@ else
   app=$(find "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
   test -s "$app/main.jsbundle"
   test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = "$ios_id"
+  cat > "$RUNNER_TEMP/sim.entitlements" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>
+<key>application-identifier</key><string>ABCDE12345.$ios_id</string><key>com.apple.developer.team-identifier</key><string>ABCDE12345</string>
+<key>com.apple.developer.usernotifications.time-sensitive</key><true/><key>get-task-allow</key><true/></dict></plist>
+PLIST
+  codesign -d --entitlements - --xml "$app" 2>&1 | head -c 900; echo
+  otool -s __TEXT __entitlements "$app/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")" | head -4
+  codesign --force --deep --sign - --entitlements "$RUNNER_TEMP/sim.entitlements" "$app"
+  codesign -d --entitlements - --xml "$app" 2>&1 | head -c 1200; echo
   ditto "$app" "$out/NoteOnce.app"
   python3 "$root/ci/native/audit.py" app "$out/NoteOnce.app" | tee "$out/audit.json"
 fi
