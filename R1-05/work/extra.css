@@ -87,6 +87,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .note-text,.xbtn[data-hit],.select104 span{unicode-bidi:isolate}
 .sub104{unicode-bidi:isolate;direction:ltr}
 /* 矮的螢幕（摺疊機外螢幕、小手機）版面收緊，但按得到的範圍不縮。 */
-@media(max-height:610px){#brand button{min-height:44px;margin-block:-4px}#calendar104{min-height:36px;top:44px;z-index:1}#calendar104:after{content:'';position:absolute;inset:-1px 0 -7px}}
+.day-head .date-line{min-height:44px} /* 這一行的高度本來全看字型，字型矮時下面的日期列會蓋到「月曆」。 */
+@media(max-height:610px){.day-head .date-line{min-height:40px}#brand button{min-height:44px;margin-block:-4px}#calendar104{min-height:36px;top:44px;z-index:1}#calendar104:after{content:'';position:absolute;inset:-1px 0 -7px}}
 @media(max-width:360px){#week104{grid-template-columns:30px repeat(7,1fr) 30px}}
 .choices #ask104{flex-shrink:1}
