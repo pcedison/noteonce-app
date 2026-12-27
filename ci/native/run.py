@@ -591,7 +591,12 @@ class IOS(Phone):
 
     def picture(self):
         shot = Path(os.environ['RUNNER_TEMP']) / 'pixel.bmp'
-        sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
+        try:
+            sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=bmp', shot)
+        except RuntimeError:
+            # 摺疊機的模擬器不能直接存成 BMP，先存 PNG 再轉。
+            sh('xcrun', 'simctl', 'io', self.sim, 'screenshot', '--type=png', shot.with_suffix('.png'))
+            sh('sips', '-s', 'format', 'bmp', shot.with_suffix('.png'), '--out', shot)
         # 整張圖有十幾 MB。取點時不能每次都複製，否則一張縮圖要一分鐘以上。
         raw = memoryview(shot.read_bytes())
         start, w, h = struct.unpack('<I', raw[10:14])[0], *struct.unpack('<ii', raw[18:26])
