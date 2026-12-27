@@ -90,9 +90,31 @@ def failing():
  e("()=>{saveRestoreSlot=async()=>{await new Promise(r=>setTimeout(r,250));throw Error('disk')}}")
  touch(boxes[0]);wait('submitting');touch(boxes[1]);touch(gear);wait("storageState==='write'&&!submitting");p.wait_for_timeout(500)
  assert e('localStorage[LS_KEY]')==before and not e('heldTaps.length') and not e('sheetOpen') and not e("document.querySelector('#retrySave').hidden")
+def gone():
+ # 浮在清單上的按鈕按下就消失。連按的第二下會碰到底下的記事，不能因此打開或打勾。過一會兒再按同一個位置要正常。
+ under="([x,y])=>!!document.elementFromPoint(x,y)?.closest('.note-card')"
+ def twice(q,ready,gap):
+  # 先把清單捲到按鈕正下方就是一則記事。
+  xy=at(q);e("y=>{const c=[...document.querySelectorAll('.note-card')].map(c=>c.getBoundingClientRect()).map(r=>(r.top+r.bottom)/2-y).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];list.scrollTop+=c}",xy[1]);p.wait_for_timeout(120)
+  touch(xy);p.wait_for_timeout(gap);below=e(under,xy);touch(xy);p.wait_for_timeout(500);wait('!submitting&&!heldTaps.length');p.wait_for_timeout(400)
+  assert not e('sheetOpen') and done()==ready,(q,gap,below,e('sheetOpen'),done());return below,xy
+ seen={}
+ for gap in (30,250):
+  for q in ('#rbKeep','#toastBtn','#retrySave'):
+   init(9);e("list.scrollTop=60")
+   if q!='#rbKeep':e("()=>{const k=$('#rbKeep');if(k.offsetParent)k.click()}");wait('!submitting');p.wait_for_timeout(500)
+   if q=='#toastBtn':e("deleteNote(store[dkey(current)][0].id)");wait('!submitting&&toastAction');p.wait_for_timeout(500)
+   if q=='#retrySave':
+    e("()=>{window.realSlot=saveRestoreSlot;saveRestoreSlot=async()=>{throw Error('disk')};deleteNote(store[dkey(current)][0].id)}");wait("storageState==='write'&&!submitting");p.wait_for_timeout(300);e("()=>{saveRestoreSlot=realSlot}")
+   if q!='#rbKeep' and gap==30:slow(200)
+   if p.locator(q).is_visible():below,xy=twice(q,done(),gap);seen[q]=seen.get(q) or below
+   # 過一會兒再按同一個位置，底下是記事就要打開。
+   p.wait_for_timeout(300);text=e("([x,y])=>!!document.elementFromPoint(x,y)?.closest('.note-text')",xy);touch(xy);p.wait_for_timeout(500);assert e('sheetOpen') or not text,(q,'later tap')
+   e("()=>{if(sheetOpen)closeSheet()}");p.wait_for_timeout(500)
+ assert any(seen.values()),seen;print('  under',seen)
 with sync_playwright() as playwright:
  S.pl=playwright
- for key,fn in (('month',month),('saving',saving),('twice',twice),('once',once),('typing',typing),('undo',undo),('toggle',toggle),('layers',layers),('kept',kept),('steady',steady),('nameless',nameless),('backdropped',backdropped),('failing',failing)):
+ for key,fn in (('month',month),('saving',saving),('twice',twice),('once',once),('typing',typing),('undo',undo),('toggle',toggle),('layers',layers),('kept',kept),('steady',steady),('nameless',nameless),('backdropped',backdropped),('failing',failing),('gone',gone)):
   p=S.start();e=p.evaluate;errors=[];p.on('pageerror',lambda err:errors.append(str(err)))
   try:
    fn();assert not errors,errors;tests[key]='PASS'

@@ -1200,6 +1200,14 @@ function sameButton(b){
   return x&&panelName(x)===panel?x:null
  };
 }
+// 浮在清單上的「重試」「復原」「保留」按下就消失。連按的第二下會碰到底下的記事，半秒內、同一個位置的不算數。
+let lastFloating=null;
+document.addEventListener('click',e=>{
+ if(!e.isTrusted||!e.detail)return;
+ const floating=e.target.closest('#saveStatus button,#toast button,#rollBanner button'),x=lastFloating;
+ if(!floating&&x&&e.timeStamp-x.at<500&&Math.hypot(e.clientX-x.x,e.clientY-x.y)<30){e.stopImmediatePropagation();e.preventDefault();return}
+ lastFloating=floating&&{at:e.timeStamp,x:e.clientX,y:e.clientY};
+},true);
 document.addEventListener('click',e=>{
  if(!submitting||restoreBusy||storageState!=='ready'||!e.isTrusted)return;
  e.stopImmediatePropagation();e.preventDefault();
