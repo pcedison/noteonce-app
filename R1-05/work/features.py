@@ -274,7 +274,7 @@ edit("  $('#zoomView').inert = blocked ||","  $('#zoomView').inert = halted ||")
 edit("  $('#monthView').inert = blocked ||","  $('#monthView').inert = halted ||")
 edit("  $('#searchBtn').disabled = blocked;","  $('#searchBtn').disabled = halted;")
 edit("  $('#addBtn').disabled = blocked ||","  $('#addBtn').disabled = halted ||")
-edit("  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n  tellStuck();\n}","  $('#sheet').inert = !sheetOpen || restoreBusy;\n  tellStuck();\n  replayTaps();\n}\n"+Path('taps.js').read_text().rstrip())
+edit("  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n  tellStuck();\n}","  $('#sheet').inert = !sheetOpen || restoreBusy;\n  // 存檔中只停用面板裡的欄位，免得這時打的字沒有存到。\n  for (const field of $('#sheet').querySelectorAll('input,textarea,select')) field.inert = submitting;\n  tellStuck();\n  replayTaps();\n}\n"+Path('taps.js').read_text().rstrip())
 
 # 搜尋與設定前面的符號，iPhone 會把齒輪畫成彩色表情。改用跟著文字顏色的線條圖示，讀屏念到的名稱不變。
 edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button>',
