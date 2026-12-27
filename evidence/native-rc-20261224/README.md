@@ -8,7 +8,7 @@
 
 #99 與 #101 合併後，`integration/next` 為 `3650cb5fbdcda5326acaebe49f91bb1acdba9305`，`R1-05` 樹是 `cb4aa91d43c87ade4e88d95f36608bbfaa0bd720`。以下稱**三語言版**。
 
-#103 與 #104 合併後是**夜藍版**。#105 合併後是**五色版**。#107 合併後是**按鈕有反應版**。#109 合併後是**補按修正版**。#112 合併後是**外部健檢修正版**，這是目前最新的內容。
+#103 與 #104 合併後是**夜藍版**。#105 合併後是**五色版**。#107 合併後是**按鈕有反應版**。#109 合併後是**補按修正版**。#112 合併後是**外部健檢修正版**。#114 合併後是**讀屏修正版**，這是目前最新的內容。
 
 ## 判定
 
@@ -17,7 +17,30 @@
 - Android「網頁程序被收回」後讀不到內容的原因已查明，由 #93 修正。候選版三輪都讀得到整頁，只驗過 WebView 133。
 - 實機全部未測，RC1 未凍結。[分層表](../../RC1.csv) 最高記為部分通過。
 
+## 讀屏修正版（#114）
+
+`integration/next` 為 `d980818fedade6d384ad947a3874a43f3fd168f3`（含只改測試工具的 #115），`R1-05` 樹是 `bad752ec7a72c3e66986698c1c39ebefc19061b1`。內容見 [#114](https://github.com/pcedison/noteonce-app/pull/114)。紀錄來自合併前的測試分支，`R1-05` 樹與合併提交相同。
+
+- **修的問題**：Android 按返回離開再打開後，畫面正常，讀屏資料常常不完整。同樣離開再打開 14 次，修正前 8 次讀不到，修正後 0 次（執行編號 52095719461、52095783932）
+- **iPhone**：適用的 28 項在同一輪全部通過
+- **Android**：31 項都通過，「啟動時間」是單獨重跑。第一次是工具點了輸入欄後立刻送出的一個字沒有進去，截圖上游標與鍵盤都在
+- **iPhone 較早的一輪有一次按了打勾沒有反應**（「確認後終止」第 1 輪）。同一份 App 重跑 20 輪都有反應。工具沒有記下按的位置，系統觸控紀錄也是空的，所以還分不出是 App 還是模擬器漏掉。原因未確認，另外做實驗中
+- **iPhone Duo（iOS 27.2，只供參考，不算首發的通過紀錄）**：功能組適用 17 項過 13 項。兩項提醒是 iOS 27 模擬器不收排程；「一萬筆」是工具按到被鍵盤蓋住的位置；「備份往返」這一輪選檔畫面沒有出現，前一輪通過，原因未確認。等待時間放寬過
+- 當機 0。這一版沒有在使用者的 Mac 與實機測過
+
+| 檔案 | 提交 | 系統 | 項目 | 通過 | 未通過 | 不適用 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [bad752e-android-safety.json](bad752e-android-safety.json) | `484463e` | Android 16 | 12 | 12 | 0 | 0 |
+| [bad752e-android-features.json](bad752e-android-features.json) | `484463e` | Android 16 | 19 | 18 | **1** | 0 |
+| [bad752e-android-start-rerun.json](bad752e-android-start-rerun.json) | `0083460` | Android 16 | 1 | 1 | 0 | 0 |
+| [bad752e-ios-safety.json](bad752e-ios-safety.json) | `607c23f` | iOS 26.5 | 12 | 11 | 0 | 1 |
+| [bad752e-ios-features.json](bad752e-ios-features.json) | `607c23f` | iOS 26.5 | 19 | 17 | 0 | 2 |
+| [bad752e-ios-safety-first.json](bad752e-ios-safety-first.json) | `484463e` | iOS 26.5 | 12 | 10 | **1** | 1 |
+| [bad752e-duo-features.json](bad752e-duo-features.json) | `10e5acf` | iOS 27.2 | 19 | 13 | **4** | 2 |
+
 ## 外部健檢修正版（#112）
+
+> 合併後，主線自動跑的一輪（`a8a90e5`，執行編號 52096971762）在同一輪全部通過：Android 31 項、iPhone 適用的 28 項。紀錄是 [Android 安全](b3cf38e-main-android-safety.json)、[Android 功能](b3cf38e-main-android-features.json)、[iPhone 安全](b3cf38e-main-ios-safety.json)、[iPhone 功能](b3cf38e-main-ios-features.json)。下面是合併前的紀錄。
 
 `integration/next` 為 `a8a90e5346d1236c2c34c28a28adc4f114610bb8`，`R1-05` 樹是 `b3cf38efc91a3d62713c8f9b7a38f12bc7280637`。內容見 [#112](https://github.com/pcedison/noteonce-app/pull/112)。紀錄來自合併前的測試分支，`R1-05` 樹與合併提交相同。
 
