@@ -35,13 +35,13 @@ function history(rows,rules,now){
 function historyCard(h){
  if(!h.last&&!h.next)return '';
  const date=k=>{const d=parseKey(k);return k===h.today?'今天':d.getFullYear()===parseKey(h.today).getFullYear()?fmtMD(d):fmtFull(d)};
- const cell=(name,value,note)=>'<div><dt>'+name+'</dt><dd><b>'+(value||'<span aria-hidden="true">—</span>')+'</b><small>'+note+'</small></dd></div>';
+ const cell=(name,value,note)=>'<div><p class="pk">'+name+'</p><p class="pv"><b>'+(value||'<span aria-hidden="true">—</span>')+'</b><small>'+note+'</small></p></div>';
  const ago=h.last?diffDaysKey(h.today,h.last):0,late=h.next?diffDaysKey(h.today,h.next.day):0;
- return '<dl class="past">'+
+ return '<div class="past">'+
   cell('上次',h.last&&date(h.last),!h.last?'還沒有':ago>1?ago+' 天前':ago?'昨天':'做過了')+
   cell('多久一次',h.every&&(h.every>1?'約 '+h.every+' 天':'每天'),!h.every?'兩次以上才算得出來':h.min===h.max?h.count>2?'每次都一樣':'只有兩次，僅供參考':h.min+'～'+h.max+' 天')+
   cell('下次',h.next&&date(h.next.day),!h.next?'三次以上才推估':h.next.basis==='planned'?late?'已經排好':'還沒做':late>1?'推估，已過 '+late+' 天':late===1?'推估，是昨天':'推估')+
-  '</dl>';
+  '</div>';
 }
 function historyNotes(h){
  if(!h.last&&!h.next)return '';
