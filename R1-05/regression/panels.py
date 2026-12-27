@@ -39,6 +39,8 @@ def results():
  touch('#find104');wait('sheetOpen');p.fill('#query104','牛奶');p.wait_for_timeout(600)
  got=e("[...document.querySelectorAll('#hits104 [data-hit]')].map(b=>Math.round(b.getBoundingClientRect().bottom))");seen=e("Math.round($('.xbody').getBoundingClientRect().bottom)")
  assert len(got)==3 and p.locator('.past dd').count()==3 and got[1]<=seen,(got,seen)
+ # 會捲動的容器沒有角色時，Android 收起鍵盤後讀屏會少掉內容。
+ assert e("['.xbody','#list'].every(q=>$(q).getAttribute('role'))")
  assert e("$('.past-notes').getBoundingClientRect().top>$('#hits104').querySelectorAll('[data-hit]')[2].getBoundingClientRect().bottom") and '共 3 次' in p.inner_text('.past-notes')
 def reach():
  # 換週箭頭與頂列看起來小，按得到的範圍要有 44，而且不能蓋到旁邊日期的中間。
