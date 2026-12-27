@@ -228,15 +228,24 @@ class Pad(unittest.TestCase):
         phone.pixel()
         self.assertEqual(phone.looked, [(12, 200)])
 
-    def test_only_a_covered_ipad_app_is_read_from_the_picture(self):
+    def test_only_a_covered_app_is_read_from_the_picture(self):
+        # iOS 27 起 iPhone 的選檔畫面也讀不到項目，和 iPad 相同。
         bare = {'nodes': [['noteonce', '', 0, 0, 375, 667], ['取消', '', 16, 60, 44, 44]]}
-        for kind, wanted in (('iPad', ['Browse']), ('iPhone', ['noteonce', '取消'])):
+        for kind in ('iPad', 'iPhone'):
             phone = fake(kind)
             phone.ask, phone.read = lambda **m: bare, lambda: [run.Node('Browse', '', 250, 600, 50, 20)]
-            self.assertEqual([n.label for n in phone.nodes()], wanted)
+            self.assertEqual([n.label for n in phone.nodes()], ['Browse'])
+            phone.ask = lambda **m: {'nodes': bare['nodes'] + [['設定', '', 300, 40, 50, 20], ['搜尋', '', 250, 40, 50, 20]]}
+            self.assertEqual(len(phone.nodes()), 4)
+
+    def test_the_ipad_window_size_comes_from_the_app(self):
+        # 舊系統是 375×667 再放大，iPadOS 27 是 410×1180。讀不到外框時先用舊的，不記住。
         phone = fake('iPad')
-        phone.ask = lambda **m: {'nodes': bare['nodes'] + [['設定', '', 300, 40, 50, 20], ['搜尋', '', 250, 40, 50, 20]]}
-        self.assertEqual(len(phone.nodes()), 4)
+        phone.frame, phone.info = None, {}
+        phone.ask = lambda **m: {'nodes': []}
+        self.assertEqual(phone.size, (375, 667))
+        phone.ask = lambda **m: {'nodes': [['noteonce', '', 0, 0, 410, 1180], ['noteonce', '', 0, 32, 410, 1128]]}
+        self.assertEqual(phone.size, (410, 1180))
 
 
 if __name__ == '__main__':
