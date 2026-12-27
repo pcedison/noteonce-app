@@ -149,6 +149,63 @@ def q14damaged_library():
  assert texts()==['保護中'];e('openDataSheet()');p.wait_for_selector('#damagedBtn');p.wait_for_timeout(400)
  with p.expect_download() as d:tap('#damagedBtn')
  assert json.load(open(d.value.path()))['damaged']==['{"v":9,壞掉'];tap('#dataBack');p.wait_for_timeout(400);writable()
+def journal_edit(js):
+ # 直接改日誌，模擬紀錄毀損。rows 是目前所有紀錄。
+ e("""async js=>{await openJournal();const keys=(await slotOperation(false,t=>t.getAllKeys())).result,rows=(await slotOperation(false,t=>t.getAll())).result;
+  await slotOperation(true,t=>{js==='gap'?t.delete(keys[rows.findIndex(r=>r.text==='乙')]):rows.forEach((r,i)=>{if(js==='after'&&r.text==='乙')t.put({...r,after:'f'.repeat(64)},keys[i]);if(js==='slot'&&r.kind==='mutation')t.put({...r,newHash:'f'.repeat(64)},keys[i])})})}""",js)
+def relink(shown):
+ p.on('dialog',lambda d:d.accept());p.reload();assert not e('window.noteOnceReady') and e("storageState==='journal'"),e('storageState')
+ p.wait_for_selector('#relink');p.wait_for_timeout(400);text=p.inner_text('#sheet')
+ for x in shown:assert x in text,(x,text)
+ return text
+def old_library(js):p.evaluate("raw=>localStorage.setItem(LS_KEY,raw)",js)
+def q22gap_in_added_notes():
+ # 主庫退回較早的內容，中間一筆的紀錄又不見了。後面那筆不能安靜消失，之後也要能繼續寫。
+ for checkpoint in (False,True):
+  if checkpoint:tap('.check');idle()
+  start=e('uid');add('甲');early=e('baseline');add('乙');add('丙');journal_edit('gap');old_library(early)
+  text=relink(['丙']);assert '乙' not in text;tap('#xclose');p.wait_for_timeout(400);assert e('localStorage.getItem(LS_KEY)')==early,'deciding later changes nothing'
+  tap('#retrySave');p.wait_for_selector('#relink');p.wait_for_timeout(400);tap('#relink');wait("storageState==='ready'&&!submitting");p.wait_for_timeout(500)
+  got=e("peek(today).map(n=>n.text)");assert '甲' in got and '丙' in got and '乙' not in got,got;writable()
+ e('openDataSheet()');p.wait_for_selector('#damagedBtn')
+def q22added_note_does_not_match():
+ add('甲');early=e('baseline');add('乙');add('丙');journal_edit('after');old_library(early);relink(['乙','丙']);full()
+ tap('#relink');wait("document.querySelector('#copyStatus')?.textContent");assert e('localStorage.getItem(LS_KEY)')==early;full(False)
+ tap('#relink');wait("storageState==='ready'&&!submitting");p.wait_for_timeout(500);assert e("peek(today).map(n=>n.text)")==['甲','乙','丙'];writable()
+def q22checkpoint_does_not_match():
+ add('甲');tap('.check');idle();add('乙');before=e('baseline');journal_edit('slot');relink(['2 則記事']);tap('#relink');wait("storageState==='ready'&&!submitting");p.wait_for_timeout(500)
+ assert e("peek(today).map(n=>[n.text,n.done])")==[['甲',True],['乙',False]] and e('baseline')==before;writable()
+def q22a_bad_copy_never_replaces():
+ p.on('dialog',lambda d:d.accept());add('甲');p.evaluate("x=>localStorage.setItem(LS_KEY,x)",'{壞掉');p.reload();assert not e('window.noteOnceReady')
+ assert e("rebuildFromCopy('{更壞')") is False and e('localStorage.getItem(LS_KEY)')=='{壞掉' and e("storageState==='invalid'")
+def q22drafts_ignore_the_clock():
+ # 手機時間往回調：剛送出的不能再出現，重新打的同一句不能不見。
+ stop="""()=>{for(const f of ['setItem','removeItem']){const real=Storage.prototype[f];Storage.prototype[f]=function(k,...v){if(k!==DRAFT_KEY)return real.call(this,k,...v)}}}"""
+ p.on('dialog',lambda d:d.accept());p.clock.set_fixed_time('2026-12-17T05:00:00Z');p.fill('#noteInput','買咖啡');e(stop);p.clock.set_fixed_time('2026-12-17T03:00:00Z');tap('#addBtn');wait("!submitting&&input.value===''")
+ p.reload();assert e('window.noteOnceReady') and e('input.value')=='' and not e('drafts.size'),e('[...drafts]')
+ p.clock.set_fixed_time('2026-12-17T02:00:00Z');p.fill('#noteInput','買咖啡');p.reload();assert e('window.noteOnceReady') and e('input.value')=='買咖啡';writable()
+def q23says_when_storage_is_full():
+ # 真的塞滿，不用替身。說清楚是滿了，刪掉舊的就能再寫。
+ add('舊記事');add('要留的');e("()=>{for(const size of [1<<20,1<<16,1<<12,1<<8,1<<4,1]){for(;;)try{localStorage.setItem('fill',(localStorage.getItem('fill')||'')+'x'.repeat(size))}catch{break}}}")
+ p.fill('#noteInput','放不下的這一則');tap('#addBtn');idle();p.wait_for_timeout(200);assert '空間滿了，文字已保留' in p.inner_text('#saveMessage') and e('input.value')=='放不下的這一則'
+ e("localStorage.removeItem('fill')");tap('#retrySave');wait("!submitting&&input.value===''");assert e("peek(today).length")==3
+ e("()=>{for(const size of [1<<20,1<<16,1<<12,1<<8,1<<4,1]){for(;;)try{localStorage.setItem('fill',(localStorage.getItem('fill')||'')+'x'.repeat(size))}catch{break}}}")
+ tap('.note-text');p.wait_for_timeout(400);p.fill('#editTa','改成很長的內容'*20);tap('#editSave');idle();wait('!!pendingMutation');assert '空間滿了，這次變更沒有存下來' in p.inner_text('#saveMessage')
+ p.wait_for_timeout(300);tap('#dropSave');p.wait_for_selector('#discardMutation');p.wait_for_timeout(400);tap('#discardMutation');idle();p.wait_for_timeout(400)
+ e("deleteNote(peek(today)[0].id)");idle();assert e("storageState==='ready'&&!pendingMutation&&peek(today).length===2"),'deleting still works when full'
+ e("localStorage.removeItem('fill')");writable()
+def q23warns_before_it_is_full():
+ e("()=>{store[dkey(addDays(today,-1))]=Array.from({length:44},(_,i)=>({id:uid++,text:'葉'.repeat(98000),done:true}));return commitChange()}");idle()
+ assert .8<=e('roomUsed()')<.9,e('roomUsed()');p.reload();assert e('window.noteOnceReady');p.wait_for_timeout(500);assert '快滿了' in p.inner_text('#toastMsg');tap('#toastBtn');p.wait_for_selector('#room105');assert '快滿了' in p.inner_text('#room105')
+ # iPhone 算位元組，有中文就只有一半。
+ assert e("()=>{const raw='葉'.repeat(1000),ua=Object.getOwnPropertyDescriptor(Navigator.prototype,'userAgent');Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko)'});const a=[roomUsed(raw)*ROOM,roomUsed('a'.repeat(1000))*ROOM];delete navigator.userAgent;return [...a,roomUsed(raw)*ROOM].map(Math.round)}")==[2000,1000,1000]
+def q22same_content_is_checked_once():
+ # 檢查過的內容不重做。每次存檔最多重讀兩次、算一次摘要，內容仍然通過全部規則。
+ for i in range(60):e("n=>{store[dkey(today)]??=[];store[dkey(today)].push({id:uid++,text:'墊高內容 '+n+'。'.repeat(80),done:false})}",i)
+ for i in range(2):e("store[dkey(today)][1].done=!store[dkey(today)][1].done");assert e('commitChange()')
+ got=e("""async()=>{let reads=0,sums=0;const real=readLibrary,sum=crypto.subtle.digest.bind(crypto.subtle);readLibrary=x=>{reads++;return real(x)};crypto.subtle.digest=(...a)=>{sums++;return sum(...a)};
+  store[dkey(today)][0].done=true;const ok=await commitChange();readLibrary=real;return [ok,reads,sums]}""")
+ assert got==[True,2,1],got;assert e("readLibrary(localStorage.getItem(LS_KEY)).store[dkey(today)][0].done");writable()
 tasks={k:v for k,v in list(globals().items()) if k.startswith('q') and callable(v)}
 with sync_playwright() as pl:
  S.pl=pl

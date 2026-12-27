@@ -21,6 +21,7 @@ function chooseCopy(){
 async function offerCopy(){
  const state=storageState;
  if(state==='copy'){offerBlank();return}
+ if(state==='journal'){await offerRelink();return}
  if(!['missing','invalid'].includes(state))return;
  let copy=await findCopy(),native=false;
  if(copy===null)try{copy=await nativeCopy();native=true}catch{}
@@ -31,6 +32,27 @@ async function offerCopy(){
   $('#rebuildCopy').disabled=true;
   if(await (native?rebuildFromNative(copy):rebuildFromCopy(copy))){closeSheet();toast('已用保護副本重建');return}
   if($('#copyStatus')){$('#rebuildCopy').disabled=false;$('#copyStatus').textContent='沒有完成，保護副本仍在。請確認空間後再試。'}
+ })
+}
+// 記事本身讀得出來，只是保護用的紀錄對不上。說明目前有幾則、哪幾則沒接上，同意後放回並重新建立保護。
+// 儲存空間打不開時沒有東西可以核對，維持原本的重試。
+async function offerRelink(){
+ let raw,rows;
+ try{raw=localStorage.getItem(LS_KEY);readLibrary(raw);await openJournal();rows=(await slotOperation(false,table=>table.getAll())).result}catch{return}
+ if(storageState!=='journal'||!rows.length||localStorage.getItem(LS_KEY)!==raw)return;
+ const have=new Set(everyRow(readLibrary(raw)).map(n=>n.detail?.key).filter(Boolean)),lost=[];
+ let next=raw;
+ for(const r of rows.filter(x=>!x.phase).sort((a,b)=>a.id-b.id)){
+  const key=r.detail?.key;
+  if(!isValidKey(r.day)||typeof r.text!=='string'||!r.text.trim()||key&&have.has(key)||!key&&readLibrary(raw).store[r.day]?.some(n=>n.text===r.text))continue;
+  for(const detail of [r.detail,undefined])try{next=JSON.stringify(readLibrary(JSON.stringify(withNote(r.day,r.text,readLibrary(next),detail))));lost.push(r);break}catch{}
+ }
+ panel('保護紀錄對不上','<p>記事還在，但保護用的紀錄有一段對不上，所以先暫停寫入。</p><p class="brief">目前　'+describeCopy(raw)+'</p>'+(lost.length?'<p>另外找到 '+lost.length+' 則新增後沒有接上的，會一起放回：</p>'+lost.slice(0,20).map(r=>'<p>'+r.day+'　'+esc(r.text.slice(0,80))+'</p>').join(''):'')+'<p>按下後會重新建立保護。原本的紀錄另外保留，可到「資料與備份」匯出。</p>'+btn('relink','保留記事並繼續')+'<p id="copyStatus" role="status"></p>');
+ $('#xclose').textContent='先不處理';
+ listen('relink',async()=>{
+  $('#relink').disabled=true;
+  if(await rebuildFromNative(next,true)){closeSheet();toast('保護已重新建立');return}
+  if($('#copyStatus')){$('#relink').disabled=false;$('#copyStatus').textContent='沒有完成，記事沒有變動。請確認空間後再試。'}
  })
 }
 async function showDamaged(){

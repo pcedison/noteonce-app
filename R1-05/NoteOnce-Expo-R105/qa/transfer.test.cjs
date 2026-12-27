@@ -196,3 +196,10 @@ test('leftovers of a killed app go on the next start, and an unreadable cache is
  d.Directory.prototype.list=()=>{throw Error('denied')};io.tidy();
  makeIO({}).tidy();
 });
+test('a malformed file is not reported as too large',async()=>{
+ const {sizeOfBase64}=require('../src/transport');
+ a.equal(sizeOfBase64(''),0);a.equal(sizeOfBase64('QQ=='),1);a.equal(sizeOfBase64('QUI='),2);
+ for(const bad of ['QQ','QQ=','QR==','QUJ=','====','A===','QQ==\n','QQ==QQ==','Q!==',null])a.throws(()=>sizeOfBase64(bad),/format/,String(bad));
+ a.throws(()=>sizeOfBase64('A'.repeat(Math.ceil(LIMIT/3)*4+4)),/limit/);
+ const out=[],port=transport({io:{pick:async()=>'QQ==\n'},busy(){},send:x=>out.push(x)});await port.handle({v:2,id:1,index:0,op:'pick'});a.match(out[0],/"op":"error"/);
+});

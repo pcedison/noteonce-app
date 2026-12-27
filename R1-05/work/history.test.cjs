@@ -10,7 +10,7 @@ ${part('routineMatches')}
 ${page.match(/^function keyToUTC.*$/m)[0]}\n${page.match(/^function addDaysKey.*$/m)[0]}\n${page.match(/^function diffDaysKey.*$/m)[0]}
 ${read('history.js')}
 ${read('facts.js')}
-return {history,historyCard,searchHistory,localAnswer,askHistory,rules:r=>{routines=r}}`)();
+return {history,historyCard:h=>historyCard(h)+historyNotes(h),searchHistory,localAnswer,askHistory,rules:r=>{routines=r}}`)();
 const now=new Date(2026,11,27,12);let id=1;
 const note=(day,done=true,more={})=>[day,{id:id++,text:'買尿布',done,...more}];
 const h=(rows,rules=[])=>api.history(rows,rules,now),text=x=>api.historyCard(x).replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
@@ -66,7 +66,7 @@ test('a confirmed purchase uses its own day; an appointment ahead is the next on
 });
 test('search shows it for a real word only',()=>{
  api.rules([]);const rows=[note('2026-12-20')];
- assert.notEqual(api.searchHistory(rows,'奶'),'');assert.notEqual(api.searchHistory(rows,'milk'),'');assert.equal(api.searchHistory(rows,'a'),'');assert.equal(api.searchHistory([],'尿布'),'');
+ assert.ok(api.searchHistory(rows,'奶'));assert.ok(api.searchHistory(rows,'milk'));assert.equal(api.searchHistory(rows,'a'),null);assert.equal(api.searchHistory([],'尿布'),null);
 });
 const all=[['2026-12-20','買尿布',true],['2026-12-11','買尿布 399',true],['2026-12-02','尿布買好了',true],['2026-12-15','換尿布教學',true],['2026-12-03','剪頭髮',true],['2026-11-03','剪頭髮',true]].map(([d,t,done])=>[d,{id:id++,text:t,done}]);
 const ask=(q,range=0)=>api.askHistory(q,all,api.localAnswer(q,all,now,range),range);

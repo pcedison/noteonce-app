@@ -76,7 +76,7 @@ function copyStore({File,Directory,Paths,send}){
   throw Error('request')
  }
  async function handle(r){
-  if(!live||r?.v!==2||!Number.isSafeInteger(r.id))return;
+  if(!live||r?.v!==2||!Number.isSafeInteger(r.id)||r.id<1)return;
   // The page hands over every block at once and may be suspended right after. Keep strict order.
   const turn=line.then(()=>respond(r));
   line=turn;

@@ -21,7 +21,8 @@ async function readCopy({name,hash,size}){
  const bytes=new Uint8Array(size);
  let at=0,last=false;
  for(let index=0;!last;index++){
-  const r=await askCopies({copy:'read',name,index}),part=atob(r.data);
+  const r=await askCopies({copy:'read',name,index});let part;
+  try{part=atob(r.data)}catch{return null}
   if(!part.length||at+part.length>size)return null;
   for(let i=0;i<part.length;i++)bytes[at++]=part.charCodeAt(i);
   last=r.last
@@ -111,25 +112,30 @@ function showCopyNote(){
  const p=document.createElement('p');p.id='copyNote';p.className='bkFacts';$('#exportStatus').before(p);noteCopy(copyState)
 }
 // 日誌也已不見或無法核對，因此連同檢查點一起重建。原本留下的內容先另存。
-async function rebuildFromNative(copy){
+// relinking 是記事完好、只有日誌對不上的情況：以目前的記事為底，live 不需要另存。舊的摘要留著，App 內的副本才認得出是同一份。
+async function rebuildFromNative(copy,relinking=false){
  const state=storageState,live=localStorage.getItem(LS_KEY);
- if(!['missing','invalid'].includes(state))return false;
- if(state==='invalid'?live===null:live!==null)return boot();
+ if(!(relinking?['journal']:['missing','invalid']).includes(state))return false;
+ if(relinking||state==='invalid'?live===null:live!==null)return boot();
  try{
+  readLibrary(copy);
   await openJournal();
+  await exclusiveRestore(async()=>{
   const hash=await digest(copy),rows=JSON.stringify((await slotOperation(false,table=>table.getAll())).result);
-  if(live!==null)await damagedCopy(live);
+  const roots=relinking?[...new Set([hash,await digest(live),...await knownHashes()])]:[hash];
+  if(live!==null&&!relinking)await damagedCopy(live);
   if(rows!=='[]')await damagedCopy(rows);
   await slotOperation(true,(table,pending,abort)=>{
    table.getAll().onsuccess=e=>{
     try{
      if(JSON.stringify(e.target.result)!==rows||localStorage.getItem(LS_KEY)!==live)throw Error('changed');
      table.clear();
-     table.put({kind:'mutation',phase:'committed',before:copy,proposed:copy,oldHash:hash,newHash:hash,roots:[hash],initial:false,days:[]},MUTATION_KEY).onsuccess=()=>{
+     table.put({kind:'mutation',phase:'committed',before:copy,proposed:copy,oldHash:hash,newHash:hash,roots,initial:false,days:[]},MUTATION_KEY).onsuccess=()=>{
       try{localStorage.setItem(LS_KEY,copy);if(localStorage.getItem(LS_KEY)!==copy)throw Error('write')}catch(err){abort(err)}
      }
     }catch(err){abort(err)}
    }
+  })
   })
  }catch{
   try{if(live===null)localStorage.removeItem(LS_KEY);else localStorage.setItem(LS_KEY,live)}catch{}

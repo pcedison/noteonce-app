@@ -19,7 +19,7 @@ function setup(t){
   for(let index=0;;index++){const r=await ask({copy:'read',name:item.name,index});if(r.state!=='ok')return r.state;out+=r.data;if(r.last)return Buffer.from(out,'base64').toString()}
  }
  const folder=path.join(root,'noteonce-copies');
- return {ask,list,save,read,faults,replies,folder,files:()=>fs.existsSync(folder)?fs.readdirSync(folder).sort():[],restart(){port.dispose();port=make()}}
+ return {raw:m=>port.handle(m),ask,list,save,read,faults,replies,folder,files:()=>fs.existsSync(folder)?fs.readdirSync(folder).sort():[],restart(){port.dispose();port=make()}}
 }
 test('a verified copy replaces the previous one and the last two remain',async t=>{
  const s=setup(t);a.deepEqual(await s.list(),[]);
@@ -95,4 +95,11 @@ test('an unreadable folder is reported, never mistaken for an empty one',async t
 test('nothing is sent after the host is gone',async t=>{
  const s=setup(t);s.restart();const n=s.replies.length;
  const old=copyStore({...disk(s.folder),send:()=>a.fail()});old.dispose();await old.handle({v:2,copy:'list',id:1});a.equal(s.replies.length,n);
+});
+test('one content has one spelling, and a request needs a real number',async t=>{
+ // 'QR==' 與 'QQ==' 解出來都是 A。只收標準寫法，讀回逐字比對才有意義。
+ const s=setup(t),begin=()=>s.ask({copy:'begin',hash:sha('A'),size:1,replaces:null,keep:false});
+ for(const data of ['QR==','====','QQ==\n','QQ=','Q Q=']){a.equal((await begin()).state,'ok');a.equal((await s.ask({copy:'data',index:0,data,last:true})).state,'error',data)}
+ a.deepEqual(s.files(),[]);await begin();a.equal((await s.ask({copy:'data',index:0,data:'QQ==',last:true})).state,'saved');
+ for(const id of [0,-1])await s.raw({v:2,id,copy:'list'});a.equal(s.replies.length,0);
 });

@@ -181,8 +181,9 @@ function Host({previous,again,restart,recover}){
    }):null;
    return ()=>{events.remove();links?.remove();back?.remove()}
  },[loaded,busy]);
- function receive({nativeEvent:{data}}){
-   if(!alive.current||typeof data!=='string'||data.length>CHARS+256)return;
+ function receive({nativeEvent:{data,url}}){
+   // 只聽自己的頁面。頁面本來就不能連到別處，這裡再擋一層。
+   if(!alive.current||typeof data!=='string'||data.length>CHARS+256||url&&!navigation({url}))return;
    let r;
    try{r=JSON.parse(data)}catch{return}
    if(r?.v!==2)return;
@@ -212,8 +213,8 @@ function Host({previous,again,restart,recover}){
     case 'settings':
      void Linking.openSettings().catch(()=>Alert.alert(t('無法開啟系統設定'),t('請自行到系統設定，允許 noteonce 的通知。')));return;
     case 'exact':
-     // 只有 Android 會送來。開啟系統的「鬧鐘和提醒」頁，回來後由頁面重新套用。
-     void Notifications.requestExactAlarmPermissionsAsync().catch(()=>Alert.alert(t('無法開啟系統設定'),t('請自行到系統設定的「鬧鐘和提醒」，允許 noteonce。')));return;
+     // 只有 Android 有「鬧鐘和提醒」頁。回來後由頁面重新套用。
+     if(Platform.OS==='android')void Notifications.requestExactAlarmPermissionsAsync().catch(()=>Alert.alert(t('無法開啟系統設定'),t('請自行到系統設定的「鬧鐘和提醒」，允許 noteonce。')));return;
     case 'dayRoute':{
      if(!inFlight.current||inFlight.current.token!==r.token)return;
      clearTimeout(inFlight.current.timer);inFlight.current=null;

@@ -1938,7 +1938,7 @@ def search(p, report):
         p.type('燕麥奶寫了什麼')
         p.hush()
         p.press('問一句')
-        p.wait('本機規則核對')
+        p.wait('回一般搜尋')
         p.press('milk 燕麥奶 二瓶')
         p.wait('原文與時間線')
         p.wait('回原日')
@@ -2590,7 +2590,7 @@ def ask(p, question):
         time.sleep(.5)
     p.hush()
     p.press('問一句')
-    p.wait('本機規則核對')
+    p.wait('回一般搜尋')
 
 
 def five_questions(p, report):
@@ -2639,7 +2639,7 @@ def five_questions(p, report):
             p.press('回今天')
         else:
             p.press('完成', exact=True)
-        p.gone('本機規則核對')
+        p.gone('回一般搜尋')
     assert p.code() == before, '只是發問，資料卻變了'
 
 

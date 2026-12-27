@@ -319,8 +319,106 @@ edit('<div class="dc-item" style="opacity:.55">','<div class="dc-item" style="op
 
 # 搜尋到的事，在清單上面說明上次、多久一次、下次。「問一句」問到頻率時也用同一張卡片。
 edit("function search104(){",Path('history.js').read_text()+"\nfunction search104(){")
-edit("+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+match.slice(0,100)","+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(asking||range?'':searchHistory(match,q))+match.slice(0,100)")
+edit("+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+match.slice(0,100)","+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(past?historyCard(past):'')+match.slice(0,100)")
+edit("  $('#hits104').innerHTML=q?'<p>'+match.length","  const past=asking||range?null:searchHistory(match,q);\n  $('#hits104').innerHTML=q?'<p>'+match.length")
+edit("+hlMatch(n.text,q)+'</button>').join(''):'<p>搜尋本機記事","+hlMatch(n.text,q)+'</button>').join('')+(past?historyNotes(past):''):'<p>搜尋本機記事")
 edit("<p>搜尋本機記事，選擇結果回到原日。</p>","<p>搜尋本機記事，選擇結果回到原日。</p><p>做完的事，會一起算出上次、多久一次和下次。</p>")
 edit("    if(ans.pending){","""    const past=askHistory(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),ans,range);
-    if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows);
+    if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows)+historyNotes(past.history);
     if(ans.pending){""")
+
+# 存檔時同一份內容原本會檢查六次、算四次摘要。字串不會變，檢查過的就不用再做一次。只記最近三份。
+edit("async function digest(raw) {\n","""const DIGESTS=[],CHECKED=[];
+function keepRecent(list,item){list.unshift(item);if(list.length>3)list.pop()}
+// 只確認內容合格，不需要結果時用這個。要拿去用的一定重新讀，才不會改到別人手上的同一份。
+function checkLibrary(raw){if(!CHECKED.includes(raw)){readLibrary(raw);keepRecent(CHECKED,raw)}}
+async function digest(raw) {
+  const known=DIGESTS.find(x=>x[0]===raw);
+  if(known)return known[1];
+""")
+edit("""  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+}""","""  const hash=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+  if(raw.length>4096&&!DIGESTS.some(x=>x[0]===raw))keepRecent(DIGESTS,[raw,hash]);
+  return hash;
+}""")
+edit("  readLibrary(slot.before); readLibrary(slot.proposed);\n","  checkLibrary(slot.before); checkLibrary(slot.proposed);\n")
+edit("      readLibrary(before);readLibrary(proposed);\n","      checkLibrary(before);const accepted=readLibrary(proposed);\n")
+edit("""      adopt(readLibrary(proposed),proposed);
+      baseline = proposed;notifySync();copySync();
+""","""      adopt(accepted,proposed);
+      keepRecent(CHECKED,proposed);
+""")
+# 日誌已經整份讀過，不再逐項重讀。送出時會核對日誌沒有變，所以是同一份。
+edit("async function restoreHistory(source) {\n  const [saved,undo,adds,checkpoint]=await Promise.all([getRestoreSlot(COMMIT_KEY),getRestoreSlot(REVERT_KEY),readAdds(),getRestoreSlot(MUTATION_KEY)]);","""async function restoreHistory(source,records) {
+  const [saved,undo,adds,checkpoint]=records?[records.find(x=>x.kind!=='mutation'&&x.phase==='committed'),records.find(x=>x.phase==='reverted'),records.filter(x=>!x.phase),records.find(x=>x.kind==='mutation'&&x.phase==='committed')]:
+    await Promise.all([getRestoreSlot(COMMIT_KEY),getRestoreSlot(REVERT_KEY),readAdds(),getRestoreSlot(MUTATION_KEY)]);""")
+edit("expectedJournal:JSON.stringify(records)};\n      await restoreHistory(slot);","expectedJournal:JSON.stringify(records)};\n      await restoreHistory(slot,records);")
+
+# 新增紀錄接不起來時，原本會安靜地少掉後面幾則，或永遠停在暫停寫入。改成停下來說明，按重試後把找得到的放回。
+edit("typeof r.text !== 'string' || !r.text.trim()) throw Error('journal');","typeof r.text !== 'string' || !r.text.trim()) throw Error(raw===null?'missing':'journal');")
+edit("    if (hash !== r.after) throw Error('journal');","    if (hash !== r.after) throw Error(raw===null?'missing':'journal');")
+edit("  try { head = journalHead(records); } catch { return; }\n  const after = await digest(raw);","""  try { head = journalHead(records); } catch { throw Error('journal'); }
+  const after = await digest(raw);""")
+edit("  if (head === null || head === after) return;\n","""  if (head === null) return;
+  if (head === after) { if (strayAdds(records,after).length) throw Error('journal'); return; }
+""")
+edit("    if (copy !== null) divergence = {raw,copy,records:JSON.stringify(records)};\n  };","    if (copy === null) throw Error('journal');\n    divergence = {raw,copy,records:JSON.stringify(records)};\n  };")
+edit("async function reconcileAdd(raw) {","""// 已經確認存好的新增，卻不在通往目前內容的那條路上。正常關閉、強制終止或還原都不會留下這種紀錄。
+function strayAdds(records,hash) {
+  const adds = records.filter(x=>!x.phase), from = new Map(adds.map(x=>[x.after,x])), linked = new Set();
+  for (let r = from.get(hash); r && !linked.has(r); r = from.get(r.before)) linked.add(r);
+  return adds.filter(x=>!linked.has(x));
+}
+async function reconcileAdd(raw) {""")
+edit("""  try {
+    if (live !== null) await damagedCopy(live);
+    if (localStorage.getItem(LS_KEY) !== live) return boot();
+    localStorage.setItem(LS_KEY,copy);
+  } catch { return false; }
+  return boot();""","""  try {
+    readLibrary(copy);
+    await exclusiveRestore(async () => {
+      if (live !== null) await damagedCopy(live);
+      if (localStorage.getItem(LS_KEY) !== live) return;
+      localStorage.setItem(LS_KEY,copy);
+      if (localStorage.getItem(LS_KEY) !== copy) throw Error('write');
+    });
+  } catch {
+    // 只收回自己剛寫的。已經變成別的內容時不動它。
+    try { if (localStorage.getItem(LS_KEY) === copy) { if (live === null) localStorage.removeItem(LS_KEY); else localStorage.setItem(LS_KEY,live); } } catch {}
+    return false;
+  }
+  return boot();""")
+
+# 草稿有沒有送出，改用編號判斷，不看時鐘。編號只會往上加：由這份草稿送出的，編號一定不小於打字當時的下一號。
+# 手機時間往回調時，原本會清掉重新打的同一句，或留下已經送出的。
+edit("// 只有同一天、文字相同、而且記事的建立時間不早於草稿最後編輯時間，才認定已經送出。","// 只有同一天、文字相同、而且記事的編號不小於打字當時的下一號，才認定已經送出。")
+edit("n.text === text && Date.parse(n.detail?.created) >= x.at)) continue;","n.text === text && n.id >= x.at)) continue;")
+# 記事還沒讀完就先打的字不知道編號，留給使用者自己決定。
+edit("      at:old?.value === input.value ? old.at : Date.now() });","      at:old?.value === input.value && Number.isFinite(old.at) ? old.at : storageState === 'ready' ? uid : undefined });")
+
+# 容量。2026-12-28 在模擬器實測：Android 能放 5,242,880 個字。iPhone 算的是位元組，內容只要有一個中文字，每個字都算兩個，所以只有一半。
+# 存滿才說就太晚，用到八成先提醒。
+edit("async function persist() {","""const ROOM=5*1024*1024;
+let storageFull=false;
+const isFull=err=>err?.name==='QuotaExceededError'||err?.name==='NS_ERROR_DOM_QUOTA_REACHED';
+function roomUsed(raw=baseline||''){
+  const byBytes=!/Chrome|Android/.test(navigator.userAgent)&&/[^\\x00-\\xff]/.test(raw);
+  return raw.length*(byBytes?2:1)/ROOM;
+}
+async function persist() {""")
+edit("submitting=true;showStorage();\n  let before=original,slot,prepared=false;","submitting=true;storageFull=false;showStorage();\n  let before=original,slot,prepared=false;")
+edit("  }catch(err){\n    if(original!==null)pendingMutation={before:original,proposed};","  }catch(err){\n    storageFull=isFull(err);\n    if(original!==null)pendingMutation={before:original,proposed};")
+edit("    write:'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'","    write:storageFull?'空間滿了，這次變更沒有存下來。請按「放棄」，到「資料與備份」匯出後，刪掉不需要的舊記事。':'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'")
+edit("message = '還沒存好，文字已保留。確認空間和權限後按一次重試。';","message = storageFull ? '空間滿了，文字已保留。請到「資料與備份」匯出後，刪掉不需要的舊記事，再按重試。' : '還沒存好，文字已保留。確認空間和權限後按一次重試。';")
+edit("        } catch { /* 必須回讀 */ }","        } catch(err) { storageFull=isFull(err); /* 必須回讀 */ }")
+edit("  rememberDraft();\n  submitting = true;","  rememberDraft();\n  submitting = true;storageFull = false;")
+edit("""'<p class="bkFacts" id="dataCode" role="status">資料碼 計算中</p>'+""","""'<p class="bkFacts" id="dataCode" role="status">資料碼 計算中</p><p class="bkFacts" id="room105">儲存空間約用了 '+Math.min(100,Math.ceil(roomUsed()*100))+'%。'+(roomUsed()>=.7?'快滿了，請先匯出備份，再刪掉不需要的舊記事。':'')+'</p>'+""")
+edit("""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
+    }""","""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
+    } else if (roomUsed() >= .8) toast('儲存空間快滿了，請先匯出備份。',{label:'前往',fn:openDataSheet});""")
+edit("{if(copyOffer)offerCopy();return ok}","{if(copyOffer||storageState==='journal')offerCopy();return ok}")
+# 「問一句」和期間並排，少佔一列。鍵盤開著時，才看得到前兩筆結果。
+edit("+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')","+btn('range90','近 90 天')+btn('ask104','問一句')+'</div>'")
+edit(":'問一句 · 本機搜尋';draw()",":'問一句';draw()")
+if core:edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 不含私人記事 · 回一般搜尋")
