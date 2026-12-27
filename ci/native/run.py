@@ -402,13 +402,15 @@ class IOS(Phone):
     def __init__(self, out, proof):
         self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
-        runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
+        print([(r['version'], r['identifier'], [t['name'] for t in r['supportedDeviceTypes']][:60]) for r in runtimes if r['platform'] == 'iOS'], flush=True)
+        runtime = max((r for r in runtimes if r['platform'] == 'iOS' and any(t['name'].startswith('iPhone 1') for t in r['supportedDeviceTypes'])), key=lambda r: [int(x) for x in r['version'].split('.')])
         # 拍商店截圖與 iPad 相容模式由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
         wanted = [os.environ['SIM_DEVICE']] if os.environ.get('SIM_DEVICE') else ['iPhone 16', 'iPhone 17']
         names = [t['name'] for t in runtime['supportedDeviceTypes']]
         print('系統', runtime['version'], '可用機型', names, flush=True)
         wanted += ['iPhone 18', 'iPhone 17 Pro', 'iPhone 18 Pro', 'iPhone 16 Pro']
-        kind = next(t for w in wanted for t in runtime['supportedDeviceTypes'] if t['name'] == w)
+        kind = next((t for w in wanted for t in runtime['supportedDeviceTypes'] if t['name'] == w), None) or next(t for t in runtime['supportedDeviceTypes'] if t['name'].startswith('iPhone 1'))
+        print('用', runtime['version'], kind['name'], flush=True)
         self.pad = kind['name'].startswith('iPad')
         if self.pad:
             # 選檔畫面跟著 App 的語言，是繁體中文。靠文字辨識讀時每找一個詞就要拍一次，只找會出現的那一個。
