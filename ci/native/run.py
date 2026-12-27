@@ -402,17 +402,20 @@ class IOS(Phone):
     def __init__(self, out, proof):
         self.proof, self.began = proof, time.time()
         runtimes = json.loads(sh('xcrun', 'simctl', 'list', 'runtimes', 'available', '-j'))['runtimes']
-        runtime = max((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')])
         # 拍商店截圖與 iPad 相容模式由 SIM_DEVICE 指定機型，正式測試固定用一般尺寸。
         wanted = [os.environ['SIM_DEVICE']] if os.environ.get('SIM_DEVICE') else ['iPhone 16', 'iPhone 17']
-        kind = next(t for t in runtime['supportedDeviceTypes'] if t['name'] in wanted)
+        # 同一台 Mac 可能裝了好幾個系統，最新的那個不一定支援要的機型，例如只給摺疊機用的。由新到舊找第一個有的。
+        phones = sorted((r for r in runtimes if r['platform'] == 'iOS'), key=lambda r: [int(x) for x in r['version'].split('.')], reverse=True)
+        found = [(r, t) for r in phones for t in r['supportedDeviceTypes'] if t['name'] in wanted]
+        assert found, '沒有系統支援 %s：%s' % (wanted, [(r['version'], [t['name'] for t in r['supportedDeviceTypes']]) for r in phones])
+        runtime, kind = found[0]
         self.pad = kind['name'].startswith('iPad')
         if self.pad:
             # 選檔畫面跟著 App 的語言，是繁體中文。靠文字辨識讀時每找一個詞就要拍一次，只找會出現的那一個。
             self.words = {**self.words, 'Open': ('打開',), 'Browse': ('瀏覽',), 'On My iPhone': ('我的iPad',), 'No Recents': ('沒有最近項目',)}
         # 只用自己建立的專用裝置。本機重跑時沿用同一台，不累積。
         name = 'noteonce-core-lab'
-        owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name]
+        owned = [d['udid'] for d in json.loads(sh('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices'].get(runtime['identifier'], []) if d['name'] == name and d.get('deviceTypeIdentifier') == kind['identifier']]
         self.sim = owned[0] if owned else sh('xcrun', 'simctl', 'create', name, kind['identifier'], runtime['identifier']).strip()
         atexit.register(lambda: sh('xcrun', 'simctl', 'shutdown', self.sim, check=False))
         if not owned:
@@ -502,8 +505,8 @@ class IOS(Phone):
 
     def items(self, app=''):
         rows = [Node(*row) for row in self.ask(do='nodes', app=app).get('nodes', [])]
-        # iPad 的選檔畫面打開時，App 的畫面項目只剩外框與「取消」，裡面的按鈕一個都沒有。
-        self.covered = self.pad and not app and len(rows) < 4 and any(n.label in ('取消', '關閉', 'Cancel', 'Close') for n in rows)
+        # iPad 與 iOS 27 起的 iPhone，選檔畫面打開時 App 的畫面項目只剩外框與「取消」，裡面的按鈕一個都沒有。
+        self.covered = not app and len(rows) < 4 and any(n.label in ('取消', '關閉', 'Cancel', 'Close') for n in rows)
         return rows
 
     def nodes(self, app=''):
@@ -537,10 +540,20 @@ class IOS(Phone):
     def screen(self):
         return tuple(self.ask(do='size')['size'])
 
-    @functools.cached_property
+    frame = None
+
+    @property
     def size(self):
-        # iPad 給 iPhone App 的視窗固定是 375×667，再放大到和螢幕一樣高。畫面項目回報的是放大前的座標。
-        return (375, 667) if self.pad else self.screen
+        # iPad 給 iPhone App 的視窗，舊系統固定 375×667 再放大，iPadOS 27 是 410×1180 不放大。以 App 自己回報的外框為準。
+        if not self.pad:
+            return self.screen
+        if self.frame is None:
+            root = next((n for n in self.items() if not n.x and not n.y and n.w > 300 and n.h > 500), None)
+            if root is None:
+                return 375, 667
+            self.frame = root.w, root.h
+            self.info['App 視窗'] = [round(root.w), round(root.h)]
+        return self.frame
 
     def place(self, x, y):
         """App 視窗內的座標換成螢幕座標。iPhone 上兩者相同。"""
@@ -840,7 +853,12 @@ class IOS(Phone):
 
     def choose_file(self, name):
         if not self.pad:
-            return self.browse(name.rsplit('.', 1)[0], False)
+            # 選檔畫面打開要一點時間。看得到項目就照名稱點，只剩「取消」就和 iPad 一樣看圖辨識。
+            end = time.time() + 12
+            while time.time() < end and not self.covered and not any('noteonce-' in n.text or n.label.strip() in self.words['Browse'] for n in self.items()):
+                time.sleep(.5)
+            if not self.covered:
+                return self.browse(name.rsplit('.', 1)[0], False)
         # iPad 上長檔名會折行並省略中段，辨識得到的是開頭。先前已清掉其他匯出檔，不會選錯。
         for _ in range(3):
             self.browse('noteonce-', False, 55)
@@ -1992,6 +2010,7 @@ def while_open(p, report):
     p.keep_permission()
     p.menu('本機提醒')
     p.press('允許並套用')
+    p.allow_if_asked()
     p.wait('已啟用', 60, exact=True)
     assert p.scheduled() in (None, 1), '應有 1 則提醒'
     p.press('完成', exact=True)
