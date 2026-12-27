@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {"platform": "ios", "os": "xcode-27", "part": "features", "only": "提醒 開著時提醒"}
+          - {"platform": "ios", "os": "xcode-27", "part": "features", "only": "提醒"}
     concurrency:
       group: native-core-${{ matrix.os }}-${{ matrix.part }}-${{ github.event.pull_request.head.sha || github.ref }}
       cancel-in-progress: false

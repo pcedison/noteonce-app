@@ -613,6 +613,10 @@ class IOS(Phone):
         return None
 
     def refuse(self):
+        began = time.time()
+        while time.time() < began + 240 and not any(self.ask(do='seen', app=self.springboard, text=word, wait=5)['ok'] for word in self.words['t Allow']):
+            pass
+        print('授權視窗出現前等了 %.0f 秒' % (time.time() - began), flush=True)
         self.outside(self.springboard, 't Allow')
 
     def allow_in_settings(self):
