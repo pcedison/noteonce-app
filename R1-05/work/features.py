@@ -321,6 +321,6 @@ edit('<div class="dc-item" style="opacity:.55">','<div class="dc-item" style="op
 edit("function search104(){",Path('history.js').read_text()+"\nfunction search104(){")
 edit("+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+match.slice(0,100)","+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(asking||range?'':searchHistory(match,q))+match.slice(0,100)")
 edit("<p>搜尋本機記事，選擇結果回到原日。</p>","<p>搜尋本機記事，選擇結果回到原日。</p><p>做完的事，會一起算出上次、多久一次和下次。</p>")
-edit("    if(ans.pending){","""    const past=askHistory(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),ans);
+edit("    if(ans.pending){","""    const past=askHistory(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),ans,range);
     if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows);
     if(ans.pending){""")

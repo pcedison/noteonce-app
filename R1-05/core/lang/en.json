@@ -434,7 +434,8 @@
   "不含私人記事。": " Private notes are left out.",
   "推估，是昨天": "Estimate, was yesterday",
   "照做完的記事算。": ", counted from finished notes.",
-  "都還沒打勾，先照記下的日期算。": ". Nothing is ticked yet, so these are the dates you wrote."
+  "都還沒打勾，先照記下的日期算。": ". Nothing is ticked yet, so these are the dates you wrote.",
+  "有取消或改期的紀錄，請核對原文。": " Some of these mention a cancellation or a new date, so check the notes."
  },
  "code": [
   [
@@ -638,6 +639,10 @@
   [
    "'另有 '+h.unticked+' 則沒打勾，沒算進去。'",
    "' '+plural(h.unticked,'more note')+' not ticked, so not counted.'"
+  ],
+  [
+   "/取消|改期|作廢|cancel|reschedul/i",
+   "/cancel|reschedul/i"
   ]
  ]
 }

@@ -92,7 +92,7 @@ GitHub 主機較慢，前五項和其餘項目分成 `safety` 與 `features` 兩
 | `every`、`min`、`max` | 最近 10 次間隔的中位數、最短、最長（天） |
 | `next` | `{day, basis}`。`planned` 是已經排好的，`estimated` 是推估的，少於三次不推估 |
 | `count`、`basis` | 次數，以及照做完的（`done`）還是照記下的日期（`written`，一則都沒打勾時）算 |
-| `unticked`、`hidden` | 沒打勾而沒算進去的、因為標為私人而排除的則數 |
+| `unticked`、`hidden`、`changed` | 沒打勾而沒算進去的、因為標為私人而排除的、寫到取消或改期而不猜的則數 |
 
 - 只算打勾的記事與本人確認過的購買。同一天算一次。
 - 私人記事一律排除，只說明有排除。

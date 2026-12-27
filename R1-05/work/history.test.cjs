@@ -69,13 +69,25 @@ test('search shows it for a real word only',()=>{
  assert.notEqual(api.searchHistory(rows,'奶'),'');assert.notEqual(api.searchHistory(rows,'milk'),'');assert.equal(api.searchHistory(rows,'a'),'');assert.equal(api.searchHistory([],'尿布'),'');
 });
 const all=[['2026-12-20','買尿布',true],['2026-12-11','買尿布 399',true],['2026-12-02','尿布買好了',true],['2026-12-15','換尿布教學',true],['2026-12-03','剪頭髮',true],['2026-11-03','剪頭髮',true]].map(([d,t,done])=>[d,{id:id++,text:t,done}]);
-const ask=q=>api.askHistory(q,all,api.localAnswer(q,all,now));
+const ask=(q,range=0)=>api.askHistory(q,all,api.localAnswer(q,all,now,range),range);
 test('questions about how often find the same thing in different wording',()=>{
  api.rules([]);
  for(const [q,topic,n] of [['多久買一次尿布？','買尿布',3],['買尿布的頻率','買尿布',3],['尿布多久買一次','買尿布',3],['多久補一次尿布','尿布',4],['剪頭髮多久一次','剪頭髮',2],['多久剪一次頭髮','剪頭髮',2],['多久沒剪頭髮了','剪頭髮',2],['我們平均幾天買一次尿布？','買尿布',3],['上次剪頭髮是什麼時候？','剪頭髮',2],['下次什麼時候剪頭髮','剪頭髮',2]]){
   const x=ask(q);assert.equal(x?.topic,topic,q);assert.equal(x.rows.length,n,q);
  }
  assert.equal(ask('多久換一次機油'),null);assert.equal(ask('上次買尿布花多少錢'),null);assert.equal(ask('今天還有哪些待辦'),null);assert.equal(ask('多久'),null);
+});
+test('the chosen period limits what is counted',()=>{
+ // 只算期間內的。日期跟著真的今天走，所以用相對的日子。
+ const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const rows=[5,60,120].map(n=>[day(n),{id:n,text:'買尿布',done:true}]),count=(q,range)=>api.askHistory(q,rows,api.localAnswer(q,rows,new Date(),range),range).history.count;
+ assert.deepEqual([count('多久買一次尿布',0),count('多久買一次尿布',90),count('多久買一次尿布',30),count('近90天多久買一次尿布',0),count('近90天多久買一次尿布',30)],[3,2,1,2,1]);
+});
+test('a cancelled appointment is never shown as planned or done',()=>{
+ const at=new Date(Date.now()+5*864e5).toISOString(),rows=[['2026-12-20',{id:1,text:'預約牙醫',done:false,detail:{key:'k',fact:{kind:'visit',at}}}],['2026-12-27',{id:2,text:'取消預約牙醫',done:false}]];
+ const ans=api.localAnswer('下次預約牙醫',rows,new Date());assert.match(ans.label,/取消或改期/);assert.equal(api.askHistory('下次預約牙醫',rows,ans),null);
+ const x=h([note('2026-12-01'),note('2026-12-26',true,{text:'取消買尿布'}),note('2026-12-28',false,{text:'Cancel diapers'})]);
+ assert.deepEqual([x.last,x.count,x.next,x.changed],['2026-12-01',1,null,2]);assert.match(text(x),/有取消或改期的紀錄，請核對原文。/);
 });
 test('a question never brings up private notes',()=>{
  const rows=[['2026-12-20',{id:1,text:'看醫生',done:true,detail:{priv:true}}]];
