@@ -306,6 +306,10 @@ sizeCards();""")
 edit("window.addEventListener('resize', () => { if (inZoom) updateTrack(); });","window.addEventListener('resize', () => { sizeCards(); if (inZoom) updateTrack(); });")
 # 摺疊手機打開後寬約 670，內容要用滿整個畫面。更寬的平板才置中。
 edit("@media(min-width:650px){#screen{max-width:580px","@media(min-width:700px){#screen{max-width:580px")
+# 會捲動的容器要有固定的角色。沒有角色時，內容剛好裝得下與裝不下（例如收起鍵盤）之間，
+# Android 會把它從讀屏的樹裡拿掉再放回，底下的內容常常就跟著不見，畫面卻是正常的。
+edit('<div class="xbody">\'+body','<div class="xbody" role="group">\'+body')
+edit('<div class="list" id="list"></div>','<div class="list" id="list" role="group"></div>')
 # 內容比面板長時，外接鍵盤也要能捲動，例如隱私權政策。
 edit(" $('#xclose').onclick=exit;\n"," $('#xclose').onclick=exit;\n const long=$('.xbody');if(long.scrollHeight>long.clientHeight+1){long.tabIndex=0;long.setAttribute('role','region');long.setAttribute('aria-label',$('.xhead h3').textContent)}\n")
 
