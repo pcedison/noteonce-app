@@ -1555,6 +1555,56 @@ def thumbnail(p, name, shot=None):
         print('縮圖沒有成功 ' + str(problem)[:200], flush=True)
 
 
+def fresh(p, report):
+    """每一輪都把模擬器清空重開，再按第一下。網頁自己記下有沒有收到。"""
+    rows = report['逐輪'] = []
+    for n in range(1, 13):
+        try:
+            p.close()
+        except Exception as error:
+            print('關閉', str(error)[:80], flush=True)
+        sh('xcrun', 'simctl', 'shutdown', p.sim, check=False)
+        sh('xcrun', 'simctl', 'erase', p.sim, timeout=300)
+        prefs = Path.home() / 'Library/Developer/CoreSimulator/Devices' / p.sim / 'data/Library/Preferences/.GlobalPreferences.plist'
+        prefs.parent.mkdir(parents=True, exist_ok=True)
+        prefs.write_bytes(plistlib.dumps({'AppleLanguages': ['en-US'], 'AppleLocale': 'en_US', 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
+        booted = time.time()
+        sh('xcrun', 'simctl', 'bootstatus', p.sim, '-b', timeout=900)
+        sh('xcrun', 'simctl', 'install', p.sim, p.package, timeout=600)
+        p.locate(); p.speak(); p.connect()
+        row = {'輪': n, '開機後秒數': round(time.time() - booted), '負載': sh('sysctl', '-n', 'vm.loadavg').strip()}
+        try:
+            p.launch()
+            p.wait('開始寫', 240, exact=True)
+            for word in ('開始寫',):
+                box = p.steady(word, 60, exact=True)
+                before = [x.label for x in p.nodes() if 'taplog' in x.label][:1]
+                p.tap(*box.center)
+                try:
+                    p.gone('從備份匯入', 15)
+                    row['歡迎頁'] = '有反應'
+                except AssertionError:
+                    row['歡迎頁'] = '沒有反應'
+                    row['網頁紀錄'] = [x.label for x in p.nodes() if 'taplog' in x.label][:1]
+                    row['按之前'] = before
+                    p.tap(*box.center)
+                    p.gone('從備份匯入', 60)
+                    row['第二下'] = '有反應'
+            p.add('R1', 1)
+            box = p.steady('完成', 30, exact=True)
+            p.tap(*box.center)
+            try:
+                p.wait('已完成 1 / 1', 15)
+                row['打勾'] = '有反應'
+            except AssertionError:
+                row['打勾'] = '沒有反應'
+                row['打勾網頁紀錄'] = [x.label for x in p.nodes() if 'taplog' in x.label][:1]
+        except (AssertionError, RuntimeError) as error:
+            row['中斷'] = str(error)[:200]
+        rows.append(row)
+        print('新機', json.dumps(row, ensure_ascii=False), flush=True)
+
+
 def cold_start(p, report):
     started = time.time()
     p.launch()
@@ -3010,7 +3060,7 @@ def stable(p, report):
     assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線') and not report.get('遠端推播或鑰匙圈紀錄'), json.dumps(report, ensure_ascii=False)
 
 
-CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
+CASES = (('新機第一下', fresh), ('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
@@ -3018,7 +3068,7 @@ CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確�
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
          ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('三種語言', languages), ('全程穩定', stable))
 # 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
-SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
+SAFETY = {'新機第一下', '冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
           '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}
 
 
