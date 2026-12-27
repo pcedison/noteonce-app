@@ -1914,6 +1914,29 @@ def search(p, report):
     today = p.today()
     old = today - datetime.timedelta(45)
     p.plant(library({str(old): [('milk 燕麥奶 二瓶', True)], str(today): [('milk 補貨', False), ('其他', False)]}))
+    rows = []
+    for n in range(16):
+        p.press('搜尋', exact=True)
+        p.press('搜尋原文')
+        p.type('milk')
+        began, typed = time.time(), None
+        while time.time() < began + 20:
+            if p.find('近 30 天') and p.find('補貨'):
+                typed = round(time.time() - began, 1)
+                break
+        p.hush()
+        began, seen = time.time(), None
+        while time.time() < began + 25:
+            if p.find('近 30 天') and p.find('燕麥奶 二瓶') and p.find('補貨'):
+                seen = round(time.time() - began, 1)
+                break
+        rows.append((typed, seen))
+        print('收鍵盤 第 %d 次，打完字 %s 秒、收鍵盤後 %s 秒讀到全部' % (n + 1, typed, seen), flush=True)
+        if seen is None:
+            print('只讀到', [x.label[:14] for x in p.nodes()][:16], flush=True)
+        p.press('完成', exact=True)
+        time.sleep(1.5)
+    print('收鍵盤後讀不到', sum(x[1] is None for x in rows), '打字時讀不到', sum(x[0] is None for x in rows), '共', len(rows), flush=True)
     p.press('搜尋', exact=True)
     p.press('搜尋原文')
     p.type('milk')
