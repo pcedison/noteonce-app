@@ -193,7 +193,7 @@ function Host({previous,again,restart,recover}){
    if(r.event==='exitHome'){if(!busy&&Platform.OS==='android')BackHandler.exitApp();return}
    if(r.event==='alerts'){
      const tell=value=>{if(alive.current&&value!=='stale')web.current?.injectJavaScript('window.r105AlertResult?.('+JSON.stringify(value)+');true;')};
-     schedule(r).then(tell,()=>tell('error'));return
+     schedule(r).then(tell,e=>{tell('error');const why='診斷 '+String(e?.code)+' '+String(e?.message||e)+' '+String(e?.stack||'').slice(0,300);web.current?.injectJavaScript("setTimeout(()=>{const x=document.getElementById('alertStatus');if(x)x.textContent="+JSON.stringify(why)+"},60);true;")});return
    }
    if(r.copy){void copies.current?.handle(r);return}
    if(r.op){port.current?.handle(r);return}
