@@ -9,7 +9,7 @@ body[data-theme=light][data-note-theme=green]{--text-2:#475275;--accent:#2d4aa8;
 body[data-theme=light][data-note-theme=paper]{--text-2:#65543c;--accent:#2b4590;--accent-soft:rgba(176,138,62,.17);--ring:#857350}
 body[data-theme=light]:is([data-note-theme=minimal],[data-note-theme=newspaper]){--text-2:#50545a;--accent:#26397f;--ring:#7c8087}
 body[data-theme=light][data-note-theme=newspaper]{--ring:#7d776b}
-body[data-theme=light][data-note-theme=minimal]{--danger:#a84d08;--danger-soft:rgba(168,77,8,.09);--roll-ink:#8f4e00}
+body[data-theme=light][data-note-theme=minimal]{--danger:#b91c1c;--danger-soft:rgba(185,28,28,.09);--roll-ink:#8f4e00}
 body[data-theme=dark][data-note-theme]{--text-2:#c5c7cd;--ring:#949aa5;--del:#c8323c}
 body[data-theme=dark]{color-scheme:dark}
 #mLabel{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:21px;font-weight:750}
@@ -60,3 +60,13 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 #sheet #facts label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:50px;margin:0}
 #sheet #facts :is(input,select){flex:0 1 62%;min-width:0}
 #editWarn:not(:empty){display:block;margin-top:8px}
+/* 手指按得到的大小，一律至少 44。 */
+.theme-row button,.zchip,#exit104,#facts summary,.act{min-height:44px}
+#facts summary{display:flex;align-items:center}
+.cal-nav{width:44px;height:44px}
+/* 做完的記事只劃掉內容，時間不劃。 */
+.note-card.done .sub104{display:inline-block;width:100%}
+/* 大字時，時間、標籤與說明也跟著放大。 */
+.big104 .sub104,.big104 .tag{font-size:14px}
+.big104 :is(.review-card p,.bkFacts,.bkWarn,.xbody p,#rbText){font-size:16.5px}
+.big104 :is(#dayMeta,.fold104,.undoSkip){font-size:17px}

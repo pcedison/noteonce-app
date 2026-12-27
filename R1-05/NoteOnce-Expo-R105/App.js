@@ -22,10 +22,14 @@ import {copyStore} from './src/copies';
 import {Top,words,follow} from './src/top';
 import {Opening} from './src/opening';
 // Android 的讀屏程式在網頁重新建立時持續讀取，WebView 常會漏送一部分內容，畫面正常但讀屏讀不到。
-// 就緒後把畫面暫時移出再放回，網頁就會重新送出全部項目。要逐塊處理，整頁一起移出反而會全部漏掉。
-// 已經打了字就先不動，清空或送出後再做。原本停在輸入欄的，放回後仍停在那裡。
-const REREAD=`(()=>{let left=30;
-const go=()=>{const held=document.activeElement;if(held&&held.value){if(--left)setTimeout(go,2000);return}
+// 就緒後把畫面暫時移出再放回，網頁就會重新送出全部項目。這 0.12 秒按下去沒有反應，所以只在使用者沒有在操作時做：
+// 正在打字、開著面板、正在存檔，或剛按過畫面，都先等。原本停在輸入欄的，放回後仍停在那裡。
+const REREAD=`(()=>{let left=60,touched=0;
+const touch=()=>{touched=Date.now()};document.addEventListener('pointerdown',touch,true);
+const go=()=>{const held=document.activeElement;
+const typing=held&&held.value&&/^(text|textarea|search|number)$/.test(held.type);
+if(typing||document.querySelector('.sheet.open')||document.querySelector('#dayView.locked')||Date.now()-touched<1200){if(--left)setTimeout(go,typing?2000:700);return}
+document.removeEventListener('pointerdown',touch,true);
 const parts=[...document.body.children].filter(e=>!e.inert&&!/^(SCRIPT|STYLE)$/.test(e.tagName));
 parts.forEach(e=>{e.inert=true});
 setTimeout(()=>{parts.forEach(e=>{e.inert=false});if(held&&held!==document.body)held.focus({preventScroll:true})},120)};
@@ -251,9 +255,11 @@ function Host({previous,again,restart,recover}){
  // Keep the WebView mounted so it can finish opening or show storage recovery.
  const covered=!loaded||error;
  const paint=follow&&!covered?look:null,insets=useSafeAreaInsets();
+ // iPad 把手機 App 放在視窗裡，左上角有視窗按鈕，比系統回報的安全範圍再低一點。手機的上緣不是 20 就是 44 以上，不會算進來。
+ const windowed=Platform.OS==='ios'&&insets.top>20&&insets.top<44;
  // 頁面還沒回報底色之前，先照手機的深淺色，深色模式才不會閃一片亮的。
  const dark=useColorScheme()==='dark'&&follow,night=dark&&!paint,shade=night||!!paint?.dark;
- return <SafeAreaView edges={['top','left','right']} style={[s.safe,night&&s.night,paint&&{backgroundColor:paint.bg}]}>
+ return <SafeAreaView edges={['top','left','right']} style={[s.safe,windowed&&s.windowed,night&&s.night,paint&&{backgroundColor:paint.bg}]}>
    <StatusBar style={night||paint?.dark?'light':'dark'}/>
    <Top {...{busy,checking,error,loaded,stuck,status,launch,help,reopen}} dark={shade} review={()=>requestCheck('review')} reload={askReload}/>
    {waitingDay&&<View style={[s.top,shade&&s.topNight]}>
@@ -302,7 +308,7 @@ const s=StyleSheet.create({
  message:{fontSize:16,marginTop:12,textAlign:'center',color:'#475275'},
  night:{backgroundColor:'#0c1127'},pale:{color:'#dde5ff'},
  topNight:{backgroundColor:'#181f3b',borderColor:'#2c365c'},actionNight:{color:'#93cbff'},
- safe:{flex:1,backgroundColor:'#edf2fc'},web:{flex:1,backgroundColor:'transparent'},
+ safe:{flex:1,backgroundColor:'#edf2fc'},windowed:{paddingTop:16},web:{flex:1,backgroundColor:'transparent'},
  top:{flexDirection:'row',alignItems:'center',paddingHorizontal:9,paddingVertical:5,backgroundColor:'#edf2fc',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#b7c5e6'},
  heading:{flex:1,paddingLeft:3,color:'#1a2a63'},
  button:{minHeight:44,justifyContent:'center',alignItems:'center',paddingHorizontal:8},

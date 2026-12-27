@@ -15,24 +15,24 @@ function mergePlan(old,data){
   for(const [d,rows] of Object.entries(x.store))for(const n of rows)if(n.rid)(m.get(n.rid).days[d]??=[]).push(n);
   return m
  };
- const a=bundles(old),b=bundles(data);
+ const a=bundles(old),b=bundles(data),added=new Map();
+ const notesIn=x=>[...Object.values(x.days).flat(),...(x.rule.skips||[]).map(s=>s.note)];
+ // 比較同一條規則時不看編號，合併過一次的備份再合併才不會變成衝突。
+ const unnumbered=x=>{const y=structuredClone(x);for(const n of notesIn(y))n.id=0;return y};
  for(const [d,rows] of Object.entries(data.store))if(!rows.length)merged.store[d]??=[];
  for(const r of data.routines){
   if(existing.has(r.id)){
-   if(canon(a.get(r.id))!==canon(b.get(r.id)))conflict++;else same++;
+   if(canon(unnumbered(a.get(r.id)))!==canon(unnumbered(b.get(r.id))))conflict++;else same++;
    continue
   }
-  let bad=false;
-  const fresh=structuredClone(b.get(r.id));
-  for(const n of [...Object.values(fresh.days).flat(),...(fresh.rule.skips||[]).map(x=>x.note)]){
-   if(byId.has(n.id)||byKey.has(n.detail?.key))bad=true;
-   else{byId.set(n.id,n);merged.uid=Math.max(merged.uid,n.id+1)}
-  }
-  if(bad){conflict++;continue}
-  merged.routines.push(fresh.rule);rules++
+  const fresh=structuredClone(b.get(r.id)),notes=notesIn(fresh);
+  if(notes.some(n=>byKey.has(n.detail?.key))){conflict++;continue}
+  // 兩支手機各自編號，號碼相同不代表是同一則。撞號就換一個新的，不當成衝突。沒撞的照舊。
+  for(const n of notes){if(byId.has(n.id))alloc(n);else{byId.set(n.id,n);merged.uid=Math.max(merged.uid,n.id+1)}}
+  merged.routines.push(fresh.rule);added.set(r.id,fresh.days);rules++
  }
  for(const [day,rows] of Object.entries(data.store))for(const n of rows){
-  if(n.rid){if(!existing.has(n.rid)){(merged.store[day]??=[]).push(structuredClone(n));add++}continue}
+  if(n.rid){const item=added.get(n.rid)?.[day]?.shift();if(item){(merged.store[day]??=[]).push(item);add++}continue}
   const k=n.detail?.key,prev=k?byKey.get(k):byId.get(n.id);
   if(prev){
    if(merged.store[day]?.includes(prev)&&canon({...prev,id:0})===canon({...n,id:0}))same++;else conflict++;

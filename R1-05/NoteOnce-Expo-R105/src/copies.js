@@ -33,6 +33,8 @@ function copyStore({File,Directory,Paths,send}){
   // Only now may an older version of the same generation go. The one just replaced stays.
   const same=all.filter(x=>x.gen===gen),previous=same.find(x=>x.whole);
   for(const x of same)if(x!==previous)try{x.file.delete()}catch{}
+  // 讀不出來的那一代留著，更早的不留。刪掉的記事不能一直留在舊副本裡。
+  for(const x of all)if(x.gen<gen-1)try{x.file.delete()}catch{}
  }
  async function answer(r){
   if(r.copy==='list'){

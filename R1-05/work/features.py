@@ -276,6 +276,39 @@ edit("  $('#searchBtn').disabled = blocked;","  $('#searchBtn').disabled = halte
 edit("  $('#addBtn').disabled = blocked ||","  $('#addBtn').disabled = halted ||")
 edit("  $('#sheet').inert = !sheetOpen || submitting || restoreBusy;\n  tellStuck();\n}","  $('#sheet').inert = !sheetOpen || restoreBusy;\n  // 存檔中只停用面板裡的欄位，免得這時打的字沒有存到。\n  for (const field of $('#sheet').querySelectorAll('input,textarea,select')) field.inert = submitting;\n  tellStuck();\n  replayTaps();\n}\n"+Path('taps.js').read_text().rstrip())
 
+# 刪除後的「復原」還在畫面上時，存檔提示不出來擠它，免得按鈕突然往上跳、按空。
+edit("messages[storageState] || (submitting ? '正在儲存…' : '')","messages[storageState] || (submitting && !toastAction ? '正在儲存…' : '')")
+# 面板滑到定位才把讀屏帶進去。太早帶，iPhone 的讀屏會一直記得畫面外的舊位置，看得到卻點不到。
+edit("  sheetOpen = true;sheet.setAttribute('aria-label',","  const rising=!sheet.classList.contains('open');sheetOpen = true;sheet.setAttribute('aria-label',")
+edit("||'記事操作');sheet.focus({preventScroll:true});\n}","""||'記事操作');landSheet(rising);
+}
+function landSheet(rising){
+  const land=()=>{if(sheetOpen&&!sheet.contains(document.activeElement))sheet.focus({preventScroll:true})};
+  if(!rising)return land();
+  // 先離開原本的輸入欄，螢幕鍵盤才會收起來。
+  if(!sheet.contains(document.activeElement))document.activeElement?.blur();
+  const done=e=>{if(e&&(e.target!==sheet||e.propertyName!=='transform'))return;sheet.removeEventListener('transitionend',done);clearTimeout(late);land()};
+  const late=setTimeout(done,900);
+  sheet.addEventListener('transitionend',done);
+}""")
+# 摺疊手機打開或合上時，翻閱日期的卡片要重新算大小。
+edit("const CARD_W = Math.max(200, Math.min(250, Math.round(window.innerWidth * 0.6)));\nconst CARD_H = Math.max(360, Math.min(450, Math.round(window.innerHeight * 0.55)));\ndocument.documentElement.style.setProperty('--cardw', CARD_W + 'px');\ndocument.documentElement.style.setProperty('--cardh', CARD_H + 'px');\nconst GAP = 18, STEP = CARD_W + GAP, RANGE = 3;",
+     """const GAP = 18, RANGE = 3;
+let CARD_W, CARD_H, STEP;
+function sizeCards() {
+  CARD_W = Math.max(200, Math.min(250, Math.round(window.innerWidth * 0.6)));
+  CARD_H = Math.max(360, Math.min(450, Math.round(window.innerHeight * 0.55)));
+  STEP = CARD_W + GAP;
+  document.documentElement.style.setProperty('--cardw', CARD_W + 'px');
+  document.documentElement.style.setProperty('--cardh', CARD_H + 'px');
+}
+sizeCards();""")
+edit("window.addEventListener('resize', () => { if (inZoom) updateTrack(); });","window.addEventListener('resize', () => { sizeCards(); if (inZoom) updateTrack(); });")
+# 摺疊手機打開後寬約 670，內容要用滿整個畫面。更寬的平板才置中。
+edit("@media(min-width:650px){#screen{max-width:580px","@media(min-width:700px){#screen{max-width:580px")
+# 內容比面板長時，外接鍵盤也要能捲動，例如隱私權政策。
+edit(" $('#xclose').onclick=exit;\n"," $('#xclose').onclick=exit;\n const long=$('.xbody');if(long.scrollHeight>long.clientHeight+1){long.tabIndex=0;long.setAttribute('role','region');long.setAttribute('aria-label',$('.xhead h3').textContent)}\n")
+
 # 搜尋與設定前面的符號，iPhone 會把齒輪畫成彩色表情。改用跟著文字顏色的線條圖示，讀屏念到的名稱不變。
 edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</button>',
      '<button id="find104" aria-label="⌕ 搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>搜尋</button>'
