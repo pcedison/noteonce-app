@@ -2213,6 +2213,27 @@ def back_key(p, report):
         time.sleep(1)
     p.foreground()
     p.wait('已完成 0 / 1', 120)
+    rows = []
+    for n in range(14):
+        p.back()
+        end = time.time() + 20
+        while p.in_front() and time.time() < end:
+            time.sleep(.5)
+        p.foreground()
+        began, seen = time.time(), None
+        while time.time() < began + 25:
+            if p.find('已完成 0 / 1') and p.find('AA'):
+                seen = round(time.time() - began, 1)
+                break
+            time.sleep(.5)
+        rows.append(seen)
+        print('離開再打開 第 %d 次，讀到全部的秒數 %s' % (n + 1, seen), flush=True)
+        if seen is None:
+            print('只讀到', [x.label[:20] for x in p.nodes()][:12], flush=True)
+            p.stop() if hasattr(p, 'stop') else None
+            p.launch()
+            p.wait('已完成 0 / 1', 120)
+    print('讀不到的次數', sum(x is None for x in rows), '共', len(rows), rows, flush=True)
 
 
 def calendar(p, report):
