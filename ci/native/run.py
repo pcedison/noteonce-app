@@ -426,7 +426,7 @@ class IOS(Phone):
             prefs.parent.mkdir(parents=True, exist_ok=True)
             language = {'AppleLanguages': [self.system], 'AppleLocale': self.system[:2] + '_' + self.system[-2:]}
             prefs.write_bytes(plistlib.dumps({**language, 'AppleKeyboards': ['en_US@sw=QWERTY;hw=Automatic']}))
-        sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=600)
+        sh('xcrun', 'simctl', 'bootstatus', self.sim, '-b', timeout=2400); time.sleep(120)
         sh('xcrun', 'simctl', 'uninstall', self.sim, ID, check=False)
         sh('xcrun', 'simctl', 'install', self.sim, out / 'NoteOnce.app', timeout=300)
         self.package = out / 'NoteOnce.app'
