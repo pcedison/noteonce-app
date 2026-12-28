@@ -115,6 +115,9 @@ class Phone:
     def hush(self):
         pass
 
+    def keys_ready(self):
+        """點了輸入欄之後，等到送字不會被系統丟掉。iPhone 的系統工具送字前會自己等。"""
+
     def touches(self, seconds=60):
         """系統記下的點擊過程。按了沒反應時，看得出點擊有沒有送進 App。只有 iPhone 有這份紀錄。"""
         return ''
@@ -1150,6 +1153,14 @@ class Android(Phone):
         w, h = struct.unpack('<II', raw[:8])
         start = len(raw) - w * h * 4
         return w, h, lambda x, y: raw[start + (y * w + x) * 4:][:3]
+
+    def keys_ready(self):
+        # 鍵盤剛出現時由電腦送的按鍵，系統偶爾只送出放開、沒有按下，網頁收不到（逐一記錄事件後確認）。等鍵盤出現再停一秒。
+        end = time.time() + 40
+        while 'mInputShown=true' not in self.adb('dumpsys input_method', check=False):
+            assert time.time() < end, '點了輸入欄，鍵盤沒有出現'
+            time.sleep(.2)
+        time.sleep(1)
 
     def hush(self):
         if 'mInputShown=true' in self.adb('dumpsys input_method', check=False):
@@ -2895,7 +2906,9 @@ def draft_kills(p, report):
 
 
 def start_times(p, report):
-    """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。"""
+    """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。
+
+    Android 送字前多等一秒，所以「打進第一個字」比 2026-12-28 以前的紀錄多一秒左右。"""
     today = p.today()
     p.plant(library({str(today): [('AA', False)]}))
     p.launch()
@@ -2915,8 +2928,16 @@ def start_times(p, report):
             p.wait('已完成 0 / 1', 120)
             rows['看見記事秒數'].append(round(time.time() - began, 1))
             p.press(p.field)
+            p.keys_ready()
             p.type('x')
-            while p.typed(raw=True).strip() != before.strip() + 'x':
+            sent, again = time.time(), False
+            while (now := p.typed(raw=True).strip()) != before.strip() + 'x':
+                if not again and now == before.strip() and time.time() > sent + 10:
+                    # 十秒後欄位一個字都沒變，就是按鍵沒有送到。補送一次並留紀錄，補送後多了別的字照樣不算。
+                    again = True
+                    report['補送按鍵'] = report.get('補送按鍵', 0) + 1
+                    print('按鍵沒有送到，補送第 %d 次' % report['補送按鍵'], flush=True)
+                    p.type('x')
                 assert time.time() < began + 90, '打不進字，欄位是「%s」' % p.typed(raw=True)
             rows['打進第一個字秒數'].append(round(time.time() - began, 1))
             p.hush()
