@@ -149,12 +149,12 @@ def main():
                 expect(page.locator('#dayMeta')).to_have_text(words['today'])
                 note = [words['add'], words['edited']]
                 look('today', note)
-                # 編輯：提醒時間、重複、事件資料。
+                # 編輯：提醒時間、重複。
                 page.locator('.note-text').first.click()
                 page.wait_for_timeout(450)
                 page.fill('#rem104', '2026-12-26T21:00')
                 look('edit', note)
-                assert (page.locator('#facts').count() == 0) == (name == 'en')
+                assert page.locator('#facts').count() == 0
                 line = page.locator('#rem104+.clock')
                 assert (line.inner_text() if line.count() else '') == words['clock']
                 page.fill('#editTa', words['edited'])
