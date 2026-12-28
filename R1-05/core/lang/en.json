@@ -169,7 +169,6 @@
   "請至少選一天，或選擇不重複。": "Choose at least one day, or choose Never.",
   "重複記事請先取消重複，或只略過這次。": "For a repeating note, stop repeating first, or skip this one only.",
   "請選未來的時間，或清除時間。": "Choose a future time, or clear it.",
-  "請核對日期、預約時間或整數金額。": "Check the date.",
   "已更新": "Updated",
   "未能還原": "Could not restore",
   "回記事": "Back to notes",
@@ -474,11 +473,6 @@
    "// Android 的時間欄位遇到中文",
    "function markDone(n,yes){",
    "function spellTime(){}\n"
-  ],
-  [
-   "function factEditor(f){",
-   "function validateDetails(x){",
-   "function factEditor(){$('#editTa').dataset.was=$('#editTa').value.trim()}\nfunction saveFact(n){\n if(n.detail?.fact&&$('#editTa').value.trim()!==$('#editTa').dataset.was)delete n.detail.fact;\n return true\n}\n"
   ],
   [
    "'過去 <b>' + Object.keys(days).length + '</b> 天還有 <b>' + items.length + '</b> 則未完成的記事'",

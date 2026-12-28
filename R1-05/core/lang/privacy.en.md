@@ -10,7 +10,7 @@ This policy covers the noteonce app for <ios>iPhone</ios><android>Android</andro
 
 ## Data the app handles
 
-Notes you write and drafts you have not sent, their dates, when they were written and completed, completion state, repeat rules, reminder times, any purchase or appointment details you choose to enter (Chinese versions only), and appearance and reminder settings. This data is processed only on your phone to display, search, review, remind and back up.
+Notes you write and drafts you have not sent, their dates, when they were written and completed, completion state, repeat rules, reminder times, and appearance and reminder settings. This data is processed only on your phone to display, search, review, remind and back up.
 
 ## Where it is stored
 

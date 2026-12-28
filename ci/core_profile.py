@@ -271,12 +271,11 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.fill('#noteInput', '看牙')
         page.click('#addBtn')
         page.locator('.note-text').first.click()
-        page.evaluate("document.querySelector('#facts').open=true")
-        page.select_option('#kind', 'visit')
+        assert page.locator('#facts, #kind').count() == 0
         def spelled(box):
             line = page.locator(box + '+.clock')
             return line.inner_text() if line.count() and line.is_visible() else ''
-        for box in ('#rem104', '#visitAt'):
+        for box in ('#rem104',):
             assert spelled(box) == ''
             for value, words in (('00:30', '凌晨 12:30'), ('09:00', '上午 9:00'), ('12:05', '中午 12:05'), ('13:00', '下午 1:00'), ('21:00', '晚上 9:00')):
                 page.fill(box, '2030-12-26T' + value)
@@ -291,5 +290,18 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.click('#prefs104')
         page.click('#alerts105')
         assert spelled('#nightTime') == ('晚上 9:00' if shown else ''), spelled('#nightTime')
+        # 編輯頁沒有「事件資料」了，但備份裡已經有的欄位要原樣留著，改字也不能弄丟。
+        page.reload()
+        page.evaluate('window.noteOnceReady')
+        fact = {'kind': 'buy', 'at': '2026-12-01', 'amount': 120}
+        page.evaluate("async f=>{const n=store[dkey(today)][0];(n.detail??={}).key??=crypto.randomUUID();n.detail.fact=f;await commitChange()}", fact)
+        page.locator('.note-text').first.click()
+        page.fill('#editTa', '看牙醫')
+        page.click('#editSave')
+        page.locator('.note-text').filter(has_text='看牙醫').wait_for()
+        page.reload()
+        page.evaluate('window.noteOnceReady')
+        kept = page.evaluate("store[dkey(today)][0]")
+        assert kept['text'].startswith('看牙醫') and kept['detail']['fact'] == fact, kept
         page.close()
     browser.close()

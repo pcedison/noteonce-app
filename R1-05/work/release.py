@@ -58,7 +58,16 @@ cut(r"  if\(asking&&q\)\{\n.*?(?=  for\(const el of sheet\.querySelectorAll\('\[
 edit("||asking&&f.note.detail?.priv)return;",")return;")
 cut(r"    if\(!asking\)\{closeSheet\(\);gotoDate\(parseKey\(f\.k\),true\);return\}\n    const detail=.*?listen\('goSource',\(\)=>\{(?=closeSheet)")
 edit("closeSheet();gotoDate(parseKey(f.k),true)})\n   };\n }\n for(const r of [0,30,90])","    closeSheet();gotoDate(parseKey(f.k),true)\n   };\n }\n for(const r of [0,30,90])")
-cut(r"function norm\(s\)\{return s\..*?(?=function validateDetails\(x\)\{)")
+# 「事件資料」（已購、金額、預約）只給上面的固定問答用，也是寫死的分類，編輯頁不出貨。
+# 備份裡已經有的欄位照樣檢查、保留，編輯文字也不動它。
+edit("factEditor(f);$('#private104')","$('#private104')")
+cut(r"    if\(!saveFact\(f\.note\)\)\{[^\n]*return\}\n")
+cut(r"function localTime\(v\)\{const d=.*?(?=function validateDetails\(x\)\{)")
+cut(r"#facts\{font-size:14px;margin:7px 0\}.*?#facts \[hidden\]\{display:none!important\}")
+edit(",#facts input,#facts select)",")")
+s=_re.sub(r"\n#(?:sheet #)?facts[^\n]*",'',s)
+for word in ('#facts','factEditor','saveFact','localAnswer'):
+ assert word not in s,word
 # 首發沒有舊版。轉換功能留著供測試，只拿掉入口。
 edit('<button id="legacy" class="act soft bkFull">轉換舊版匯出檔</button>','')
 edit("$('#legacy').onclick=()=>pickBackup(true);",'')
