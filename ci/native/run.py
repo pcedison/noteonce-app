@@ -962,6 +962,12 @@ class IOS(Phone):
         sh('xcrun', 'simctl', 'terminate', self.sim, ID, check=False)
         time.sleep(1)
 
+    def type_and_kill(self, text, delay):
+        self.aim(True)
+        self.ask(do='type', text=text)
+        time.sleep(delay)
+        self.kill()
+
     def tap_and_kill(self, node, delay):
         timer = threading.Timer(delay, self.kill)
         timer.start()
@@ -1492,6 +1498,9 @@ class Android(Phone):
     def stop(self):
         self.adb('am force-stop ' + ID)
         time.sleep(1)
+
+    def type_and_kill(self, text, delay):
+        self.adb('input text %s; sleep %.2f; am force-stop %s' % (shlex.quote(text), delay, ID))
 
     def tap_and_kill(self, node, delay):
         self.adb('input tap %d %d & sleep %.2f; %s' % (*node.center, delay, self.end))
@@ -2844,27 +2853,39 @@ def opening(p, report, dark):
 
 
 def draft_kills(p, report):
-    """寫到一半、還沒送出就強制終止，連續八次。畫面上看得到的字，重開後一個都不能少，之後照常能送出。"""
+    """寫到一半、還沒送出，打完字 0.3 秒就強制終止，連續八次。重開後一個字都不能少，之後照常能送出。
+
+    沒有另存一份時，Android 打完 0.7 秒內終止幾乎每次都少最後的字，所以要打完馬上終止才驗得出來。
+    電腦送的按鍵偶爾會在鍵盤剛出現時被系統丟掉，和草稿分不開，因此少了就重做，最多容許兩次。"""
     p.reset()
     p.begin()
     p.add('START', 1)
-    text, rows = '', []
-    report['逐輪'] = rows
-    for n in range(8):
+    text, rows, again = '', [], 0
+    report['逐輪'], report['重做'] = rows, 0
+    while len(rows) < 8:
         p.press(p.field)
-        p.type('K%d' % n)
-        text, end = text + 'K%d' % n, time.time() + 30
-        while p.typed().strip() != text:
-            assert time.time() < end, '輸入欄應該是「%s」，實際是「%s」' % (text, p.typed())
+        time.sleep(3)
+        p.type_and_kill('K%d' % len(rows), .3)
+        wanted = text + 'K%d' % len(rows)
         p.stop()
         p.launch()
         p.wait('已完成 0 / 1', 120)
-        end = time.time() + 15
-        while (left := p.typed().strip()) != text and time.time() < end:
+        end = time.time() + 10
+        while (left := p.typed().strip()) != wanted and time.time() < end:
             pass
-        rows.append({'輪': n + 1, '終止前字數': len(text), '重開後字數': len(left)})
-        print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
-        assert left == text, '強制終止前寫的是「%s」，重開後剩「%s」' % (text, left)
+        row = {'輪': len(rows) + 1, '應有字數': len(wanted), '重開後字數': len(left)}
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+        assert left.startswith(text), '強制終止前已經存好的是「%s」，重開後剩「%s」' % (text, left)
+        if left == wanted:
+            rows.append(row)
+        else:
+            again += 1
+            report['重做'] = again
+            assert again <= 2, '強制終止前寫的是「%s」，重開後剩「%s」，第 %d 次' % (wanted, left, again)
+        text = left
+        if left != wanted and left:
+            # 只進去一半時，清成上一輪的樣子太繞。接著往下寫，下一輪仍要完整。
+            print('接著「%s」往下寫' % left, flush=True)
     p.press('送出記事')
     p.wait('/ 2', 60)
     p.stop()
