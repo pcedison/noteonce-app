@@ -962,6 +962,12 @@ class IOS(Phone):
         sh('xcrun', 'simctl', 'terminate', self.sim, ID, check=False)
         time.sleep(1)
 
+    def type_and_kill(self, text, delay):
+        self.aim(True)
+        self.ask(do='type', text=text)
+        time.sleep(delay)
+        self.kill()
+
     def tap_and_kill(self, node, delay):
         timer = threading.Timer(delay, self.kill)
         timer.start()
@@ -1492,6 +1498,9 @@ class Android(Phone):
     def stop(self):
         self.adb('am force-stop ' + ID)
         time.sleep(1)
+
+    def type_and_kill(self, text, delay):
+        self.adb('input text %s; sleep %.2f; am force-stop %s' % (shlex.quote(text), delay, ID))
 
     def tap_and_kill(self, node, delay):
         self.adb('input tap %d %d & sleep %.2f; %s' % (*node.center, delay, self.end))
@@ -2843,6 +2852,48 @@ def opening(p, report, dark):
     return [side for side, _, _ in rows]
 
 
+def draft_kills(p, report):
+    """寫到一半、還沒送出，打完字 0.3 秒就強制終止，連續八次。重開後一個字都不能少，之後照常能送出。
+
+    沒有另存一份時，Android 打完 0.7 秒內終止幾乎每次都少最後的字，所以要打完馬上終止才驗得出來。
+    電腦送的按鍵偶爾會在鍵盤剛出現時被系統丟掉，和草稿分不開，因此少了就重做，最多容許兩次。"""
+    p.reset()
+    p.begin()
+    p.add('START', 1)
+    text, rows, again = '', [], 0
+    report['逐輪'], report['重做'] = rows, 0
+    while len(rows) < 8:
+        p.press(p.field)
+        time.sleep(3)
+        p.type_and_kill('K%d' % len(rows), .3)
+        wanted = text + 'K%d' % len(rows)
+        p.stop()
+        p.launch()
+        p.wait('已完成 0 / 1', 120)
+        end = time.time() + 10
+        while (left := p.typed().strip()) != wanted and time.time() < end:
+            pass
+        row = {'輪': len(rows) + 1, '應有字數': len(wanted), '重開後字數': len(left)}
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+        assert left.startswith(text), '強制終止前已經存好的是「%s」，重開後剩「%s」' % (text, left)
+        if left == wanted:
+            rows.append(row)
+        else:
+            again += 1
+            report['重做'] = again
+            assert again <= 2, '強制終止前寫的是「%s」，重開後剩「%s」，第 %d 次' % (wanted, left, again)
+        text = left
+        if left != wanted and left:
+            # 只進去一半時，清成上一輪的樣子太繞。接著往下寫，下一輪仍要完整。
+            print('接著「%s」往下寫' % left, flush=True)
+    p.press('送出記事')
+    p.wait('/ 2', 60)
+    p.stop()
+    p.launch()
+    p.wait('已完成 0 / 2', 120)
+    assert not p.typed().strip(), '已經送出的文字還留在輸入欄'
+
+
 def start_times(p, report):
     """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。"""
     today = p.today()
@@ -2934,15 +2985,15 @@ def stable(p, report):
     assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線') and not report.get('遠端推播或鑰匙圈紀錄'), json.dumps(report, ensure_ascii=False)
 
 
-CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
+CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('草稿終止', draft_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text),
          ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('三種語言', languages), ('全程穩定', stable))
-# 前五項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
-SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
+# 前六項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
+SAFETY = {'冷啟動', '確認後終止', '確認前終止', '草稿終止', '網頁儲存被清掉', '新增後立刻回主畫面',
           '跨午夜草稿', '滑動換日', '文字安全', '移日後提醒', '提醒改期與過期', '準時提醒'}
 
 
