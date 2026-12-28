@@ -2,7 +2,9 @@
 import json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages', 'websocket-client'], check=True)
+LIB = '/tmp/probe-lib'
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--target', LIB, 'websocket-client'], check=True)
+sys.path.insert(0, LIB)
 import websocket
 import run
 
