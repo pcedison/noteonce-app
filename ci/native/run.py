@@ -2843,6 +2843,36 @@ def opening(p, report, dark):
     return [side for side, _, _ in rows]
 
 
+def draft_kills(p, report):
+    """寫到一半、還沒送出就強制終止，連續八次。畫面上看得到的字，重開後一個都不能少，之後照常能送出。"""
+    p.reset()
+    p.begin()
+    p.add('START', 1)
+    text, rows = '', []
+    report['逐輪'] = rows
+    for n in range(8):
+        p.press(p.field)
+        p.type('K%d' % n)
+        text, end = text + 'K%d' % n, time.time() + 30
+        while p.typed().strip() != text:
+            assert time.time() < end, '輸入欄應該是「%s」，實際是「%s」' % (text, p.typed())
+        p.stop()
+        p.launch()
+        p.wait('已完成 0 / 1', 120)
+        end = time.time() + 15
+        while (left := p.typed().strip()) != text and time.time() < end:
+            pass
+        rows.append({'輪': n + 1, '終止前字數': len(text), '重開後字數': len(left)})
+        print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
+        assert left == text, '強制終止前寫的是「%s」，重開後剩「%s」' % (text, left)
+    p.press('送出記事')
+    p.wait('/ 2', 60)
+    p.stop()
+    p.launch()
+    p.wait('已完成 0 / 2', 120)
+    assert not p.typed().strip(), '已經送出的文字還留在輸入欄'
+
+
 def start_times(p, report):
     """冷啟動與同一個程序的暖啟動分開量，各五次。每次記兩個時間：看見記事，以及打進第一個字。只供前後比較，不可換算手機。"""
     today = p.today()
@@ -2934,15 +2964,15 @@ def stable(p, report):
     assert not report.get('當機紀錄') and not report.get('無回應') and not report.get('對外連線') and not report.get('遠端推播或鑰匙圈紀錄'), json.dumps(report, ensure_ascii=False)
 
 
-CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
+CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('草稿終止', draft_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
          ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text),
          ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('三種語言', languages), ('全程穩定', stable))
-# 前五項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
-SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
+# 前六項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
+SAFETY = {'冷啟動', '確認後終止', '確認前終止', '草稿終止', '網頁儲存被清掉', '新增後立刻回主畫面',
           '跨午夜草稿', '滑動換日', '文字安全', '移日後提醒', '提醒改期與過期', '準時提醒'}
 
 

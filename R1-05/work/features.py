@@ -412,3 +412,9 @@ edit("""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
     }""","""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
     } else if (roomUsed() >= .8) toast('儲存空間快滿了，請先匯出備份。',{label:'前往',fn:openDataSheet});""")
 edit("{if(copyOffer)offerCopy();return ok}","{if(copyOffer||storageState==='journal')offerCopy();return ok}")
+# 草稿另存一份會確定寫入的，強制關閉後不少字。
+_a=s.index('function saveDrafts() {');_b=s.index('const draftDays = ')
+s=s[:_a]+Path('drafts.js').read_text()+s[_b:]
+edit("function clearDraft(day) { drafts.delete(day); saveDrafts(); }","function clearDraft(day) { drafts.delete(day); draftEdited.add(day); saveDrafts(); }")
+edit("  const old = drafts.get(day);\n  if (input.value) {","  const old = drafts.get(day);\n  if (input.value !== (old?.value || '')) draftEdited.add(day);\n  if (input.value) {")
+edit("async function boot() {\n  storageState = 'loading';\n  renderDate();\n  showStorage();\n","async function boot() {\n  storageState = 'loading';\n  renderDate();\n  showStorage();\n  await Promise.race([draftReady,new Promise(done => setTimeout(done,2000))]);\n")
