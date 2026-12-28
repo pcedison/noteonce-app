@@ -2988,6 +2988,36 @@ def languages(p, report):
     assert p.code() == before
 
 
+def past(p, report):
+    """搜尋一件事時，上面說明上次、多久一次、下次。只算做完的，沒打勾的另外說明。不改資料。"""
+    today = p.today()
+    day = lambda n: str(today - datetime.timedelta(n))
+    p.plant(library({day(22): [('milk 買一瓶', True)], day(15): [('milk 買一瓶', True)], day(7): [('milk 買二瓶', True)], day(3): [('milk 買了嗎', False)]}))
+    before = content(p)
+    p.press('搜尋', exact=True)
+    p.press('搜尋原文')
+    p.type('milk')
+    p.wait('4 筆')
+    p.hush()
+    for words in ('上次', '7 天前', '多久一次', '約 8 天', '7～8 天', '下次', '推估', '共 3 次', '另有 1 則沒打勾'):
+        p.wait(words)
+    p.snap('31-past')
+    p.press('近 30 天')
+    p.gone('多久一次')
+    p.press('全部', exact=True)
+    p.wait('多久一次')
+    if p.chinese:
+        p.press('問一句')
+        p.press('搜尋原文')
+        p.type(' 多久買一次')
+        p.hush()
+        p.wait('「買milk」')
+        p.wait('約 8 天')
+        p.snap('31-past-ask')
+    p.press('完成', exact=True)
+    assert content(p) == before, '查詢不得改動資料'
+
+
 def stable(p, report):
     """全部操作完之後：沒有當機、沒有無回應、沒有對外連線，也沒有遠端推播註冊。"""
     p.launch()
@@ -2998,7 +3028,7 @@ def stable(p, report):
 
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
-         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
+         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('上次與多久一次', past), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
          ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),

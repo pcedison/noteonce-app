@@ -40,6 +40,20 @@ WORDS = {
                  clock='晚上 9:00', states={'ready': '已开启', 'off': '已关闭', 'denied': '手机没有允许通知', 'late': '已开启', 'error': '系统未确认', 'waiting': '正在核对'}),
 }
 
+# 今天固定是 2026-12-25。每一組是 [日期, 做完沒有, 其他欄位]，和英文、簡體該出現的三格。
+PAST = {
+    'usual': ([('2026-12-20', True, {}), ('2026-12-12', True, {}), ('2026-12-05', True, {}), ('2026-11-20', True, {})],
+              (['Dec 20｜5 days ago', 'Every 8 days｜7–15 days', 'Dec 28｜Estimate'], ['12月20日｜5 天前', '约 8 天｜7～15 天', '12月28日｜推估'])),
+    'late': ([('2026-12-24', False, {}), ('2026-12-10', True, {}), ('2026-12-03', True, {}), ('2026-11-26', True, {})],
+             (['Dec 10｜15 days ago', 'Every 7 days｜The same each time', 'Dec 17｜Estimate, now past by 8 days'], ['12月10日｜15 天前', '约 7 天｜每次都一样', '12月17日｜推估，已过 8 天'])),
+    'once': ([('2026-12-25', True, {})],
+             (['Today｜Done', '—｜Needs at least two times', '—｜Needs at least three times'], ['今天｜做过了', '—｜两次以上才算得出来', '—｜三次以上才推估'])),
+    'written': ([('2026-12-24', False, {}), ('2026-12-23', False, {}), ('2025-12-22', True, {'priv': True})],
+                (['Dec 24｜Yesterday', 'Daily｜Only two times so far', '—｜Needs at least three times'], ['12月24日｜昨天', '每天｜只有两次，仅供参考', '—｜三次以上才推估'])),
+    'planned': ([('2027-01-03', False, {}), ('2025-12-25', True, {}), ('2025-06-25', True, {})],
+                (['Dec 25, 2025｜365 days ago', 'Every 183 days｜Only two times so far', 'Jan 3, 2027｜Planned'], ['2025年12月25日｜365 天前', '约 183 天｜只有两次，仅供参考', '2027年1月3日｜已经排好'])),
+}
+
 
 def traditional():
     """繁體頁面用過、簡體頁面不該再出現的字。從兩份頁面的對照表算出來。"""
@@ -47,7 +61,7 @@ def traditional():
     old = set(''.join(k for k in table if not k.startswith('=')))
     new = set(''.join(v for k, v in table.items() if not k.startswith('=')))
     # 這幾個字繁簡同形，只是簡體改寫後沒再用到。
-    return {c for c in old - new if '\u4e00' <= c <= '\u9fff'} - set('代依品增套援料曳案略程著隔')
+    return {c for c in old - new if '\u4e00' <= c <= '\u9fff'} - set('代依品增套援料曳案略程著隔照')
 
 
 def main():
@@ -215,6 +229,22 @@ def main():
                 page.get_by_text(words['undo'], exact=True).click()
                 page.wait_for_timeout(500)
                 assert stored()['store'] == json.loads(full)['store'], '刪除後復原，內容不同'
+                # 搜尋到的事，上面說明上次、多久一次、下次。每一種說法都要念得通，字放大也不能超出。
+                for shape, (rows, shown) in PAST.items():
+                    start(json.dumps(json.loads(run.library({day: [(words['add'], done, more)] for day, done, more in rows})) | {'prefs': {'large': large}}, ensure_ascii=False, separators=(',', ':')))
+                    page.click('#find104')
+                    page.fill('#query104', words['add'])
+                    look('past-' + shape, note)
+                    cells = page.locator('.past dd').all_inner_texts()
+                    assert [x.replace('\n', '｜') for x in cells] == shown[name == 'hans'], (name, shape, cells)
+                    assert page.evaluate("$('.past').getBoundingClientRect().bottom<=$('#hits104 .xbtn').getBoundingClientRect().top")
+                    if name == 'hans' and shape == 'usual':
+                        page.click('#ask104')
+                        page.fill('#query104', '多久买一次燕麦奶？')
+                        look('past-ask', note)
+                        assert page.locator('#hits104 p').first.inner_text() == '“买燕麦奶”' and page.locator('.past dd').count() == 3 and page.locator('#hits104 .xbtn').count() == 4
+                    close()
+                start(full)
                 page.click('#calendar104')
                 expect(page.locator('#mLabel')).to_contain_text(words['month'])
                 look('month', note)

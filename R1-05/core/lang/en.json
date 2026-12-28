@@ -410,7 +410,32 @@
   "沒有帳號，沒有廣告。換手機或刪除 App 前，記得先匯出。": "No account and no ads. Export your notes before you change phones or delete the app.",
   "開始寫": "Start writing",
   "從備份匯入": "Import a backup",
-  "目前的記事都會保留，只加入備份檔裡多出來的。合併前的內容會留作復原點。": "All your current notes stay. Only the extra ones in the backup are added. What you had before is kept as a restore point."
+  "目前的記事都會保留，只加入備份檔裡多出來的。合併前的內容會留作復原點。": "All your current notes stay. Only the extra ones in the backup are added. What you had before is kept as a restore point.",
+  "做完的事，會一起算出上次、多久一次和下次。": "For things you’ve finished, you also see the last time, how often, and the next time.",
+  "上次": "Last time",
+  "多久一次": "How often",
+  "下次": "Next time",
+  " 天前": " days ago",
+  "做過了": "Done",
+  "還沒有": "Not yet",
+  "約 ": "Every ",
+  "兩次以上才算得出來": "Needs at least two times",
+  "只有兩次，僅供參考": "Only two times so far",
+  "每次都一樣": "The same each time",
+  "～": "–",
+  "三次以上才推估": "Needs at least three times",
+  "已經排好": "Planned",
+  "還沒做": "Not done yet",
+  "推估，已過 ": "Estimate, now past by ",
+  "推估": "Estimate",
+  "還沒有做完的紀錄。": "No finished notes yet.",
+  "同一天算一次。": " The same day counts once.",
+  "間隔只看最近 10 次。": " How often uses the latest 10 gaps.",
+  "不含私人記事。": " Private notes are left out.",
+  "推估，是昨天": "Estimate, was yesterday",
+  "照做完的記事算。": ", counted from finished notes.",
+  "都還沒打勾，先照記下的日期算。": ". Nothing is ticked yet, so these are the dates you wrote.",
+  "有取消或改期的紀錄，請核對原文。": " Some of these mention a cancellation or a new date, so check the notes."
  },
  "code": [
   [
@@ -606,6 +631,18 @@
   [
    ".sheet .sub{text-align:center;font-size:12.5px;",
    ".sheet p.sub{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.sheet .sub{text-align:center;font-size:12.5px;"
+  ],
+  [
+   "'共 '+h.count+' 次，'",
+   "(h.count===1?'Once':h.count+' times')"
+  ],
+  [
+   "'另有 '+h.unticked+' 則沒打勾，沒算進去。'",
+   "' '+plural(h.unticked,'more note')+' not ticked, so not counted.'"
+  ],
+  [
+   "/取消|改期|作廢|cancel|reschedul/i",
+   "/cancel|reschedul/i"
   ]
  ]
 }
