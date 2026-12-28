@@ -1,0 +1,424 @@
+{
+ "commit": "65505e599652cedef5298afa2d40466ac61f5644",
+ "platform": "ios",
+ "page_sha256": "86e5d0d7144208e87cdb8a73777ae9636cb7c727aa4c4377dc84737ab702f8f2",
+ "product_tree": "c371fd4ad5beb188dae9c1966b03ea771efebd18",
+ "jsbundle_sha256": "d8c295b733b9688db7d1f483b0888bdf9173b5310a703424255a4c7036b3074f",
+ "上架條件": {
+  "SDK": "iphonesimulator26.5",
+  "最低系統": "16.4",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "權限說明": "無",
+  "語言": [
+   "en",
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "隱私清單理由": {
+   "UserDefaults": [
+    "CA92.1"
+   ],
+   "FileTimestamp": [
+    "C617.1",
+    "0A2A.1",
+    "3B52.1"
+   ],
+   "SystemBootTime": [
+    "35F9.1"
+   ],
+   "DiskSpace": [
+    "85F4.1",
+    "E174.1"
+   ]
+  },
+  "位元組": 34667664
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "冷啟動": {
+   "結果": "未通過",
+   "原因": "畫面操作程式已結束，結束碼 None\nCommand line invocation:\n    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project ~/work/noteonce-app/noteonce-app/ci/native/ios/Driver.xcodeproj -scheme Driver -destination id=<id> -derivedDataPath ~/work/_temp/driver -parallel-testing-enabled NO -test-timeouts-enabled NO test-without-building\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\n{ platform:iOS Simulator, arch:arm64, id:<id>, OS:26.5, name:noteonce-core-lab }\n{ platform:iOS Simulator, arch:x86_64, id:<id>, OS:26.5, name:noteonce-core-lab }\n2026-12-28 02:17:43.378503+0000 Driver-Runner[16206:52056] [Default] Running tests...\nobjc[16206]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10972c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1082dc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n    t =      nans Interface orientation changed to Portrait\nTest Suite 'All tests' started at 2026-12-28 02:17:59.186.\nTest Suite 'Driver.xctest' started at 2026-12-28 02:17:59.188.\nTest Suite 'Remote' started at 2026-12-28 02:17:59.188.\nTest Case '-[Driver.Remote testRemote]' started.\n    t =     0.00s Start Test at 2026-12-28 02:17:59.189\n    t =     4.45s Set Up\n    t =     4.57s Open com.vibebrick.noteonce\n    t =     4.57s     Launch com.vibebrick.noteonce\n~/work/noteonce-app/noteonce-app/ci/native/ios/Remote.swift:21: error: -[Driver.Remote testRemote] : Failed to launch com.vibebrick.noteonce: Timed out attempting to launch app.\n    t =    41.27s Tear Down\nTest Case '-[Driver.Remote testRemote]' failed (42.082 seconds).\nTest Suite 'Remote' failed at 2026-12-28 02:18:41.272.\n\t Executed 1 test, with 1 failure (0 unexpected) in 42.082 (42.084) seconds\nTest Suite 'Driver.xctest' failed at 2026-12-28 02:18:41.273.\n\t Executed 1 test, with 1 failure (0 unexpected) in 42.082 (42.086) seconds\nTest Suite 'All tests' failed at 2026-12-28 02:18:41.278.\n\t Executed 1 test, with 1 failure (0 unexpected) in 42.082 (42.092) seconds\n",
+   "最後操作": [],
+   "耗時秒數": 106
+  },
+  "確認後終止": {
+   "逐輪": [
+    {
+     "輪": 1,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1695,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "144abb5900a74fa1"
+    },
+    {
+     "輪": 2,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1525,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "a99bd7900ae7cb9b"
+    },
+    {
+     "輪": 3,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 877,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "8b214e0fc601fea0"
+    },
+    {
+     "輪": 4,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1683,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "544a7054a4d9e8fa"
+    },
+    {
+     "輪": 5,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1117,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "f48321cbd2b3f29e"
+    },
+    {
+     "輪": 6,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1048,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "74134ff41fa98f39"
+    },
+    {
+     "輪": 7,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1066,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "218fe1ae2a1c9965"
+    },
+    {
+     "輪": 8,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1165,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "880e3da7d4ce06b6"
+    },
+    {
+     "輪": 9,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 953,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "9b0a774b512f2ddd"
+    },
+    {
+     "輪": 10,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 994,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "a7ba2d2da98993be"
+    },
+    {
+     "輪": 11,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1199,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "bd06929d5560fe68"
+    },
+    {
+     "輪": 12,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1066,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "38987269389eb57b"
+    },
+    {
+     "輪": 13,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 831,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "b892901623caf3bb"
+    },
+    {
+     "輪": 14,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1133,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "f3bb90ccb67825d4"
+    },
+    {
+     "輪": 15,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 764,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "d7c034a08a1d7faa"
+    },
+    {
+     "輪": 16,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1193,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "7683ce554ebaef05"
+    },
+    {
+     "輪": 17,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 969,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "2adaf31a14f52770"
+    },
+    {
+     "輪": 18,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 800,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "310313accd7a133a"
+    },
+    {
+     "輪": 19,
+     "方式": "SIGKILL App",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1135,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "6d14e3ce014f853e"
+    },
+    {
+     "輪": 20,
+     "方式": "SIGKILL App 與網頁儲存程序",
+     "終止前已確認": true,
+     "點擊至終止毫秒含命令往返": 1148,
+     "冷開後筆數": 1,
+     "文字相符": true,
+     "仍為已完成": true,
+     "資料碼": "13ec673b119bce32"
+    }
+   ],
+   "工具中斷重做": 0,
+   "結果": "通過",
+   "耗時秒數": 714
+  },
+  "確認前終止": {
+   "逐輪": [
+    {
+     "輪": 1,
+     "延遲秒數": 0.603,
+     "終止前筆數": 1,
+     "冷開後筆數": 2,
+     "有存成": true,
+     "輸入欄": ""
+    },
+    {
+     "輪": 2,
+     "延遲秒數": 0.302,
+     "終止前筆數": 3,
+     "冷開後筆數": 4,
+     "有存成": true,
+     "輸入欄": ""
+    },
+    {
+     "輪": 3,
+     "延遲秒數": 0.142,
+     "終止前筆數": 5,
+     "冷開後筆數": 6,
+     "有存成": true,
+     "輸入欄": ""
+    },
+    {
+     "輪": 4,
+     "延遲秒數": 0.076,
+     "終止前筆數": 7,
+     "冷開後筆數": 7,
+     "有存成": false,
+     "輸入欄": "U04"
+    },
+    {
+     "輪": 5,
+     "延遲秒數": 0.101,
+     "終止前筆數": 8,
+     "冷開後筆數": 8,
+     "有存成": false,
+     "輸入欄": "U05"
+    },
+    {
+     "輪": 6,
+     "延遲秒數": 0.114,
+     "終止前筆數": 9,
+     "冷開後筆數": 10,
+     "有存成": true,
+     "輸入欄": ""
+    },
+    {
+     "輪": 7,
+     "延遲秒數": 0.117,
+     "終止前筆數": 11,
+     "冷開後筆數": 11,
+     "有存成": false,
+     "輸入欄": "U07"
+    },
+    {
+     "輪": 8,
+     "延遲秒數": 0.139,
+     "終止前筆數": 12,
+     "冷開後筆數": 13,
+     "有存成": true,
+     "輸入欄": ""
+    },
+    {
+     "輪": 9,
+     "延遲秒數": 0.128,
+     "終止前筆數": 14,
+     "冷開後筆數": 14,
+     "有存成": false,
+     "輸入欄": "U09"
+    },
+    {
+     "輪": 10,
+     "延遲秒數": 0.138,
+     "終止前筆數": 15,
+     "冷開後筆數": 15,
+     "有存成": false,
+     "輸入欄": "U10"
+    }
+   ],
+   "工具中斷重做": 0,
+   "最後筆數": 16,
+   "有存成": 5,
+   "沒有存成": 5,
+   "結果": "通過",
+   "耗時秒數": 232
+  },
+  "網頁儲存被清掉": {
+   "清除前": {
+    "筆數": 3,
+    "資料碼": "7c073b906ab3257d",
+    "副本": [
+     [
+      "E1",
+      true
+     ],
+     [
+      "E2",
+      false
+     ],
+     [
+      "E3",
+      false
+     ]
+    ]
+   },
+   "還原並冷開後": {
+    "筆數": 3,
+    "資料碼": "7c073b906ab3257d"
+   },
+   "結果": "通過",
+   "耗時秒數": 70
+  },
+  "新增後立刻回主畫面": {
+   "前景毫秒": 2,
+   "回主畫面後毫秒": [
+    1,
+    1,
+    11
+   ],
+   "結果": "通過",
+   "耗時秒數": 47
+  },
+  "跨午夜草稿": {
+   "開著跨過午夜": "iOS 不適用：模擬器沿用主機的時鐘，沒有單獨調整的指令，須在實機驗",
+   "重開後提示草稿的日期": "有",
+   "隔天重開": "草稿留在 2026-12-27",
+   "結果": "通過",
+   "耗時秒數": 69
+  },
+  "滑動換日": {
+   "走過": "2026-12-27 到 2026-12-30",
+   "結果": "通過",
+   "耗時秒數": 41
+  },
+  "文字安全": {
+   "無障礙樹讀得到完整的表情符號": true,
+   "長文字數": 6408,
+   "編輯欄讀到的字數": 512,
+   "結果": "通過",
+   "耗時秒數": 76
+  },
+  "移日後提醒": {
+   "系統排程時刻": "不提供",
+   "晚到秒數含工具往返": 6,
+   "點通知": "回到新的日期 2026-12-29",
+   "結果": "通過",
+   "耗時秒數": 267
+  },
+  "提醒改期與過期": {
+   "選過去的時間": "沒有存，並說明請選未來的時間",
+   "系統排程時刻": "不提供",
+   "晚到秒數含工具往返": 5,
+   "過期後仍可存檔": true,
+   "結果": "通過",
+   "耗時秒數": 545
+  },
+  "準時提醒": {
+   "結論": "iOS 不適用：系統沒有這項授權，提醒本來就在指定時間送出",
+   "結果": "通過",
+   "耗時秒數": 0
+  }
+ },
+ "environment": {
+  "os": "iOS 26.5",
+  "device": "iPhone 17",
+  "xcode": "Xcode 26.6"
+ },
+ "part": "safety"
+}
