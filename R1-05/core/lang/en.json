@@ -273,7 +273,6 @@
   "隱私權政策網址": "Privacy policy on the web",
   "資料與提醒": "Data and reminders",
   "記事只存在這支手機，不需要帳號，也不會上傳。刪除 App 會一併刪除記事，請先到「資料與備份」匯出。": "Notes are stored only on this phone. There is no account and nothing is uploaded. Deleting the app deletes your notes, so export them first in Data and backup.",
-  "標為私人的記事不列入回顧、「問一句」和提醒，但沒有加密，匯出的檔案也包含全文。": "Notes marked private are left out of recaps and reminders, but they are not encrypted, and exported files include their full text.",
   "提醒需自行開啟，備份不包含系統的通知授權。": "You turn reminders on yourself. Backups do not include the system’s notification permission.",
   "關於 noteonce": "About noteonce",
   "一天一頁，保留每一筆。": "One page a day. Keep every note.",
@@ -402,31 +401,6 @@
   "開始寫": "Start writing",
   "從備份匯入": "Import a backup",
   "目前的記事都會保留，只加入備份檔裡多出來的。合併前的內容會留作復原點。": "All your current notes stay. Only the extra ones in the backup are added. What you had before is kept as a restore point.",
-  "做完的事，會一起算出上次、多久一次和下次。": "For things you’ve finished, you also see the last time, how often, and the next time.",
-  "上次": "Last time",
-  "多久一次": "How often",
-  "下次": "Next time",
-  " 天前": " days ago",
-  "做過了": "Done",
-  "還沒有": "Not yet",
-  "約 ": "Every ",
-  "兩次以上才算得出來": "Needs at least two times",
-  "只有兩次，僅供參考": "Only two times so far",
-  "每次都一樣": "The same each time",
-  "～": "–",
-  "三次以上才推估": "Needs at least three times",
-  "已經排好": "Planned",
-  "還沒做": "Not done yet",
-  "推估，已過 ": "Estimate, now past by ",
-  "推估": "Estimate",
-  "還沒有做完的紀錄。": "No finished notes yet.",
-  "同一天算一次。": " The same day counts once.",
-  "間隔只看最近 10 次。": " How often uses the latest 10 gaps.",
-  "不含私人記事。": " Private notes are left out.",
-  "推估，是昨天": "Estimate, was yesterday",
-  "照做完的記事算。": ", counted from finished notes.",
-  "都還沒打勾，先照記下的日期算。": ". Nothing is ticked yet, so these are the dates you wrote.",
-  "有取消或改期的紀錄，請核對原文。": " Some of these mention a cancellation or a new date, so check the notes.",
   "保護紀錄對不上": "Protection records don’t match",
   "記事還在，但保護用的紀錄有一段對不上，所以先暫停寫入。": "Your notes are still here, but part of the records that protect them does not match, so saving is paused.",
   "目前　": "Now: ",
@@ -440,7 +414,8 @@
   "%。": "%.",
   "快滿了，請先匯出備份，再刪掉不需要的舊記事。": " Almost full. Export a backup first, then delete old notes you don’t need.",
   "儲存空間快滿了，請先匯出備份。": "Storage is almost full. Export a backup first.",
-  "內容剛才有變動，已重新讀取": "Your notes just changed, so they were loaded again"
+  "內容剛才有變動，已重新讀取": "Your notes just changed, so they were loaded again",
+  "標為私人的記事不列入回顧和提醒，但沒有加密，匯出的檔案也包含全文。": "Notes marked private are left out of recaps and reminders, but they are not encrypted, and exported files include their full text."
  },
  "code": [
   [
@@ -470,14 +445,6 @@
   [
    "$('#calTitle').textContent = calY + '年' + (calM + 1) + '月';",
    "$('#calTitle').textContent = MONTHS[calM] + ' ' + calY;"
-  ],
-  [
-   "const md = fmtMD(d) + ' 週' + WD[d.getDay()];",
-   "const md = WD[d.getDay()] + ', ' + fmtMD(d);"
-  ],
-  [
-   "? md : d.getFullYear() + '年' + md;",
-   "? md : md + ', ' + d.getFullYear();"
   ],
   [
    "(zCurrent.getMonth() + 1) + '月'",
@@ -510,32 +477,8 @@
   ],
   [
    "function factEditor(f){",
-   "function norm(s){",
-   "function factEditor(){$('#editTa').dataset.was=$('#editTa').value.trim()}\nfunction saveFact(n){\n if(n.detail?.fact&&$('#editTa').value.trim()!==$('#editTa').dataset.was)delete n.detail.fact;\n return true\n}\n"
-  ],
-  [
-   "function norm(s){",
    "function validateDetails(x){",
-   ""
-  ],
-  [
-   "+btn('ask104','問一句')",
-   ""
-  ],
-  [
-   " listen('ask104',",
-   " function draw(){",
-   ""
-  ],
-  [
-   "  if(asking&&q){",
-   "  for(const el of sheet.querySelectorAll('[data-hit]'))",
-   ""
-  ],
-  [
-   "    const detail=f.note.detail||{};\n    panel('原文與時間線'",
-   "   };\n }\n for(const r of [0,30,90])",
-   ""
+   "function factEditor(){$('#editTa').dataset.was=$('#editTa').value.trim()}\nfunction saveFact(n){\n if(n.detail?.fact&&$('#editTa').value.trim()!==$('#editTa').dataset.was)delete n.detail.fact;\n return true\n}\n"
   ],
   [
    "'過去 <b>' + Object.keys(days).length + '</b> 天還有 <b>' + items.length + '</b> 則未完成的記事'",
@@ -632,18 +575,6 @@
   [
    ".sheet .sub{text-align:center;font-size:12.5px;",
    ".sheet p.sub{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.sheet .sub{text-align:center;font-size:12.5px;"
-  ],
-  [
-   "'共 '+h.count+' 次，'",
-   "(h.count===1?'Once':h.count+' times')"
-  ],
-  [
-   "'另有 '+h.unticked+' 則沒打勾，沒算進去。'",
-   "' '+plural(h.unticked,'more note')+' not ticked, so not counted.'"
-  ],
-  [
-   "/取消|改期|作廢|cancel|reschedul/i",
-   "/cancel|reschedul/i"
   ],
   [
    "'<p>另外找到 '+lost.length+' 則新增後沒有接上的，會一起放回：</p>'",

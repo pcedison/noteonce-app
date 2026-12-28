@@ -34,14 +34,13 @@ def sizes():
  touch('.note-text');wait('sheetOpen');p.wait_for_timeout(500);assert not small('#sheet button,#sheet summary'),small('#sheet button,#sheet summary');e('closeSheet()');p.wait_for_timeout(500)
  touch('#calendar104');wait('inMonth');p.wait_for_timeout(600);assert not small('#monthView button:not(.m-cell)'),small('#monthView button:not(.m-cell)')
 def results():
- # 鍵盤開著時畫面只剩一半。搜尋的小卡不能把前兩筆結果擠到看不見的地方。
+ # 鍵盤開著時畫面只剩一半，前兩筆結果要看得到。搜尋只列出原文，不自己下結論。
  p.set_viewport_size({'width':393,'height':480});ready();e("()=>{store[dkey(addDays(today,-9))]=[{id:uid++,text:'牛奶 一瓶',done:true}];store[dkey(addDays(today,-2))]=[{id:uid++,text:'牛奶 二瓶',done:true}];store[dkey(addDays(today,-16))]=[{id:uid++,text:'牛奶',done:true}];return commitChange()}");wait('!submitting')
  touch('#find104');wait('sheetOpen');p.fill('#query104','牛奶');p.wait_for_timeout(600)
  got=e("[...document.querySelectorAll('#hits104 [data-hit]')].map(b=>Math.round(b.getBoundingClientRect().bottom))");seen=e("Math.round($('.xbody').getBoundingClientRect().bottom)")
- assert len(got)==3 and p.locator('.past dd').count()==3 and got[1]<=seen,(got,seen)
+ assert len(got)==3 and got[1]<=seen and p.inner_text('#hits104').count('牛奶')==3 and '上次' not in p.inner_text('#hits104'),(got,seen)
  # 會捲動的容器沒有角色時，Android 收起鍵盤後讀屏會少掉內容。
  assert e("['.xbody','#list'].every(q=>$(q).getAttribute('role'))")
- assert e("$('.past-notes').getBoundingClientRect().top>$('#hits104').querySelectorAll('[data-hit]')[2].getBoundingClientRect().bottom") and '共 3 次' in p.inner_text('.past-notes')
 def reach():
  # 換週箭頭與頂列看起來小，按得到的範圍要有 44，而且不能蓋到旁邊日期的中間。
  for w,h in ((393,852),(360,740),(382,556)):

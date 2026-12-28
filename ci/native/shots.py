@@ -13,21 +13,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run
 
 
-# 記事內容、問句與搜尋字。順序：昨天前後的生活小事，和用來回答問句的購買。
+# 記事內容與搜尋字。順序：昨天前後的生活小事，和搜尋得到的購買。
 SAMPLES = {
     'zh-Hant-TW': dict(today=('寄回借來的書', '訂生日蛋糕，草莓口味', '晚餐後散步三十分鐘', '問陳老師下週的上課時間'), before=('繳水費', '陽台的薄荷換盆', '打電話給奶奶'),
-                       buy=('燕麥奶 一瓶', '燕麥奶 兩瓶'), other='整理書桌抽屜', ahead=('和小安吃午餐', '牙醫 複診'), ask='我最後一次買燕麥奶是哪天', find='燕麥奶',
+                       buy=('燕麥奶 一瓶', '燕麥奶 兩瓶'), other='整理書桌抽屜', ahead=('和小安吃午餐', '牙醫 複診'), find='燕麥奶',
                        daily=('洗衣服', '讀二十頁書', '買青菜', '倒垃圾', '澆花', '回覆信件', '跑步三公里')),
     'zh-Hans-CN': dict(today=('寄回借来的书', '订生日蛋糕，草莓口味', '晚饭后散步三十分钟', '问陈老师下周的上课时间'), before=('交水费', '阳台的薄荷换盆', '给奶奶打电话'),
-                       buy=('燕麦奶 一瓶', '燕麦奶 两瓶'), other='整理书桌抽屉', ahead=('和小安吃午饭', '牙医 复诊'), ask='我最后一次买燕麦奶是哪天', find='燕麦奶',
+                       buy=('燕麦奶 一瓶', '燕麦奶 两瓶'), other='整理书桌抽屉', ahead=('和小安吃午饭', '牙医 复诊'), find='燕麦奶',
                        daily=('洗衣服', '读二十页书', '买青菜', '倒垃圾', '浇花', '回复邮件', '跑步三公里')),
     'en-US': dict(today=('Return the borrowed book', 'Order the birthday cake, strawberry', 'Walk for 30 minutes after dinner', 'Ask Ms. Chen about next week’s class'),
                   before=('Pay the water bill', 'Repot the mint on the balcony', 'Call Grandma'), buy=('Oat milk, one bottle', 'Oat milk, two bottles'), other='Tidy the desk drawer',
-                  ahead=('Lunch with Ann', 'Dentist follow-up'), ask='', find='oat milk', daily=('Do the laundry', 'Read 20 pages', 'Buy vegetables', 'Take out the trash', 'Water the plants', 'Reply to emails', 'Run 3 km')),
+                  ahead=('Lunch with Ann', 'Dentist follow-up'), find='oat milk', daily=('Do the laundry', 'Read 20 pages', 'Buy vegetables', 'Take out the trash', 'Water the plants', 'Reply to emails', 'Run 3 km')),
 }
 COUNTED = {'zh-Hans-CN': r'([\d,]+) 条记事', 'en-US': r'([\d,]+) notes?'}
 # 畫面上由幾段文字組成、對照表裡沒有單獨列出的字樣。
-PIECES = {'zh-Hans-CN': {'已完成': '已完成', '已購': '已购', '筆': '条', '問一句': '问一句', '回一般搜尋': '回一般搜索', '晚上': '晚上', '上午': '上午'}, 'en-US': {'已完成': 'Done'}}
+PIECES = {'zh-Hans-CN': {'已完成': '已完成', '已購': '已购', '筆': '条', '晚上': '晚上', '上午': '上午'}, 'en-US': {'已完成': 'Done'}}
 
 
 def speaker(tag):
@@ -85,20 +85,18 @@ def scenes(p, shoot):
 
     fresh()
     shoot('1-today')
-    if words['ask']:
-        if not p.chinese:
-            # 不能直接輸入中文的平台，問句從一則私人記事複製。它頂替今天最後一則，後面露出的則數才和其他圖一樣。拍完就放回乾淨的內容。
-            p.plant(pack([(words['ask'], False, {'priv': True})]))
-        run.ask(p, words['ask'])
-        p.wait('已購 2 筆')
+    if tag != 'en-US' and not p.chinese:
+        # 不能直接輸入中文的平台，從一則同名記事複製，拍照前先放回乾淨的內容。
+        p.plant(pack([(words['find'], False)]))
+        run.look_up(p, words['find'], lambda: p.plant(raw))
     else:
         p.press('搜尋', exact=True)
         p.press('搜尋原文')
         p.type(words['find'])
-        p.wait(words['buy'][1])
+    p.wait(words['buy'][1])
     p.hush()
     time.sleep(2)
-    shoot('3-ask' if words['ask'] else '3-search')
+    shoot('3-search')
     fresh()
     p.press('月曆')
     p.wait({'en-US': today.strftime('%b') + ' · '}.get(tag, '%d月 · ' % today.month))

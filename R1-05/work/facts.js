@@ -46,7 +46,7 @@ function validatePlan(question,raw){
 function localAnswer(question,entries,now,limit=0,raw=null){
  let q=norm(question)
  const day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
- const stop=label=>({label,valid:[],other:[],amount:0,missing:0,stopped:true})
+ const stop=label=>({label,valid:[],other:[],amount:0,missing:0})
  if(![0,30,90].includes(limit))return stop('請重新選擇查詢範圍。')
  const windows=q.match(/(?:最近|近|過去)(?:30|90)天/g)||[]
  if(windows.length>1)return stop('一次只查一個期間。')
@@ -89,7 +89,7 @@ function localAnswer(question,entries,now,limit=0,raw=null){
   if(type==='buy'){if(f.amount==null)missing++;else amount+=f.amount}
   valid.push([date,n,at])
  }
- if(type==='visit'&&other.some(([,n])=>/取消|改期|作廢/.test(n.text))){other.push(...valid.splice(0));return {label:'有取消或改期紀錄，請先核對原文。',valid,other,amount,missing,stopped:true}}
+ if(type==='visit'&&other.some(([,n])=>/取消|改期|作廢/.test(n.text))){other.push(...valid.splice(0));return {label:'有取消或改期紀錄，請先核對原文。',valid,other,amount,missing}}
  valid.sort((a,b)=>a[2].localeCompare(b[2])*(type==='visit'?1:-1));
  const first=valid[0],m=first?.[1].detail||{},stamp=s=>s?localTime(s).replace('T',' '):'未知';
  let label=type==='text'?'本機關鍵字 · '+valid.length+' 筆':!first?({buy:'目前找不到已確認的購買紀錄。',visit:'沒有已確認的未來預約。',remind:'查無可核對的提醒時間。送達未知。'})[type]:
@@ -100,21 +100,5 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  if(pending)label=(when||'全部日期')+' · 未完成 '+valid.length+' 筆（排除私人）';
  else if(!topic)label='請提供要查的品項或關鍵字。';
  if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。';
- return {label,valid,other,amount,missing,pending,type}
-}
-// 「多久買一次尿布」「多久沒剪頭髮」，以及沒有確認過購買或預約時的「上次」「下次」，改用同一件事的紀錄回答。
-function askHistory(question,entries,ans,range=0){
- const asked=norm(question),span=asked.match(/(?:最近|近|過去)(30|90)天/),q=span?asked.replace(span[0],''):asked,limit=Math.min(range||90,span?+span[1]:90)*(range||span?1:0),day=dkey(new Date());
- const often=/多久|多常|頻率|週期|隔(?:幾|多少)天|幾天.{0,3}一次/.test(q);
- if(!often&&(ans.type!=='text'&&ans.valid.length||ans.stopped||!/上一?次|最後一次|下一?次/.test(q)||/多少|花|金額|錢/.test(q)))return null;
- const topic=q.replace(/請問|幫我|我們|我|家裡|通常|平均|大概|大約|應該|每隔|間隔|隔?(?:幾|多少)天|多久|多常|頻率|週期|上一?次|最後一次|下一?次|一次|以前|之前|什麼時候|何時|哪一?天|幾號|幾點|沒有|沒|會|要|都|是|的|有|過|了|嗎|呢/g,'');
- if(!topic)return null;
- // 「買尿布」和「尿布買好了」是同一件事，前後兩種寫法都找。都沒有時才只找東西，免得把「換尿布」也算成買。
- const verb='買換補去做繳吃喝看拿領打洗剪',front=topic.replace(new RegExp('^(.+)(['+verb+'])$'),'$2$1'),thing=front.replace(new RegExp('^['+verb+'](?=.)'),'');
- for(const words of [[front,thing+front.slice(0,front.length-thing.length)],[thing]]){
-  const fits=text=>words.some(w=>norm(text).includes(w));
-  const rows=entries.filter(([d,n])=>!n.detail?.priv&&fits(n.text)&&(!limit||diffDaysKey(day,eventDay(d,n))<limit)),rules=routines.filter(r=>fits(r.text));
-  if(rows.length||rules.length)return {topic:words[0],rows:rows.sort((a,b)=>b[0].localeCompare(a[0])),history:history(rows,rules,new Date())}
- }
- return null
+ return {label,valid,other,amount,missing,pending}
 }

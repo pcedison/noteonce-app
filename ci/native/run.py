@@ -1932,18 +1932,6 @@ def search(p, report):
     p.wait('已完成 1 / 1')
     assert sorted(content(p)) == [str(old), str(today)], '搜尋與換日不得改動資料'
     report['原日'] = str(old)
-    if p.chinese:
-        p.press('搜尋', exact=True)
-        p.press('搜尋原文')
-        p.type('燕麥奶寫了什麼')
-        p.hush()
-        p.press('問一句')
-        p.wait('回一般搜尋')
-        p.press('milk 燕麥奶 二瓶')
-        p.wait('原文與時間線')
-        p.wait('回原日')
-        p.press('完成', exact=True)
-        report['問一句'] = '本機規則回答並附原文'
     # 結果很多時，標題、「完成」與輸入欄都要留在鍵盤上方看得到的地方。
     p.plant(library({str(today): [('milk 第 %d 次' % n, False) for n in range(1, 15)]}))
     p.press('搜尋', exact=True)
@@ -2570,77 +2558,27 @@ def plain_text(p, report):
     assert p.code() == after_all and content(p) == want, '冷開後文字不同'
 
 
-def ask(p, question):
-    """打開「問一句」並輸入問題。不能直接輸入中文的平台，從事先放好的私人記事複製過來。私人記事不列入問答，不影響答案。"""
+def look_up(p, words, tidy=None):
+    """打開搜尋並填入文字。不能直接輸入中文的平台，從事先放好的同名記事複製過來，複製完由 tidy 放回乾淨的內容。"""
     if not p.chinese:
-        p.press(question)
+        p.press(words)
         p.press('記事內容')
         p.copy_all()
         p.gone('記事內容')
+        if tidy:
+            tidy()
     p.press('搜尋', exact=True)
     p.press('搜尋原文')
     if p.chinese:
-        p.type(question)
+        p.type(words)
     else:
         p.paste()
     end = time.time() + 15
     # 字可能還在陸續送進欄位，等到齊再判定。少一個字或多一個字都不算。
-    while (got := p.wait('搜尋原文').value.strip()) != question:
-        assert time.time() < end, '問題欄應該是「%s」，實際是「%s」' % (question, got)
+    while (got := p.wait('搜尋原文').value.strip()) != words:
+        assert time.time() < end, '搜尋欄應該是「%s」，實際是「%s」' % (words, got)
         time.sleep(.5)
     p.hush()
-    p.press('問一句')
-    p.wait('回一般搜尋')
-
-
-def five_questions(p, report):
-    """購買、取件、預約、金額、缺證各問一次。答案由已確認的事件算出並附原文，沒有證據時照實說，不湊數字。"""
-    today = p.today()
-    day = lambda n: today + datetime.timedelta(n)
-    local = lambda d, hour: datetime.datetime.combine(d, datetime.time(hour), p.zone).timestamp()
-    buy = lambda n, amount: {'fact': {'kind': 'buy', 'at': str(day(n)), 'amount': amount}}
-    asks = (('購買', '我最後一次買燕麥奶是哪天', ('已購 3 筆，最近 %s' % day(-3), '合計 870'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'), (-45, '燕麥奶 三瓶'))),
-            ('取件', '我最後一次被提醒取件是何時', ('排定 %s 12:00' % day(-3), '送達及實際完成時間未知'), ((-3, '到貨包裹 超商'),)),
-            ('預約', '下次牙醫預約是幾號', ('下次預約 %s 14:00' % day(5), '僅依本人紀錄'), ((5, '牙醫 複診'),)),
-            ('金額', '近30天燕麥奶花了多少錢', ('已購 2 筆', '合計 370'), ((-3, '燕麥奶 一瓶'), (-10, '燕麥奶 兩瓶'))),
-            # 只有「想買」，沒有確認過的購買，不能算成已購。
-            ('缺證', '買豆漿花了多少錢', ('目前找不到已確認的購買紀錄', '另有 1 筆未採用'), ((-2, '想買豆漿'),)))
-    p.plant(library({str(day(-45)): [('燕麥奶 三瓶', True, buy(-45, 500))], str(day(-10)): [('燕麥奶 兩瓶', True, buy(-10, 240))],
-                     str(day(-3)): [('燕麥奶 一瓶', True, buy(-3, 130)), ('燕麥奶 私人', True, {**buy(-3, 999), 'priv': True}), ('到貨包裹 超商', True, {'remind': stamp(local(day(-3), 12))})],
-                     str(day(-2)): [('想買豆漿', True)], str(day(5)): [('牙醫 複診', False, {'fact': {'kind': 'visit', 'at': stamp(local(day(5), 14))}})],
-                     str(today): [(question, False, {'priv': True}) for _, question, _, _ in asks]}))
-    before = p.code()
-    notes = {'燕麥奶 一瓶', '燕麥奶 兩瓶', '燕麥奶 三瓶', '燕麥奶 私人', '到貨包裹 超商', '牙醫 複診', '想買豆漿'}
-    for kind, question, answer, evidence in asks:
-        ask(p, question)
-        for part in answer:
-            p.wait(part)
-        seen = p.nodes()
-        for n, text in evidence:
-            assert any(str(day(n)) in x.text and text in x.text for x in seen), '%s：答案沒有附上原文「%s」' % (kind, text)
-        shown = {text for text in notes if any(text in x.text for x in seen)}
-        assert shown == {text for _, text in evidence}, '%s：列出不相關的記事 %s' % (kind, shown)
-        assert not any('999' in x.text for x in seen), kind + '：算進了私人記事'
-        assert kind != '缺證' or not any('合計' in x.text for x in seen), '沒有證據卻給出金額'
-        report[kind] = '、'.join(answer)
-        if kind == '購買':
-            p.snap('24-ask')
-            for last in (False, True):
-                p.press('燕麥奶 一瓶')
-                try:
-                    p.wait('原文與時間線', 20)
-                    break
-                except AssertionError:
-                    if last:
-                        raise
-                    print('「燕麥奶 一瓶」沒有反應，再按一次', flush=True)
-            p.press('回原日')
-            p.wait(heading(day(-3)))
-            p.press('回今天')
-        else:
-            p.press('完成', exact=True)
-        p.gone('回一般搜尋')
-    assert p.code() == before, '只是發問，資料卻變了'
 
 
 def stamp(seconds):
@@ -2988,36 +2926,6 @@ def languages(p, report):
     assert p.code() == before
 
 
-def past(p, report):
-    """搜尋一件事時，上面說明上次、多久一次、下次。只算做完的，沒打勾的另外說明。不改資料。"""
-    today = p.today()
-    day = lambda n: str(today - datetime.timedelta(n))
-    p.plant(library({day(22): [('milk 買一瓶', True)], day(15): [('milk 買一瓶', True)], day(7): [('milk 買二瓶', True)], day(3): [('milk 買了嗎', False)]}))
-    before = content(p)
-    p.press('搜尋', exact=True)
-    p.press('搜尋原文')
-    p.type('milk')
-    p.wait('4 筆')
-    p.hush()
-    for words in ('上次', '7 天前', '多久一次', '約 8 天', '7～8 天', '下次', '推估', '共 3 次', '另有 1 則沒打勾'):
-        p.wait(words)
-    p.snap('31-past')
-    p.press('近 30 天')
-    p.gone('多久一次')
-    p.press('全部', exact=True)
-    p.wait('多久一次')
-    if p.chinese:
-        p.press('問一句')
-        p.press('搜尋原文')
-        p.type(' 多久買一次')
-        p.hush()
-        p.wait('「買milk」')
-        p.wait('約 8 天')
-        p.snap('31-past-ask')
-    p.press('完成', exact=True)
-    assert content(p) == before, '查詢不得改動資料'
-
-
 def stable(p, report):
     """全部操作完之後：沒有當機、沒有無回應、沒有對外連線，也沒有遠端推播註冊。"""
     p.launch()
@@ -3028,14 +2936,14 @@ def stable(p, report):
 
 CASES = (('冷啟動', cold_start), ('確認後終止', confirmed_kills), ('確認前終止', unconfirmed_kills), ('網頁儲存被清掉', evicted_store),
          ('新增後立刻回主畫面', background_flush),
-         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('上次與多久一次', past), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
+         ('編輯刪除與復原', daily_edits), ('跨日整理與重複', rollover), ('搜尋回原日', search), ('提醒', reminders), ('開著時提醒', while_open), ('備份往返', backup),
          ('網頁程序被收回', reclaimed), ('一萬筆', large), ('深色與大字', look), ('覆蓋安裝', reinstall), ('返回鍵', back_key),
          ('月曆與翻閱', calendar), ('印章與略過', finishing), ('略過與停止重複', repeats), ('合併備份', merging), ('晚間提醒', evening),
-         ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text), ('五類問句', five_questions),
+         ('跨午夜草稿', midnight_draft), ('滑動換日', swiping), ('文字安全', plain_text),
          ('移日後提醒', moved_reminder), ('提醒改期與過期', rescheduled), ('準時提醒', punctual), ('啟動時間', start_times), ('三種語言', languages), ('全程穩定', stable))
-# 前五項是資料安全，各自要重複很多輪。後七項放在這一組，是因為另一組的時間已經接近上限。
+# 前五項是資料安全，各自要重複很多輪。後六項放在這一組，是因為另一組的時間已經接近上限。
 SAFETY = {'冷啟動', '確認後終止', '確認前終止', '網頁儲存被清掉', '新增後立刻回主畫面',
-          '跨午夜草稿', '滑動換日', '文字安全', '五類問句', '移日後提醒', '提醒改期與過期', '準時提醒'}
+          '跨午夜草稿', '滑動換日', '文字安全', '移日後提醒', '提醒改期與過期', '準時提醒'}
 
 
 def main():

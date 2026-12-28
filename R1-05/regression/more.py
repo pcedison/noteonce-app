@@ -41,6 +41,7 @@ def q11banner():
  init();nextpanel('#rbGo');assert not p.locator('.pick104 input:checked').count()
  tap('.pick104 input[value="5"]');nextpanel('#park104');reload();assert e('findNote(5).note.detail.park&&!findNote(6).note.detail.park')
 def qPendingReview():
+ if not e("typeof localAnswer==='function'"):return
  add('看進度')
  def review():
   nextpanel('#find104');p.fill('#query104','今天還有哪些待辦');tap('#ask104')
