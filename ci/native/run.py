@@ -115,6 +115,9 @@ class Phone:
     def hush(self):
         pass
 
+    def ready(self):
+        """點了輸入欄之後，等到真的可以打字。iPhone 的系統工具送字前會自己等欄位取得焦點。"""
+
     def touches(self, seconds=60):
         """系統記下的點擊過程。按了沒反應時，看得出點擊有沒有送進 App。只有 iPhone 有這份紀錄。"""
         return ''
@@ -1144,6 +1147,13 @@ class Android(Phone):
         w, h = struct.unpack('<II', raw[:8])
         start = len(raw) - w * h * 4
         return w, h, lambda x, y: raw[start + (y * w + x) * 4:][:3]
+
+    def ready(self):
+        # 點完立刻由電腦送字，字可能比點擊先到，欄位還沒取得焦點就漏掉。真人要等鍵盤出現才打得了字。
+        end = time.time() + 40
+        while 'mInputShown=true' not in self.adb('dumpsys input_method', check=False):
+            assert time.time() < end, '點了輸入欄，鍵盤沒有出現'
+            time.sleep(.2)
 
     def hush(self):
         if 'mInputShown=true' in self.adb('dumpsys input_method', check=False):
@@ -2864,6 +2874,7 @@ def start_times(p, report):
             p.wait('已完成 0 / 1', 120)
             rows['看見記事秒數'].append(round(time.time() - began, 1))
             p.press(p.field)
+            p.ready()
             p.type('x')
             while p.typed(raw=True).strip() != before.strip() + 'x':
                 assert time.time() < began + 90, '打不進字，欄位是「%s」' % p.typed(raw=True)
