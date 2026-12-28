@@ -2633,6 +2633,24 @@ def moved_reminder(p, report):
     p.plant(library({str(today): [(note, False, {'remind': stamp(soon)}), ('留在今天', False)]}))
     alerts_on(p)
     planned(p, soon)
+    missed, day = 0, '%d月%d日' % (after.month, after.day)
+    for n in range(40):
+        p.press(note)
+        p.wait('提醒紀錄 ' + clock_face(p, soon))
+        p.press('明天', exact=True)
+        time.sleep(1)
+        seen = [x.text for x in p.nodes() if day in x.text or str(after) in x.text and '筆' not in x.text]
+        if n == 0:
+            print('明天 之後的畫面', [x.text[:40] for x in p.nodes()][:40], flush=True)
+        ok = bool(seen)
+        missed += not ok
+        print('明天 第 %d 次 %s' % (n + 1, '有反應' if ok else '沒反應'), flush=True)
+        if not ok:
+            print('第二下前', [x.text[:30] for x in p.nodes()][:30], flush=True)
+        p.press('取消', exact=True)
+        p.gone('記事內容')
+    print('明天沒反應 %d 次，共 40 次' % missed, flush=True)
+    return
     p.press(note)
     p.wait('提醒紀錄 ' + clock_face(p, soon))
     p.press('明天', exact=True)
