@@ -1068,6 +1068,14 @@ function adopt(d, raw) {
 }
 // 草稿另存一個鍵，不進記事庫、備份或統計。程序被回收後仍可接著寫，送出或清空即移除。
 const DRAFT_KEY = LS_KEY + '.drafts';
+window.__log=[];{const put=(kind,more='')=>{const i=document.getElementById('noteInput');__log.push([Math.round(performance.now()),kind,more,i?.value.length,i?.selectionStart,i?.selectionEnd,document.activeElement?.id||document.activeElement?.tagName,i?.readOnly?1:0,composing?1:0]);if(__log.length>400)__log.splice(0,100)};
+ for(const k of ['touchstart','touchend','touchcancel','pointercancel','mousedown','click','dblclick','contextmenu','keydown','keypress','keyup','beforeinput','input','compositionstart','compositionupdate','compositionend','select','focusin','focusout'])window.addEventListener(k,e=>put(k,[e.target?.id||e.target?.className||'',e.key||e.data||'',e.inputType||'',e.defaultPrevented?'P':''].join('|')),true);
+ for(const k of ['focus','blur','resize','pageshow'])window.addEventListener(k,e=>{if(e.target===window)put('window.'+k)});
+ document.addEventListener('visibilitychange',()=>put('visible',String(!document.hidden)));document.addEventListener('selectionchange',()=>put('selection'));
+ const field=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),ro=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'readOnly'),pick=HTMLInputElement.prototype.setSelectionRange;
+ const node=document.getElementById('noteInput');Object.defineProperty(node,'value',{get(){return field.get.call(this)},set(v){put('SET',String(v).length+' '+(Error().stack||'').split('\n').slice(2,5).map(x=>x.trim().slice(0,40)).join('<'));field.set.call(this,v)}});
+ node.setSelectionRange=function(...v){put('RANGE',v.join());return pick.apply(this,v)};
+ new MutationObserver(m=>put('attr',m.map(x=>x.target.id+'.'+x.attributeName).join())).observe(document.body,{attributes:true,subtree:true,attributeFilter:['inert','readonly','disabled','hidden','aria-hidden']});}
 // 網頁儲存區過幾秒才真的寫進手機。這幾秒內 App 被強制關閉，剛寫的草稿會少字，甚至整段不見。
 // 所以另存一份到寫完才回報的資料庫。兩份都帶流水號，重開時用較新的那份。記事庫與備份格式不變。
 const DRAFT_TURN = DRAFT_KEY + '.turn';
