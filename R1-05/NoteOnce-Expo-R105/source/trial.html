@@ -1128,13 +1128,16 @@ async function recoverDrafts() {
   let kept;
   try { kept = await draftCopy(); } catch { return; }
   if (!kept || !Number.isSafeInteger(kept.turn) || kept.turn <= turn || !Array.isArray(kept.rows)) return;
-  while (composing) await new Promise(done => input.addEventListener('compositionend',done,{once:true}));
+  // 選字或存檔途中不動輸入欄，做完再放回來。
+  while (composing || submitting) await new Promise(done => setTimeout(done,50));
   let rows;
   try { rows = readDrafts(kept.rows); } catch { return; }
   const shown = input.value;
   for (const day of new Set([...drafts.keys(),...rows.keys(),...draftEdited])) {
     const base = draftBase.get(day) || '', now = drafts.get(day)?.value || '', old = rows.get(day);
     if (!draftEdited.has(day)) { if (old) drafts.set(day,old); else drafts.delete(day); }
+    // 等待時已經送出，但找回的比送出前看到的還多：留著，不能跟著清掉。
+    else if (old && !now) { if (old.value !== base) drafts.set(day,{...old,at:undefined}); }
     else if (old && now !== base && now.startsWith(base)) {
       const value = old.value + now.slice(base.length);
       drafts.set(day,{...old,value,start:value.length,end:value.length,at:undefined});

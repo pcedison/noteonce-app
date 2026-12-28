@@ -230,6 +230,17 @@ def q24typing_before_the_draft_is_back():
  p.reload();p.wait_for_function("typeof input!=='undefined'&&input.value==='買燕'");e("()=>{input.value+='兩瓶';input.dispatchEvent(new Event('input'))}")
  assert e('window.noteOnceReady') and e('input.value')=='買燕麥奶兩瓶',e('input.value')
  e("()=>{window.slow=0}");tap('#addBtn');wait("!submitting&&input.value===''");assert e("peek(today).map(n=>n.text)")==['買燕麥奶兩瓶']
+def q24late_copy_waits_for_the_note_being_saved():
+ # 讀得比開啟還慢時，不能插進正在存的那一則；找回的字比送出的多，就留在輸入欄
+ p.on('dialog',lambda d:d.accept());p.fill('#noteInput','買燕麥奶');lose_drafts([['2026-12-17','買燕',2,2,1]])
+ p.add_init_script("""(()=>{const real=indexedDB.open.bind(indexedDB);window.held=[];indexedDB.open=(name,...v)=>{if(!name.endsWith('.drafts')||!window.held)return real(name,...v);
+  const fake={};window.held.push(()=>{const open=real(name,...v);for(const k of ['onupgradeneeded','onsuccess','onerror','onblocked'])open[k]=x=>{fake.result=open.result;fake[k]?.(x)}});return fake}})()""")
+ p.reload();assert e('window.noteOnceReady') and e('input.value')=='買燕'
+ p.fill('#noteInput','買燕兩瓶');e("""()=>{const go=held;held=null;window.during=[];addNote();during.push(submitting);go.forEach(f=>f());const look=setInterval(()=>{if(submitting)during.push(input.value);else clearInterval(look)},5)}""")
+ wait('!submitting');p.wait_for_timeout(400);e('draftSaved')
+ assert e('during[0]') and set(e('during.slice(1)'))<={'買燕兩瓶',''},e('during')
+ assert e("peek(today).map(n=>n.text)")==['買燕兩瓶'] and e('input.value')=='買燕麥奶',[e('input.value'),e('[...drafts]')]
+ p.fill('#noteInput','');writable()
 def q24drafts_work_without_the_second_copy():
  p.on('dialog',lambda d:d.accept());p.add_init_script("(()=>{const real=indexedDB.open.bind(indexedDB);indexedDB.open=(name,...v)=>{if(name.endsWith('.drafts'))throw Error('storage');return real(name,...v)}})()")
  reopen();p.fill('#noteInput','仍可寫草稿');reopen();assert e('input.value')=='仍可寫草稿';writable()
