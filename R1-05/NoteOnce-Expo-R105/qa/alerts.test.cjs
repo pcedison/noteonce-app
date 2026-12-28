@@ -112,3 +112,12 @@ test('只有 iPhone 的提醒標成時效性通知，內容仍不含原文',asyn
   a.deepEqual(Object.keys(sent[0].content.data),['when','day'])
  }
 })
+
+test('only real dates, positive times and bounded numbers are scheduled or opened',async()=>{
+ const saved=[],driver=scheduler({async getPermissionsAsync(){return {granted:true}},async getAllScheduledNotificationsAsync(){return []},async cancelScheduledNotificationAsync(){},async scheduleNotificationAsync(r){saved.push(r)}},false);
+ const time=Date.now()+3600000,send=x=>driver({enabled:true,ask:false,items:[{id:'one-1',day:'2028-02-29',time,...x}]});
+ a.equal(await send({}),'ready');a.equal(saved.length,1);
+ for(const bad of [{day:'2026-02-29'},{day:'2026-99-99'},{day:'0000-00-00'},{day:20260101},{time:0},{time:-1},{id:'one-'+'9'.repeat(17)},{id:undefined}])await a.rejects(send(bad),/invalid/,JSON.stringify(bad));
+ a.equal(saved.length,1);const open=day=>route({identifier:'noteonce-r110-one-1',content:{data:{day}}});
+ a.equal(open('2028-02-29'),'2028-02-29');a.equal(open('2026-02-31'),null);
+});

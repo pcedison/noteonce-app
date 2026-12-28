@@ -63,3 +63,7 @@ for word in ('瀏覽器','其他頁面','網頁','轉換舊版'):
  assert word not in _shown,word
 for word in ('trialLine"','armSave','armTest','exampleBtn','injectSave','injectFailure','虛構','驗收','隔離試用','dev.1','lab104'):
  assert word not in s,word
+# 開發時從主控台操作用的入口，以及只有它會用到的舊畫面。出貨版不留。
+cut(r"window\.__proto = \{\n.*?\n\};\n")
+cut(r"\nfunction openSearchSheet\(.*?\n\}(?=\n)")
+cut(r"\nfunction demoSeed\(.*?\n\}(?=\n)")

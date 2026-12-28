@@ -126,6 +126,14 @@ def main():
                             page.evaluate('closeSheet()')
                             page.wait_for_timeout(350)
 
+                def until(js):
+                    # 正式頁面禁止字串程式碼，不能用 wait_for_function。
+                    for _ in range(150):
+                        if page.evaluate(js):
+                            return
+                        page.wait_for_timeout(40)
+                    raise AssertionError((name, js))
+
                 def stored():
                     return json.loads(page.evaluate('k=>localStorage.getItem(k)', KEY))
 
@@ -244,6 +252,25 @@ def main():
                         look('past-ask', note)
                         assert page.locator('#hits104 p').first.inner_text() == '“买燕麦奶”' and page.locator('.past dd').count() == 3 and page.locator('#hits104 .xbtn').count() == 4
                     close()
+                # 保護紀錄對不上時的說明，以及空間滿了的說明。
+                start(full)
+                early = page.evaluate('k=>localStorage.getItem(k)', KEY)
+                page.fill('#noteInput', words['add'])
+                page.click('#addBtn')
+                until("!submitting&&input.value===''")
+                page.evaluate('''async raw=>{const rows=(await slotOperation(false,t=>t.getAll())).result.filter(r=>!r.phase);
+                  await slotOperation(true,t=>{for(const r of rows)t.put({...r,after:'f'.repeat(64)},r.before)});localStorage.setItem(LS_KEY,raw)}''', early)
+                page.goto(IDENTITY['origin'])
+                until("storageState==='journal'")
+                page.wait_for_selector('#relink')
+                look('relink', note)
+                page.click('#relink')
+                until("storageState==='ready'&&!submitting&&!sheetOpen")
+                look('relinked', note)
+                page.evaluate("()=>{storageFull=true;drafts.set(dkey(current),{value:'x',failed:true});showStorage()}")
+                look('full', note)
+                page.evaluate("()=>{storageState='write';showStorage()}")
+                look('full-change', note)
                 start(full)
                 page.click('#calendar104')
                 expect(page.locator('#mLabel')).to_contain_text(words['month'])

@@ -420,8 +420,11 @@ body[data-theme=dark][data-note-theme=green] .sub104{opacity:1}
 .check{width:44px;height:44px;margin:-7px -5px -7px -7px}
 #rbGo,#rbKeep{min-height:44px}
 #rbGo,#rbKeep,#brand button,#calendar104,#tools104 button{min-width:44px}
-#prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 0 0 -9px}
-#nextWeek:before{inset:0 -9px 0 0}
+/* 換週的箭頭看起來小，按得到的範圍有 44：往螢幕邊緣與旁邊的日期各多一點。 */
+#week104{grid-template-columns:28px repeat(7,1fr) 28px}
+#prevWeek,#nextWeek{z-index:1}
+#prevWeek:before,#nextWeek:before{content:'';position:absolute;inset:0 -7px 0 -9px}
+#nextWeek:before{inset:0 -9px 0 -7px}
 body[data-theme=dark][data-note-theme=green]{--bg:#0c1127;--surface:#181f3b;--surface-2:#263157;--surface-3:#414d78;--ring:#8798c8;--text:#eef2ff;--text-2:#b6c0df;--sep:#2c365c;--accent:#93cbff;--accent-ink:#0a1230;--accent-soft:rgba(125,165,255,.16);--backdrop:rgba(3,5,18,.6);--shadow:0 1px 2px rgba(3,5,18,.4),0 8px 24px rgba(3,5,18,.36);--sheet-shadow:0 -8px 40px rgba(3,5,18,.5);--toast-bg:rgba(48,59,102,.97);--roll1:#15223f;--roll2:#1c2f57;--roll3:#27427b;--roll-ink:#a9d5ff;--roll-edge:#5aa6e8}
 /* 森綠：夜藍之前的配色，留在設定裡給喜歡的人選。 */
 body[data-theme=light][data-note-theme=forest]{--bg:#eef5e9;--surface:#fbfef7;--surface-2:#ddebd2;--surface-3:#bcd3a8;--ring:#69815f;--text:#22301f;--text-2:#495e46;--accent:#21633a;--accent-soft:rgba(47,125,79,.13);--danger:#b91c1c;--danger-soft:rgba(185,28,28,.1);--backdrop:rgba(14,28,16,.42);--shadow:0 1px 2px rgba(24,48,28,.05),0 6px 20px rgba(24,48,28,.07);--bar-shadow:0 1px 2px rgba(24,48,28,.05),0 3px 12px rgba(24,48,28,.07);--sheet-shadow:0 -8px 40px rgba(14,28,16,.2);--toast-bg:rgba(30,50,36,.95);--roll1:#f4f6d8;--roll2:#ecefb4;--roll3:#e4e7a8;--roll-ink:#565e12;--roll-edge:#9aa83c}
@@ -469,15 +472,22 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .big104 :is(.review-card p,.bkFacts,.bkWarn,.xbody p,#rbText){font-size:16.5px}
 .big104 :is(#dayMeta,.fold104,.undoSkip){font-size:17px}
 /* 搜尋結果上面的「上次、多久一次、下次」。三格並排，字放大後自動換行。 */
-.past{margin:10px 0;padding:12px 14px;background:var(--accent-soft);border-radius:16px}
-.past dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px 8px;margin:0}
-.past dt{font-size:13px;color:var(--text-2)}
-.past dd{margin:2px 0 0}
+.past{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:6px 0;padding:9px 14px;background:var(--accent-soft);border-radius:16px}
+.past dt{font-size:13px;line-height:1.35;color:var(--text-2)}
+.past dd{margin:0}
 .past b{display:block;font-size:16px;line-height:1.35;color:var(--text)}
-.past small{display:block;font-size:13px;line-height:1.4;color:var(--text-2)}
-#sheet .past p{margin:9px 0 0;font-size:13px;line-height:1.5;color:var(--text-2)}
-.big104 .past dl{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
-.big104 .past :is(dt,small){font-size:16.5px}.big104 #sheet .past p{font-size:16.5px}.big104 .past b{font-size:21px}
+.past small{display:block;font-size:13px;line-height:1.35;color:var(--text-2)}
+#sheet .past-notes{margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--text-2)}
+.big104 .past{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.big104 .past :is(dt,small){font-size:16.5px}.big104 #sheet .past-notes{font-size:16.5px}.big104 .past b{font-size:21px}
+/* 記事裡若有改變書寫方向的字，只影響那一則的內容，不影響旁邊的日期與標籤。 */
+.note-text,.xbtn[data-hit],.select104 span{unicode-bidi:isolate}
+.sub104{unicode-bidi:isolate;direction:ltr}
+/* 矮的螢幕（摺疊機外螢幕、小手機）版面收緊，但按得到的範圍不縮。 */
+.day-head .date-line{min-height:44px} /* 這一行的高度本來全看字型，字型矮時下面的日期列會蓋到「月曆」。 */
+@media(max-height:610px){.day-head .date-line{min-height:40px}#brand button{min-height:44px;margin-block:-4px}#calendar104{min-height:36px;top:44px;z-index:1}#calendar104:after{content:'';position:absolute;inset:-1px 0 -7px}}
+@media(max-width:360px){#week104{grid-template-columns:30px repeat(7,1fr) 30px}}
+.choices #ask104{flex-shrink:1}
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="green">
@@ -518,7 +528,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.6 4.6L14 7l-4.4 1.4L8 13l-1.6-4.6L2 7l4.4-1.4z"/></svg>
           雙擊空白處選日期・長按記事拖曳
         </div>
-        <div class="list" id="list"></div>
+        <div class="list" id="list" role="group"></div>
       </div>
       <form class="input-bar" id="inputBar" action="#">
         <button id="searchBtn" type="button" aria-label="搜尋"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.7 10.7L14.2 14.2"/></svg></button>
@@ -831,7 +841,7 @@ function askHistory(question,entries,ans,range=0){
  const verb='買換補去做繳吃喝看拿領打洗剪',front=topic.replace(new RegExp('^(.+)(['+verb+'])$'),'$2$1'),thing=front.replace(new RegExp('^['+verb+'](?=.)'),'');
  for(const words of [[front,thing+front.slice(0,front.length-thing.length)],[thing]]){
   const fits=text=>words.some(w=>norm(text).includes(w));
-  const rows=entries.filter(([d,n])=>!n.detail?.priv&&fits(n.text)&&(!limit||diffDaysKey(day,d)<limit)),rules=routines.filter(r=>fits(r.text));
+  const rows=entries.filter(([d,n])=>!n.detail?.priv&&fits(n.text)&&(!limit||diffDaysKey(day,eventDay(d,n))<limit)),rules=routines.filter(r=>fits(r.text));
   if(rows.length||rules.length)return {topic:words[0],rows:rows.sort((a,b)=>b[0].localeCompare(a[0])),history:history(rows,rules,new Date())}
  }
  return null
@@ -1102,11 +1112,11 @@ function loadDrafts() {
 const draftDays = () => [...drafts.keys()].sort();
 function clearDraft(day) { drafts.delete(day); saveDrafts(); }
 // 記事存好後才清草稿。程序若在兩者之間終止，重開會留下已經送出的那段文字，再按一次就重複。
-// 只有同一天、文字相同、而且記事的建立時間不早於草稿最後編輯時間，才認定已經送出。
+// 只有同一天、文字相同、而且記事的編號不小於打字當時的下一號，才認定已經送出。
 function dropSentDrafts() {
   for (const [day,x] of drafts) {
     const text = x.value.trim();
-    if (!Number.isFinite(x.at) || !store[day]?.some(n => n.text === text && Date.parse(n.detail?.created) >= x.at)) continue;
+    if (!Number.isFinite(x.at) || !store[day]?.some(n => n.text === text && n.id >= x.at)) continue;
     if (day === dkey(current) && input.value === x.value) input.value = '';
     clearDraft(day);
   }
@@ -1117,7 +1127,7 @@ function rememberDraft() {
   if (input.value) {
     drafts.set(day, { value:input.value, start:input.selectionStart, end:input.selectionEnd,
       direction:input.selectionDirection, failed:old?.failed || false,
-      at:old?.value === input.value ? old.at : Date.now() });
+      at:old?.value === input.value && Number.isFinite(old.at) ? old.at : storageState === 'ready' ? uid : undefined });
   } else drafts.delete(day);
   if (!composing || document.hidden) saveDrafts();
 }
@@ -1139,12 +1149,12 @@ function showStorage() {
     missing:'原本的記事庫不見了，已停止寫入。按重試尋找可還原的副本。',
     copy:'這裡沒有記事，也還不能確認 App 內有沒有副本。已暫停寫入，請重試。',
     unknown:'還無法確認 ' + key + ' 的寫入結果。重試會先核對這一筆。',
-    write:'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'
+    write:storageFull?'空間滿了，這次變更沒有存下來。請按「放棄」，到「資料與備份」匯出後，刪掉不需要的舊記事。':'變更未儲存，已保留這次變更。按重試會先核對原庫再儲存。'
   };
   let message = messages[storageState] || (submitting && !toastAction ? '正在儲存…' : '');
   if (storageState==='ready' && !submitting && divergence) message = '這台裝置上有兩份不同的記事，已暫停寫入。兩份都還在，請選擇要用哪一份。';
   if(storageState==='ready'&&!submitting&&pendingMutation)message='已保留未儲存的變更。按重試先核對原庫。';
-  if (!blocked && draft?.failed) message = '還沒存好，文字已保留。確認空間和權限後按一次重試。';
+  if (!blocked && draft?.failed) message = storageFull ? '空間滿了，文字已保留。請到「資料與備份」匯出後，刪掉不需要的舊記事，再按重試。' : '還沒存好，文字已保留。確認空間和權限後按一次重試。';
   if (input.value && (message || !sameDay(current,today))) message += (message ? ' ' : '') + '草稿日期 ' + key;
   $('#saveMessage').textContent = message;
   $('#saveStatus').classList.toggle('hidden', !message);
@@ -1190,6 +1200,14 @@ function sameButton(b){
   return x&&panelName(x)===panel?x:null
  };
 }
+// 浮在清單上的「重試」「復原」「保留」按下就消失。連按的第二下會碰到底下的記事，半秒內、同一個位置的不算數。
+let lastFloating=null;
+document.addEventListener('click',e=>{
+ if(!e.isTrusted||!e.detail)return;
+ const floating=e.target.closest('#saveStatus button,#toast button,#rollBanner button'),x=lastFloating;
+ if(!floating&&x&&e.timeStamp-x.at<500&&Math.hypot(e.clientX-x.x,e.clientY-x.y)<30){e.stopImmediatePropagation();e.preventDefault();return}
+ lastFloating=floating&&{at:e.timeStamp,x:e.clientX,y:e.clientY};
+},true);
 document.addEventListener('click',e=>{
  if(!submitting||restoreBusy||storageState!=='ready'||!e.isTrusted)return;
  e.stopImmediatePropagation();e.preventDefault();
@@ -1257,9 +1275,17 @@ function openJournal() {
     request.onerror = request.onblocked = () => { clearTimeout(timer); fail(); };
   });
 }
+const DIGESTS=[],CHECKED=[];
+function keepRecent(list,item){list.unshift(item);if(list.length>3)list.pop()}
+// 只確認內容合格，不需要結果時用這個。要拿去用的一定重新讀，才不會改到別人手上的同一份。
+function checkLibrary(raw){if(!CHECKED.includes(raw)){readLibrary(raw);keepRecent(CHECKED,raw)}}
 async function digest(raw) {
+  const known=DIGESTS.find(x=>x[0]===raw);
+  if(known)return known[1];
   const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
-  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+  const hash=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+  if(raw.length>4096&&!DIGESTS.some(x=>x[0]===raw))keepRecent(DIGESTS,[raw,hash]);
+  return hash;
 }
 /* 還原與新增共用 IndexedDB 寫入佇列，不把備份混入新增回條。
    pending 已保存舊庫；committed 代表主庫已逐欄讀回且新舊兩份皆可核對。 */
@@ -1350,11 +1376,12 @@ async function verifySlot(slot) {
       typeof slot.before!=='string'||typeof slot.proposed!=='string'||
       await digest(slot.before)!==slot.oldHash || await digest(slot.proposed)!==slot.newHash)
     issue('復原副本無法核對，請保留檔案並停止寫入。');
-  readLibrary(slot.before); readLibrary(slot.proposed);
+  checkLibrary(slot.before); checkLibrary(slot.proposed);
 }
 // 只信任可由上一次完整備份或連續新增回條證明的前身，其他有效庫絕不覆寫。
-async function restoreHistory(source) {
-  const [saved,undo,adds,checkpoint]=await Promise.all([getRestoreSlot(COMMIT_KEY),getRestoreSlot(REVERT_KEY),readAdds(),getRestoreSlot(MUTATION_KEY)]);
+async function restoreHistory(source,records) {
+  const [saved,undo,adds,checkpoint]=records?[records.find(x=>x.kind!=='mutation'&&x.phase==='committed'),records.find(x=>x.phase==='reverted'),records.filter(x=>!x.phase),records.find(x=>x.kind==='mutation'&&x.phase==='committed')]:
+    await Promise.all([getRestoreSlot(COMMIT_KEY),getRestoreSlot(REVERT_KEY),readAdds(),getRestoreSlot(MUTATION_KEY)]);
   const preceding=new Map(adds.map(a=>[a.after,a]));
   const roots=new Set([source.oldHash]);
   let initial=source.before===initialRaw(dkey(today));
@@ -1543,10 +1570,10 @@ async function recoverAdds(raw) {
     const r = recovery.get(hash);
     recovery.delete(hash);
     const source = readLibrary(proposed);
-    if (!isValidKey(r.day) || r.id !== source.uid || typeof r.text !== 'string' || !r.text.trim()) throw Error('journal');
+    if (!isValidKey(r.day) || r.id !== source.uid || typeof r.text !== 'string' || !r.text.trim()) throw Error(raw===null?'missing':'journal');
     proposed = JSON.stringify(withNote(r.day,r.text,source,r.detail));
     hash = await digest(proposed);
-    if (hash !== r.after) throw Error('journal');
+    if (hash !== r.after) throw Error(raw===null?'missing':'journal');
   }
   if (localStorage.getItem(LS_KEY) !== raw) throw Error('changed');
   if (proposed !== raw) {
@@ -1559,12 +1586,18 @@ async function recoverAdds(raw) {
 // writeAdd 在 strict 交易提交前就寫入主庫。交易中止或程序恰好終止時，主庫會比日誌多一筆，
 // 之後每次版本核對都會失敗，庫便永久唯讀。只有逐位元證明「主庫＝日誌末端＋一筆新增」時
 // 才補上那張回條。主庫一個位元都不改寫；無法證明者維持原狀。
+// 已經確認存好的新增，卻不在通往目前內容的那條路上。正常關閉、強制終止或還原都不會留下這種紀錄。
+function strayAdds(records,hash) {
+  const adds = records.filter(x=>!x.phase), from = new Map(adds.map(x=>[x.after,x])), linked = new Set();
+  for (let r = from.get(hash); r && !linked.has(r); r = from.get(r.before)) linked.add(r);
+  return adds.filter(x=>!linked.has(x));
+}
 async function reconcileAdd(raw) {
   divergence = null;
   if (raw === null) return;
   const records = (await slotOperation(false,table=>table.getAll())).result;
   let head;
-  try { head = journalHead(records); } catch { return; }
+  try { head = journalHead(records); } catch { throw Error('journal'); }
   const after = await digest(raw);
   if (head === null && !records.length) {
     // 沒有日誌的舊庫第一次開啟，先存一份完整副本，之後主庫遺失才有得還原。存不成不影響使用。
@@ -1580,10 +1613,12 @@ async function reconcileAdd(raw) {
     } catch { /* 下次開啟再試 */ }
     return;
   }
-  if (head === null || head === after) return;
+  if (head === null) return;
+  if (head === after) { if (strayAdds(records,after).length) throw Error('journal'); return; }
   const unresolved = async () => {
     const copy = await protectedCopy(records);
-    if (copy !== null) divergence = {raw,copy,records:JSON.stringify(records)};
+    if (copy === null) throw Error('journal');
+    divergence = {raw,copy,records:JSON.stringify(records)};
   };
   const d = readLibrary(raw), id = d.uid-1;
   const hit = Object.entries(d.store).find(([,rows]) => rows.at(-1)?.id === id);
@@ -1675,10 +1710,18 @@ async function rebuildFromCopy(copy) {
   const live = localStorage.getItem(LS_KEY);
   if (storageState === 'invalid' ? live === null : live !== null) return boot();
   try {
-    if (live !== null) await damagedCopy(live);
-    if (localStorage.getItem(LS_KEY) !== live) return boot();
-    localStorage.setItem(LS_KEY,copy);
-  } catch { return false; }
+    readLibrary(copy);
+    await exclusiveRestore(async () => {
+      if (live !== null) await damagedCopy(live);
+      if (localStorage.getItem(LS_KEY) !== live) return;
+      localStorage.setItem(LS_KEY,copy);
+      if (localStorage.getItem(LS_KEY) !== copy) throw Error('write');
+    });
+  } catch {
+    // 只收回自己剛寫的。已經變成別的內容時不動它。
+    try { if (localStorage.getItem(LS_KEY) === copy) { if (live === null) localStorage.removeItem(LS_KEY); else localStorage.setItem(LS_KEY,live); } } catch {}
+    return false;
+  }
   return boot();
 }
 function damagedCopy(value) {
@@ -1717,7 +1760,7 @@ function writeAdd(receipt, before, proposed) {
         try {
           if(injectSave){armSaveFailure(false);throw new DOMException('lab','QuotaExceededError');}
           localStorage.setItem(LS_KEY,proposed);
-        } catch { /* 必須回讀 */ }
+        } catch(err) { storageFull=isFull(err); /* 必須回讀 */ }
         const saved = localStorage.getItem(LS_KEY);
         if (saved === proposed) return;
         if (saved === before) { pendingAdd=null; reason='quota'; }
@@ -1742,11 +1785,18 @@ async function recoverMutation(raw){
   }
   return saved.proposed;
 }
+const ROOM=5*1024*1024;
+let storageFull=false;
+const isFull=err=>err?.name==='QuotaExceededError'||err?.name==='NS_ERROR_DOM_QUOTA_REACHED';
+function roomUsed(raw=baseline||''){
+  const byBytes=!/Chrome|Android/.test(navigator.userAgent)&&/[^\x00-\xff]/.test(raw);
+  return raw.length*(byBytes?2:1)/ROOM;
+}
 async function persist() {
   if (storageState !== 'ready' || divergence || submitting || pendingAdd || restoreBusy) return false;
   if (!Number.isSafeInteger(uid+1)) return pauseStorage('write');
   const original=baseline,proposed=JSON.stringify(snapshot());
-  submitting=true;showStorage();
+  submitting=true;storageFull=false;showStorage();
   let before=original,slot,prepared=false;
   try {
     // Keep all render/read paths on the acknowledged version while I/O is pending.
@@ -1774,12 +1824,12 @@ async function persist() {
         adopt(readLibrary(proposed),proposed);pendingMutation=null;
         return;
       }
-      readLibrary(before);readLibrary(proposed);
+      checkLibrary(before);const accepted=readLibrary(proposed);
       const all=await slotOperation(false,table=>table.getAll()),records=all.result;
       const oldHash=await digest(before);
       checkJournalHead(records,oldHash);
       slot={kind:'mutation',phase:'pending',tag:crypto.randomUUID(),before,proposed,oldHash,newHash:await digest(proposed),days:[],expectedJournal:JSON.stringify(records)};
-      await restoreHistory(slot);
+      await restoreHistory(slot,records);
       await saveRestoreSlot(slot);prepared=true;
       if(localStorage.getItem(LS_KEY)!==before)throw Error('changed');
       localStorage.setItem(LS_KEY,proposed);
@@ -1788,12 +1838,13 @@ async function persist() {
       prepared=false;
       if(localStorage.getItem(LS_KEY)!==proposed)throw Error('changed');
       // baseline/operability are acknowledgement, after the strict completion event.
-      adopt(readLibrary(proposed),proposed);
-      baseline = proposed;notifySync();copySync();
+      adopt(accepted,proposed);
+      keepRecent(CHECKED,proposed);
       pendingMutation=null;
     });
     return true;
   }catch(err){
+    storageFull=isFull(err);
     if(original!==null)pendingMutation={before:original,proposed};
     try{if(prepared)await rollbackSlot(slot);}catch{dropJournal();return pauseStorage('restore')}
     if(err.message!=='changed')dropJournal();
@@ -1866,7 +1917,7 @@ async function boot() {
     if (other && !input.value) {
       const day = parseKey(other);
       toast((day.getFullYear() === today.getFullYear() ? fmtMD(day) : fmtFull(day)) + '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
-    }
+    } else if (roomUsed() >= .8) toast('儲存空間快滿了，請先匯出備份。',{label:'前往',fn:openDataSheet});
   }
   return storageState === 'ready';
 }
@@ -2108,7 +2159,7 @@ async function addNote() {
   if (!text) return;
   const day = dkey(current);
   rememberDraft();
-  submitting = true;
+  submitting = true;storageFull = false;
   showStorage();
   try {
     if (!Number.isSafeInteger(uid+2)) throw Error('limit');
@@ -2602,7 +2653,7 @@ function openDataSheet() {
   input.blur();
   openSheet('<h3>資料與備份</h3><div class="sheet-scroll bkBody">'+
     '<div class="bkLead"><b>'+Object.values(store).reduce((n,a)=>n+a.length,0)+' 則記事</b>　'+routines.length+' 條規則</div>'+
-    '<p class="bkFacts" id="dataCode" role="status">資料碼 計算中</p>'+
+    '<p class="bkFacts" id="dataCode" role="status">資料碼 計算中</p><p class="bkFacts" id="room105">儲存空間約用了 '+Math.min(100,Math.ceil(roomUsed()*100))+'%。'+(roomUsed()>=.7?'快滿了，請先匯出備份，再刪掉不需要的舊記事。':'')+'</p>'+
     '<p class="bkFacts">匯出的檔案沒有加密，打開就能讀到全部內容，包含標為私人的記事。請存放在只有你能存取的地方。</p><p class="bkFacts">匯入會先預覽，確認後才取代全部記事與設定。未送出的草稿不在檔案內。</p>'+
     '<div class="sheet-actions"><button class="act soft" id="exportBtn">匯出 JSON</button>'+
     '<button class="act soft" id="importBtn">匯入 JSON</button></div>'+
@@ -3305,7 +3356,7 @@ function focusInputOnOpen() {
 }
 const btn=(id,label)=>'<button class="xbtn" id="'+id+'">'+label+'</button>';
 function panel(title,body,exit=closeSheet){
- openSheet('<div class="xhead"><h3>'+title+'</h3>'+btn('xclose','完成')+'</div><div class="xbody">'+body+'</div>');
+ openSheet('<div class="xhead"><h3>'+title+'</h3>'+btn('xclose','完成')+'</div><div class="xbody" role="group">'+body+'</div>');
  $('#xclose').onclick=exit;
  const long=$('.xbody');if(long.scrollHeight>long.clientHeight+1){long.tabIndex=0;long.setAttribute('role','region');long.setAttribute('aria-label',$('.xhead h3').textContent)}
 }
@@ -3529,6 +3580,11 @@ function deviceSettings(){
 // 同一件事的上次、多久一次、下次。只讀資料，不改記事，也不連網。
 // rows 是已經找好的 [日期, 記事]，rules 是同一件事的重複規則。畫面只負責把結果寫成字。
 // 之後接上 AI 時用同一個結果：日期與次數一律由這裡算，AI 只負責聽懂問題。
+// 這件事算在哪一天：確認過的購買與預約用自己的日期，其他用記事那一頁的日期。
+function eventDay(page,n){
+ const f=n.detail?.fact;
+ return f?.kind==='buy'?f.at:f?.kind==='visit'?dkey(new Date(f.at)):page
+}
 function history(rows,rules,now){
  const day=dkey(now),done=[],open=[],plan=[];let hidden=0,changed=0;
  for(const [page,n] of rows){
@@ -3536,8 +3592,8 @@ function history(rows,rules,now){
   if(n.detail?.priv)hidden++;
   // 「取消預約牙醫」不是去看牙醫，也不是排好的事。不猜哪一則被取消，只請使用者看原文。
   else if(/取消|改期|作廢|cancel|reschedul/i.test(n.text))changed++;
-  else if(f?.kind==='visit'&&Date.parse(f.at)>+now)plan.push(dkey(new Date(f.at)));
-  else if(f?.kind==='buy')done.push(f.at);
+  else if(f?.kind==='visit'&&Date.parse(f.at)>+now)plan.push(eventDay(page,n));
+  else if(f?.kind==='buy')done.push(eventDay(page,n));
   else if(n.done){if(page<=day)done.push(page)}
   else (page<day?open:plan).push(page);
  }
@@ -3554,27 +3610,32 @@ function history(rows,rules,now){
  const planned=plan.sort()[0],next=planned?{day:planned,basis:'planned'}:recent.length>1?{day:addDaysKey(last,every),basis:'estimated'}:null;
  return {today:day,basis,count:days.length,last,every,min:recent[0]??null,max:recent.at(-1)??null,next,sameDay:all.length>days.length,recentOnly:gaps.length>10,unticked:basis==='done'?open.length:0,hidden,changed};
 }
+// 鍵盤開著時畫面很矮，小卡只放三格，怎麼算的寫在清單最後，才不會把搜尋結果擠到鍵盤下面。
 function historyCard(h){
  if(!h.last&&!h.next)return '';
  const date=k=>{const d=parseKey(k);return k===h.today?'今天':d.getFullYear()===parseKey(h.today).getFullYear()?fmtMD(d):fmtFull(d)};
  const cell=(name,value,note)=>'<div><dt>'+name+'</dt><dd><b>'+(value||'<span aria-hidden="true">—</span>')+'</b><small>'+note+'</small></dd></div>';
  const ago=h.last?diffDaysKey(h.today,h.last):0,late=h.next?diffDaysKey(h.today,h.next.day):0;
- const notes=[!h.count?'還沒有做完的紀錄。':'共 '+h.count+' 次，'+(h.basis==='done'?'照做完的記事算。':'都還沒打勾，先照記下的日期算。'),
-  h.sameDay?'同一天算一次。':'',h.recentOnly?'間隔只看最近 10 次。':'',h.unticked?'另有 '+h.unticked+' 則沒打勾，沒算進去。':'',h.changed?'有取消或改期的紀錄，請核對原文。':'',h.hidden?'不含私人記事。':''];
- return '<div class="past"><dl>'+
+ return '<dl class="past">'+
   cell('上次',h.last&&date(h.last),!h.last?'還沒有':ago>1?ago+' 天前':ago?'昨天':'做過了')+
   cell('多久一次',h.every&&(h.every>1?'約 '+h.every+' 天':'每天'),!h.every?'兩次以上才算得出來':h.min===h.max?h.count>2?'每次都一樣':'只有兩次，僅供參考':h.min+'～'+h.max+' 天')+
   cell('下次',h.next&&date(h.next.day),!h.next?'三次以上才推估':h.next.basis==='planned'?late?'已經排好':'還沒做':late>1?'推估，已過 '+late+' 天':late===1?'推估，是昨天':'推估')+
-  '</dl><p>'+notes.join('')+'</p></div>';
+  '</dl>';
+}
+function historyNotes(h){
+ if(!h.last&&!h.next)return '';
+ const notes=[!h.count?'還沒有做完的紀錄。':'共 '+h.count+' 次，'+(h.basis==='done'?'照做完的記事算。':'都還沒打勾，先照記下的日期算。'),
+  h.sameDay?'同一天算一次。':'',h.recentOnly?'間隔只看最近 10 次。':'',h.unticked?'另有 '+h.unticked+' 則沒打勾，沒算進去。':'',h.changed?'有取消或改期的紀錄，請核對原文。':'',h.hidden?'不含私人記事。':''];
+ return '<p class="past-notes">'+notes.join('')+'</p>';
 }
 // 只打一個英文字母時幾乎每則都符合，沒有意義。
 function searchHistory(match,q){
- if(!match.length||q.length<2&&/^[\x00-\x7f]$/.test(q))return '';
- return historyCard(history(match,routines.filter(r=>r.text.toLowerCase().includes(q)),new Date()));
+ if(!match.length||q.length<2&&/^[\x00-\x7f]$/.test(q))return null;
+ return history(match,routines.filter(r=>r.text.toLowerCase().includes(q)),new Date());
 }
 
 function search104(){
- panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')+'<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
+ panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+btn('ask104','問一句')+'</div>'+'<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
  let range=0,asking=false,rawPlan=null
  const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
  function resetPlan(){
@@ -3601,7 +3662,7 @@ function search104(){
   })
  })
 
- listen('ask104',()=>{asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句 · 本機搜尋';draw()});
+ listen('ask104',()=>{asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句';draw()});
  function draw(keep=false){
   if(keep!==true)resetPlan()
   $('#devicePanel').hidden=!asking
@@ -3612,13 +3673,14 @@ function search104(){
    for(const n of store[d])if((!asking||!n.detail?.priv)&&n.text.toLowerCase().includes(q))match.push([d,n]);
   }
   for(const r of [0,30,90])$('#range'+r).setAttribute('aria-pressed',String(range===r));
-  $('#hits104').innerHTML=q?'<p>'+match.length+' 筆'+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(asking||range?'':searchHistory(match,q))+match.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+hlMatch(n.text,q)+'</button>').join(''):'<p>搜尋本機記事，選擇結果回到原日。</p><p>做完的事，會一起算出上次、多久一次和下次。</p>';
+  const past=asking||range?null:searchHistory(match,q);
+  $('#hits104').innerHTML=q?'<p>'+match.length+' 筆'+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(past?historyCard(past):'')+match.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+hlMatch(n.text,q)+'</button>').join('')+(past?historyNotes(past):''):'<p>搜尋本機記事，選擇結果回到原日。</p><p>做完的事，會一起算出上次、多久一次和下次。</p>';
   if(asking&&q){
     const ans=localAnswer(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),new Date(),range,rawPlan);
     const group=rows=>rows.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+esc(n.text)+'</button>').join('');
     $('#hits104').innerHTML='<p>僅核算編輯頁確認的事件，以原文查詢主題。可查今天、本週、上月或今年。</p><div role="status" class="brief">'+esc(ans.label)+'</div>'+group(ans.valid)+(ans.other.length?'<h4>未採用的原文</h4>'+group(ans.other):'')+(Math.max(ans.valid.length,ans.other.length)>100?'<p>各組只顯示前 100 筆，核算包含全部符合項目。</p>':'');
     const past=askHistory(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),ans,range);
-    if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows);
+    if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows)+historyNotes(past.history);
     if(ans.pending){
      const eligible=ans.valid.filter(([k,n])=>k===dkey(new Date())&&!n.rid&&!n.done&&!n.detail?.priv)
      if(eligible.length&&eligible.length<=100){
@@ -3903,6 +3965,7 @@ function chooseCopy(){
 async function offerCopy(){
  const state=storageState;
  if(state==='copy'){offerBlank();return}
+ if(state==='journal'){await offerRelink();return}
  if(!['missing','invalid'].includes(state))return;
  let copy=await findCopy(),native=false;
  if(copy===null)try{copy=await nativeCopy();native=true}catch{}
@@ -3913,6 +3976,27 @@ async function offerCopy(){
   $('#rebuildCopy').disabled=true;
   if(await (native?rebuildFromNative(copy):rebuildFromCopy(copy))){closeSheet();toast('已用保護副本重建');return}
   if($('#copyStatus')){$('#rebuildCopy').disabled=false;$('#copyStatus').textContent='沒有完成，保護副本仍在。請確認空間後再試。'}
+ })
+}
+// 記事本身讀得出來，只是保護用的紀錄對不上。說明目前有幾則、哪幾則沒接上，同意後放回並重新建立保護。
+// 儲存空間打不開時沒有東西可以核對，維持原本的重試。
+async function offerRelink(){
+ let raw,rows;
+ try{raw=localStorage.getItem(LS_KEY);readLibrary(raw);await openJournal();rows=(await slotOperation(false,table=>table.getAll())).result}catch{return}
+ if(storageState!=='journal'||!rows.length||localStorage.getItem(LS_KEY)!==raw)return;
+ const have=new Set(everyRow(readLibrary(raw)).map(n=>n.detail?.key).filter(Boolean)),lost=[];
+ let next=raw;
+ for(const r of rows.filter(x=>!x.phase).sort((a,b)=>a.id-b.id)){
+  const key=r.detail?.key;
+  if(!isValidKey(r.day)||typeof r.text!=='string'||!r.text.trim()||key&&have.has(key)||!key&&readLibrary(raw).store[r.day]?.some(n=>n.text===r.text))continue;
+  for(const detail of [r.detail,undefined])try{next=JSON.stringify(readLibrary(JSON.stringify(withNote(r.day,r.text,readLibrary(next),detail))));lost.push(r);break}catch{}
+ }
+ panel('保護紀錄對不上','<p>記事還在，但保護用的紀錄有一段對不上，所以先暫停寫入。</p><p class="brief">目前　'+describeCopy(raw)+'</p>'+(lost.length?'<p>另外找到 '+lost.length+' 則新增後沒有接上的，會一起放回：</p>'+lost.slice(0,20).map(r=>'<p>'+r.day+'　'+esc(r.text.slice(0,80))+'</p>').join(''):'')+'<p>按下後會重新建立保護。原本的紀錄另外保留，可到「資料與備份」匯出。</p>'+btn('relink','保留記事並繼續')+'<p id="copyStatus" role="status"></p>');
+ $('#xclose').textContent='先不處理';
+ listen('relink',async()=>{
+  $('#relink').disabled=true;
+  if(await rebuildFromNative(next,{raw,rows:JSON.stringify(rows)})){closeSheet();toast(baseline===next?'保護已重新建立':'內容剛才有變動，已重新讀取');return}
+  if($('#copyStatus')){$('#relink').disabled=false;$('#copyStatus').textContent='沒有完成，記事沒有變動。請確認空間後再試。'}
  })
 }
 async function showDamaged(){
@@ -3951,7 +4035,8 @@ async function readCopy({name,hash,size}){
  const bytes=new Uint8Array(size);
  let at=0,last=false;
  for(let index=0;!last;index++){
-  const r=await askCopies({copy:'read',name,index}),part=atob(r.data);
+  const r=await askCopies({copy:'read',name,index});let part;
+  try{part=atob(r.data)}catch{return null}
   if(!part.length||at+part.length>size)return null;
   for(let i=0;i<part.length;i++)bytes[at++]=part.charCodeAt(i);
   last=r.last
@@ -4041,28 +4126,38 @@ function showCopyNote(){
  const p=document.createElement('p');p.id='copyNote';p.className='bkFacts';$('#exportStatus').before(p);noteCopy(copyState)
 }
 // 日誌也已不見或無法核對，因此連同檢查點一起重建。原本留下的內容先另存。
-async function rebuildFromNative(copy){
+// seen 是記事完好、只有日誌對不上的情況：說明時看到的那份記事與紀錄。說明開著的時候任何一個變了，就不寫，回去重新核對。
+// 這時以目前的記事為底，不需要另存。舊的摘要留著，App 內的副本才認得出是同一份。
+async function rebuildFromNative(copy,seen=null){
+ const relinking=!!seen;
  const state=storageState,live=localStorage.getItem(LS_KEY);
- if(!['missing','invalid'].includes(state))return false;
- if(state==='invalid'?live===null:live!==null)return boot();
+ if(!(relinking?['journal']:['missing','invalid']).includes(state))return false;
+ if(relinking||state==='invalid'?live===null:live!==null)return boot();
  try{
+  readLibrary(copy);
   await openJournal();
+  await exclusiveRestore(async()=>{
   const hash=await digest(copy),rows=JSON.stringify((await slotOperation(false,table=>table.getAll())).result);
-  if(live!==null)await damagedCopy(live);
+  if(relinking&&(live!==seen.raw||rows!==seen.rows))throw Error('changed');
+  const roots=relinking?[...new Set([hash,await digest(live),...await knownHashes()])]:[hash];
+  if(live!==null&&!relinking)await damagedCopy(live);
   if(rows!=='[]')await damagedCopy(rows);
   await slotOperation(true,(table,pending,abort)=>{
    table.getAll().onsuccess=e=>{
     try{
      if(JSON.stringify(e.target.result)!==rows||localStorage.getItem(LS_KEY)!==live)throw Error('changed');
      table.clear();
-     table.put({kind:'mutation',phase:'committed',before:copy,proposed:copy,oldHash:hash,newHash:hash,roots:[hash],initial:false,days:[]},MUTATION_KEY).onsuccess=()=>{
+     table.put({kind:'mutation',phase:'committed',before:copy,proposed:copy,oldHash:hash,newHash:hash,roots,initial:false,days:[]},MUTATION_KEY).onsuccess=()=>{
       try{localStorage.setItem(LS_KEY,copy);if(localStorage.getItem(LS_KEY)!==copy)throw Error('write')}catch(err){abort(err)}
      }
     }catch(err){abort(err)}
    }
   })
- }catch{
-  try{if(live===null)localStorage.removeItem(LS_KEY);else localStorage.setItem(LS_KEY,live)}catch{}
+  })
+ }catch(err){
+  // 內容已經變成別的，不能蓋回去。只收回自己剛寫的。
+  try{if(localStorage.getItem(LS_KEY)===copy&&live!==copy){if(live===null)localStorage.removeItem(LS_KEY);else localStorage.setItem(LS_KEY,live)}}catch{}
+  if(relinking&&err?.message==='changed'){dropJournal();return boot()}
   dropJournal();return false
  }
  return boot()
@@ -4139,7 +4234,7 @@ function purchaseDemo(){
  ;['cancel','failure','offline','success','reinstall','restore'].forEach((v,i)=>listen('testBuy'+i,()=>{fakePurchase.apply(v,'fictional');show()}));show()
 }
 
-window.noteOnceReady = loadAlertConfig().then(()=>boot()).then(ok=>{if(copyOffer)offerCopy();return ok});
+window.noteOnceReady = loadAlertConfig().then(()=>boot()).then(ok=>{if(copyOffer||storageState==='journal')offerCopy();return ok});
 focusInputOnOpen();
 
 sheet.addEventListener('keydown',e=>{

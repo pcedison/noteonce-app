@@ -6,9 +6,14 @@ const origin = 'https://noteonce-r110-device.invalid/';
 function navigation(req) {
   return req.url===origin || req.url===origin.slice(0,-1) || req.url==='about:blank';
 }
+// 只有真的太大才說「超過上限」，格式不對是另一種錯，使用者看到的說明才會對。
+// 結尾多出來的位元必須是 0，同一份內容才只有一種寫法，讀回比對才有意義。
 function sizeOfBase64(s) {
-  if(typeof s!=='string'||s.length%4||s.length>Math.ceil(LIMIT/3)*4) throw Error('limit');
-  const size=s.length/4*3-(s.endsWith('==')?2:s.endsWith('=')?1:0);
+  if(typeof s!=='string')throw Error('format');
+  if(s.length>Math.ceil(LIMIT/3)*4)throw Error('limit');
+  const pad=s.endsWith('==')?2:s.endsWith('=')?1:0;
+  if(s.length%4||/[^A-Za-z0-9+/]/.test(pad?s.slice(0,-pad):s)||pad&&!(pad===2?'AQgw':'AEIMQUYcgkosw048').includes(s[s.length-pad-1]))throw Error('format');
+  const size=s.length/4*3-pad;
   if(size>LIMIT)throw Error('limit');
   return size;
 }

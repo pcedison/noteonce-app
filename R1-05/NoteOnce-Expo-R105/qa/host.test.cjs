@@ -82,6 +82,8 @@ for(const os of ['ios','android'])test(os+' host with stubbed native UI, picker,
   a.equal(web().pointerEvents,'none');
   await post({event:'ready',hash:'bad',count:0,rules:0});
   a.equal(panel().length,1);
+  // 只聽自己的頁面。
+  await act(async()=>{web().onMessage({nativeEvent:{url:'https://example.com/',data:JSON.stringify({v:2,event:'ready',count:3,rules:1,hash:'0'.repeat(64)})}})});a.equal(panel().length,1);
   await act(async()=>timeout());
   a.equal(panel().length,1);a.equal(panel()[0].props.accessibilityRole,'alert');
   a.match(panel()[0].findAllByType('Text')[1].children[0],/記事頁未回應/);

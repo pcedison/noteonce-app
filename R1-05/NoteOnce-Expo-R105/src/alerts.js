@@ -12,6 +12,13 @@ function matches(content,x){
  return content?.title===expected.title&&content.body===expected.body&&!content.subtitle&&
   d?.when===x.time&&d.day===x.day&&Object.keys(d).length===2
 }
+// 只收真的存在的日期。2026-02-31 這種不收。
+function realDay(day){
+ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(day);
+ if(!m)return false;
+ const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+ return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===m[2]-1&&d.getUTCDate()===+m[3]
+}
 function scheduler(api,android){
  let tail=Promise.resolve(),revision=0,lastOptOut=0,settled=null;
  return (msg)=>{
@@ -23,7 +30,7 @@ function scheduler(api,android){
    if(typeof enabled!=='boolean'||typeof ask!=='boolean'||!Array.isArray(items)||items.length>48)throw Error('invalid');
    const plan=new Map();
    for(const x of items){
-    if(!/^(?:one-[1-9][0-9]*|evening)$/.test(x.id)||!/^\d{4}-\d\d-\d\d$/.test(x.day)||!Number.isSafeInteger(x.time)||plan.has(ns+x.id))throw Error('invalid');
+    if(!/^(?:one-[1-9][0-9]{0,15}|evening)$/.test(x?.id)||!realDay(x.day)||!Number.isSafeInteger(x.time)||x.time<1||plan.has(ns+x.id))throw Error('invalid');
     if(enabled&&x.time>Date.now())plan.set(ns+x.id,x)
    }
    if(seq<lastOptOut)return 'stale';
@@ -58,7 +65,7 @@ function scheduler(api,android){
 }
 function route(request){
  const day=request?.content?.data?.day;
- return request?.identifier?.startsWith(ns)&&typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)?day:null
+ return request?.identifier?.startsWith(ns)&&typeof day==='string'&&realDay(day)?day:null
 }
 // 記事開著時到期的提醒，系統會交給 App 決定。沒有回答就整則丟掉，連通知中心都不留。
 const whileOpen={handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false})};

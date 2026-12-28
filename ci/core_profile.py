@@ -146,7 +146,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.fill('#query104', '虛構茶樣寫了什麼')
         page.click('#ask104')
         assert page.locator('#deviceAsk').count() == 0
-        assert '本機規則' in page.inner_text('#ask104')
+        assert '回一般搜尋' in page.inner_text('#ask104')
         page.click('[data-hit]')
         assert '原文與時間線' in page.inner_text('body')
         assert page.evaluate("baseline===localStorage.getItem(LS_KEY)&&!events.some(e=>e.event==='queryPlan'||e.event==='queryStatus'||e.ask)")
