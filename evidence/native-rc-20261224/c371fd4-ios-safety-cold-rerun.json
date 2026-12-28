@@ -1,0 +1,51 @@
+{
+ "commit": "fae8c8e4ea584352b97feab1ebe840f404c9b2b8",
+ "platform": "ios",
+ "page_sha256": "86e5d0d7144208e87cdb8a73777ae9636cb7c727aa4c4377dc84737ab702f8f2",
+ "product_tree": "c371fd4ad5beb188dae9c1966b03ea771efebd18",
+ "jsbundle_sha256": "d8c295b733b9688db7d1f483b0888bdf9173b5310a703424255a4c7036b3074f",
+ "上架條件": {
+  "SDK": "iphonesimulator26.5",
+  "最低系統": "16.4",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "權限說明": "無",
+  "語言": [
+   "en",
+   "zh-Hans",
+   "zh-Hant"
+  ],
+  "隱私清單理由": {
+   "UserDefaults": [
+    "CA92.1"
+   ],
+   "FileTimestamp": [
+    "C617.1",
+    "0A2A.1",
+    "3B52.1"
+   ],
+   "SystemBootTime": [
+    "35F9.1"
+   ],
+   "DiskSpace": [
+    "85F4.1",
+    "E174.1"
+   ]
+  },
+  "位元組": 34667664
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "冷啟動": {
+   "首次可見秒數": 12.0,
+   "結果": "通過",
+   "耗時秒數": 96
+  }
+ },
+ "environment": {
+  "os": "iOS 26.5",
+  "device": "iPhone 17",
+  "xcode": "Xcode 26.6"
+ },
+ "part": "cold1"
+}
