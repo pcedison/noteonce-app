@@ -412,3 +412,13 @@ edit("""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
     }""","""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
     } else if (roomUsed() >= .8) toast('儲存空間快滿了，請先匯出備份。',{label:'前往',fn:openDataSheet});""")
 edit("{if(copyOffer)offerCopy();return ok}","{if(copyOffer||storageState==='journal')offerCopy();return ok}")
+# 只供實驗：記下輸入欄發生的每一件事。不合併。
+edit("const DRAFT_KEY = LS_KEY + '.drafts';",r"""const DRAFT_KEY = LS_KEY + '.drafts';
+window.__log=[];{const put=(kind,more='')=>{const i=document.getElementById('noteInput');__log.push([Math.round(performance.now()),kind,more,i?.value.length,i?.selectionStart,i?.selectionEnd,document.activeElement?.id||document.activeElement?.tagName,i?.readOnly?1:0,composing?1:0]);if(__log.length>400)__log.splice(0,100)};
+ for(const k of ['touchstart','touchend','touchcancel','pointercancel','mousedown','click','dblclick','contextmenu','keydown','keypress','keyup','beforeinput','input','compositionstart','compositionupdate','compositionend','select','focusin','focusout'])window.addEventListener(k,e=>put(k,[e.target?.id||e.target?.className||'',e.key||e.data||'',e.inputType||'',e.defaultPrevented?'P':''].join('|')),true);
+ for(const k of ['focus','blur','resize','pageshow'])window.addEventListener(k,e=>{if(e.target===window)put('window.'+k)});
+ document.addEventListener('visibilitychange',()=>put('visible',String(!document.hidden)));document.addEventListener('selectionchange',()=>put('selection'));
+ const field=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),ro=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'readOnly'),pick=HTMLInputElement.prototype.setSelectionRange;
+ const node=document.getElementById('noteInput');Object.defineProperty(node,'value',{get(){return field.get.call(this)},set(v){put('SET',String(v).length+' '+(Error().stack||'').split('\n').slice(2,5).map(x=>x.trim().slice(0,40)).join('<'));field.set.call(this,v)}});
+ node.setSelectionRange=function(...v){put('RANGE',v.join());return pick.apply(this,v)};
+ new MutationObserver(m=>put('attr',m.map(x=>x.target.id+'.'+x.attributeName).join())).observe(document.body,{attributes:true,subtree:true,attributeFilter:['inert','readonly','disabled','hidden','aria-hidden']});}""")

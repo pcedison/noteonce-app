@@ -275,7 +275,7 @@ function Host({previous,again,restart,recover}){
     </Pressable>
    </View>}
    <View ref={page} collapsable={false} style={[s.page,lift>0&&{paddingBottom:lift}]}>
-     <WebView pointerEvents={covered?'none':'auto'} accessibilityElementsHidden={covered}
+     <WebView webviewDebuggingEnabled pointerEvents={covered?'none':'auto'} accessibilityElementsHidden={covered}
       importantForAccessibility={covered?'no-hide-descendants':'auto'} ref={web} source={source} onMessage={receive} originWhitelist={['*']} onShouldStartLoadWithRequest={navigation}
       domStorageEnabled javaScriptEnabled incognito={false} allowsLinkPreview={false} allowsBackForwardNavigationGestures={false}
       javaScriptCanOpenWindowsAutomatically={false} thirdPartyCookiesEnabled={false} mixedContentMode="never"
