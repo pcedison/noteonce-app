@@ -190,6 +190,60 @@ def q22drafts_ignore_the_clock():
  p.on('dialog',lambda d:d.accept());p.clock.set_fixed_time('2026-12-17T05:00:00Z');p.fill('#noteInput','買咖啡');e(stop);p.clock.set_fixed_time('2026-12-17T03:00:00Z');tap('#addBtn');wait("!submitting&&input.value===''")
  p.reload();assert e('window.noteOnceReady') and e('input.value')=='' and not e('drafts.size'),e('[...drafts]')
  p.clock.set_fixed_time('2026-12-17T02:00:00Z');p.fill('#noteInput','買咖啡');p.reload();assert e('window.noteOnceReady') and e('input.value')=='買咖啡';writable()
+def lose_drafts(rows=None,turn=None):
+ # 等同程序在網頁儲存區寫進手機之前被終止：重開後那一份是舊的，或整個不見。之後的寫入也都沒有落盤
+ e('draftSaved');e("""([rows,turn])=>{const real=Storage.prototype,set=real.setItem,cut=real.removeItem,mine=k=>k===DRAFT_KEY||k===DRAFT_KEY+'.turn';
+  for(const [k,v] of [[DRAFT_KEY,rows&&JSON.stringify(rows)],[DRAFT_KEY+'.turn',turn&&String(turn)]])v?set.call(localStorage,k,v):cut.call(localStorage,k);
+  real.setItem=function(k,...v){if(!mine(k))return set.call(this,k,...v)};real.removeItem=function(k){if(!mine(k))return cut.call(this,k)};
+  indexedDB.open=()=>{throw Error('process gone')}}""",[rows,turn])
+def reopen():
+ p.reload();assert e('window.noteOnceReady')
+def q24draft_survives_a_forced_stop():
+ # Android 實測：剛寫完就被強制關閉，草稿會少最後幾個字，或整段不見
+ p.on('dialog',lambda d:d.accept())
+ p.fill('#noteInput','寫到一半');go('2026-12-20');p.fill('#noteInput','另一天的草稿');lose_drafts();reopen()
+ assert e('input.value')=='寫到一半' and e('draftDays()')==['2026-12-17','2026-12-20'],e('[...drafts]')
+ p.fill('#noteInput','寫到一半，再加幾個字');lose_drafts([['2026-12-17','寫到一半，再',6,6,1]],2);reopen()
+ assert e('input.value')=='寫到一半，再加幾個字' and e('draftDays()')==['2026-12-17','2026-12-20'],e('[...drafts]')
+ assert e('input.selectionStart')==10
+ # 已經清空的草稿不能因為另一份還在就回來
+ p.fill('#noteInput','');e("gotoDate(parseKey('2026-12-20'),false)");p.fill('#noteInput','');e('draftSaved');reopen()
+ assert e('input.value')=='' and not e('drafts.size');writable()
+def q24sent_draft_stays_sent():
+ # 記事已存好，兩份草稿都還是送出前的樣子
+ p.on('dialog',lambda d:d.accept());p.fill('#noteInput','只能有一則');e('draftSaved')
+ e("""()=>{const mine=k=>k===DRAFT_KEY||k===DRAFT_KEY+'.turn';for(const f of ['setItem','removeItem']){const real=Storage.prototype[f];Storage.prototype[f]=function(k,...v){if(!mine(k))return real.call(this,k,...v)}}
+  const read=draftCopy;draftCopy=v=>v?Promise.reject(Error('process gone')):read()}""")
+ tap('#addBtn');wait("!submitting&&input.value===''")
+ assert e("localStorage.getItem(DRAFT_KEY)") and e("draftCopy().then(x=>x.rows.length)")==1
+ reopen();assert e('input.value')=='' and not e('drafts.size') and e("peek(today).map(n=>n.text)")==['只能有一則']
+ e('draftSaved');assert e("draftCopy().then(x=>x.rows.length)")==0;writable()
+def q24newer_page_storage_wins():
+ # 另一份寫不進去時，仍以網頁儲存區較新的內容為準
+ p.on('dialog',lambda d:d.accept());p.fill('#noteInput','舊的');e('draftSaved');e("()=>{draftCopy=()=>Promise.reject(Error('storage'))}")
+ p.fill('#noteInput','新的內容');e('draftSaved');reopen();assert e('input.value')=='新的內容';writable()
+def q24typing_before_the_draft_is_back():
+ # 讀回草稿前就開始打字，接在找回的草稿後面。資料庫打不開也不能擋住開啟
+ p.on('dialog',lambda d:d.accept());p.fill('#noteInput','買燕麥奶');lose_drafts([['2026-12-17','買燕',2,2,1]])
+ p.add_init_script("""(()=>{const real=indexedDB.open.bind(indexedDB);window.slow=1200;indexedDB.open=(name,...v)=>{if(!name.endsWith('.drafts')||!window.slow)return real(name,...v);
+  if(window.slow<0)throw Error('storage');const fake={};setTimeout(()=>{const open=real(name,...v);for(const k of ['onupgradeneeded','onsuccess','onerror','onblocked'])open[k]=x=>{fake.result=open.result;fake[k]?.(x)}},window.slow);return fake}})()""")
+ p.reload();p.wait_for_function("typeof input!=='undefined'&&input.value==='買燕'");e("()=>{input.value+='兩瓶';input.dispatchEvent(new Event('input'))}")
+ assert e('window.noteOnceReady') and e('input.value')=='買燕麥奶兩瓶',e('input.value')
+ e("()=>{window.slow=0}");tap('#addBtn');wait("!submitting&&input.value===''");assert e("peek(today).map(n=>n.text)")==['買燕麥奶兩瓶']
+def q24late_copy_waits_for_the_note_being_saved():
+ # 讀得比開啟還慢時，不能插進正在存的那一則；找回的字比送出的多，就留在輸入欄
+ p.on('dialog',lambda d:d.accept());p.fill('#noteInput','買燕麥奶');lose_drafts([['2026-12-17','買燕',2,2,1]])
+ p.add_init_script("""(()=>{const real=indexedDB.open.bind(indexedDB);window.held=[];indexedDB.open=(name,...v)=>{if(!name.endsWith('.drafts')||!window.held)return real(name,...v);
+  const fake={};window.held.push(()=>{const open=real(name,...v);for(const k of ['onupgradeneeded','onsuccess','onerror','onblocked'])open[k]=x=>{fake.result=open.result;fake[k]?.(x)}});return fake}})()""")
+ p.reload();assert e('window.noteOnceReady') and e('input.value')=='買燕'
+ p.fill('#noteInput','買燕兩瓶');e("""()=>{const go=held;held=null;window.during=[];addNote();during.push(submitting);go.forEach(f=>f());const look=setInterval(()=>{if(submitting)during.push(input.value);else clearInterval(look)},5)}""")
+ wait('!submitting');p.wait_for_timeout(400);e('draftSaved')
+ assert e('during[0]') and set(e('during.slice(1)'))<={'買燕兩瓶',''},e('during')
+ assert e("peek(today).map(n=>n.text)")==['買燕兩瓶'] and e('input.value')=='買燕麥奶',[e('input.value'),e('[...drafts]')]
+ p.fill('#noteInput','');writable()
+def q24drafts_work_without_the_second_copy():
+ p.on('dialog',lambda d:d.accept());p.add_init_script("(()=>{const real=indexedDB.open.bind(indexedDB);indexedDB.open=(name,...v)=>{if(name.endsWith('.drafts'))throw Error('storage');return real(name,...v)}})()")
+ reopen();p.fill('#noteInput','仍可寫草稿');reopen();assert e('input.value')=='仍可寫草稿';writable()
 def q23says_when_storage_is_full():
  # 真的塞滿，不用替身。說清楚是滿了，刪掉舊的就能再寫。
  add('舊記事');add('要留的');e("()=>{for(const size of [1<<20,1<<16,1<<12,1<<8,1<<4,1]){for(;;)try{localStorage.setItem('fill',(localStorage.getItem('fill')||'')+'x'.repeat(size))}catch{break}}}")
