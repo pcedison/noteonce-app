@@ -6,7 +6,7 @@ LIB = '/tmp/probe-lib'
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--target', LIB, 'websocket-client'], check=True)
 sys.path.insert(0, LIB)
 import websocket
-import run
+import run, shots
 
 class Page:
     def __init__(self, p):
@@ -33,13 +33,13 @@ KILL, HOW = (0, .1, .3, .7, 1.5), ('立刻', '等鍵盤', '螢幕鍵盤')
 
 def main():
     out, proof = Path(sys.argv[2]), Path(sys.argv[3]); proof.mkdir(parents=True, exist_ok=True)
-    p = run.Android(out, proof); busy = []; lost = {str(k): [0, 0, 0] for k in KILL}; keys = {h: [0, 0, 0] for h in HOW}; part = os.environ.get('PART', '')
+    p = run.Android(out, proof); p.say, p.counted = shots.speaker(p.tongue), shots.COUNTED.get(p.tongue, p.counted); busy = []; lost = {str(k): [0, 0, 0] for k in KILL}; keys = {h: [0, 0, 0] for h in HOW}; part = os.environ.get('PART', '')
     if part.endswith('busy'): busy = [subprocess.Popen(['sh', '-c', 'while :; do :; done']) for _ in range(5)]
     try:
         p.plant(run.library({str(p.today()): [('AA', False)]})); spot = None; want = None; delay = 0
         began = time.time()
         for n in range(150):
-            if time.time() - began > 4500: break
+            if time.time() - began > 1800: break
             try:
                 p.launch(); g = Page(p); end = time.time() + 60
                 while g.js("typeof storageState==='undefined'?'':document.readyState+storageState") != 'completeready':
