@@ -74,15 +74,6 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .big104 .sub104,.big104 .tag{font-size:14px}
 .big104 :is(.review-card p,.bkFacts,.bkWarn,.xbody p,#rbText){font-size:16.5px}
 .big104 :is(#dayMeta,.fold104,.undoSkip){font-size:17px}
-/* 搜尋結果上面的「上次、多久一次、下次」。三格並排，字放大後自動換行。 */
-.past{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:6px 0;padding:9px 14px;background:var(--accent-soft);border-radius:16px}
-.past dt{font-size:13px;line-height:1.35;color:var(--text-2)}
-.past dd{margin:0}
-.past b{display:block;font-size:16px;line-height:1.35;color:var(--text)}
-.past small{display:block;font-size:13px;line-height:1.35;color:var(--text-2)}
-#sheet .past-notes{margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--text-2)}
-.big104 .past{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
-.big104 .past :is(dt,small){font-size:16.5px}.big104 #sheet .past-notes{font-size:16.5px}.big104 .past b{font-size:21px}
 /* 記事裡若有改變書寫方向的字，只影響那一則的內容，不影響旁邊的日期與標籤。 */
 .note-text,.xbtn[data-hit],.select104 span{unicode-bidi:isolate}
 .sub104{unicode-bidi:isolate;direction:ltr}
@@ -90,4 +81,4 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .day-head .date-line{min-height:44px} /* 這一行的高度本來全看字型，字型矮時下面的日期列會蓋到「月曆」。 */
 @media(max-height:610px){.day-head .date-line{min-height:40px}#brand button{min-height:44px;margin-block:-4px}#calendar104{min-height:36px;top:44px;z-index:1}#calendar104:after{content:'';position:absolute;inset:-1px 0 -7px}}
 @media(max-width:360px){#week104{grid-template-columns:30px repeat(7,1fr) 30px}}
-.choices #ask104{flex-shrink:1}
+

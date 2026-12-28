@@ -27,7 +27,7 @@ cut(r"\(\)=>panel\('關於 noteonce',[^\n]*?config104\)(?=\);\n)")
 edit("listen('about104',);","listen('about104',about105);")
 _notes=''.join('<p>'+x+'</p>' for x in (
  '記事只存在這支手機，不需要帳號，也不會上傳。刪除 App 會一併刪除記事，請先到「資料與備份」匯出。',
- '標為私人的記事不列入回顧、「問一句」和提醒，但沒有加密，匯出的檔案也包含全文。',
+ '標為私人的記事不列入回顧和提醒，但沒有加密，匯出的檔案也包含全文。',
  '提醒需自行開啟，備份不包含系統的通知授權。'))
 _number=_json.loads(Path('../core/version.json').read_text())['version']
 _contact='<h4>支援信箱</h4><p><b>'+_html.escape(_about['support'])+'</b></p><p>長按可以選取並複製。請不要附上記事內容或備份檔。</p><h4>隱私權政策網址</h4><p><b>'+_html.escape(_about['policyUrl'])+'</b></p><h4>資料與提醒</h4>'
@@ -48,6 +48,17 @@ _icon='data:image/png;base64,'+_base64.b64encode(Path('../core/assets/welcome.pn
 edit("window.noteOnceReady = loadAlertConfig()",Path('welcome.js').read_text().replace('WELCOME_ICON',_icon)+"\nwindow.noteOnceReady = loadAlertConfig()")
 edit("  await renderDay(0);\n  if (storageState === 'ready') {\n","  await renderDay(0);\n  if (storageState === 'ready') {\n    if (raw === null) welcome();\n")
 edit("</style>",Path('welcome.css').read_text()+"</style>")
+# 首發只有單純的搜尋。用固定規則回答問題的「問一句」不出貨，之後由模型聽懂問題，不再靠按鈕或固定句型。
+edit("+btn('ask104','問一句 · 本機搜尋')",'')
+cut(r" listen\('ask104',[^\n]*\n")
+edit("let range=0,asking=false;","let range=0;")
+edit("if(q&&!asking)for(","if(q)for(")
+edit("if((!asking||!n.detail?.priv)&&n.text","if(n.text")
+cut(r"  if\(asking&&q\)\{\n.*?(?=  for\(const el of sheet\.querySelectorAll\('\[data-hit\]'\)\))")
+edit("||asking&&f.note.detail?.priv)return;",")return;")
+cut(r"    if\(!asking\)\{closeSheet\(\);gotoDate\(parseKey\(f\.k\),true\);return\}\n    const detail=.*?listen\('goSource',\(\)=>\{(?=closeSheet)")
+edit("closeSheet();gotoDate(parseKey(f.k),true)})\n   };\n }\n for(const r of [0,30,90])","    closeSheet();gotoDate(parseKey(f.k),true)\n   };\n }\n for(const r of [0,30,90])")
+cut(r"function norm\(s\)\{return s\..*?(?=function validateDetails\(x\)\{)")
 # 首發沒有舊版。轉換功能留著供測試，只拿掉入口。
 edit('<button id="legacy" class="act soft bkFull">轉換舊版匯出檔</button>','')
 edit("$('#legacy').onclick=()=>pickBackup(true);",'')
@@ -67,3 +78,4 @@ for word in ('trialLine"','armSave','armTest','exampleBtn','injectSave','injectF
 cut(r"window\.__proto = \{\n.*?\n\};\n")
 cut(r"\nfunction openSearchSheet\(.*?\n\}(?=\n)")
 cut(r"\nfunction demoSeed\(.*?\n\}(?=\n)")
+cut(r"\nfunction fmtKeyLabel\(.*?\n\}(?=\n)")

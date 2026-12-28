@@ -321,16 +321,6 @@ edit('<button id="find104">⌕ 搜尋</button><button id="prefs104">⚙ 設定</
 edit("String(1 - Math.min(.55, a * .26))","String(1 - Math.min(.4, a * .16))")
 edit('<div class="dc-item" style="opacity:.55">','<div class="dc-item" style="opacity:.8">')
 
-# 搜尋到的事，在清單上面說明上次、多久一次、下次。「問一句」問到頻率時也用同一張卡片。
-edit("function search104(){",Path('history.js').read_text()+"\nfunction search104(){")
-edit("+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+match.slice(0,100)","+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(past?historyCard(past):'')+match.slice(0,100)")
-edit("  $('#hits104').innerHTML=q?'<p>'+match.length","  const past=asking||range?null:searchHistory(match,q);\n  $('#hits104').innerHTML=q?'<p>'+match.length")
-edit("+hlMatch(n.text,q)+'</button>').join(''):'<p>搜尋本機記事","+hlMatch(n.text,q)+'</button>').join('')+(past?historyNotes(past):''):'<p>搜尋本機記事")
-edit("<p>搜尋本機記事，選擇結果回到原日。</p>","<p>搜尋本機記事，選擇結果回到原日。</p><p>做完的事，會一起算出上次、多久一次和下次。</p>")
-edit("    if(ans.pending){","""    const past=askHistory(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),ans,range);
-    if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows)+historyNotes(past.history);
-    if(ans.pending){""")
-
 # 存檔時同一份內容原本會檢查六次、算四次摘要。字串不會變，檢查過的就不用再做一次。只記最近三份。
 edit("async function digest(raw) {\n","""const DIGESTS=[],CHECKED=[];
 function keepRecent(list,item){list.unshift(item);if(list.length>3)list.pop()}
@@ -422,7 +412,3 @@ edit("""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
     }""","""+ '還有草稿',{label:'前往',fn:()=>gotoDate(day,true)});
     } else if (roomUsed() >= .8) toast('儲存空間快滿了，請先匯出備份。',{label:'前往',fn:openDataSheet});""")
 edit("{if(copyOffer)offerCopy();return ok}","{if(copyOffer||storageState==='journal')offerCopy();return ok}")
-# 「問一句」和期間並排，少佔一列。鍵盤開著時，才看得到前兩筆結果。
-edit("+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')","+btn('range90','近 90 天')+btn('ask104','問一句')+'</div>'")
-edit(":'問一句 · 本機搜尋';draw()",":'問一句';draw()")
-if core:edit("本機規則核對 · 無語意模型，排除私人 · 點此回搜尋","問一句 · 不含私人記事 · 回一般搜尋")

@@ -143,12 +143,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert page.evaluate("events.filter(x=>x.event==='stuck').at(-1).stuck") is False
         raw = page.evaluate('baseline')
         page.click('#find104')
-        page.fill('#query104', '虛構茶樣寫了什麼')
-        page.click('#ask104')
-        assert page.locator('#deviceAsk').count() == 0
-        assert '回一般搜尋' in page.inner_text('#ask104')
+        page.fill('#query104', '虛構茶樣')
+        # 首發只有單純的搜尋：沒有要先按的發問按鈕，也不替使用者下結論。
+        assert page.locator('#ask104, #deviceAsk, .past').count() == 0
+        assert page.evaluate("[typeof localAnswer, typeof validatePlan].every(x=>x==='undefined')")
         page.click('[data-hit]')
-        assert '原文與時間線' in page.inner_text('body')
+        assert page.locator('.note-text').filter(has_text='虛構茶樣').count() == 1 and not page.evaluate('sheetOpen')
         assert page.evaluate("baseline===localStorage.getItem(LS_KEY)&&!events.some(e=>e.event==='queryPlan'||e.event==='queryStatus'||e.ask)")
         # Fill only this disposable Chromium origin's bounded localStorage quota.
         # No monkeypatches or OS disk pressure. The saved library must stay intact.

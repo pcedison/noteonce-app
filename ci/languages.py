@@ -40,28 +40,13 @@ WORDS = {
                  clock='晚上 9:00', states={'ready': '已开启', 'off': '已关闭', 'denied': '手机没有允许通知', 'late': '已开启', 'error': '系统未确认', 'waiting': '正在核对'}),
 }
 
-# 今天固定是 2026-12-25。每一組是 [日期, 做完沒有, 其他欄位]，和英文、簡體該出現的三格。
-PAST = {
-    'usual': ([('2026-12-20', True, {}), ('2026-12-12', True, {}), ('2026-12-05', True, {}), ('2026-11-20', True, {})],
-              (['Dec 20｜5 days ago', 'Every 8 days｜7–15 days', 'Dec 28｜Estimate'], ['12月20日｜5 天前', '约 8 天｜7～15 天', '12月28日｜推估'])),
-    'late': ([('2026-12-24', False, {}), ('2026-12-10', True, {}), ('2026-12-03', True, {}), ('2026-11-26', True, {})],
-             (['Dec 10｜15 days ago', 'Every 7 days｜The same each time', 'Dec 17｜Estimate, now past by 8 days'], ['12月10日｜15 天前', '约 7 天｜每次都一样', '12月17日｜推估，已过 8 天'])),
-    'once': ([('2026-12-25', True, {})],
-             (['Today｜Done', '—｜Needs at least two times', '—｜Needs at least three times'], ['今天｜做过了', '—｜两次以上才算得出来', '—｜三次以上才推估'])),
-    'written': ([('2026-12-24', False, {}), ('2026-12-23', False, {}), ('2025-12-22', True, {'priv': True})],
-                (['Dec 24｜Yesterday', 'Daily｜Only two times so far', '—｜Needs at least three times'], ['12月24日｜昨天', '每天｜只有两次，仅供参考', '—｜三次以上才推估'])),
-    'planned': ([('2027-01-03', False, {}), ('2025-12-25', True, {}), ('2025-06-25', True, {})],
-                (['Dec 25, 2025｜365 days ago', 'Every 183 days｜Only two times so far', 'Jan 3, 2027｜Planned'], ['2025年12月25日｜365 天前', '约 183 天｜只有两次，仅供参考', '2027年1月3日｜已经排好'])),
-}
-
-
 def traditional():
     """繁體頁面用過、簡體頁面不該再出現的字。從兩份頁面的對照表算出來。"""
     table = json.loads((ROOT / 'core/lang/hans.json').read_text())['text']
     old = set(''.join(k for k in table if not k.startswith('=')))
     new = set(''.join(v for k, v in table.items() if not k.startswith('=')))
     # 這幾個字繁簡同形，只是簡體改寫後沒再用到。
-    return {c for c in old - new if '\u4e00' <= c <= '\u9fff'} - set('代依品增套援料曳案略程著隔照')
+    return {c for c in old - new if '\u4e00' <= c <= '\u9fff'} - set('代依品增套援料曳案略程著隔照勾送')
 
 
 def main():
@@ -183,12 +168,12 @@ def main():
                 expect(page.get_by_text(words['done'])).to_be_visible()
                 look('stamp', note)
                 assert stored()['routines'][0]['freq'] == 'daily'
-                # 搜尋。英文版沒有「問一句」。
+                # 搜尋。每種語言都只有單純的搜尋。
                 page.click('#find104')
                 page.fill('#query104', words['find'])
                 expect(page.locator('#hits104 mark')).to_have_text(words['find'])
                 look('search', note)
-                assert (page.locator('#ask104').count() == 0) == (name == 'en')
+                assert page.locator('#ask104, .past').count() == 0
                 close()
                 # 設定、提醒的每一種狀態、關於、政策、資料與備份。
                 page.click('#prefs104')
@@ -237,21 +222,6 @@ def main():
                 page.get_by_text(words['undo'], exact=True).click()
                 page.wait_for_timeout(500)
                 assert stored()['store'] == json.loads(full)['store'], '刪除後復原，內容不同'
-                # 搜尋到的事，上面說明上次、多久一次、下次。每一種說法都要念得通，字放大也不能超出。
-                for shape, (rows, shown) in PAST.items():
-                    start(json.dumps(json.loads(run.library({day: [(words['add'], done, more)] for day, done, more in rows})) | {'prefs': {'large': large}}, ensure_ascii=False, separators=(',', ':')))
-                    page.click('#find104')
-                    page.fill('#query104', words['add'])
-                    look('past-' + shape, note)
-                    cells = page.locator('.past dd').all_inner_texts()
-                    assert [x.replace('\n', '｜') for x in cells] == shown[name == 'hans'], (name, shape, cells)
-                    assert page.evaluate("$('.past').getBoundingClientRect().bottom<=$('#hits104 .xbtn').getBoundingClientRect().top")
-                    if name == 'hans' and shape == 'usual':
-                        page.click('#ask104')
-                        page.fill('#query104', '多久买一次燕麦奶？')
-                        look('past-ask', note)
-                        assert page.locator('#hits104 p').first.inner_text() == '“买燕麦奶”' and page.locator('.past dd').count() == 3 and page.locator('#hits104 .xbtn').count() == 4
-                    close()
                 # 保護紀錄對不上時的說明，以及空間滿了的說明。
                 start(full)
                 early = page.evaluate('k=>localStorage.getItem(k)', KEY)

@@ -27,7 +27,7 @@ The app creates a backup file only when you ask it to. The file is not encrypted
 
 ## Private marker
 
-Notes marked private are left out of recaps and reminders and, in the Chinese versions, the question feature. They still appear on their day and in keyword search. The marker is not encryption.
+Notes marked private are left out of recaps and reminders. They still appear on their day and in keyword search. The marker is not encryption.
 
 ## Notifications
 

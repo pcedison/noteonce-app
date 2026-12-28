@@ -471,15 +471,6 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .big104 .sub104,.big104 .tag{font-size:14px}
 .big104 :is(.review-card p,.bkFacts,.bkWarn,.xbody p,#rbText){font-size:16.5px}
 .big104 :is(#dayMeta,.fold104,.undoSkip){font-size:17px}
-/* 搜尋結果上面的「上次、多久一次、下次」。三格並排，字放大後自動換行。 */
-.past{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:6px 0;padding:9px 14px;background:var(--accent-soft);border-radius:16px}
-.past dt{font-size:13px;line-height:1.35;color:var(--text-2)}
-.past dd{margin:0}
-.past b{display:block;font-size:16px;line-height:1.35;color:var(--text)}
-.past small{display:block;font-size:13px;line-height:1.35;color:var(--text-2)}
-#sheet .past-notes{margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--text-2)}
-.big104 .past{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
-.big104 .past :is(dt,small){font-size:16.5px}.big104 #sheet .past-notes{font-size:16.5px}.big104 .past b{font-size:21px}
 /* 記事裡若有改變書寫方向的字，只影響那一則的內容，不影響旁邊的日期與標籤。 */
 .note-text,.xbtn[data-hit],.select104 span{unicode-bidi:isolate}
 .sub104{unicode-bidi:isolate;direction:ltr}
@@ -487,7 +478,7 @@ body[data-theme=dark][data-note-theme=newspaper] .tag.roll{color:#ff9a9e}
 .day-head .date-line{min-height:44px} /* 這一行的高度本來全看字型，字型矮時下面的日期列會蓋到「月曆」。 */
 @media(max-height:610px){.day-head .date-line{min-height:40px}#brand button{min-height:44px;margin-block:-4px}#calendar104{min-height:36px;top:44px;z-index:1}#calendar104:after{content:'';position:absolute;inset:-1px 0 -7px}}
 @media(max-width:360px){#week104{grid-template-columns:30px repeat(7,1fr) 30px}}
-.choices #ask104{flex-shrink:1}
+
 #facts{font-size:14px;margin:7px 0}#facts summary{padding:10px 0;color:var(--accent)}#facts input,#facts select{max-width:100%;color:inherit;background:transparent;border:1px solid #8a96b5;border-radius:8px;padding:6px}#facts label{display:block;margin:6px 0}#facts [hidden]{display:none!important}</style>
 </head>
 <body data-theme="light" data-note-theme="green">
@@ -774,7 +765,7 @@ function validatePlan(question,raw){
 function localAnswer(question,entries,now,limit=0,raw=null){
  let q=norm(question)
  const day=dkey(now),y=now.getFullYear(),m0=now.getMonth()
- const stop=label=>({label,valid:[],other:[],amount:0,missing:0,stopped:true})
+ const stop=label=>({label,valid:[],other:[],amount:0,missing:0})
  if(![0,30,90].includes(limit))return stop('請重新選擇查詢範圍。')
  const windows=q.match(/(?:最近|近|過去)(?:30|90)天/g)||[]
  if(windows.length>1)return stop('一次只查一個期間。')
@@ -817,7 +808,7 @@ function localAnswer(question,entries,now,limit=0,raw=null){
   if(type==='buy'){if(f.amount==null)missing++;else amount+=f.amount}
   valid.push([date,n,at])
  }
- if(type==='visit'&&other.some(([,n])=>/取消|改期|作廢/.test(n.text))){other.push(...valid.splice(0));return {label:'有取消或改期紀錄，請先核對原文。',valid,other,amount,missing,stopped:true}}
+ if(type==='visit'&&other.some(([,n])=>/取消|改期|作廢/.test(n.text))){other.push(...valid.splice(0));return {label:'有取消或改期紀錄，請先核對原文。',valid,other,amount,missing}}
  valid.sort((a,b)=>a[2].localeCompare(b[2])*(type==='visit'?1:-1));
  const first=valid[0],m=first?.[1].detail||{},stamp=s=>s?localTime(s).replace('T',' '):'未知';
  let label=type==='text'?'本機關鍵字 · '+valid.length+' 筆':!first?({buy:'目前找不到已確認的購買紀錄。',visit:'沒有已確認的未來預約。',remind:'查無可核對的提醒時間。送達未知。'})[type]:
@@ -828,23 +819,7 @@ function localAnswer(question,entries,now,limit=0,raw=null){
  if(pending)label=(when||'全部日期')+' · 未完成 '+valid.length+' 筆（排除私人）';
  else if(!topic)label='請提供要查的品項或關鍵字。';
  if(other.length)label+='\n另有 '+other.length+' 筆未採用，請核對原文。';
- return {label,valid,other,amount,missing,pending,type}
-}
-// 「多久買一次尿布」「多久沒剪頭髮」，以及沒有確認過購買或預約時的「上次」「下次」，改用同一件事的紀錄回答。
-function askHistory(question,entries,ans,range=0){
- const asked=norm(question),span=asked.match(/(?:最近|近|過去)(30|90)天/),q=span?asked.replace(span[0],''):asked,limit=Math.min(range||90,span?+span[1]:90)*(range||span?1:0),day=dkey(new Date());
- const often=/多久|多常|頻率|週期|隔(?:幾|多少)天|幾天.{0,3}一次/.test(q);
- if(!often&&(ans.type!=='text'&&ans.valid.length||ans.stopped||!/上一?次|最後一次|下一?次/.test(q)||/多少|花|金額|錢/.test(q)))return null;
- const topic=q.replace(/請問|幫我|我們|我|家裡|通常|平均|大概|大約|應該|每隔|間隔|隔?(?:幾|多少)天|多久|多常|頻率|週期|上一?次|最後一次|下一?次|一次|以前|之前|什麼時候|何時|哪一?天|幾號|幾點|沒有|沒|會|要|都|是|的|有|過|了|嗎|呢/g,'');
- if(!topic)return null;
- // 「買尿布」和「尿布買好了」是同一件事，前後兩種寫法都找。都沒有時才只找東西，免得把「換尿布」也算成買。
- const verb='買換補去做繳吃喝看拿領打洗剪',front=topic.replace(new RegExp('^(.+)(['+verb+'])$'),'$2$1'),thing=front.replace(new RegExp('^['+verb+'](?=.)'),'');
- for(const words of [[front,thing+front.slice(0,front.length-thing.length)],[thing]]){
-  const fits=text=>words.some(w=>norm(text).includes(w));
-  const rows=entries.filter(([d,n])=>!n.detail?.priv&&fits(n.text)&&(!limit||diffDaysKey(day,eventDay(d,n))<limit)),rules=routines.filter(r=>fits(r.text));
-  if(rows.length||rules.length)return {topic:words[0],rows:rows.sort((a,b)=>b[0].localeCompare(a[0])),history:history(rows,rules,new Date())}
- }
- return null
+ return {label,valid,other,amount,missing,pending}
 }
 
 function validateDetails(x){
@@ -3577,65 +3552,8 @@ function deviceSettings(){
  })
 }
 
-// 同一件事的上次、多久一次、下次。只讀資料，不改記事，也不連網。
-// rows 是已經找好的 [日期, 記事]，rules 是同一件事的重複規則。畫面只負責把結果寫成字。
-// 之後接上 AI 時用同一個結果：日期與次數一律由這裡算，AI 只負責聽懂問題。
-// 這件事算在哪一天：確認過的購買與預約用自己的日期，其他用記事那一頁的日期。
-function eventDay(page,n){
- const f=n.detail?.fact;
- return f?.kind==='buy'?f.at:f?.kind==='visit'?dkey(new Date(f.at)):page
-}
-function history(rows,rules,now){
- const day=dkey(now),done=[],open=[],plan=[];let hidden=0,changed=0;
- for(const [page,n] of rows){
-  const f=n.detail?.fact;
-  if(n.detail?.priv)hidden++;
-  // 「取消預約牙醫」不是去看牙醫，也不是排好的事。不猜哪一則被取消，只請使用者看原文。
-  else if(/取消|改期|作廢|cancel|reschedul/i.test(n.text))changed++;
-  else if(f?.kind==='visit'&&Date.parse(f.at)>+now)plan.push(eventDay(page,n));
-  else if(f?.kind==='buy')done.push(eventDay(page,n));
-  else if(n.done){if(page<=day)done.push(page)}
-  else (page<day?open:plan).push(page);
- }
- for(const r of rules)for(let i=1;i<=366;i++){
-  const d=addDays(now,i);
-  if(routineMatches(r,d)){plan.push(dkey(d));break}
- }
- // 一次都沒打勾的人，先照記下的日期算，畫面會說明。
- const basis=done.length||!open.length?'done':'written',all=basis==='done'?done:open;
- // 同一天做兩次算一次，否則間隔會變成 0 天。習慣會變，只看最近 10 次間隔，取中間那個，不受一次特別久影響。
- const days=[...new Set(all)].sort(),gaps=days.slice(1).map((d,i)=>diffDaysKey(d,days[i])),recent=gaps.slice(-10).sort((a,b)=>a-b),half=recent.length>>1;
- const every=recent.length?Math.round(recent.length%2?recent[half]:(recent[half-1]+recent[half])/2):null,last=days.at(-1)??null;
- // 已經排好的日期優先。沒有排的，至少三次才推估。
- const planned=plan.sort()[0],next=planned?{day:planned,basis:'planned'}:recent.length>1?{day:addDaysKey(last,every),basis:'estimated'}:null;
- return {today:day,basis,count:days.length,last,every,min:recent[0]??null,max:recent.at(-1)??null,next,sameDay:all.length>days.length,recentOnly:gaps.length>10,unticked:basis==='done'?open.length:0,hidden,changed};
-}
-// 鍵盤開著時畫面很矮，小卡只放三格，怎麼算的寫在清單最後，才不會把搜尋結果擠到鍵盤下面。
-function historyCard(h){
- if(!h.last&&!h.next)return '';
- const date=k=>{const d=parseKey(k);return k===h.today?'今天':d.getFullYear()===parseKey(h.today).getFullYear()?fmtMD(d):fmtFull(d)};
- const cell=(name,value,note)=>'<div><dt>'+name+'</dt><dd><b>'+(value||'<span aria-hidden="true">—</span>')+'</b><small>'+note+'</small></dd></div>';
- const ago=h.last?diffDaysKey(h.today,h.last):0,late=h.next?diffDaysKey(h.today,h.next.day):0;
- return '<dl class="past">'+
-  cell('上次',h.last&&date(h.last),!h.last?'還沒有':ago>1?ago+' 天前':ago?'昨天':'做過了')+
-  cell('多久一次',h.every&&(h.every>1?'約 '+h.every+' 天':'每天'),!h.every?'兩次以上才算得出來':h.min===h.max?h.count>2?'每次都一樣':'只有兩次，僅供參考':h.min+'～'+h.max+' 天')+
-  cell('下次',h.next&&date(h.next.day),!h.next?'三次以上才推估':h.next.basis==='planned'?late?'已經排好':'還沒做':late>1?'推估，已過 '+late+' 天':late===1?'推估，是昨天':'推估')+
-  '</dl>';
-}
-function historyNotes(h){
- if(!h.last&&!h.next)return '';
- const notes=[!h.count?'還沒有做完的紀錄。':'共 '+h.count+' 次，'+(h.basis==='done'?'照做完的記事算。':'都還沒打勾，先照記下的日期算。'),
-  h.sameDay?'同一天算一次。':'',h.recentOnly?'間隔只看最近 10 次。':'',h.unticked?'另有 '+h.unticked+' 則沒打勾，沒算進去。':'',h.changed?'有取消或改期的紀錄，請核對原文。':'',h.hidden?'不含私人記事。':''];
- return '<p class="past-notes">'+notes.join('')+'</p>';
-}
-// 只打一個英文字母時幾乎每則都符合，沒有意義。
-function searchHistory(match,q){
- if(!match.length||q.length<2&&/^[\x00-\x7f]$/.test(q))return null;
- return history(match,routines.filter(r=>r.text.toLowerCase().includes(q)),new Date());
-}
-
 function search104(){
- panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+btn('ask104','問一句')+'</div>'+'<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
+ panel('搜尋','<input id="query104" type="search" aria-label="搜尋原文" placeholder="輸入關鍵字"><div class="choices">'+btn('range0','全部')+btn('range30','近 30 天')+btn('range90','近 90 天')+'</div>'+btn('ask104','問一句 · 本機搜尋')+'<div id="devicePanel" hidden><small id="deviceStatus" role="status"></small>'+btn('deviceAsk','用裝置 AI 理解問題')+'<p id="aiState" role="status"></p></div><div id="hits104"></div>');
  let range=0,asking=false,rawPlan=null
  const field=$('#query104'),badge=$('#aiState'),run=$('#deviceAsk')
  function resetPlan(){
@@ -3662,7 +3580,7 @@ function search104(){
   })
  })
 
- listen('ask104',()=>{asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句';draw()});
+ listen('ask104',()=>{asking=!asking;if(asking){run.hidden=true;checkDeviceCapability()}$('#ask104').textContent=asking?'問一句 · 排除私人記事 · 回一般搜尋':'問一句 · 本機搜尋';draw()});
  function draw(keep=false){
   if(keep!==true)resetPlan()
   $('#devicePanel').hidden=!asking
@@ -3673,14 +3591,11 @@ function search104(){
    for(const n of store[d])if((!asking||!n.detail?.priv)&&n.text.toLowerCase().includes(q))match.push([d,n]);
   }
   for(const r of [0,30,90])$('#range'+r).setAttribute('aria-pressed',String(range===r));
-  const past=asking||range?null:searchHistory(match,q);
-  $('#hits104').innerHTML=q?'<p>'+match.length+' 筆'+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+(past?historyCard(past):'')+match.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+hlMatch(n.text,q)+'</button>').join('')+(past?historyNotes(past):''):'<p>搜尋本機記事，選擇結果回到原日。</p><p>做完的事，會一起算出上次、多久一次和下次。</p>';
+  $('#hits104').innerHTML=q?'<p>'+match.length+' 筆'+(match.length>100?'，顯示最近 100 筆':'')+'</p>'+match.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+hlMatch(n.text,q)+'</button>').join(''):'<p>搜尋本機記事，選擇結果回到原日。</p>';
   if(asking&&q){
     const ans=localAnswer(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),new Date(),range,rawPlan);
     const group=rows=>rows.slice(0,100).map(([d,n])=>'<button class="xbtn" data-hit="'+d+'" data-source="'+n.id+'">'+d+'　'+esc(n.text)+'</button>').join('');
     $('#hits104').innerHTML='<p>僅核算編輯頁確認的事件，以原文查詢主題。可查今天、本週、上月或今年。</p><div role="status" class="brief">'+esc(ans.label)+'</div>'+group(ans.valid)+(ans.other.length?'<h4>未採用的原文</h4>'+group(ans.other):'')+(Math.max(ans.valid.length,ans.other.length)>100?'<p>各組只顯示前 100 筆，核算包含全部符合項目。</p>':'');
-    const past=askHistory(q,Object.entries(store).flatMap(([d,ns])=>ns.map(n=>[d,n])),ans,range);
-    if(past)$('#hits104').innerHTML='<div role="status"><p>「'+esc(past.topic)+'」</p>'+historyCard(past.history)+'</div>'+group(past.rows)+historyNotes(past.history);
     if(ans.pending){
      const eligible=ans.valid.filter(([k,n])=>k===dkey(new Date())&&!n.rid&&!n.done&&!n.detail?.priv)
      if(eligible.length&&eligible.length<=100){
