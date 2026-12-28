@@ -1,0 +1,78 @@
+{
+ "commit": "31247cc87f68af32ce5ebb49a2a61eb633339e77",
+ "platform": "android",
+ "page_sha256": "14684796ba775c04b280f1e5bb3017cad40bbb7823abea104b9a578d2ef51bce",
+ "product_tree": "0f3232d21da071e3767903bf03d18301fcce3b89",
+ "apk_sha256": "dad33c2f3e7ce325eba54f29a7f9cb4bc9b7423b91b761a8f0635410c1ed396d",
+ "上架條件": {
+  "權限": [
+   "android.permission.POST_NOTIFICATIONS",
+   "android.permission.RECEIVE_BOOT_COMPLETED",
+   "android.permission.SCHEDULE_EXACT_ALARM",
+   "android.permission.VIBRATE",
+   "android.permission.WAKE_LOCK",
+   "com.vibebrick.noteonce.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "桌面角標宣告": 16,
+  "目標 API": 36,
+  "最低 API": 24,
+  "名稱": "noteonce",
+  "版本": "1.1.0",
+  "組建編號": "1",
+  "程式庫 16 KB 對齊": {
+   "x86_64": 18
+  },
+  "DEX 位元組": 5004268,
+  "位元組": 24102344
+ },
+ "scope": "GitHub 主機模擬器、離線核心 Release、無測試掛鉤、虛構資料",
+ "results": {
+  "啟動時間": {
+   "冷啟動": {
+    "看見記事秒數": [
+     8.4,
+     8.1,
+     8.1,
+     7.9,
+     7.3
+    ],
+    "打進第一個字秒數": [
+     13.9,
+     13.0,
+     12.8,
+     12.6,
+     12.2
+    ]
+   },
+   "暖啟動": {
+    "看見記事秒數": [
+     3.0,
+     3.0,
+     2.9,
+     2.9,
+     2.9
+    ],
+    "打進第一個字秒數": [
+     7.2,
+     7.2,
+     7.1,
+     7.1,
+     7.2
+    ]
+   },
+   "淺色啟動逐格顏色": "edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc edf2fc",
+   "淺色啟動圖示位置": "415,1045 415,1045 415,1045 415,1045 415,1045 415,1045 414,1044 - - - - - - - - - - - - - - - - - - - - - -",
+   "深色啟動逐格顏色": "0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127 0c1127",
+   "深色啟動圖示位置": "413,1043 413,1043 414,1044 414,1044 414,1044 414,1044 414,1044 - - - - - - - - - - - - - - - - - - - - - - - -",
+   "結果": "通過",
+   "耗時秒數": 255
+  }
+ },
+ "environment": {
+  "os": "Android 16",
+  "device": "pixel_5 x86_64",
+  "webview": "com.google.android.webview, 133.0.6943.137",
+  "network": "飛航模式 1"
+ },
+ "part": "start-rerun"
+}
