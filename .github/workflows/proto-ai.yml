@@ -24,7 +24,7 @@ jobs:
       - name: The release sources must be byte-for-byte the main line
         run: |
           git fetch -q --depth 1 origin integration/next
-          git diff --name-only FETCH_HEAD HEAD | tee changed.txt
+          git -c core.quotePath=false diff --name-only FETCH_HEAD HEAD | tee changed.txt
           ! grep -vE '^(proto/|\.github/workflows/proto-ai\.yml$)' changed.txt
           test "$(git rev-parse FETCH_HEAD:R1-05)" = "$(git rev-parse HEAD:R1-05)"
           test "$(git rev-parse FETCH_HEAD:ci)" = "$(git rev-parse HEAD:ci)"
