@@ -1,0 +1,23 @@
+# 內建 AI 原型專用。只在 proto/** 分支執行，不碰正式版的流程。沒有憑證、簽署、部署或發布。
+name: NoteOnce AI prototype
+on:
+  push:
+    branches: ['proto/**']
+permissions:
+  contents: read
+concurrency:
+  group: proto-ai-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    name: built-in model on the runner
+    if: github.repository == 'pcedison/noteonce-app'
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          sw_vers; ls -d /Applications/Xcode*.app; xcodebuild -version
+          swiftc proto/ai/mac/probe.swift -o "$RUNNER_TEMP/probe" && "$RUNNER_TEMP/probe"
