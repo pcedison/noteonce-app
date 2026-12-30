@@ -1,0 +1,90 @@
+"""把首發版的 App 專案產生到暫存處，再疊上內建 AI 原型，輸出一份獨立的測試專案。
+
+首發版的檔案一個字都不改：只呼叫 R1-05/core_profile.py，疊加都做在輸出的副本上。
+識別、名稱與記事頁的來源都和首發版不同，裝在手機上是另一個 App。用法：python3 proto/ai/stage.py <全新目錄>"""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+ID = 'com.pcedison.noteonce.ai'
+
+
+def edit(path, old, new, count=1):
+    text = path.read_text()
+    if text.count(old) != count:
+        raise ValueError('Expected %d of %r in %s, found %d' % (count, old[:80], path.name, text.count(old)))
+    path.write_text(text.replace(old, new))
+
+
+def script(text):
+    # 內嵌在 <script> 裡，結尾標記要避開。
+    return text.replace('</', '<\\/')
+
+
+def overlay():
+    bank = {p.stem: p.read_text() for p in sorted((HERE / 'bank').glob('*.txt'))}
+    parts = [(HERE / 'engine' / f).read_text() for f in ('dates.js', 'find.js', 'remind.js')] + [(HERE / 'bank/index.js').read_text()]
+    code = '\n'.join(parts) + '\nglobalThis.NoteAIBank=' + json.dumps(bank, ensure_ascii=False) + ';\n' + (HERE / 'app/page.js').read_text()
+    return '<style>' + (HERE / 'app/page.css').read_text() + '</style>\n<script>\n' + script(code) + '\n</script>\n</body>'
+
+
+def stage(target):
+    if target.exists():
+        raise FileExistsError(target)
+    with tempfile.TemporaryDirectory() as folder:
+        app = Path(folder) / 'app'
+        subprocess.run([sys.executable, '-B', str(ROOT / 'R1-05/core_profile.py'), str(app)], check=True, stdout=subprocess.DEVNULL, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
+        extra = overlay()
+        for name in ('r105.json', 'page.en.json', 'page.hans.json'):
+            path = app / 'src' / name
+            page = json.loads(path.read_text())
+            if page['html'].count('</body>') != 1:
+                raise ValueError('Review ' + name)
+            page['html'] = page['html'].replace('</body>', extra)
+            path.write_text(json.dumps(page, ensure_ascii=False) + '\n')
+        config = json.loads((app / 'app.json').read_text())
+        expo = config['expo']
+        expo.update(name='noteonce AI', slug='noteonce-ai-proto', platforms=['ios'])
+        expo['ios'].update(bundleIdentifier=ID)
+        # 個人 Apple 帳號不能簽這個權限，原型用一般通知。
+        expo['ios'].pop('entitlements')
+        expo['ios']['infoPlist']['CFBundleDisplayName'] = 'noteonce AI'
+        # 記事頁的來源不同，和首發版的資料分開。
+        edit(app / 'src/transport.js', 'https://noteonce.invalid/', 'https://noteonce-ai.invalid/')
+        edit(app / 'src/alerts.js', "ns='noteonce-'", "ns='noteonce-ai-'")
+        (app / 'app.json').write_text(json.dumps(config, ensure_ascii=False, indent=2) + '\n')
+        alerts = app / 'src/alerts.js'
+        edit(alerts, "body:x.id==='evening'?t('今晚，留一點時間整理。'):t('有一則記事提醒。')", "body:x.id==='evening'?t('今晚，留一點時間整理。'):morning(x)?t('今天有幾件事值得先看：')+x.count:t('有一則記事提醒。')")
+        edit(alerts, "x.id==='evening'?'active':'timeSensitive'", "'active'")
+        edit(alerts, 'function contentFor(x){', 'const morning=x=>/^morning-[0-6]$/.test(x.id)&&x.count>=1&&x.count<=3;\nfunction contentFor(x){')
+        edit(alerts, '|evening)$/.test(x?.id)', '|evening|morning-[0-6])$/.test(x?.id)')
+        edit(app / 'src/language.js', 'const WORDS={', "const WORDS={\n '今天有幾件事值得先看：':['今天有几件事值得先看：','Things worth a look today: '],")
+        host = app / 'App.js'
+        edit(host, "import * as Notifications from './src/local-notifications';", "import {requireOptionalNativeModule} from 'expo-modules-core';\nimport {mindPort} from './src/mind';\nimport * as Notifications from './src/local-notifications';")
+        edit(host, ' const [source]=useState(', """ const mind=useRef(null);
+ if(!mind.current)mind.current=mindPort(()=>requireOptionalNativeModule('NoteMind'),js=>{if(alive.current)web.current?.injectJavaScript(js)},async text=>{
+   const file=new File(Paths.cache,'noteonce-ai-result.json');if(file.exists)file.delete();file.create();file.write(text);
+   await Share.shareAsync(file.uri,{mimeType:'application/json',UTI:'public.json'})
+ });
+ const [source]=useState(""")
+        edit(host, "   if(r.event==='exitHome')", "   if(r.event==='mind'){if(loaded||r.op!=='run')void mind.current(r);return}\n   if(r.event==='exitHome')")
+        shutil.copyfile(HERE / 'app/mind.js', app / 'src/mind.js')
+        ios = app / 'modules/mind/ios'
+        ios.mkdir(parents=True)
+        shutil.copyfile(HERE / 'native/expo-module.config.json', ios.parent / 'expo-module.config.json')
+        for name in ('Mind.swift', 'NoteMindModule.swift', 'NoteMind.podspec'):
+            shutil.copyfile(HERE / 'native' / name, ios / name)
+        shutil.copytree(app, target)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        raise SystemExit('Specify a new output directory')
+    stage(Path(sys.argv[1]).resolve())
+    print('noteonce AI prototype staged')

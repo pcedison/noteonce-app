@@ -9,15 +9,66 @@ concurrency:
   group: proto-ai-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  probe:
-    name: built-in model on the runner
+  desk:
+    name: engine, question bank and page
     if: github.repository == 'pcedison/noteonce-app'
-    runs-on: macos-26
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: The release sources must be byte-for-byte the main line
+        run: |
+          git fetch -q --depth 1 origin integration/next
+          git diff --name-only FETCH_HEAD HEAD | tee changed.txt
+          ! grep -vE '^(proto/|\.github/workflows/proto-ai\.yml$)' changed.txt
+          test "$(git rev-parse FETCH_HEAD:R1-05)" = "$(git rev-parse HEAD:R1-05)"
+          test "$(git rev-parse FETCH_HEAD:ci)" = "$(git rev-parse HEAD:ci)"
+      - run: node --test proto/ai/test/*.test.cjs
+      - run: node proto/ai/bank/baseline.cjs
       - run: |
-          sw_vers; ls -d /Applications/Xcode*.app; xcodebuild -version
-          swiftc proto/ai/mac/probe.swift -o "$RUNNER_TEMP/probe" && "$RUNNER_TEMP/probe"
+          python3 -m venv /tmp/browser
+          source /tmp/browser/bin/activate
+          pip install playwright==1.55.0
+          playwright install chromium
+          python3 -B proto/ai/stage.py "$RUNNER_TEMP/ai"
+          python3 -B proto/ai/qa/page.py "$RUNNER_TEMP/ai" "$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path)')" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: page-shots
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+  ios:
+    name: iPhone build and Mac exam tool
+    if: github.repository == 'pcedison/noteonce-app'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Compile the Mac exam tool and ask the runner for its model
+        run: |
+          sw_vers; xcodebuild -version
+          swiftc -O -swift-version 5 proto/ai/native/Mind.swift proto/ai/mac/main.swift -o "$RUNNER_TEMP/exam"
+          "$RUNNER_TEMP/exam"
+          # 主機沒有內建模型時要照實說沒有考，不能產生成績。
+          code=0; "$RUNNER_TEMP/exam" proto/ai/engine proto/ai/bank "$RUNNER_TEMP/exam.json" dev 20 || code=$?
+          test "$code" = 0 -o "$code" = 2
+      - run: bash proto/ai/build-ios.sh "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: ios-evidence
+          path: |
+            ${{ runner.temp }}/evidence
+            ${{ runner.temp }}/exam.json
+          retention-days: 14

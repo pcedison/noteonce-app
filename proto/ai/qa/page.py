@@ -1,0 +1,189 @@
+"""用桌面瀏覽器操作原型頁面。模型是替身，只驗畫面、流程與橋接，不代表 AI 準不準。
+用法：python3 page.py <stage 產出的資料夾> <chromium 路徑> [截圖資料夾]"""
+import json
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+app, chrome = Path(sys.argv[1]), sys.argv[2]
+shots = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+if shots:
+    shots.mkdir(parents=True, exist_ok=True)
+STUB = r"""
+window.sent=[];window.modelState='STATE';
+window.ReactNativeWebView={postMessage(s){const r=JSON.parse(s);window.sent.push(r);if(r.copy)return queueMicrotask(()=>window.noteOnceCopyReply({id:r.id,state:r.last?'saved':'ok',items:[],damaged:0}));if(r.event!=='mind')return;
+ const back=(ok,v)=>setTimeout(()=>window.noteMindReply(r.key,ok,v),5);
+ if(r.op==='status')return back(true,JSON.stringify({state:window.modelState,os:'stub',machine:'stub'}));
+ if(r.op!=='run')return back(true,'');
+ const x=JSON.parse(r.input),line=[...x.prompt.matchAll(/^\[(\d+)\] (.*)$/gm)],q=/Question: (.*)/.exec(x.prompt)?.[1]||'';
+ if(window.broken)return back(false,'busy');
+ let v={};
+ if(x.schema.name==='Search')v={words:/尿布|diaper/.test(q)?['尿布','幫寶適','紙尿褲']:[],need:/刪|delete/i.test(q)?'change':/上次|last/.test(q)?'latest':'notes',state:'any'};
+ if(x.schema.name==='Choice'){const re=/尿布/.test(q)?/尿|幫寶適/:/月球/.test(q)?/$^/:/plants/.test(q)?/plant|fern/i:/./;const n=line.filter(m=>re.test(m[2])).map(m=>+m[1]).slice(0,20);v={notes:n,answered:n.length>0}}
+ if(x.schema.name==='Reading')v={items:line.map(([,n,t])=>({n:+n,thing:/牛奶|鮮奶/.test(t)?'牛奶':/plant|fern/i.test(t)?'plants':t.slice(0,4),who:/阿明/.test(t)?'阿明':'',again:/奶|尿|plant|fern/i.test(t),loss:/電費|退貨|截止|due/i.test(t)}))};
+ if(x.schema.name==='Groups')v={groups:[]};
+ back(true,JSON.stringify(v))}};
+"""
+passed = []
+
+
+def check(name, ok, detail=''):
+    if not ok:
+        raise AssertionError(name + ' ' + str(detail)[:600])
+    passed.append(name)
+
+
+def text(path):
+    return json.loads((app / 'src' / path).read_text())['html']
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=chrome, args=['--no-sandbox', '--headless=new'] if 'headless' not in chrome else ['--no-sandbox'])
+
+    def opened(name, state='ready'):
+        context = browser.new_context(viewport={'width': 393, 'height': 760}, device_scale_factor=2, locale='zh-TW', timezone_id='Asia/Taipei', has_touch=True, bypass_csp=True)
+        page = context.new_page()
+        page.set_default_timeout(6000)
+        page.errors = []
+        page.on('pageerror', lambda e: page.errors.append(str(e)))
+        page.on('console', lambda m: page.errors.append(m.text) if m.type == 'error' else None)
+        page.route('**/*', lambda r: r.fulfill(body=text(name), content_type='text/html'))
+        page.add_init_script(STUB.replace('STATE', state))
+        page.goto('https://noteonce-ai.invalid/')
+        try:
+            page.wait_for_function('window.sent.some(x=>x.event==="ready")')
+        except Exception:
+            raise AssertionError('頁面沒有就緒 %s %s' % (page.errors, page.evaluate('JSON.stringify(window.sent).slice(0,900)')))
+        page.wait_for_timeout(150)
+        return page
+
+    def snap(page, name):
+        if shots:
+            page.wait_for_timeout(450)
+            page.screenshot(path=str(shots / (name + '.png')))
+
+    def enter(page):
+        page.click('#welcomeStart')
+        page.wait_for_function("!document.querySelector('#welcome')")
+        page.wait_for_timeout(300)
+
+    def settings(page):
+        page.click('#prefs104')
+        page.click('#mind104')
+        page.wait_for_selector('#mindOn')
+
+    page = opened('r105.json')
+    check('空的時候不顯示卡片', page.locator('#mindCard').count() == 0)
+    enter(page)
+    settings(page)
+    snap(page, '1-設定')
+    page.click('#mindSample')
+    page.wait_for_selector('#mindCard', timeout=8000)
+    page.wait_for_function('Object.keys(noteMind.mine.facts).length>80', timeout=15000)
+    page.wait_for_timeout(500)
+    rows = page.locator('#mindCard .row')
+    check('最多三件', 1 <= rows.count() <= 3, rows.count())
+    why = page.locator('#mindCard small').all_inner_texts()
+    check('每件都有理由，先列到期的', '到期' in why[0], why)
+    snap(page, '2-今天先看')
+    before = page.evaluate("localStorage.getItem('noteonce.library')")
+    check('記事庫沒有多出原型的欄位', 'noteonce.ai' not in before and '"star"' not in before)
+    first = page.locator('#mindCard b').first.inner_text()
+    page.locator('#mindCard .down').first.click()
+    check('按不重要就換成下一件', page.locator('#mindCard b').first.inner_text() != first)
+    page.evaluate("alertConfig={enabled:true,evening:false,time:'21:00'};window.sent.length=0;notifySync(true,true)")
+    page.wait_for_function('window.sent.some(x=>x.event==="alerts")')
+    items = page.evaluate('window.sent.find(x=>x.event==="alerts").items')
+    morning = [x for x in items if x['id'].startswith('morning-')]
+    check('排好接下來幾天的早上通知', 5 <= len(morning) <= 7 and len({x['day'] for x in morning}) == len(morning) and all(1 <= x['count'] <= 3 for x in morning), items)
+    check('通知裡沒有記事內容', all(set(x) <= {'id', 'day', 'time', 'count'} for x in items), items)
+    page.click('#find104')
+    page.fill('#query104', '上次買尿布是什麼時候')
+    page.wait_for_selector('#mindBox .say', timeout=6000)
+    said = page.locator('#mindBox .say').inner_text()
+    check('一句話就回答，附來源', '最近一次是' in said and page.locator('#mindBox [data-note]').count() == 4, said)
+    snap(page, '3-用自己的話找')
+    page.fill('#query104', '月球上次去是什麼時候')
+    page.press('#query104', 'Enter')
+    page.wait_for_function("document.querySelector('#mindBox .say')?.textContent.includes('找不到答案')")
+    page.fill('#query104', '幫我刪掉整理陽台')
+    page.press('#query104', 'Enter')
+    page.wait_for_function("document.querySelector('#mindBox .say')?.textContent.includes('只能找記事')")
+    page.fill('#query104', '電費')
+    page.wait_for_timeout(200)
+    check('關鍵字搜尋照舊', page.locator('#hits104 [data-hit]').count() >= 4 and page.locator('#mindBox .say').count() == 0)
+    page.evaluate('window.broken=true')
+    page.press('#query104', 'Enter')
+    page.wait_for_function("document.querySelector('#mindBox .say')?.textContent.includes('沒有讀懂')")
+    check('模型出錯時仍列出相近的記事', page.locator('#mindBox [data-note]').count() > 0)
+    page.evaluate('window.broken=false')
+    page.locator('#mindBox [data-note]').first.click()
+    page.wait_for_timeout(400)
+    check('點來源回到那一天', not page.evaluate('sheetOpen'))
+    page.evaluate('gotoDate(today,false)')
+    check('問答前後記事庫一字不變', page.evaluate("localStorage.getItem('noteonce.library')") == before)
+    page.locator('.note-card .note-text').first.click()
+    page.wait_for_selector('#mindStar')
+    page.click('#mindStar')
+    check('標重要只存在原型的資料裡', page.evaluate("Object.keys(noteMind.mine.stars).length") == 2 and page.evaluate("localStorage.getItem('noteonce.library')") == before)
+    page.evaluate('closeSheet()')
+    settings(page)
+    page.click('[data-type=due]')
+    page.wait_for_timeout(200)
+    check('一鍵關掉到期類', all('到期' not in x for x in page.locator('#mindCard small').all_inner_texts()))
+    page.click('#mindOn')
+    page.wait_for_timeout(200)
+    check('整個關掉就沒有卡片', page.locator('#mindCard').count() == 0)
+    page.evaluate("window.sent.length=0;notifySync(false,true)")
+    page.wait_for_function('window.sent.some(x=>x.event==="alerts")')
+    check('整個關掉也不排早上通知', not [x for x in page.evaluate('window.sent.find(x=>x.event==="alerts").items') if x['id'].startswith('morning')])
+    page.click('#mindOn')
+    page.wait_for_timeout(200)
+    page.click('#mindExam')
+    page.click('#exam10')
+    page.wait_for_function("document.querySelector('#examShare')&&!document.querySelector('#examShare').hidden", timeout=20000)
+    said = page.locator('#examSay').inner_text()
+    check('手機上考完有成績', '答對' in said and '/10' in said, said)
+    snap(page, '4-考題庫')
+    page.click('#examShare')
+    page.wait_for_function('window.sent.some(x=>x.op==="share")')
+    result = json.loads(page.evaluate('window.sent.find(x=>x.op==="share").text'))
+    check('分享的結果只有虛構題目', len(result['find']['rows']) == 10 and 'baseline' in result)
+    check('沒有程式錯誤', not page.errors, page.errors)
+    page.reload()
+    page.wait_for_function('window.sent.some(x=>x.event==="ready")')
+    page.wait_for_timeout(300)
+    check('重開後設定還在', page.evaluate("noteMind.mine.off.includes('due')&&Object.keys(noteMind.mine.facts).length>80"))
+
+    for name, word in (('page.en.json', 'plants'), ('page.hans.json', '')):
+        page = opened(name)
+        enter(page)
+        settings(page)
+        page.click('#mindSample')
+        page.wait_for_selector('#mindCard', timeout=8000)
+        if word:
+            shown = page.locator('#mindCard').inner_text()
+            check('英文介面沒有中文', not any('\u4e00' <= c <= '\u9fff' for c in shown), shown)
+            page.click('#find104')
+            page.fill('#query104', 'when did I last water the plants')
+            page.wait_for_function("document.querySelector('#mindBox .say')?.textContent.startsWith('Last time was')", timeout=6000)
+        snap(page, '5-' + name[5:-5])
+        check(name + ' 沒有程式錯誤', not page.errors, page.errors)
+
+    page = opened('r105.json', 'device')
+    enter(page)
+    settings(page)
+    check('沒有內建 AI 的手機照實說', '沒有內建 AI' in page.locator('.xbody .brief').first.inner_text())
+    page.click('#mindSample')
+    page.wait_for_selector('#mindCard', timeout=8000)
+    page.click('#find104')
+    page.fill('#query104', '淨水器濾芯')
+    page.press('#query104', 'Enter')
+    page.wait_for_function("document.querySelector('#mindBox .say')?.textContent.includes('字面相近')")
+    check('沒有 AI 也用模糊搜尋找得到', '濾心' in page.locator('#mindBox [data-note]').first.inner_text())
+    check('沒有呼叫模型', not page.evaluate('window.sent.some(x=>x.op==="run")'))
+    check('沒有程式錯誤（無 AI）', not page.errors, page.errors)
+    browser.close()
+print('%d 項通過' % len(passed))
+for x in passed:
+    print('-', x)

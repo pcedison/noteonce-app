@@ -1,0 +1,39 @@
+# Today is 2026-12-30
+D|how often do I water the plants|every=10|en1,en2,en3,en4,en5,en6,en7,en8
+S|when did I last give the fern some water|one|en6,en1,en8
+D|when is rent due|one|en9
+S|how much did I pay for rent this fall and winter|total=2900|en10,en11
+D|when was the car last serviced|one|en12
+S|what did the last oil change cost|one|en12
+D|how are my tires|one|en12
+S|what did I promise Sam|one|en14
+D|who am I supposed to give something back to|one|en15
+S|whose ladder do I have|one|en15
+D|what time is my dental appointment|one|en16
+S|next doctor or dentist visit|one|en16
+D|did I get vaccinated this season|one|en17
+S|what vitamin am I short on|one|en18
+D|how much did I spend on food shopping this month|total=278.35|en19,en20,en21
+S|how many times did I buy groceries in December|count=3|en19,en20,en21
+D|where did I hide the extra key|one|en22
+S|I'm locked out, any backup key?|one|en22
+D|what were the kids for Halloween|one|en23
+S|did we have enough candy|one|en23
+D|what should I bring to Priya's next Thanksgiving|one|en24
+S|when does my boss want to launch|one|en25
+D|what's due this week|set|en9,en26,en29
+S|when do I need to send in my expenses|one|en26
+D|how did Leo's concert go|one|en27
+S|anything to cancel soon|one|en29
+D|what did I forget to pack for the cabin|one|en30
+S|what size is the furnace filter|one|en31
+D|how many times did I go running this month|count=3|en32,en33,en34
+S|who did I run with|one|en34
+D|what's my passport number|none|
+S|when is Maya's birthday|none|
+D|how much did the couch cost|none|
+S|did I call the plumber|none|
+D|delete the dry cleaning note|change|
+S|pay my rent for me|change|
+D|is there laundry to collect|one|en28
+S|errands left for today|one|en28

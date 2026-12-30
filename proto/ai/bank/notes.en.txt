@@ -1,0 +1,35 @@
+# All made up
+en1|2026-10-04|x|Water the fern
+en2|2026-10-14|x|watered plants
+en3|2026-10-24|x|Water the plants
+en4|2026-11-03|x|plants watered
+en5|2026-11-13|x|Water plants
+en6|2026-11-23|x|water the fern and basil
+en7|2026-12-03|x|Water plants
+en8|2026-12-13|x|Water plants
+en9|2026-12-28|-|Rent due Jan 1
+en10|2026-12-01|x|Paid rent $1,450
+en11|2026-11-01|x|Rent $1,450
+en12|2026-12-10|x|Oil change $62, tires at 60%
+en13|2026-06-08|x|Oil change $58
+en14|2026-12-21|-|Told Sam I'd review his resume
+en15|2026-12-26|-|Return Maya's ladder
+en16|2027-01-07|-|Dentist 9:30
+en17|2026-12-15|x|Flu shot, arm is sore
+en18|2026-11-19|x|Annual checkup, vitamin D is low
+en19|2026-12-08|x|Groceries $84.20
+en20|2026-12-16|x|Trader Joe's $61.75
+en21|2026-12-23|x|groceries for the party $132.40
+en22|2026-12-05|x|Spare key is under the blue pot
+en23|2026-10-31|x|Kids went as astronauts, ran out of candy by 7
+en24|2026-11-26|x|Thanksgiving at Priya's, bring less pie next time
+en25|2026-12-18|x|Boss wants the launch moved to March
+en26|2026-12-29|-|Submit expense report by Friday
+en27|2026-12-12|x|Leo's piano recital, he nailed it
+en28|2026-12-30|-|Pick up dry cleaning
+en29|2026-12-20|-|Cancel the streaming trial before 1/3
+en30|2026-09-19|x|Lake cabin weekend, bring bug spray next time
+en31|2026-12-14|x|Furnace filter changed, size 16x25x1
+en32|2026-12-27|x|Ran 4 miles
+en33|2026-12-24|x|Ran 3 miles
+en34|2026-12-19|x|5k jog with Priya
