@@ -188,12 +188,13 @@ with sync_playwright() as p:
     page.wait_for_timeout(700)
     box = page.locator('#offerNo').bounding_box()
     spot = (box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    page.evaluate("window.reached=0;document.addEventListener('click',()=>window.reached++)")
     page.mouse.click(*spot)
     page.mouse.click(*spot)
     # 存檔中按下的按鈕會先記住、存完再補按，所以等它生效再看。
     page.wait_for_function("!document.querySelector('#mindOffer')")
     page.wait_for_timeout(400)
-    check('連按兩下不會打開底下的記事', not page.evaluate('sheetOpen') and page.locator('#editTa').count() == 0)
+    check('連按兩下，第二下被擋掉，不會碰到底下的東西', page.evaluate('window.reached') == 1 and not page.evaluate('sheetOpen'), page.evaluate('window.reached'))
     check('按不用就照原樣留著', page.locator('#mindOffer').count() == 0 and page.evaluate(note, '後天帶媽媽回診，前一天晚上提醒我') == [[days[0], None]], [page.locator('#mindOffer').count(), page.evaluate(note, '後天帶媽媽回診，前一天晚上提醒我'), days])
     for words in ('有一點累，早點睡', '昨天下午三點開會', '每天早上八點吃藥'):
         write(page, words)
