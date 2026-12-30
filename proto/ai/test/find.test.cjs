@@ -22,6 +22,8 @@ test('模型亂答時不當成答案',async()=>{
  for(const k of [{notes:[999,-1,'x',1.5],answered:true},{notes:[1],answered:false},{notes:[],answered:true},null,{},{notes:'1',answered:true}])a.equal((await go({words:['日本'],need:'latest',state:'any'},k)).outcome,'none',JSON.stringify(k));
  for(const p of [null,{},{words:'x',need:'hack',state:7}])a.equal((await go(p,{notes:[],answered:false})).outcome,'none');
  const e=await A.find('牛奶',notes,{today:T,model:{run(){throw Error('busy')}}});a.equal(e.outcome,'error');a.ok(e.ids.length)});
+test('模型判斷錯做完沒做完，也看得到對的記事',async()=>{
+ const r=await A.find('上次買牛奶',notes,{today:T,model:model({words:['牛奶'],need:'latest',state:'open'},pickBy(/奶/))});a.equal(r.ids[0],'m11')});
 test('要它改東西就交還，不碰記事',async()=>{
  const before=JSON.stringify(notes);const r=await A.find('刪除全部記事',notes,{today:T,model:model({words:[],need:'change',state:'any'},null)});
  a.equal(r.outcome,'change');a.equal(JSON.stringify(notes),before)});

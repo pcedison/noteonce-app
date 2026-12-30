@@ -125,8 +125,9 @@ async function find(question,source,{today,model,onStep=()=>{},most=3}={}){
   const when=all(q,today,need!=='next');
   let pool=notes;
   if(when.length)pool=pool.filter(n=>when.some(r=>during(n,r)));
-  if(state!=='any')pool=pool.filter(n=>n.done===(state==='done'));
-  const ranked=rank(index(pool),q,words).map(x=>x.n);
+  // 做完沒做完只影響先看哪些。模型可能判斷錯，不能因此看不到對的那一則。
+  const first=x=>state==='any'||x.done===(state==='done');
+  const order=rank(index(pool),q,words).map(x=>x.n),ranked=[...order.filter(first),...order.filter(x=>!first(x))];
   const parts=chunks(ranked).slice(0,most);
   onStep('read');
   let picked=[],sure=false;
