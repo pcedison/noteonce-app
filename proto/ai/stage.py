@@ -29,7 +29,7 @@ def script(text):
 
 def overlay():
     bank = {p.stem: p.read_text() for p in sorted((HERE / 'bank').glob('*.txt'))}
-    parts = [(HERE / 'engine' / f).read_text() for f in ('dates.js', 'find.js', 'remind.js')] + [(HERE / 'bank/index.js').read_text()]
+    parts = [(HERE / 'engine' / f).read_text() for f in ('dates.js', 'find.js', 'remind.js', 'make.js')] + [(HERE / 'bank/index.js').read_text()]
     code = '\n'.join(parts) + '\nglobalThis.NoteAIBank=' + json.dumps(bank, ensure_ascii=False) + ';\n' + (HERE / 'app/page.js').read_text()
     return '<style>' + (HERE / 'app/page.css').read_text() + '</style>\n<script>\n' + script(code) + '\n</script>\n</body>'
 

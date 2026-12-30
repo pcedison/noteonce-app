@@ -28,10 +28,10 @@ js.setObject(run, forKeyedSubscript: "nativeRun" as NSString)
 js.setObject(say, forKeyedSubscript: "say" as NSString)
 js.setObject(clock, forKeyedSubscript: "clock" as NSString)
 js.setObject(finish, forKeyedSubscript: "finish" as NSString)
-for f in ["dates.js", "find.js", "remind.js"] { js.evaluateScript(try! String(contentsOf: engine.appendingPathComponent(f), encoding: .utf8)) }
+for f in ["dates.js", "find.js", "remind.js", "make.js"] { js.evaluateScript(try! String(contentsOf: engine.appendingPathComponent(f), encoding: .utf8)) }
 js.evaluateScript(try! String(contentsOf: bank.appendingPathComponent("index.js"), encoding: .utf8))
 var files: [String: String] = [:]
-for n in ["notes.hant", "notes.hans", "notes.en", "questions.hant", "questions.hans", "questions.en", "reading"] {
+for n in ["notes.hant", "notes.hans", "notes.en", "questions.hant", "questions.hans", "questions.en", "reading", "make.hant", "make.hans", "make.en"] {
   files[n] = try! String(contentsOf: bank.appendingPathComponent(n + ".txt"), encoding: .utf8)
 }
 js.setObject(files, forKeyedSubscript: "files" as NSString)
@@ -43,10 +43,14 @@ js.evaluateScript("""
  const r=await A.exam(bank,model,{clock,pick:q=>(part==='all'||q.sealed===(part==='sealed'))&&used++<most,onStep:(i,n,rows)=>{if(i%10===0||i===n)say('找記事 '+i+'/'+n+'，答對 '+rows.filter(x=>x.right).length)}});
  const base=await A.exam(bank,null,{clock,pick:q=>r.rows.some(x=>x.id===q.id)});
  const reading=part==='sealed'?null:await A.readingExam(bank,model,{onStep:(i,n)=>say('讀記事 '+i+'/'+n)});
+ let few=0;const mine=q=>(part==='all'||q.sealed===(part==='sealed'))&&few++<most;
+ const make=await A.makeExam(bank,model,{clock,pick:mine,onStep:(i,n,rows)=>{if(i%10===0||i===n)say('一句話建立提醒 '+i+'/'+n+'，對 '+rows.filter(x=>x.right).length)}});
+ const made=new Set(make.rows.map(x=>x.id)),make0=await A.makeExam(bank,null,{clock,pick:q=>made.has(q.id)});
  const s=r.summary.all;
  say('答對 '+s.right+'/'+s.total+'，不用 AI 時 '+base.summary.all.right+'/'+s.total+'。封存題 '+r.summary.sealed.right+'/'+r.summary.sealed.total+'。中位 '+Math.round(r.summary.half)+' 毫秒');
  if(reading)say('讀記事 '+reading.read+'/'+reading.total+'：會重複 '+reading.again+'，會有損失 '+reading.loss+'，答應誰 '+reading.who);
- finish(JSON.stringify({where:JSON.parse(this.where),find:r,baseline:base.summary,reading},null,1));
+ say('一句話建立提醒 '+make.summary.all.right+'/'+make.summary.all.total+'，不用 AI 時 '+make0.summary.all.right+'/'+make.summary.all.total+'。不該提議的沒有亂提議 '+make.summary.quiet.right+'/'+make.summary.quiet.total);
+ finish(JSON.stringify({where:JSON.parse(this.where),find:r,baseline:base.summary,reading,make,makeBaseline:make0.summary},null,1));
 })().catch(e=>{say('失敗 '+e);finish('{}')});
 """)
 RunLoop.main.run()

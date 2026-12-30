@@ -22,6 +22,7 @@ window.ReactNativeWebView={postMessage(s){const r=JSON.parse(s);window.sent.push
  if(x.schema.name==='Choice'){const re=/尿布/.test(q)?/尿|幫寶適/:/月球/.test(q)?/$^/:/plants/.test(q)?/plant|fern/i:/./;const n=line.filter(m=>re.test(m[2])).map(m=>+m[1]).slice(0,20);v={notes:n,answered:n.length>0}}
  if(x.schema.name==='Reading')v={items:line.map(([,n,t])=>({n:+n,thing:/牛奶|鮮奶/.test(t)?'牛奶':/plant|fern/i.test(t)?'plants':t.slice(0,4),who:/阿明/.test(t)?'阿明':'',again:/奶|尿|plant|fern/i.test(t),loss:/電費|退貨|截止|due/i.test(t)}))};
  if(x.schema.name==='Groups')v={groups:[]};
+ if(x.schema.name==='Entry'){const n=/Note: (.*)/.exec(x.prompt)[1];v={kind:/昨天|嗎|什麼/.test(n)?'other':'plan',thing:n.replace(/^.*提醒我/,''),alert:/前一天晚上/.test(n)?'前一天晚上':''}}
  back(true,JSON.stringify(v))}};
 """
 passed = []
@@ -122,6 +123,9 @@ with sync_playwright() as p:
     check('點來源回到那一天', not page.evaluate('sheetOpen'))
     page.evaluate('gotoDate(today,false)')
     check('問答前後記事庫一字不變', page.evaluate("localStorage.getItem('noteonce.library')") == before)
+    # 今天這一頁不一定有記事，換到最近有記事的那一天再點。
+    page.evaluate("gotoDate(parseKey(Object.keys(store).filter(k=>k<=dkey(today)&&store[k].some(n=>!n.detail?.priv)).sort().pop()),false)")
+    page.wait_for_selector('.note-card .note-text')
     page.locator('.note-card .note-text').first.click()
     page.wait_for_selector('#mindStar')
     page.click('#mindStar')
@@ -155,6 +159,51 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     check('重開後設定還在', page.evaluate("noteMind.mine.off.includes('due')&&Object.keys(noteMind.mine.facts).length>80"))
 
+    # 一句話記下來並提醒
+    def write(page, words):
+        page.evaluate("s=>{input.value=s;input.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#inputBar').requestSubmit()}", words)
+        page.wait_for_function("s=>!input.value&&store[dkey(current)]?.some(n=>n.text===s)", arg=words)
+
+    note = "s=>Object.entries(store).flatMap(([k,a])=>a.filter(n=>n.text===s).map(n=>[k,n.detail?.remind?new Date(n.detail.remind).getHours():null]))"
+    days = page.evaluate("[0,1,2].map(n=>dkey(addDays(today,n)))")
+    page.evaluate('closeSheet();gotoDate(today,false)')
+    page.wait_for_timeout(300)
+    write(page, '明天下午三點提醒我繳電費')
+    check('先照原樣存在今天', page.evaluate(note, '明天下午三點提醒我繳電費') == [[days[0], None]])
+    page.wait_for_selector('#mindOffer')
+    shown = page.locator('#mindOffer').inner_text()
+    check('提議寫出事情、哪一天、幾點', '繳電費' in shown and '明天' not in shown.split('\n')[0] and '15:00' in shown and '記在' in shown, shown)
+    snap(page, '6-一句話建立提醒')
+    page.click('#offerYes')
+    page.wait_for_function("s=>Object.values(store).flat().some(n=>n.text===s)", arg='繳電費')
+    check('按好才移到那一天並設提醒', page.evaluate(note, '繳電費') == [[days[1], 15]] and not page.evaluate(note, '明天下午三點提醒我繳電費'), page.evaluate(note, '繳電費'))
+    page.wait_for_function("document.querySelector('#toast').classList.contains('show')&&!document.querySelector('#toastBtn').classList.contains('hidden')")
+    page.click('#toastBtn')
+    page.wait_for_function("s=>Object.values(store).flat().some(n=>n.text===s)", arg='明天下午三點提醒我繳電費')
+    check('復原後回到原來的字、原來那天、沒有提醒', page.evaluate(note, '明天下午三點提醒我繳電費') == [[days[0], None]] and not page.evaluate(note, '繳電費'))
+    write(page, '後天帶媽媽回診，前一天晚上提醒我')
+    page.wait_for_selector('#mindOffer')
+    check('提前提醒標成推測', '20:00' in page.locator('#mindOffer').inner_text() and '推測' in page.locator('#mindOffer').inner_text(), page.locator('#mindOffer').inner_text())
+    page.click('#offerNo')
+    check('按不用就照原樣留著', page.locator('#mindOffer').count() == 0 and page.evaluate(note, '後天帶媽媽回診，前一天晚上提醒我') == [[days[0], None]])
+    for words in ('有一點累，早點睡', '昨天下午三點開會', '每天早上八點吃藥'):
+        write(page, words)
+        page.wait_for_timeout(250)
+        check('不該提議的不打擾：' + words, page.locator('#mindOffer').count() == 0 and page.evaluate(note, words) == [[days[0], None]])
+    write(page, '明天下午四點接小孩')
+    page.wait_for_selector('#mindOffer')
+    page.click('#offerEdit')
+    page.wait_for_selector('#editTa')
+    check('自己改會打開原本的編輯畫面', page.evaluate("document.querySelector('#editTa').value") == '明天下午四點接小孩' and page.locator('#mindOffer').count() == 0)
+    page.evaluate('closeSheet()')
+    settings(page)
+    page.click('#mindMake')
+    page.evaluate('closeSheet()')
+    write(page, '明天下午五點拿包裹')
+    page.wait_for_timeout(250)
+    check('關掉後不再提議', page.locator('#mindOffer').count() == 0)
+    check('沒有程式錯誤（建立提醒）', not page.errors, page.errors)
+
     for name, word in (('page.en.json', 'plants'), ('page.hans.json', '')):
         page = opened(name)
         enter(page)
@@ -181,6 +230,14 @@ with sync_playwright() as p:
     page.press('#query104', 'Enter')
     page.wait_for_function("document.querySelector('#mindBox .say')?.textContent.includes('字面相近')")
     check('沒有 AI 也用模糊搜尋找得到', '濾心' in page.locator('#mindBox [data-note]').first.inner_text())
+    page.evaluate('closeSheet();gotoDate(today,false)')
+    page.wait_for_timeout(300)
+    write(page, '明天下午三點提醒我繳電費')
+    page.wait_for_selector('#mindOffer')
+    check('沒有 AI 時明講了時間也會提議，字不改', '明天下午三點提醒我繳電費' in page.locator('#mindOffer b').inner_text() and '15:00' in page.locator('#mindOffer').inner_text())
+    write(page, '下週三陪太太產檢')
+    page.wait_for_timeout(250)
+    check('沒有 AI 時沒講時間就不提議', page.locator('#mindOffer').count() == 0)
     check('沒有呼叫模型', not page.evaluate('window.sent.some(x=>x.op==="run")'))
     check('沒有程式錯誤（無 AI）', not page.errors, page.errors)
     browser.close()

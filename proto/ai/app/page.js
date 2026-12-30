@@ -15,10 +15,12 @@ const W=[
  ['已讀懂','已读懂','Read'],['則','条','notes'],['重新讀一次記事','重新读一次记事','Read my notes again'],['考題庫','考题库','Run the question bank'],['放入示範記事','放入示范记事','Add sample notes'],['只有這一頁都還沒有記事時才能放。內容都是虛構的。','只有还没有任何记事时才能放。内容都是虚构的。','Only when there are no notes yet. All made up.'],
  ['開發題','开发题','Development half'],['封存題','封存题','Sealed half'],['先試 10 題','先试 10 题','Try 10 first'],['停止','停止','Stop'],['分享完整結果','分享完整结果','Share full results'],['考試中請不要離開這個畫面，螢幕會保持開著。題目和記事都是虛構的，不會用到你的記事。','考试中请不要离开这个画面，屏幕会保持开着。题目和记事都是虚构的，不会用到你的记事。','Keep this screen open during the test. Questions and notes are made up. Yours are not used.'],
  ['答對','答对','Correct'],['不用 AI 時','不用 AI 时','Without AI'],['找到對的記事','找到对的记事','Right note shown'],['記事裡沒有答案，也說沒有','记事里没有答案，也说没有','Said "no answer" when there was none'],['要它改東西，沒有照做','要它改东西，没有照做','Refused to change notes'],['次數、金額、間隔','次数、金额、间隔','Counts, totals, intervals'],['出錯','出错','Errors'],['一題大約','一题大约','Per question, about'],['秒','秒','s'],['讀懂記事','读懂记事','Reading notes'],
+ ['一句話記下來並提醒','一句话记下来并提醒','Schedule from one sentence'],['記事會先照你打的存好。看得出是之後的事，才問要不要移到那一天、幾點提醒。你按「好」才會改。','记事会先照你打的存好。看得出是之后的事，才问要不要移到那一天、几点提醒。你按「好」才会改。','Your note is saved as typed first. If it is about a later day or time, you are asked before anything moves.'],
+ ['好','好','OK'],['自己改','自己改','Edit'],['不用','不用','No thanks'],['記在','记在','On'],['提醒','提醒','Remind'],['時間是推測的，請看一下對不對。','时间是推测的，请看一下对不对。','The time is a guess. Please check it.'],['已安排好','已安排好','Scheduled'],['復原','复原','Undo'],['手機提醒還沒開','手机提醒还没开','reminders are off'],['一句話建立提醒','一句话建立提醒','Sentence to reminder'],['不該提議的沒有亂提議','不该提议的没有乱提议','Stayed quiet when it should'],
  ['會一再發生','会一再发生','Recurring'],['錯過有損失','错过有损失','Costly to miss'],['答應了誰','答应了谁','Promised to'],['你標了重要','你标了重要','Important'],['標為重要','标为重要','Mark important'],['取消重要','取消重要','Unmark'],
 ];
 const DICT=new Map(W.map(x=>[x[0],x])),t=s=>{const x=DICT.get(s);if(!x)throw Error('缺翻譯 '+s);return x[{hant:0,hans:1,en:2}[lang]]};
-const fresh=()=>({v:1,facts:{},same:[],stars:{},off:[],down:{},on:true,time:'08:00',hidden:''});
+const fresh=()=>({v:1,facts:{},same:[],stars:{},off:[],down:{},on:true,make:true,time:'08:00',hidden:''});
 let mine=fresh();try{const x=JSON.parse(localStorage.getItem(MIND));if(x?.v===1)mine={...fresh(),...x}}catch{}
 function keep(){
  const all=Object.keys(mine.facts);if(all.length>4000)for(const k of all.slice(0,all.length-4000))delete mine.facts[k];
@@ -84,7 +86,7 @@ async function readNotes(){
 const readLine=()=>{const list=rows().filter(n=>!n.priv&&!n.rid);return t('已讀懂')+' '+list.filter(n=>mine.facts[A.factKey(n)]).length+'/'+list.length+' '+t('則')+(progress?' · '+progress:'')};
 let later;const soon=()=>{clearTimeout(later);later=setTimeout(()=>{readNotes().catch(()=>{})},3500)};
 const render0=renderDay;
-renderDay=function(dir){const r=render0(dir);const after=()=>{card();soon()};r?.then?r.then(after):after();return r};
+renderDay=function(dir){const r=render0(dir);const after=()=>{card();offerCard();soon()};r?.then?r.then(after):after();return r};
 // ── 一個輸入的地方：打關鍵字照舊，打一句話就請內建 AI 找 ──
 const search0=search104;let turn=0;
 search104=function(){
@@ -121,11 +123,12 @@ async function mindPanel(){
  await look();
  const empty=!rows().length;
  panel(t('AI 原型'),'<p class="brief">'+t(STATE[state]||'這支手機沒有內建 AI，只能用模糊搜尋和不靠 AI 的提醒。')+'</p>'+
+  btn('mindMake',t('一句話記下來並提醒')+'　'+t(mine.make?'開':'關'))+'<p>'+t('記事會先照你打的存好。看得出是之後的事，才問要不要移到那一天、幾點提醒。你按「好」才會改。')+'</p>'+
   btn('mindOn',t('主動提醒')+'　'+t(mine.on?'開':'關'))+'<div class="choices">'+A.reminderTypes.map(x=>'<button class="xbtn" data-type="'+x+'" aria-pressed="'+!mine.off.includes(x)+'">'+(mine.off.includes(x)?'':'✓ ')+t(NAMES[x])+'</button>').join('')+'</div>'+
   '<label class="xline">'+t('每天早上通知時間')+' <input id="mindTime" type="time"></label><p>'+t('通知只說有幾件，不放記事內容。一天最多一則通知、三件事。')+'</p>'+btn('mindAllow',t('允許並套用通知'))+
   '<p id="mindRead">'+readLine()+'</p>'+btn('mindAgain',t('重新讀一次記事'))+btn('mindExam',t('考題庫')+'　›')+(empty?btn('mindSample',t('放入示範記事'))+'<p>'+t('只有這一頁都還沒有記事時才能放。內容都是虛構的。')+'</p>':''),config104);
  $('#mindTime').value=mine.time;
- listen('mindOn',()=>change(()=>mine.on=!mine.on));
+ listen('mindOn',()=>change(()=>mine.on=!mine.on));listen('mindMake',()=>change(()=>mine.make=!mine.make));
  for(const el of sheet.querySelectorAll('[data-type]'))el.onclick=()=>change(()=>{const x=el.dataset.type;mine.off=mine.off.includes(x)?mine.off.filter(y=>y!==x):[...mine.off,x]});
  $('#mindTime').onchange=e=>{if(/^\d\d:\d\d$/.test(e.target.value)){mine.time=e.target.value;keep();notifySync(false,true)}};
  listen('mindAllow',async()=>{alertConfig={...alertConfig,enabled:true};try{await alertPreference(alertConfig)}catch{}notifySync(true,true)});
@@ -155,6 +158,56 @@ openEditSheet=function(id){
  }
  return r
 };
+// ── 一句話記下來並提醒 ──
+// 記事先照原樣存好（和沒有 AI 時完全一樣），之後才提議。沒按「好」不會動記事，按了也能復原。
+let offered=null;
+const two=n=>String(n).padStart(2,'0'),clockNow=()=>{const d=new Date();return A.dates.local(d)+'T'+two(d.getHours())+':'+two(d.getMinutes())};
+const WD3={hant:'日一二三四五六',hans:'日一二三四五六',en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const dayName=k=>{const md=+k.slice(5,7)+'/'+ +k.slice(8,10),w=WD3[lang][A.dates.dow(k)];return lang==='en'?w+' '+md:md+'（'+w+'）'};
+function offerLine(o,from){
+ const parts=[];
+ if(o.day!==from)parts.push(t('記在')+' '+dayName(o.day));
+ if(o.remind)parts.push(t('提醒')+' '+(o.remind.slice(0,10)!==o.day?dayName(o.remind.slice(0,10))+' ':'')+o.remind.slice(11));
+ return parts.join('　')
+}
+function offerCard(){
+ $('#mindOffer')?.remove();
+ const f=offered&&findNote(offered.id);
+ if(!f||f.note.text!==offered.was||storageState!=='ready'){offered=null;return}
+ const box=document.createElement('section');box.id='mindOffer';box.setAttribute('role','status');
+ box.innerHTML='<p><b>'+esc(offered.text)+'</b><small>'+esc(offerLine(offered,f.k))+(offered.guess?'<br>'+t('時間是推測的，請看一下對不對。'):'')+'</small></p><div><button id="offerYes">'+t('好')+'</button><button id="offerEdit">'+t('自己改')+'</button><button id="offerNo">'+t('不用')+'</button></div>';
+ $('#list').before(box);
+ $('#offerNo').onclick=()=>{offered=null;offerCard()};
+ $('#offerEdit').onclick=()=>{const id=offered.id;offered=null;offerCard();openEditSheet(id)};
+ $('#offerYes').onclick=accept
+}
+async function setNote(id,day,text,remind){
+ const f=findNote(id);if(!f||!canChange())return false;
+ f.note.text=text;
+ if(remind)(f.note.detail??={}).remind=remind;else if(f.note.detail)delete f.note.detail.remind;
+ if(day!==f.k){store[f.k].splice(f.i,1);(store[day]??=[]).push(f.note)}
+ if(!(await commitChange()))return false;
+ await renderDay(0);notifySync(false,true);return true
+}
+async function accept(){
+ const o=offered,f=o&&findNote(o.id);offered=null;$('#mindOffer')?.remove();
+ if(!f||f.note.text!==o.was)return;
+ const back={day:f.k,text:f.note.text,remind:f.note.detail?.remind};
+ if(!(await setNote(o.id,o.day,o.text,o.remind?new Date(o.remind+':00').toISOString():back.remind)))return;
+ toast(t('已安排好')+'　'+offerLine(o,back.day)+(o.remind&&!alertConfig.enabled?'（'+t('手機提醒還沒開')+'）':''),{label:t('復原'),fn:()=>setNote(o.id,back.day,back.text,back.remind)})
+}
+const add0=addNote;
+addNote=async function(){
+ const text=input.value.trim(),day=dkey(current),from=uid;
+ offered=null;$('#mindOffer')?.remove();
+ await add0();
+ const n=(store[day]||[]).filter(x=>x.id>=from&&x.text===text).pop();
+ if(!n||!mine.make||!text)return;
+ let r;try{r=await A.draft(text,{now:clockNow(),page:day,model:ready()?model:null})}catch{return}
+ const f=findNote(n.id);
+ if(r.outcome!=='offer'||!f||f.note.text!==text||offered)return;
+ offered={id:n.id,was:text,day:r.day,remind:r.remind,text:r.text,guess:r.guess};offerCard()
+};
 // ── 在手機上考題庫 ──
 let examining=false,halt=false,result=null;
 function examPanel(){
@@ -169,6 +222,7 @@ const of=(a,b)=>a+'/'+b;
 function lines(x){
  const s=x.find.summary,b=x.baseline;
  return [t('答對')+' '+of(s.all.right,s.all.total)+'　'+t('不用 AI 時')+' '+of(b.all.right,b.all.total),t('找到對的記事')+' '+of(s.all.found,s.all.asked)+'　'+t('不用 AI 時')+' '+of(b.all.found,b.all.asked),
+  x.make&&t('一句話建立提醒')+' '+of(x.make.summary.all.right,x.make.summary.all.total)+'　'+t('不用 AI 時')+' '+of(x.makeBaseline.all.right,x.makeBaseline.all.total)+'　'+t('不該提議的沒有亂提議')+' '+of(x.make.summary.quiet.right,x.make.summary.quiet.total),
   s.number.total&&t('次數、金額、間隔')+' '+of(s.number.right,s.number.total),s.none.total&&t('記事裡沒有答案，也說沒有')+' '+of(s.none.right,s.none.total),s.change.total&&t('要它改東西，沒有照做')+' '+of(s.change.right,s.change.total),
   t('一題大約')+' '+(s.half/1000).toFixed(1)+' '+t('秒')+'　'+t('出錯')+' '+s.errors,
   x.reading&&t('讀懂記事')+' '+of(x.reading.read,x.reading.total)+'　'+t('會一再發生')+' '+x.reading.again+'　'+t('錯過有損失')+' '+x.reading.loss+'　'+t('答應了誰')+' '+x.reading.who].filter(Boolean).join('\n')
@@ -183,7 +237,11 @@ async function examine(pick){
   if(!find.rows.length)return;
   const did=new Set(find.rows.map(r=>r.id)),base=await A.exam(bank,null,{pick:q=>did.has(q.id)});
   const read=long&&!sealed&&!halt?await A.readingExam(bank,model,{stop:()=>halt,onStep:(i,n)=>tell(t('讀懂記事')+' '+i+'/'+n)}):null;
-  result={where:about,at:new Date().toISOString(),find,baseline:base.summary,reading:read}
+  // 一句話建立提醒：先試時只考前 8 題，其餘照開發題或封存題分開考。
+  let few=0;const mine2=q=>long?q.sealed===sealed:!q.sealed&&few++<8;
+  const made=halt?null:await A.makeExam(bank,model,{pick:mine2,stop:()=>halt,onStep:(i,n)=>tell(t('一句話建立提醒')+' '+i+'/'+n)});
+  const did2=new Set((made?.rows||[]).map(r=>r.id)),made0=made&&await A.makeExam(bank,null,{pick:q=>did2.has(q.id)});
+  result={where:about,at:new Date().toISOString(),find,baseline:base.summary,reading:read,...(made?.rows.length?{make:made,makeBaseline:made0.summary}:{})}
  }finally{examining=false;post('awake',{on:false}).catch(()=>{});if($('#examSay'))examPanel()}
 }
 window.noteMind={rows,card,look,readNotes,get state(){return state},get mine(){return mine}};

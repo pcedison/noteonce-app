@@ -1,0 +1,17 @@
+# See make.hant.txt for the columns.
+D|remind me to call Sam tomorrow at 3pm|2026-12-31|2026-12-31 15:00|call Sam
+S|call Sam at 3 pm tomorrow|2026-12-31|2026-12-31 15:00|Sam
+D|dentist Jan 5 at 2:30 pm|2027-01-05|2027-01-05 14:30|dentist
+S|January 5th 2:30pm dentist appointment|2027-01-05|2027-01-05 14:30|dentist
+D|in 20 minutes take the cake out|2026-12-30|2026-12-30 10:20|cake
+S|take the laundry out in an hour|2026-12-30|2026-12-30 11:00|laundry
+D|team meeting next Monday at 10am|2027-01-04|2027-01-04 10:00|meeting
+S|next Monday 10:00 am meeting with the team|2027-01-04|2027-01-04 10:00|meeting
+D|lunch with Ann at noon tomorrow|2026-12-31|2026-12-31 12:00|Ann
+S|pick up the kids at 4pm today|2026-12-30|2026-12-30 16:00|kids
+D|take the car in on the 15th|2027-01-15||car
+S|return library books this Friday|2027-01-01||library books
+D|paid the electric bill yesterday at 3pm
+S|take vitamins every morning at 8
+D|rent is due Jan 5
+S|what do I have on tomorrow

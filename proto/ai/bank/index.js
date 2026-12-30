@@ -16,7 +16,13 @@ function load(files){
   })
  }
  const reading=rows(files.reading).map(([id,due,who,again,loss])=>({id,due:due||null,who:who||'',again:again==='1',loss:loss==='1'}));
- return {today:TODAY,notes:lib,questions:qs,reading}
+ // 一句話記下來並提醒的題目。第三欄空白表示不該提議。
+ const make=[];
+ for(const lang of ['hant','hans','en'])rows(files['make.'+lang]||'').forEach(([split,q,day,remind,keep,ahead],i)=>{
+  if(!['D','S'].includes(split)||!q||day&&!/^\d{4}-\d\d-\d\d$/.test(day)||remind&&(!day||!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(remind)))throw Error('題目有誤 '+lang+' '+q);
+  make.push({id:lang+'m'+(i+1),lang,sealed:split==='S',q,day:day||null,remind:remind?remind.replace(' ','T'):null,keep:(keep||'').split(',').filter(Boolean),ahead:ahead||''})
+ });
+ return {today:TODAY,now:TODAY+'T10:00',notes:lib,questions:qs,reading,make}
 }
 // found：畫面上有沒有帶到對的記事。right：答案整個對。
 function grade(q,r){
@@ -56,5 +62,18 @@ async function readingExam(bank,model,{onStep=()=>{},stop=()=>false}={}){
  const part=k=>out.filter(x=>x[k]).length;
  return {total:out.length,read:out.filter(x=>x.got).length,due:part('due'),who:part('who'),again:part('again'),loss:part('loss'),failed,rows:out}
 }
-Object.assign(A,{bank:load,grade,exam,readingExam,bankSummary:summary});
+// 提議對不對：該記在哪一天、幾點提醒都要一樣，該留的字要在。不該提議的，有提議就算錯。
+async function makeExam(bank,model,{pick=()=>true,clock=()=>Date.now(),onStep=()=>{},stop=()=>false}={}){
+ const out=[],qs=bank.make.filter(pick);
+ for(const [i,q] of qs.entries()){
+  if(stop())break;
+  const at=clock(),r=await A.draft(q.q,{now:bank.now,page:bank.today,model}),offer=r.outcome==='offer';
+  const right=q.day?offer&&r.day===q.day&&(r.remind||null)===q.remind&&q.keep.every(k=>A.norm(r.text).includes(A.norm(k))):!offer;
+  out.push({id:q.id,lang:q.lang,sealed:q.sealed,q:q.q,want:q.day?[q.day,q.remind]:null,outcome:r.outcome,kind:r.kind,day:r.day,remind:r.remind,text:r.text,guess:r.guess,calls:r.calls,ms:clock()-at,right,kept:offer&&A.norm(r.text)===A.norm(q.q)});
+  onStep(i+1,qs.length,out)
+ }
+ const make=x=>({total:x.length,right:x.filter(y=>y.right).length}),by=f=>make(out.filter(f)),ms=out.map(x=>x.ms).sort((a,b)=>a-b);
+ return {summary:{all:make(out),dev:by(x=>!x.sealed),sealed:by(x=>x.sealed),offer:by(x=>x.want),quiet:by(x=>!x.want),hant:by(x=>x.lang==='hant'),hans:by(x=>x.lang==='hans'),en:by(x=>x.lang==='en'),half:ms.length?ms[ms.length>>1]:null},rows:out}
+}
+Object.assign(A,{bank:load,grade,exam,readingExam,makeExam,bankSummary:summary});
 })(globalThis.NoteAI??={});

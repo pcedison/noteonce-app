@@ -9,3 +9,10 @@
 #mindBox{margin:8px 0}#mindBox .say{font-size:17px;font-weight:650;line-height:1.55;padding:12px 14px;border-radius:16px;background:var(--accent-soft);color:var(--text);margin:0 0 6px}
 #mindBox .wait{color:var(--text-2);font-size:14.5px;margin:6px 2px}#mindBox .xbtn{display:block;width:100%;text-align:left;min-height:48px;margin:6px 0}
 #examBar{height:8px;border-radius:4px;background:var(--accent-soft);overflow:hidden;margin:10px 0}#examBar i{display:block;height:100%;width:0;background:var(--accent)}
+#mindOffer{margin:8px 16px 0;padding:10px 12px 6px;border-radius:16px;background:var(--accent-soft);flex:none}
+#mindOffer p{margin:0}#mindOffer b{display:block;font-size:16.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere;unicode-bidi:isolate}
+#mindOffer small{display:block;font-size:14.5px;line-height:1.5;color:var(--text-2);margin-top:2px}
+#mindOffer div{display:flex;gap:4px;justify-content:flex-end}
+#mindOffer button{font:inherit;font-size:15px;font-weight:600;background:none;border:0;min-height:44px;min-width:56px;padding:0 10px;color:var(--text-2)}
+#mindOffer #offerYes{color:var(--accent)}
+.big104 #mindOffer b{font-size:20px}.big104 #mindOffer small{font-size:17px}.big104 #mindOffer button{font-size:18px}
