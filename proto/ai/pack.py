@@ -1,7 +1,8 @@
-"""打包給使用者自己安裝的資料夾。用法：python3 proto/ai/pack.py <全新資料夾>"""
+"""打包給使用者自己安裝的資料夾。用法：python3 proto/ai/pack.py <全新資料夾> [zip 檔]"""
 from pathlib import Path
 import shutil
 import sys
+import zipfile
 
 import stage
 
@@ -18,4 +19,9 @@ shutil.copyfile(HERE / 'native/Mind.swift', exam / 'Mind.swift')
 shutil.copyfile(HERE / 'mac/main.swift', exam / 'main.swift')
 for f in target.glob('*.command'):
     f.chmod(0o755)
+if len(sys.argv) > 2:
+    # 保留可執行的權限，解壓縮後才能直接打開。
+    with zipfile.ZipFile(sys.argv[2], 'x', zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(p for p in target.rglob('*') if p.is_file()):
+            z.write(f, 'NoteOnce-AI-原型/' + f.relative_to(target).as_posix())
 print(target.name)

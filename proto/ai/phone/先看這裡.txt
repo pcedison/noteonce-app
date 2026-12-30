@@ -9,7 +9,8 @@ Mac 的晶片和 iPhone 不同，成績只能參考。
 
 二、裝到 iPhone
 打開「2-安裝到iPhone.command」，照畫面上的 5 步做。
-打不開時：在檔案上按右鍵，選「打開」。
+檔案被 Mac 擋住時：系統設定 → 隱私權與安全性，往下拉，按「仍要打開」。
+還是不行：打開「終端機」，輸入 bash 和一個空格，把檔案拖進視窗，按 Return。
 
 三、在 iPhone 上
 1. 系統設定 → Apple Intelligence 與 Siri，確認 Apple Intelligence 是開的。
