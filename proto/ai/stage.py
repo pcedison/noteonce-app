@@ -52,6 +52,7 @@ def stage(target):
         expo = config['expo']
         expo.update(name='noteonce AI', slug='noteonce-ai-proto', platforms=['ios'])
         expo['ios'].update(bundleIdentifier=ID)
+        expo['android'].update(package=ID)
         # 個人 Apple 帳號不能簽這個權限，原型用一般通知。
         expo['ios'].pop('entitlements')
         expo['ios']['infoPlist']['CFBundleDisplayName'] = 'noteonce AI'
@@ -80,6 +81,8 @@ def stage(target):
         shutil.copyfile(HERE / 'native/expo-module.config.json', ios.parent / 'expo-module.config.json')
         for name in ('Mind.swift', 'NoteMindModule.swift', 'NoteMind.podspec'):
             shutil.copyfile(HERE / 'native' / name, ios / name)
+        if any('com.vibebrick' in f.read_text() for f in app.rglob('*') if f.suffix in ('.json', '.js', '.swift')):
+            raise ValueError('Release identity left in the prototype')
         shutil.copytree(app, target)
 
 

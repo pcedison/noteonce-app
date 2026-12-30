@@ -1,0 +1,22 @@
+noteonce AI 原型
+
+這是另一個獨立的 App，叫「noteonce AI」。
+和 noteonce 1.1.0、「noteonce 測試」都分開，不會蓋掉，也讀不到那邊的記事。
+
+一、要不要先在 Mac 試（可以跳過）
+打開「1-先在Mac考題庫.command」。題目都是虛構的，不連網。
+Mac 的晶片和 iPhone 不同，成績只能參考。
+
+二、裝到 iPhone
+打開「2-安裝到iPhone.command」，照畫面上的 5 步做。
+打不開時：在檔案上按右鍵，選「打開」。
+
+三、在 iPhone 上
+1. 系統設定 → Apple Intelligence 與 Siri，確認 Apple Intelligence 是開的。
+2. 打開 noteonce AI → 設定 → AI 原型，看到「內建 AI 可以用」。
+3. 按「放入示範記事」，回到今天，看「先看這幾件」。
+4. 按搜尋，用自己的話問，例如問上次買什麼、答應過誰什麼。
+5. 回到 AI 原型 → 考題庫 → 先試 10 題。沒問題再按「開發題」，最後按「封存題」。
+6. 考完按「分享完整結果」，把檔案傳給 Claude。
+
+不想要了：在 iPhone 刪掉 noteonce AI，Mac 刪掉這個資料夾，就完全還原。

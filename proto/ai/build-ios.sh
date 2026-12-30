@@ -5,12 +5,11 @@ set -euo pipefail
 test "${GITHUB_ACTIONS:-}" = true
 root="$(cd "$(dirname "$0")/../.." && pwd)" out="$1" id=com.pcedison.noteonce.ai
 export EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1 CI=1
-mkdir -p "$out"; stage="$RUNNER_TEMP/ai"
-python3 -B "$root/proto/ai/stage.py" "$stage"; cd "$stage"
-npm ci --ignore-scripts --no-audit --no-fund
-./node_modules/.bin/expo prebuild --platform ios --no-install
-cd ios; pod install; grep -q NoteMind Podfile.lock
-workspace=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1) scheme=''
+mkdir -p "$out"; stage="$RUNNER_TEMP/ai/app"
+python3 -B "$root/proto/ai/pack.py" "$RUNNER_TEMP/ai"
+/bin/bash "$RUNNER_TEMP/ai/prepare.sh" "$stage"
+cd "$stage/ios"
+workspace=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
 scheme=$(basename "$workspace" .xcworkspace)
 xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$RUNNER_TEMP/sim" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build -quiet
