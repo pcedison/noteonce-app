@@ -196,6 +196,14 @@ async function accept(){
  if(!(await setNote(o.id,o.day,o.text,o.remind?new Date(o.remind+':00').toISOString():back.remind)))return;
  toast(t('已安排好')+'　'+offerLine(o,back.day)+(o.remind&&!alertConfig.enabled?'（'+t('手機提醒還沒開')+'）':''),{label:t('復原'),fn:()=>setNote(o.id,back.day,back.text,back.remind)})
 }
+// 提議的按鈕按下就消失。連按的第二下會碰到底下的記事，半秒內、同一個位置的不算數，和 App 對浮動按鈕的做法一樣。
+let lastOffer=null;
+document.addEventListener('click',e=>{
+ if(!e.isTrusted||!e.detail)return;
+ const own=e.target.closest('#mindOffer button'),x=lastOffer;
+ if(!own&&x&&e.timeStamp-x.at<500&&Math.hypot(e.clientX-x.x,e.clientY-x.y)<30){e.stopImmediatePropagation();e.preventDefault();return}
+ lastOffer=own&&{at:e.timeStamp,x:e.clientX,y:e.clientY};
+},true);
 const add0=addNote;
 addNote=async function(){
  const text=input.value.trim(),day=dkey(current),from=uid;

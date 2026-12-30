@@ -184,9 +184,16 @@ with sync_playwright() as p:
     write(page, '後天帶媽媽回診，前一天晚上提醒我')
     page.wait_for_selector('#mindOffer')
     check('提前提醒標成推測', '20:00' in page.locator('#mindOffer').inner_text() and '推測' in page.locator('#mindOffer').inner_text(), page.locator('#mindOffer').inner_text())
-    page.click('#offerNo')
+    # App 會擋掉按完「復原」半秒內、同一個位置的下一下，所以先等一下。
+    page.wait_for_timeout(700)
+    box = page.locator('#offerNo').bounding_box()
+    spot = (box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    page.mouse.click(*spot)
+    page.mouse.click(*spot)
     # 存檔中按下的按鈕會先記住、存完再補按，所以等它生效再看。
     page.wait_for_function("!document.querySelector('#mindOffer')")
+    page.wait_for_timeout(400)
+    check('連按兩下不會打開底下的記事', not page.evaluate('sheetOpen') and page.locator('#editTa').count() == 0)
     check('按不用就照原樣留著', page.locator('#mindOffer').count() == 0 and page.evaluate(note, '後天帶媽媽回診，前一天晚上提醒我') == [[days[0], None]], [page.locator('#mindOffer').count(), page.evaluate(note, '後天帶媽媽回診，前一天晚上提醒我'), days])
     for words in ('有一點累，早點睡', '昨天下午三點開會', '每天早上八點吃藥'):
         write(page, words)
@@ -194,6 +201,7 @@ with sync_playwright() as p:
         check('不該提議的不打擾：' + words, page.locator('#mindOffer').count() == 0 and page.evaluate(note, words) == [[days[0], None]])
     write(page, '明天下午四點接小孩')
     page.wait_for_selector('#mindOffer')
+    page.wait_for_timeout(700)
     page.click('#offerEdit')
     page.wait_for_selector('#editTa')
     page.wait_for_function("!document.querySelector('#mindOffer')")
