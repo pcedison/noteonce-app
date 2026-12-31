@@ -60,6 +60,27 @@ jobs:
           # 主機沒有內建模型時要照實說沒有考，不能產生成績。
           code=0; "$RUNNER_TEMP/exam" proto/ai/engine proto/ai/bank "$RUNNER_TEMP/exam.json" dev 20 || code=$?
           echo "exit $code"; test "$code" = 0 -o "$code" = 2
+  voice:
+    name: TinyASR library and a spoken test
+    if: github.repository == 'pcedison/noteonce-app'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Ten sentences through the real model
+        run: bash proto/ai/voice/spoken.sh "$RUNNER_TEMP/spoken"
+      - name: Build for iPhone
+        run: bash proto/ai/voice/build.sh "$RUNNER_TEMP/voice"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: voice-kit
+          path: ${{ runner.temp }}/voice
+          retention-days: 14
   simulator:
     name: iPhone simulator
     if: github.repository == 'pcedison/noteonce-app'
@@ -72,7 +93,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - name: TinyASR for iPhone
+        run: bash proto/ai/voice/build.sh "$RUNNER_TEMP/voice"
       - run: bash proto/ai/build-ios.sh prepare
+        env:
+          NOTE_VOICE_KIT: ${{ runner.temp }}/voice
       - run: bash proto/ai/build-ios.sh simulator "$RUNNER_TEMP/evidence"
       - run: bash proto/ai/build-ios.sh open "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -93,7 +118,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - name: TinyASR for iPhone
+        run: bash proto/ai/voice/build.sh "$RUNNER_TEMP/voice"
       - run: bash proto/ai/build-ios.sh prepare
+        env:
+          NOTE_VOICE_KIT: ${{ runner.temp }}/voice
       - run: bash proto/ai/build-ios.sh device "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()

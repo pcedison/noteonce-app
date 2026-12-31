@@ -14,6 +14,7 @@ window.sent=[];window.modelState='STATE';
 window.ReactNativeWebView={postMessage(s){const r=JSON.parse(s);window.sent.push(r);if(r.copy)return queueMicrotask(()=>window.noteOnceCopyReply({id:r.id,state:r.last?'saved':'ok',items:[],damaged:0}));if(r.event!=='mind')return;
  const back=(ok,v)=>setTimeout(()=>window.noteMindReply(r.key,ok,v),5);
  if(r.op==='status')return back(true,JSON.stringify({state:window.modelState,os:'stub',machine:'stub'}));
+ if(r.op==='voice'){window.heard=window.heard||{};const a=r.action;if(a==='status')return back(true,JSON.stringify({tiny:true,longest:30}));if(a==='stop')return back(true,JSON.stringify({seconds:2.5}));if(a==='tiny'||a==='apple'){const v=window.heard[a];return v==null?back(false,'unsupported'):back(true,JSON.stringify({text:v,ms:a==='tiny'?321:654,engine:'stub'}))}return back(true,'')}
  if(r.op!=='run')return back(true,'');
  const x=JSON.parse(r.input),line=[...x.prompt.matchAll(/^\[(\d+)\] (.*)$/gm)],q=/Question: (.*)/.exec(x.prompt)?.[1]||'';
  if(window.broken)return back(false,'busy');
@@ -207,6 +208,42 @@ with sync_playwright() as p:
     page.wait_for_selector('#editTa')
     page.wait_for_function("!document.querySelector('#mindOffer')")
     check('自己改會打開原本的編輯畫面', page.evaluate("document.querySelector('#editTa').value") == '明天下午四點接小孩')
+    page.evaluate('closeSheet()')
+    # 語音試用：頁面只送動作和語言代號，拿回文字。
+    settings(page)
+    page.click('#mindVoice')
+    page.wait_for_selector('#voiceGo')
+    page.evaluate("window.heard={tiny:'明天下午3點提醒我繳電費。',apple:null}")
+    page.click('#voiceGo')
+    page.wait_for_function("document.querySelector('#voiceSay')?.textContent.includes('錄音')")
+    page.click('#voiceGo')
+    page.wait_for_function("document.querySelectorAll('.heard').length===2")
+    said = page.locator('.heard').all_inner_texts()
+    check('兩邊的結果分開顯示，不能辨識的那一邊說明原因', '明天下午3點提醒我繳電費' in said[0] and '0.3' in said[0] and '不能離線辨識' in said[1], said)
+    sent = page.evaluate("window.sent.filter(r=>r.op==='voice').map(r=>[r.action,r.arg])")
+    check('頁面只送動作和語言代號', sent == [['start', ''], ['stop', ''], ['tiny', 'zh-Hant'], ['apple', 'zh-TW'], ['clear', '']], sent)
+    snap(page, '7-語音試用')
+    page.click('#use_tiny')
+    page.wait_for_function("s=>Object.values(store).flat().some(n=>n.text===s)", arg='明天下午3點提醒我繳電費。')
+    check('用這段記下來會照聽到的字存成記事', page.evaluate(note, '明天下午3點提醒我繳電費。') == [[days[0], None]])
+    page.wait_for_selector('#mindOffer')
+    page.wait_for_timeout(700)
+    page.click('#offerNo')
+    page.wait_for_function("!document.querySelector('#mindOffer')")
+    settings(page)
+    page.click('#mindVoice')
+    page.click('#voiceTest')
+    page.wait_for_selector('#voiceWant')
+    check('照著唸會顯示要唸的句子', '1/10' in page.locator('#voiceWant').inner_text() and '明天下午三點提醒我繳電費' in page.locator('#voiceWant').inner_text())
+    page.evaluate("window.heard={tiny:'明天下午3點，提醒我繳電費。',apple:'明天下午四點提醒我繳電費'}")
+    page.click('#voiceGo')
+    page.wait_for_function("document.querySelector('#voiceSay')?.textContent.includes('錄音')")
+    page.click('#voiceGo')
+    page.wait_for_selector('#voiceSum')
+    total = page.locator('#voiceSum').inner_text()
+    check('數字寫法不同但日期時間一樣算聽對，時間聽錯算錯', 'TinyASR　日期時間聽對 1/1' in total and '內建　日期時間聽對 0/1' in total and '2/10' in page.locator('#voiceWant').inner_text(), total)
+    page.click('#voiceTest')
+    check('沒有程式錯誤（語音試用）', not page.errors, page.errors)
     page.evaluate('closeSheet()')
     settings(page)
     page.click('#mindMake')

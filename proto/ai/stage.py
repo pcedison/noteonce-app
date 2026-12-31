@@ -81,6 +81,19 @@ def stage(target):
         shutil.copyfile(HERE / 'native/expo-module.config.json', ios.parent / 'expo-module.config.json')
         for name in ('Mind.swift', 'NoteMindModule.swift', 'NoteMind.podspec'):
             shutil.copyfile(HERE / 'native' / name, ios / name)
+        # 語音試用。NOTE_VOICE_KIT 指向 voice/build.sh 的輸出時，連 TinyASR 的程式庫和中文模型一起放進去。
+        for name in ('Voice.swift', 'NoteTinyASR.h', 'NoteTinyASR.m'):
+            shutil.copyfile(HERE / 'voice' / name, ios / name)
+        kit = os.environ.get('NOTE_VOICE_KIT')
+        if kit:
+            kit = Path(kit)
+            shutil.copytree(kit / 'TinyASR.xcframework', ios / 'TinyASR.xcframework')
+            for name in ('tinyasr.h', 'zh.tzf', 'silero_vad.onnx', 'TinyASR-LICENSE.txt', 'TinyASR-commit.txt'):
+                shutil.copyfile(kit / name, ios / name)
+        plist = expo['ios']['infoPlist']
+        plist['NSMicrophoneUsageDescription'] = '語音試用會用麥克風錄下你說的話，只在這支手機上轉成文字，轉完就刪除錄音。'
+        plist['NSSpeechRecognitionUsageDescription'] = '語音試用會用 Apple 內建的語音辨識，在這支手機上把錄音轉成文字。'
+        (app / 'app.json').write_text(json.dumps(config, ensure_ascii=False, indent=2) + '\n')
         if any('com.vibebrick' in f.read_text() for f in app.rglob('*') if f.suffix in ('.json', '.js', '.swift')):
             raise ValueError('Release identity left in the prototype')
         shutil.copytree(app, target)

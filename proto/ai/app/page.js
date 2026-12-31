@@ -17,6 +17,10 @@ const W=[
  ['答對','答对','Correct'],['不用 AI 時','不用 AI 时','Without AI'],['找到對的記事','找到对的记事','Right note shown'],['記事裡沒有答案，也說沒有','记事里没有答案，也说没有','Said "no answer" when there was none'],['要它改東西，沒有照做','要它改东西，没有照做','Refused to change notes'],['次數、金額、間隔','次数、金额、间隔','Counts, totals, intervals'],['出錯','出错','Errors'],['一題大約','一题大约','Per question, about'],['秒','秒','s'],['讀懂記事','读懂记事','Reading notes'],
  ['一句話記下來並提醒','一句话记下来并提醒','Schedule from one sentence'],['記事會先照你打的存好。看得出是之後的事，才問要不要移到那一天、幾點提醒。你按「好」才會改。','记事会先照你打的存好。看得出是之后的事，才问要不要移到那一天、几点提醒。你按「好」才会改。','Your note is saved as typed first. If it is about a later day or time, you are asked before anything moves.'],
  ['好','好','OK'],['自己改','自己改','Edit'],['不用','不用','No thanks'],['記在','记在','On'],['提醒','提醒','Remind'],['時間是推測的，請看一下對不對。','时间是推测的，请看一下对不对。','The time is a guess. Please check it.'],['已安排好','已安排好','Scheduled'],['復原','复原','Undo'],['手機提醒還沒開','手机提醒还没开','reminders are off'],['一句話建立提醒','一句话建立提醒','Sentence to reminder'],['不該提議的沒有亂提議','不该提议的没有乱提议','Stayed quiet when it should'],
+ ['語音試用','语音试用','Voice trial'],['同一段話會分別交給 TinyASR 和 Apple 內建辨識各轉一次。錄音只放在這支手機，轉完就刪。一次最長 30 秒。','同一段话会分别交给 TinyASR 和 Apple 内建识别各转一次。录音只放在这支手机，转完就删。一次最长 30 秒。','The same clip goes to TinyASR and to Apple speech recognition. The recording stays on this phone and is deleted afterwards. 30 seconds at most.'],
+ ['開始說話','开始说话','Start talking'],['說完了','说完了','Done'],['正在錄音…','正在录音…','Recording…'],['正在轉成文字…','正在转成文字…','Transcribing…'],['Apple 內建','Apple 内建','Apple built-in'],['用這段記下來','用这段记下来','Use this as a note'],
+ ['照著唸 10 句','照着念 10 句','Read 10 sentences aloud'],['請唸：','请念：','Please read: '],['日期時間聽對','日期时间听对','Date and time heard right'],['字不一樣的比例','字不一样的比例','Share of characters that differ'],['數字寫成 3 或三也算不一樣，只供參考。','数字写成 3 或三也算不一样，只供参考。','Digits versus words count as different, so read it as a rough guide.'],
+ ['分享語音結果','分享语音结果','Share voice results'],['沒有麥克風或語音辨識的權限。請到 設定 → noteonce AI 打開。','没有麦克风或语音识别的权限。请到 设置 → noteonce AI 打开。','Microphone or speech recognition is not allowed. Turn it on in Settings → noteonce AI.'],['這一版沒有放進 TinyASR。','这一版没有放进 TinyASR。','TinyASR is not in this build.'],['這個語言在這支手機上不能離線辨識。','这个语言在这支手机上不能离线识别。','This language cannot be recognised offline on this phone.'],['沒有錄到聲音。','没有录到声音。','Nothing was recorded.'],['沒有成功','没有成功','Did not work'],['停止照唸','停止照念','Stop reading'],
  ['會一再發生','会一再发生','Recurring'],['錯過有損失','错过有损失','Costly to miss'],['答應了誰','答应了谁','Promised to'],['你標了重要','你标了重要','Important'],['標為重要','标为重要','Mark important'],['取消重要','取消重要','Unmark'],
 ];
 const DICT=new Map(W.map(x=>[x[0],x])),t=s=>{const x=DICT.get(s);if(!x)throw Error('缺翻譯 '+s);return x[{hant:0,hans:1,en:2}[lang]]};
@@ -126,14 +130,14 @@ async function mindPanel(){
   btn('mindMake',t('一句話記下來並提醒')+'　'+t(mine.make?'開':'關'))+'<p>'+t('記事會先照你打的存好。看得出是之後的事，才問要不要移到那一天、幾點提醒。你按「好」才會改。')+'</p>'+
   btn('mindOn',t('主動提醒')+'　'+t(mine.on?'開':'關'))+'<div class="choices">'+A.reminderTypes.map(x=>'<button class="xbtn" data-type="'+x+'" aria-pressed="'+!mine.off.includes(x)+'">'+(mine.off.includes(x)?'':'✓ ')+t(NAMES[x])+'</button>').join('')+'</div>'+
   '<label class="xline">'+t('每天早上通知時間')+' <input id="mindTime" type="time"></label><p>'+t('通知只說有幾件，不放記事內容。一天最多一則通知、三件事。')+'</p>'+btn('mindAllow',t('允許並套用通知'))+
-  '<p id="mindRead">'+readLine()+'</p>'+btn('mindAgain',t('重新讀一次記事'))+btn('mindExam',t('考題庫')+'　›')+(empty?btn('mindSample',t('放入示範記事'))+'<p>'+t('只有這一頁都還沒有記事時才能放。內容都是虛構的。')+'</p>':''),config104);
+  '<p id="mindRead">'+readLine()+'</p>'+btn('mindAgain',t('重新讀一次記事'))+btn('mindExam',t('考題庫')+'　›')+btn('mindVoice',t('語音試用')+'　›')+(empty?btn('mindSample',t('放入示範記事'))+'<p>'+t('只有這一頁都還沒有記事時才能放。內容都是虛構的。')+'</p>':''),config104);
  $('#mindTime').value=mine.time;
  listen('mindOn',()=>change(()=>mine.on=!mine.on));listen('mindMake',()=>change(()=>mine.make=!mine.make));
  for(const el of sheet.querySelectorAll('[data-type]'))el.onclick=()=>change(()=>{const x=el.dataset.type;mine.off=mine.off.includes(x)?mine.off.filter(y=>y!==x):[...mine.off,x]});
  $('#mindTime').onchange=e=>{if(/^\d\d:\d\d$/.test(e.target.value)){mine.time=e.target.value;keep();notifySync(false,true)}};
  listen('mindAllow',async()=>{alertConfig={...alertConfig,enabled:true};try{await alertPreference(alertConfig)}catch{}notifySync(true,true)});
  listen('mindAgain',()=>{mine.facts={};mine.same=[];mine.down={};keep();readNotes();$('#mindRead').textContent=readLine()});
- listen('mindExam',examPanel);if(empty)listen('mindSample',sample)
+ listen('mindExam',examPanel);listen('mindVoice',voicePanel);if(empty)listen('mindSample',sample)
 }
 // 示範記事整批平移到今天前後，星期不變。
 async function sample(){
@@ -216,6 +220,66 @@ addNote=async function(){
  if(r.outcome!=='offer'||!f||f.note.text!==text||offered)return;
  offered={id:n.id,was:text,day:r.day,remind:r.remind,text:r.text,guess:r.guess};offerCard()
 };
+// ── 語音試用 ──
+// 同一段錄音分別給 TinyASR 和 Apple 內建辨識。頁面只送「開始、停止、用哪個語言轉」，拿回文字；錄音不進頁面。
+const SAY={hant:['明天下午三點提醒我繳電費','後天早上八點半帶小宇去打疫苗','一月五號下午兩點半看牙醫','兩小時後提醒我關瓦斯','今晚九點倒垃圾','下週一上午十點跟王經理開會','星期六下午兩點半小宇鋼琴課','明天中午十二點半跟客戶吃飯','一月十二號下午四點家長會','大後天晚上七點訂了餐廳四位'],
+ hans:['明天下午三点提醒我交电费','后天早上八点半带孩子去打疫苗','一月五号下午两点半看牙医','两小时后提醒我关火','今晚九点倒垃圾','下周一上午十点和小李开会','星期六下午两点半孩子钢琴课','明天中午十二点半和客户吃饭','一月十二号下午四点家长会','大后天晚上七点订了餐厅四位'],
+ en:['remind me to call Sam tomorrow at 3 pm','dentist on January 5th at 2:30 pm','take the cake out in twenty minutes','team meeting next Monday at 10 am','lunch with Ann tomorrow at noon','pick up the kids today at 4 pm','call the bank this Friday at 9 am','gym on Saturday at 7 am','dinner with Lee on January 12th at 6:30 pm','take the laundry out in an hour']};
+const VOICE_ERR={denied:'沒有麥克風或語音辨識的權限。請到 設定 → noteonce AI 打開。',missing:'這一版沒有放進 TinyASR。',unsupported:'這個語言在這支手機上不能離線辨識。',empty:'沒有錄到聲音。'};
+const tinyLang=lang==='hans'?'zh-Hans':'zh-Hant',appleLang=lang==='hans'?'zh-CN':lang==='en'?'en-US':'zh-TW';
+let voice={on:false,busy:false,last:null,step:-1,rows:[],error:''};
+const voiceCall=(action,arg='')=>post('voice',{action,arg});
+const bare=s=>A.norm(s).replace(/[\p{P}\p{S}\s]/gu,'');
+function apart(a,b){
+ let row=[...Array(b.length+1).keys()];
+ for(let i=1;i<=a.length;i++){let left=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const up=row[j];row[j]=Math.min(up+1,row[j-1]+1,left+(a[i-1]===b[j-1]?0:1));left=up}}
+ return row[b.length]
+}
+// 聽出來的字，照同一套程式算出的日子和提醒時間，要和原句算出來的一樣。
+async function judge(want,heard){
+ const at={now:clockNow(),page:A.dates.local(new Date()),model:null},a=await A.draft(want,at),b=await A.draft(heard,at),x=bare(want),y=bare(heard);
+ return {same:a.outcome===b.outcome&&a.day===b.day&&a.remind===b.remind,off:x.length?Math.round(apart([...x],[...y])/x.length*100):null}
+}
+const voiceWhy=e=>t(VOICE_ERR[e]||'沒有成功')+(VOICE_ERR[e]?'':'（'+String(e).slice(0,60)+'）');
+function voiceSum(k){
+ const r=voice.rows.map(x=>x[k]).filter(x=>x&&x.text!=null);if(!r.length)return '';
+ const ms=r.map(x=>x.ms).sort((a,b)=>a-b);
+ return t('日期時間聽對')+' '+of(r.filter(x=>x.same).length,voice.rows.length)+'　'+t('字不一樣的比例')+' '+Math.round(r.reduce((n,x)=>n+x.off,0)/r.length)+'%　'+(ms[ms.length>>1]/1000).toFixed(1)+' '+t('秒')
+}
+function voicePanel(){
+ const list=SAY[lang],x=voice.last,one=(k,name)=>{const r=x?.[k];return r?'<div class="heard"><b>'+name+'</b>'+(r.text!=null?' <small>'+(r.ms/1000).toFixed(1)+' '+t('秒')+(r.same!=null?'　'+t('日期時間聽對')+' '+(r.same?'✓':'✗'):'')+'</small><p>'+esc(r.text||'—')+'</p>'+(voice.step<0&&r.text?btn('use_'+k,t('用這段記下來')):''):'<p>'+esc(voiceWhy(r.error))+'</p>')+'</div>':''};
+ panel(t('語音試用'),'<p>'+t('同一段話會分別交給 TinyASR 和 Apple 內建辨識各轉一次。錄音只放在這支手機，轉完就刪。一次最長 30 秒。')+'</p>'+
+  (voice.step>=0?'<p class="brief" id="voiceWant">'+(voice.step+1)+'/'+list.length+'　'+t('請唸：')+'<b>'+esc(list[voice.step])+'</b></p>':'')+
+  btn('voiceGo',t(voice.on?'說完了':'開始說話'))+'<p class="brief" id="voiceSay" role="status">'+(voice.error?esc(voiceWhy(voice.error)):(voice.on?t('正在錄音…'):voice.busy?t('正在轉成文字…'):''))+'</p>'+
+  one('tiny','TinyASR')+one('apple',t('Apple 內建'))+
+  (voice.rows.length?'<p class="brief" id="voiceSum">TinyASR　'+esc(voiceSum('tiny'))+'<br>'+t('Apple 內建')+'　'+esc(voiceSum('apple'))+'<br><small>'+t('數字寫成 3 或三也算不一樣，只供參考。')+'</small></p>':'')+
+  btn('voiceTest',t(voice.step>=0?'停止照唸':'照著唸 10 句'))+(voice.rows.length?btn('voiceShare',t('分享語音結果')):''),mindPanel);
+ $('#voiceGo').disabled=voice.busy;$('#voiceTest').disabled=voice.busy||voice.on;
+ listen('voiceGo',voiceGo);
+ listen('voiceTest',()=>{if(voice.step>=0)voice.step=-1;else{voice.step=0;voice.rows=[];voice.last=null}voice.error='';voicePanel()});
+ if(voice.rows.length)listen('voiceShare',()=>post('share',{text:JSON.stringify({where:about,at:new Date().toISOString(),voice:voice.rows})}).catch(()=>{}));
+ for(const k of ['tiny','apple'])if($('#use_'+k))listen('use_'+k,()=>{const said=x[k].text;closeSheet();input.value=said;input.dispatchEvent(new Event('input',{bubbles:true}));addNote()})
+}
+async function voiceGo(){
+ if(voice.busy)return;
+ if(!voice.on){
+  voice.error='';voice.last=null;
+  try{await voiceCall('start');voice.on=true}catch(e){voice.error=e.message}
+  return voicePanel()
+ }
+ voice.on=false;voice.busy=true;voicePanel();
+ try{
+  const stopped=JSON.parse(await voiceCall('stop')),ask=async(action,arg)=>{try{return JSON.parse(await voiceCall(action,arg))}catch(e){return {error:String(e.message||e)}}};
+  const got={seconds:stopped.seconds,tiny:await ask('tiny',tinyLang),apple:await ask('apple',appleLang)};
+  if(voice.step>=0){
+   const list=SAY[lang];got.want=list[voice.step];
+   for(const k of ['tiny','apple'])if(got[k].text!=null)Object.assign(got[k],await judge(got.want,got[k].text));
+   voice.rows.push(got);voice.step=voice.step+1<list.length?voice.step+1:-1
+  }
+  voice.last=got
+ }catch(e){voice.error=String(e.message||e)}
+ finally{voice.busy=false;voiceCall('clear').catch(()=>{});if($('#voiceGo'))voicePanel()}
+}
 // ── 在手機上考題庫 ──
 let examining=false,halt=false,result=null;
 function examPanel(){

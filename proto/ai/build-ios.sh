@@ -46,6 +46,10 @@ device)
   binary="$app/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")"
   test "$(lipo -archs "$binary")" = arm64
   otool -L "$binary" | grep FoundationModels | tee "$2/link.txt"
+  # 語音試用：TinyASR 有連進去，中文模型有放進 App。
+  grep -q 'tinyasr' "$binary"
+  test -s "$app/zh.tzf" -a -s "$app/silero_vad.onnx"
+  otool -L "$binary" | grep -E 'Speech|AVF' | tee -a "$2/link.txt"
   echo 'DEVICE COMPILE OK' ;;
 *) exit 64 ;;
 esac

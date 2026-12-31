@@ -16,3 +16,6 @@
 #mindOffer button{font:inherit;font-size:15px;font-weight:600;background:none;border:0;min-height:44px;min-width:56px;padding:0 10px;color:var(--text-2)}
 #mindOffer #offerYes{color:var(--accent)}
 .big104 #mindOffer b{font-size:20px}.big104 #mindOffer small{font-size:17px}.big104 #mindOffer button{font-size:18px}
+.heard{margin:10px 0;padding:10px 12px;border-radius:14px;background:var(--accent-soft)}
+.heard b{font-size:15px}.heard small{font-size:13.5px;color:var(--text-2)}.heard p{margin:4px 0 2px;font-size:16.5px;color:var(--text);overflow-wrap:anywhere}
+#voiceWant b{display:block;font-size:19px;font-weight:600;color:var(--text);margin-top:4px}
