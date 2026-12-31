@@ -18,6 +18,7 @@ const W=[
  ['一句話記下來並提醒','一句话记下来并提醒','Schedule from one sentence'],['記事會先照你打的存好。看得出是之後的事，才問要不要移到那一天、幾點提醒。你按「好」才會改。','记事会先照你打的存好。看得出是之后的事，才问要不要移到那一天、几点提醒。你按「好」才会改。','Your note is saved as typed first. If it is about a later day or time, you are asked before anything moves.'],
  ['好','好','OK'],['自己改','自己改','Edit'],['不用','不用','No thanks'],['記在','记在','On'],['提醒','提醒','Remind'],['時間是推測的，請看一下對不對。','时间是推测的，请看一下对不对。','The time is a guess. Please check it.'],['已安排好','已安排好','Scheduled'],['復原','复原','Undo'],['手機提醒還沒開','手机提醒还没开','reminders are off'],['一句話建立提醒','一句话建立提醒','Sentence to reminder'],['不該提議的沒有亂提議','不该提议的没有乱提议','Stayed quiet when it should'],
  ['語音試用','语音试用','Voice trial'],['同一段話會分別交給 TinyASR 和 Apple 內建辨識各轉一次。錄音只放在這支手機，轉完就刪。一次最長 30 秒。','同一段话会分别交给 TinyASR 和 Apple 内建识别各转一次。录音只放在这支手机，转完就删。一次最长 30 秒。','The same clip goes to TinyASR and to Apple speech recognition. The recording stays on this phone and is deleted afterwards. 30 seconds at most.'],
+ ['這段話會交給 TinyASR 在手機上轉成文字。錄音只放在這支手機，轉完就丟。一次最長 30 秒。','这段话会交给 TinyASR 在手机上转成文字。录音只放在这支手机，转完就丢。一次最长 30 秒。','The clip is transcribed on this phone by TinyASR. The recording stays on this phone and is discarded afterwards. 30 seconds at most.'],
  ['開始說話','开始说话','Start talking'],['說完了','说完了','Done'],['正在錄音…','正在录音…','Recording…'],['正在轉成文字…','正在转成文字…','Transcribing…'],['Apple 內建','Apple 内建','Apple built-in'],['用這段記下來','用这段记下来','Use this as a note'],
  ['照著唸 10 句','照着念 10 句','Read 10 sentences aloud'],['請唸：','请念：','Please read: '],['日期時間聽對','日期时间听对','Date and time heard right'],['字不一樣的比例','字不一样的比例','Share of characters that differ'],['數字寫成 3 或三也算不一樣，只供參考。','数字写成 3 或三也算不一样，只供参考。','Digits versus words count as different, so read it as a rough guide.'],
  ['分享語音結果','分享语音结果','Share voice results'],['沒有麥克風或語音辨識的權限。請到 設定 → noteonce AI 打開。','没有麦克风或语音识别的权限。请到 设置 → noteonce AI 打开。','Microphone or speech recognition is not allowed. Turn it on in Settings → noteonce AI.'],['這一版沒有放進 TinyASR。','这一版没有放进 TinyASR。','TinyASR is not in this build.'],['這個語言在這支手機上不能離線辨識。','这个语言在这支手机上不能离线识别。','This language cannot be recognised offline on this phone.'],['沒有錄到聲音。','没有录到声音。','Nothing was recorded.'],['沒有成功','没有成功','Did not work'],['停止照唸','停止照念','Stop reading'],
@@ -251,7 +252,7 @@ function voiceSum(k){
 }
 function voicePanel(){
  const list=SAY[lang],x=voice.last,one=(k,name)=>{const r=x?.[k];return r?'<div class="heard"><b>'+name+'</b>'+(r.text!=null?' <small>'+(r.ms/1000).toFixed(1)+' '+t('秒')+(r.same!=null?'　'+t('日期時間聽對')+' '+(r.same?'✓':'✗'):'')+'</small><p>'+esc(r.text||'—')+'</p>'+(voice.step<0&&r.text?btn('use_'+k,t('用這段記下來')):''):'<p>'+esc(voiceWhy(r.error))+'</p>')+'</div>':''};
- panel(t('語音試用'),'<p>'+t('同一段話會分別交給 TinyASR 和 Apple 內建辨識各轉一次。錄音只放在這支手機，轉完就刪。一次最長 30 秒。')+'</p>'+
+ panel(t('語音試用'),'<p>'+t(second()?'同一段話會分別交給 TinyASR 和 Apple 內建辨識各轉一次。錄音只放在這支手機，轉完就刪。一次最長 30 秒。':'這段話會交給 TinyASR 在手機上轉成文字。錄音只放在這支手機，轉完就丟。一次最長 30 秒。')+'</p>'+
   (voice.step>=0?'<p class="brief" id="voiceWant">'+(voice.step+1)+'/'+list.length+'　'+t('請唸：')+'<b>'+esc(list[voice.step])+'</b></p>':'')+
   btn('voiceGo',t(voice.on?'說完了':'開始說話'))+'<p class="brief" id="voiceSay" role="status">'+(voice.error?esc(voiceWhy(voice.error)):(voice.on?t('正在錄音…'):voice.busy?t('正在轉成文字…'):''))+'</p>'+
   one('tiny','TinyASR')+(second()?one('apple',t('Apple 內建')):'')+

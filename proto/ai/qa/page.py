@@ -253,7 +253,7 @@ with sync_playwright() as p:
     page.click('#voiceGo')
     page.wait_for_function("document.querySelectorAll('.heard').length===1&&!document.querySelector('#voiceGo').disabled")
     sent = page.evaluate("window.sent.filter(r=>r.op==='voice').map(r=>r.action)")
-    check('只有一種辨識時不問第二種，也不顯示', sent == ['status', 'start', 'stop', 'tiny', 'clear'] and '內建' not in page.locator('#sheet').inner_text(), sent)
+    check('只有一種辨識時不問第二種，也不顯示', sent == ['status', 'start', 'stop', 'tiny', 'clear'] and 'Apple' not in page.locator('#sheet').inner_text(), [sent, page.locator('#sheet').inner_text()[:200]])
     page.evaluate('window.droid=false')
     check('沒有程式錯誤（語音試用）', not page.errors, page.errors)
     page.evaluate('closeSheet()')
