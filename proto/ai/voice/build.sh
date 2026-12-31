@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 取得 TinyASR（Telegram 的離線語音辨識，Apache 2.0）固定的那一版，編成 iPhone 用的程式庫，連同中文模型放到輸出目錄。
 # 只在 macOS 上跑。GitHub 主機和使用者的 Mac 用同一支。
-# 用法：build.sh <輸出目錄> [ios|phone|host]。ios：實機加模擬器；phone：只編實機；host：只編這台電腦用的版本，給測試用。
+# 用法：build.sh <輸出目錄> [ios|phone|host|android]。ios：iPhone 實機加模擬器；phone：只編 iPhone 實機；
+# host：只編這台電腦用的版本，給測試用；android：Android 手機（arm64），可在 Linux 上跑。
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)" out="$1" kind="${2:-ios}"
 commit=c2e03f26442ab2e4b9e14c3919a85eede2f86d84
@@ -19,6 +20,12 @@ shasum -a 256 -c "$here/files.sha256"
 if test "$kind" = host; then
   cargo build -q --release --features c-api
   cp target/release/libtinyasr.a "$out/"
+elif test "$kind" = android; then
+  rustup target add aarch64-linux-android >/dev/null
+  # 只要靜態程式庫，不必有 Android 的連結器；連結留給 App 專案的 CMake。
+  cargo rustc -q --release --lib --features c-api --target aarch64-linux-android --crate-type staticlib
+  mkdir -p "$out/arm64-v8a"
+  cp target/aarch64-linux-android/release/libtinyasr.a "$out/arm64-v8a/"
 elif test "$kind" = phone; then
   rustup target add aarch64-apple-ios >/dev/null
   IPHONEOS_DEPLOYMENT_TARGET=16.0 cargo build -q --release --features c-api --target aarch64-apple-ios

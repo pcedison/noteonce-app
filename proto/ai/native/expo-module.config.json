@@ -1,1 +1,1 @@
-{"platforms":["apple"],"apple":{"modules":["NoteMindModule"]}}
+{"platforms":["apple","android"],"apple":{"modules":["NoteMindModule"]},"android":{"modules":["expo.modules.notemind.NoteMindModule"]}}

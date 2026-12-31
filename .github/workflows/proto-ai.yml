@@ -81,6 +81,34 @@ jobs:
           name: voice-kit
           path: ${{ runner.temp }}/voice
           retention-days: 14
+  android:
+    name: Android package
+    if: github.repository == 'pcedison/noteonce-app'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: TinyASR for Android
+        run: bash proto/ai/voice/build.sh "$RUNNER_TEMP/voice-android" android
+      - name: Build the prototype package
+        run: |
+          bash proto/ai/build-android.sh "$RUNNER_TEMP/apk"
+          cp proto/ai/android/先看這裡-Android.txt "$RUNNER_TEMP/apk/"
+        env:
+          NOTE_VOICE_KIT_ANDROID: ${{ runner.temp }}/voice-android
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: noteonce-ai-android
+          path: |
+            ${{ runner.temp }}/apk
+            ${{ runner.temp }}/gradle.log
+          retention-days: 14
   simulator:
     name: iPhone simulator
     if: github.repository == 'pcedison/noteonce-app'

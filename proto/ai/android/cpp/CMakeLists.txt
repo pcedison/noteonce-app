@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.18.1)
+project(notevoice C)
+add_library(tinyasr STATIC IMPORTED)
+set_target_properties(tinyasr PROPERTIES IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/tinyasr/${ANDROID_ABI}/libtinyasr.a)
+add_library(notevoice SHARED voice_jni.c)
+target_include_directories(notevoice PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tinyasr)
+target_link_libraries(notevoice tinyasr log m dl)
+target_link_options(notevoice PRIVATE "-Wl,-z,max-page-size=16384")

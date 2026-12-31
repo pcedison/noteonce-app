@@ -137,7 +137,7 @@ async function mindPanel(){
  $('#mindTime').onchange=e=>{if(/^\d\d:\d\d$/.test(e.target.value)){mine.time=e.target.value;keep();notifySync(false,true)}};
  listen('mindAllow',async()=>{alertConfig={...alertConfig,enabled:true};try{await alertPreference(alertConfig)}catch{}notifySync(true,true)});
  listen('mindAgain',()=>{mine.facts={};mine.same=[];mine.down={};keep();readNotes();$('#mindRead').textContent=readLine()});
- listen('mindExam',examPanel);listen('mindVoice',voicePanel);if(empty)listen('mindSample',sample)
+ listen('mindExam',examPanel);listen('mindVoice',async()=>{try{voice.about=JSON.parse(await voiceCall('status'))}catch{voice.about={}}voicePanel()});if(empty)listen('mindSample',sample)
 }
 // 示範記事整批平移到今天前後，星期不變。
 async function sample(){
@@ -240,7 +240,10 @@ async function judge(want,heard){
  const at={now:clockNow(),page:A.dates.local(new Date()),model:null},a=await A.draft(want,at),b=await A.draft(heard,at),x=bare(want),y=bare(heard);
  return {same:a.outcome===b.outcome&&a.day===b.day&&a.remind===b.remind,off:x.length?Math.round(apart([...x],[...y])/x.length*100):null}
 }
-const voiceWhy=e=>t(VOICE_ERR[e]||'沒有成功')+(VOICE_ERR[e]?'':'（'+String(e).slice(0,60)+'）');
+// 手機那一側的錯誤訊息可能包著別的字，找得到認得的代號就用對應的說明。
+const voiceWhy=e=>{const k=Object.keys(VOICE_ERR).find(k=>new RegExp('(^|[^a-z])'+k+'($|[^a-z])').test(String(e)));return k?t(VOICE_ERR[k]):t('沒有成功')+'（'+String(e).slice(0,60)+'）'};
+// 有沒有第二種辨識可以比（iPhone 有 Apple 內建的，Android 這一版只有 TinyASR）。
+const second=()=>voice.about?.second!==''&&voice.about?.second!==null;
 function voiceSum(k){
  const r=voice.rows.map(x=>x[k]).filter(x=>x&&x.text!=null);if(!r.length)return '';
  const ms=r.map(x=>x.ms).sort((a,b)=>a-b);
@@ -251,8 +254,8 @@ function voicePanel(){
  panel(t('語音試用'),'<p>'+t('同一段話會分別交給 TinyASR 和 Apple 內建辨識各轉一次。錄音只放在這支手機，轉完就刪。一次最長 30 秒。')+'</p>'+
   (voice.step>=0?'<p class="brief" id="voiceWant">'+(voice.step+1)+'/'+list.length+'　'+t('請唸：')+'<b>'+esc(list[voice.step])+'</b></p>':'')+
   btn('voiceGo',t(voice.on?'說完了':'開始說話'))+'<p class="brief" id="voiceSay" role="status">'+(voice.error?esc(voiceWhy(voice.error)):(voice.on?t('正在錄音…'):voice.busy?t('正在轉成文字…'):''))+'</p>'+
-  one('tiny','TinyASR')+one('apple',t('Apple 內建'))+
-  (voice.rows.length?'<p class="brief" id="voiceSum">TinyASR　'+esc(voiceSum('tiny'))+'<br>'+t('Apple 內建')+'　'+esc(voiceSum('apple'))+'<br><small>'+t('數字寫成 3 或三也算不一樣，只供參考。')+'</small></p>':'')+
+  one('tiny','TinyASR')+(second()?one('apple',t('Apple 內建')):'')+
+  (voice.rows.length?'<p class="brief" id="voiceSum">TinyASR　'+esc(voiceSum('tiny'))+(second()?'<br>'+t('Apple 內建')+'　'+esc(voiceSum('apple')):'')+'<br><small>'+t('數字寫成 3 或三也算不一樣，只供參考。')+'</small></p>':'')+
   btn('voiceTest',t(voice.step>=0?'停止照唸':'照著唸 10 句'))+(voice.rows.length?btn('voiceShare',t('分享語音結果')):''),mindPanel);
  $('#voiceGo').disabled=voice.busy;$('#voiceTest').disabled=voice.busy||voice.on;
  listen('voiceGo',voiceGo);
@@ -270,10 +273,10 @@ async function voiceGo(){
  voice.on=false;voice.busy=true;voicePanel();
  try{
   const stopped=JSON.parse(await voiceCall('stop')),ask=async(action,arg)=>{try{return JSON.parse(await voiceCall(action,arg))}catch(e){return {error:String(e.message||e)}}};
-  const got={seconds:stopped.seconds,tiny:await ask('tiny',tinyLang),apple:await ask('apple',appleLang)};
+  const got={seconds:stopped.seconds,tiny:await ask('tiny',tinyLang)};if(second())got.apple=await ask('apple',appleLang);
   if(voice.step>=0){
    const list=SAY[lang];got.want=list[voice.step];
-   for(const k of ['tiny','apple'])if(got[k].text!=null)Object.assign(got[k],await judge(got.want,got[k].text));
+   for(const k of ['tiny','apple'])if(got[k]&&got[k].text!=null)Object.assign(got[k],await judge(got.want,got[k].text));
    voice.rows.push(got);voice.step=voice.step+1<list.length?voice.step+1:-1
   }
   voice.last=got

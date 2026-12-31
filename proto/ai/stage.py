@@ -50,7 +50,7 @@ def stage(target):
             path.write_text(json.dumps(page, ensure_ascii=False) + '\n')
         config = json.loads((app / 'app.json').read_text())
         expo = config['expo']
-        expo.update(name='noteonce AI', slug='noteonce-ai-proto', platforms=['ios'])
+        expo.update(name='noteonce AI', slug='noteonce-ai-proto', platforms=['ios', 'android'])
         expo['ios'].update(bundleIdentifier=ID)
         expo['android'].update(package=ID)
         # 個人 Apple 帳號不能簽這個權限，原型用一般通知。
@@ -90,6 +90,28 @@ def stage(target):
             shutil.copytree(kit / 'TinyASR.xcframework', ios / 'TinyASR.xcframework')
             for name in ('tinyasr.h', 'zh.tzf', 'silero_vad.onnx', 'TinyASR-LICENSE.txt', 'TinyASR-commit.txt'):
                 shutil.copyfile(kit / name, ios / name)
+        # Android：原型外殼與語音試用。NOTE_VOICE_KIT_ANDROID 指向 voice/build.sh android 的輸出時，連 TinyASR 一起放進去。
+        droid = app / 'modules/mind/android'
+        source = droid / 'src/main/java/expo/modules/notemind'
+        source.mkdir(parents=True)
+        shutil.copyfile(HERE / 'android/build.gradle', droid / 'build.gradle')
+        shutil.copyfile(HERE / 'android/AndroidManifest.xml', droid / 'src/main/AndroidManifest.xml')
+        for name in ('NoteMindModule.kt', 'Voice.kt'):
+            shutil.copyfile(HERE / 'android' / name, source / name)
+        kit = os.environ.get('NOTE_VOICE_KIT_ANDROID')
+        if kit:
+            kit = Path(kit)
+            cpp = droid / 'src/main/cpp'
+            shutil.copytree(HERE / 'android/cpp', cpp)
+            (cpp / 'tinyasr/arm64-v8a').mkdir(parents=True)
+            shutil.copyfile(kit / 'tinyasr.h', cpp / 'tinyasr/tinyasr.h')
+            shutil.copyfile(kit / 'arm64-v8a/libtinyasr.a', cpp / 'tinyasr/arm64-v8a/libtinyasr.a')
+            (droid / 'src/main/assets').mkdir()
+            for name in ('zh.tzf', 'silero_vad.onnx', 'TinyASR-LICENSE.txt'):
+                shutil.copyfile(kit / name, droid / 'src/main/assets' / name)
+        # 首發版擋掉麥克風；原型的語音試用要用，只在這份副本放行。
+        expo['android']['blockedPermissions'].remove('android.permission.RECORD_AUDIO')
+        expo['android']['permissions'].append('android.permission.RECORD_AUDIO')
         plist = expo['ios']['infoPlist']
         plist['NSMicrophoneUsageDescription'] = '語音試用會用麥克風錄下你說的話，只在這支手機上轉成文字，轉完就刪除錄音。'
         plist['NSSpeechRecognitionUsageDescription'] = '語音試用會用 Apple 內建的語音辨識，在這支手機上把錄音轉成文字。'
