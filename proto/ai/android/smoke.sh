@@ -6,12 +6,16 @@ apk="$1" out="$2"
 mkdir -p "$out"
 export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
 image='system-images;android-36;google_apis;x86_64'
+# 模擬器和建立工具預設找的資料夾不同，明講放哪裡。
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 step(){ echo "[$(date +%T)] $*"; }
 step 'emulator and system image'
 (yes || true) | timeout 900 sdkmanager emulator "$image" > "$out/sdkmanager.log" 2>&1 || { tail -20 "$out/sdkmanager.log"; exit 1; }
 echo no | timeout 120 avdmanager create avd -f -n proto -k "$image" -d pixel_5 >/dev/null
 step 'start'
 nohup emulator @proto -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -timezone Asia/Taipei > "$out/emulator.log" 2>&1 &
+sleep 5; grep -q "Unknown AVD" "$out/emulator.log" && { cat "$out/emulator.log"; exit 1; }
 timeout 240 adb wait-for-device || { tail -30 "$out/emulator.log"; exit 1; }
 booted=''
 for i in $(seq 1 96); do
