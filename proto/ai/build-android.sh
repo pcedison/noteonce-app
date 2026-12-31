@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把內建 AI 原型建成一個可以裝到 Android 手機上試的 APK（arm64）。只在 GitHub 主機上跑。
+# 把內建 AI 原型建成一個可以裝到 Android 手機上試的 APK（arm64，另含模擬器用的 x86_64）。只在 GitHub 主機上跑。
 # 用法：build-android.sh <輸出目錄>。NOTE_VOICE_KIT_ANDROID 指向 voice/build.sh android 的輸出。
 # 簽署用當場產生、用後即丟的金鑰，和上架用的金鑰無關，也不是範本的除錯金鑰。每次建出來的簽章都不同，
 # 所以裝新的一版之前要先移除舊的。
@@ -15,7 +15,7 @@ cd "$stage"
 npm ci --ignore-scripts --no-audit --no-fund
 ./node_modules/.bin/expo prebuild --platform android --no-install
 cd android
-args=(:app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease)
+args=(:app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --max-workers=2 -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease)
 for pause in 30 90 0; do
   if ./gradlew "${args[@]}" > "$RUNNER_TEMP/gradle.log" 2>&1; then break; fi
   grep -E "^e: |error:|FAILED|What went wrong" -A6 "$RUNNER_TEMP/gradle.log" | head -80 || true
@@ -40,6 +40,7 @@ grep -E "^package:|uses-permission|native-code|sdkVersion|application-label:" "$
 unzip -l "$out/noteonce-ai-prototype.apk" > "$out/files.txt"
 grep -q 'assets/index.android.bundle' "$out/files.txt"
 grep -q 'lib/arm64-v8a/libnotevoice.so' "$out/files.txt"
+grep -q 'lib/x86_64/libnotevoice.so' "$out/files.txt"
 grep -q 'assets/zh.tzf' "$out/files.txt"
 grep -q 'assets/silero_vad.onnx' "$out/files.txt"
 # 沒有網路權限：語音和記事都離不開手機。

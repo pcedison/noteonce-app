@@ -101,6 +101,12 @@ jobs:
           cp proto/ai/android/先看這裡-Android.txt "$RUNNER_TEMP/apk/"
         env:
           NOTE_VOICE_KIT_ANDROID: ${{ runner.temp }}/voice-android
+      - name: Install and open it on an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          bash proto/ai/android/smoke.sh "$RUNNER_TEMP/apk/noteonce-ai-prototype.apk" "$RUNNER_TEMP/apk/emulator"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

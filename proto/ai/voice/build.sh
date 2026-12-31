@@ -21,11 +21,13 @@ if test "$kind" = host; then
   cargo build -q --release --features c-api
   cp target/release/libtinyasr.a "$out/"
 elif test "$kind" = android; then
-  rustup target add aarch64-linux-android >/dev/null
-  # 只要靜態程式庫，不必有 Android 的連結器；連結留給 App 專案的 CMake。
-  cargo rustc -q --release --lib --features c-api --target aarch64-linux-android --crate-type staticlib
-  mkdir -p "$out/arm64-v8a"
-  cp target/aarch64-linux-android/release/libtinyasr.a "$out/arm64-v8a/"
+  # arm64 給真手機，x86_64 給 GitHub 主機上的模擬器。只要靜態程式庫，不必有 Android 的連結器；連結留給 App 專案的 CMake。
+  for pair in aarch64-linux-android:arm64-v8a x86_64-linux-android:x86_64; do
+    rustup target add "${pair%%:*}" >/dev/null
+    cargo rustc -q --release --lib --features c-api --target "${pair%%:*}" --crate-type staticlib
+    mkdir -p "$out/${pair##*:}"
+    cp "target/${pair%%:*}/release/libtinyasr.a" "$out/${pair##*:}/"
+  done
 elif test "$kind" = phone; then
   rustup target add aarch64-apple-ios >/dev/null
   IPHONEOS_DEPLOYMENT_TARGET=16.0 cargo build -q --release --features c-api --target aarch64-apple-ios

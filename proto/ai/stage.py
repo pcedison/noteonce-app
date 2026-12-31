@@ -103,9 +103,10 @@ def stage(target):
             kit = Path(kit)
             cpp = droid / 'src/main/cpp'
             shutil.copytree(HERE / 'android/cpp', cpp)
-            (cpp / 'tinyasr/arm64-v8a').mkdir(parents=True)
+            for abi in ('arm64-v8a', 'x86_64'):
+                (cpp / 'tinyasr' / abi).mkdir(parents=True)
+                shutil.copyfile(kit / abi / 'libtinyasr.a', cpp / 'tinyasr' / abi / 'libtinyasr.a')
             shutil.copyfile(kit / 'tinyasr.h', cpp / 'tinyasr/tinyasr.h')
-            shutil.copyfile(kit / 'arm64-v8a/libtinyasr.a', cpp / 'tinyasr/arm64-v8a/libtinyasr.a')
             (droid / 'src/main/assets').mkdir()
             for name in ('zh.tzf', 'silero_vad.onnx', 'TinyASR-LICENSE.txt'):
                 shutil.copyfile(kit / name, droid / 'src/main/assets' / name)
