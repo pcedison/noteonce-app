@@ -11,6 +11,8 @@ project(){ cd "$package/app/ios"; workspace=$(find . -maxdepth 1 -name '*.xcwork
 case "$1" in
 prepare)
   python3 -B "$root/proto/ai/pack.py" "$package"
+  # 沒有另外準備好的 TinyASR 時，走使用者 Mac 上的同一條路：在資料夾裡裝編譯工具、編實機用的程式庫。
+  test -n "${NOTE_VOICE_KIT:-}" || within 900 /bin/bash "$package/voice.sh" "$package/app"
   within 900 /bin/bash "$package/prepare.sh" "$package/app" ;;
 simulator)
   mkdir -p "$2"; project

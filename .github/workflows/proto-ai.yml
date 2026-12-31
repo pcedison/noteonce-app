@@ -118,11 +118,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: TinyASR for iPhone
-        run: bash proto/ai/voice/build.sh "$RUNNER_TEMP/voice"
-      - run: bash proto/ai/build-ios.sh prepare
-        env:
-          NOTE_VOICE_KIT: ${{ runner.temp }}/voice
+      - name: Prepare exactly as on the user's Mac, TinyASR included
+        run: bash proto/ai/build-ios.sh prepare
       - run: bash proto/ai/build-ios.sh device "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
